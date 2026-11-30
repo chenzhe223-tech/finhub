@@ -4511,7 +4511,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       { id: "sec-metals",     group: "markets", zh: "贵金属市场",         en: "Precious Metals",   visible: true },
       { id: "sec-equities",      group: "markets", zh: "中美核心股指",       en: "CN & US Indices",      visible: true },
       { id: "sec-cn-daily-flow",   group: "markets", zh: "沪深每日资金与复盘",   en: "CN Daily Flow Report", visible: true },
-      { id: "sec-inclusive-radar", group: "markets", zh: "估值温度计与红利比价", en: "Valuation & Yield Hub",visible: true },
+      { id: "sec-inclusive-radar", group: "markets", zh: "估值温度计与红利比价", en: "Valuation & Yield Hub",  visible: true },
+      { id: "sec-inclusive-p2",    group: "markets", zh: "大事日历与家庭资产体检", en: "Events & Health Check", visible: true },
       { id: "sec-fx",         group: "markets", zh: "人民币汇率兑换",     en: "CNY FX Exchange",   visible: true },
       { id: "sec-my-stocks",  group: "corp",    zh: "我的持仓与个股投研", en: "My Stocks & Research", visible: true },
       { id: "sec-ai",         group: "corp",    zh: "中美 AI 产业链专栏", en: "US-China AI Chain",  visible: true },
@@ -5244,6 +5245,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         secAdvice: true,
         showWatermark: true
       },
+      p2Hub: {
+        calFilter: "all",    // "all" | "US" | "CN" | "CORP"
+        alloc: { cash: 15, bond: 25, cnDiv: 25, usTech: 15, gold: 12, highRisk: 8 },
+        totalWan: 50
+      },
+      p2Poster: {
+        mode: "calendar",    // "calendar" (财经大事前瞻图) | "health" (家庭资产体检卡)
+        showAmount: false,   // 体检卡默认脱敏仅展示比例
+        title: "",
+        footerNote: "DAVYLAB · 普惠金融日历与家庭体检（仅供参考，不构成投资建议）",
+        showWatermark: true
+      },
       myStocks: (() => {
         const def = [
           {
@@ -5772,6 +5785,21 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               </div>
             </div>
             <div class="card" id="inclusive-radar-root"></div>
+          </section>`,
+        "sec-inclusive-p2": `
+          <section class="section" id="sec-inclusive-p2">
+            <div class="section-head">
+              <div class="sec-title-box">
+                <span class="sec-tag" style="background:#4B3F72;color:#fff;">EVENTS &amp; FAMILY HEALTH</span>
+                <h2 class="sec-title">${isZh ? "全球财经大事日历 · 普通家庭资产健康体检" : "Global Events Calendar & Family Asset Health Check"}</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="sec-sub mobile-hide">${isZh ? "提前预告影响钱袋子的大事 · 6维家庭资产体检与调仓建议" : "Macro Events Countdown · 6-Bucket Family Asset Checkup"}</span>
+                <button class="btn" onclick="openP2Poster('calendar')">🗓 大事前瞻图(微信3:4)</button>
+                <button class="btn primary" onclick="openP2Poster('health')">🩺 家庭体检卡(微信3:4)</button>
+              </div>
+            </div>
+            <div class="card" id="inclusive-p2-root"></div>
           </section>`,
         "sec-fx": `
           <section class="section" id="sec-fx">
@@ -12656,6 +12684,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     function renderPosterStudio() {
       const isZh = state.lang === "zh";
       document.getElementById("poster-mode-tabs").innerHTML = [
+        { id: "p2_inclusive_card",     zh: "🗓 大事前瞻 & 体检卡(微信)", en: "🗓 Events & Health (WeChat)" },
         { id: "inclusive_radar_full",  zh: "🌡 估值温度与红利比价",     en: "🌡 Valuation & Yield" },
         { id: "cn_daily_flow_minimal", zh: "✨ 沪深资金极简贴图 (微信)", en: "✨ CN Flow Minimal (WeChat)" },
         { id: "cn_daily_flow_full",   zh: "💰 沪深每日资金复盘 (2×)",   en: "💰 CN Daily Flow (2x)" },
@@ -12695,6 +12724,16 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         if (btnCopy) btnCopy.style.display = "none";
         if (animBar) animBar.style.display = "none";
         renderTradePosterControls();
+      } else if (state.posterMode === "p2_inclusive_card") {
+        stopPosterAnimation();
+        if (dialog) dialog.style.maxWidth = "1220px";
+        if (body) body.classList.add("with-custom");
+        if (panel) panel.style.display = "block";
+        if (btnVid) btnVid.style.display = "none";
+        if (btnGif) btnGif.style.display = "none";
+        if (btnCopy) btnCopy.style.display = "none";
+        if (animBar) animBar.style.display = "none";
+        renderP2PosterControls();
       } else if (state.posterMode === "inclusive_radar_full") {
         stopPosterAnimation();
         if (!state.inclusiveRadar.loaded && !state.inclusiveRadar.loading) fetchInclusiveRadarLive(false);
@@ -18525,11 +18564,238 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
 
+    /* =========================================================================
+       12.14 P2 全球财经大事前瞻图 & 普通家庭资产健康体检卡 (微信 3:4 1080×1440 · 0重叠)
+       ========================================================================= */
+    function openP2Poster(mode) {
+      if (mode) state.p2Poster.mode = mode;
+      state.posterMode = "p2_inclusive_card";
+      document.getElementById("poster-modal").classList.add("open");
+      renderPosterStudio();
+    }
+
+    function updateP2PosterField(key, val, rerender = false) {
+      state.p2Poster[key] = val;
+      if (rerender) renderP2PosterControls();
+      drawPosterCanvas();
+    }
+
+    function renderP2PosterControls() {
+      const panel = document.getElementById("poster-custom-panel");
+      if (!panel) return;
+      const cfg = state.p2Poster;
+      const chk = (key, label) => `<label class="poster-chk-pill ${cfg[key] ? "checked" : ""}"><input type="checkbox" ${cfg[key] ? "checked" : ""} onchange="updateP2PosterField('${key}', this.checked, true)" /><span>${label}</span></label>`;
+
+      panel.innerHTML = `
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title">
+            <span>🗓 大事前瞻 / 家庭体检卡（微信直传）</span>
+            <span class="mono" style="font-size:10px;color:var(--accent-gold-text);">1080×1440px</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button class="btn-mini" style="${cfg.mode === "calendar" ? "background:var(--accent-gold);color:#fff;border-color:var(--accent-gold);font-weight:700;" : ""}" onclick="updateP2PosterField('mode','calendar',true)">🗓 全球大事前瞻图</button>
+            <button class="btn-mini" style="${cfg.mode === "health" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateP2PosterField('mode','health',true)">🩺 家庭资产体检卡</button>
+          </div>
+        </div>
+
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title"><span>标题与落款自定义</span></div>
+          <input class="inp poster-field-inp" value="${escAttr(cfg.title)}" placeholder="留空使用默认专题标题" oninput="updateP2PosterField('title', this.value, false)" />
+          <input class="inp poster-field-inp" value="${escAttr(cfg.footerNote)}" placeholder="底部落款" oninput="updateP2PosterField('footerNote', this.value, false)" />
+        </div>
+
+        <div class="poster-cfg-group" style="margin-bottom:0;">
+          <div class="poster-cfg-title"><span>隐私与水印开关</span></div>
+          <div class="poster-chk-grid">
+            ${cfg.mode === "health" ? chk("showAmount", "展示资产金额(默认脱敏)") : ""}
+            ${chk("showWatermark", "底部品牌与尺寸水印")}
+          </div>
+        </div>
+      `;
+    }
+
+    function drawP2PosterCanvas(canvas, st) {
+      const cfg = state.p2Poster;
+      const W = 1080, H = 1440;
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      const lineCol = st.isDark ? "rgba(255,255,255,0.13)" : "rgba(35,33,30,0.13)";
+      const subtleBg = st.isDark ? "rgba(255,255,255,0.048)" : "rgba(35,33,30,0.042)";
+      const padX = 58, innerW = W - padX * 2;
+      const tsInfo = state.updatedAt || "2026-11-30 (GMT+8)";
+
+      ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = st.accent; ctx.fillRect(0, 0, W, 10);
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 2; ctx.strokeRect(28, 30, W - 56, H - 60);
+
+      if (cfg.mode === "calendar") {
+        const events = getUpcomingFinanceEvents().slice(0, 6);
+        const title = (cfg.title || "").trim() || "未来 30 天影响钱袋子的全球财经大事";
+
+        ctx.fillStyle = st.accent; ctx.font = "bold 14.5px monospace";
+        ctx.fillText(fitCanvasText(ctx, `DAVYLAB · 全球财经大事前瞻 · 刷新 ${tsInfo}`, innerW - 180), padX, 82);
+        ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "bold 14px monospace";
+        ctx.fillText(`共 ${events.length} 项重点前瞻`, W - padX, 82); ctx.textAlign = "left";
+
+        ctx.fillStyle = st.ink; ctx.font = "bold 40px Georgia, serif";
+        ctx.fillText(fitCanvasText(ctx, title, innerW), padX, 140);
+        ctx.fillStyle = st.sub; ctx.font = "16px sans-serif";
+        ctx.fillText("提前看清美联储议息、中美通胀与 LPR 报价节点，避免在重磅窗口期盲目操作", padX, 174);
+        ctx.fillStyle = st.border; ctx.fillRect(padX, 194, innerW, 2.5);
+
+        let y = 216;
+        const rowH = 166;
+        events.forEach((ev, idx) => {
+          const ry = y + idx * (rowH + 12);
+          ctx.fillStyle = st.card; ctx.fillRect(padX, ry, innerW, rowH);
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, ry, innerW, rowH);
+          ctx.fillStyle = ev.stars >= 3 ? "#B43B32" : st.accent;
+          ctx.fillRect(padX, ry, 6, rowH);
+
+          // Date & Countdown pill on top right
+          const cdStr = `${ev.dateStr} · D-${ev.daysLeft}天 · ${"★".repeat(ev.stars)}`;
+          ctx.font = "bold 14px monospace";
+          const cdW = ctx.measureText(cdStr).width + 18;
+
+          ctx.fillStyle = st.ink; ctx.font = "bold 21px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, `${ev.flag} ${ev.title}`, innerW - 44 - cdW), padX + 20, ry + 36);
+          ctx.textAlign = "right"; ctx.fillStyle = ev.stars >= 3 ? "#B43B32" : st.accent; ctx.font = "bold 14px monospace";
+          ctx.fillText(cdStr, padX + innerW - 18, ry + 35); ctx.textAlign = "left";
+
+          ctx.fillStyle = st.accent; ctx.font = "bold 13.5px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, `直接影响资产：${ev.assets}`, innerW - 40), padX + 20, ry + 68);
+
+          ctx.fillStyle = st.ink; ctx.font = "14.5px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, `白话解读：${ev.plain}`, innerW - 40), padX + 20, ry + 102);
+
+          ctx.fillStyle = st.sub; ctx.font = "13.5px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, `⚠️ 普通人提醒：${ev.tip}`, innerW - 40), padX + 20, ry + 136);
+        });
+
+        if (cfg.showWatermark) {
+          const fy = H - 44;
+          ctx.fillStyle = lineCol; ctx.fillRect(padX, fy - 22, innerW, 1);
+          ctx.fillStyle = st.sub; ctx.font = "12.5px monospace";
+          ctx.fillText(fitCanvasText(ctx, cfg.footerNote || "DAVYLAB · 全球财经大事前瞻", innerW - 240), padX, fy);
+          ctx.textAlign = "right"; ctx.fillStyle = st.accent;
+          ctx.fillText("1080×1440px · finhub.chenzhe223.workers.dev", W - padX, fy); ctx.textAlign = "left";
+        }
+        return;
+      }
+
+      // Mode: Family Asset Health Check Card (1080x1440 WeChat 3:4)
+      const diag = evaluateFamilyAssetHealth();
+      const title = (cfg.title || "").trim() || "普通家庭资产健康体检报告卡";
+      const totalWan = Number(state.p2Hub.totalWan || 50);
+
+      ctx.fillStyle = st.accent; ctx.font = "bold 14.5px monospace";
+      ctx.fillText(fitCanvasText(ctx, `DAVYLAB · 普惠家庭资产体检 · ${tsInfo}`, innerW - 180), padX, 82);
+      ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "bold 14px monospace";
+      ctx.fillText(cfg.showAmount ? `测算规模 ¥${totalWan}万` : "隐私脱敏版 · 仅展示比例", W - padX, 82); ctx.textAlign = "left";
+
+      ctx.fillStyle = st.ink; ctx.font = "bold 42px Georgia, serif";
+      ctx.fillText(fitCanvasText(ctx, title, innerW), padX, 140);
+      ctx.fillStyle = st.border; ctx.fillRect(padX, 164, innerW, 2.5);
+
+      // Score Hero Banner
+      let y = 186;
+      const heroH = 172;
+      ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, heroH);
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, heroH);
+      ctx.fillStyle = diag.scoreCol; ctx.fillRect(padX, y, 8, heroH);
+
+      ctx.fillStyle = st.sub; ctx.font = "bold 15px sans-serif";
+      ctx.fillText("家庭资产综合健康评分（满分 100）", padX + 26, y + 36);
+      ctx.fillStyle = diag.scoreCol; ctx.font = "bold 72px monospace";
+      ctx.fillText(`${diag.score}`, padX + 26, y + 124);
+      ctx.fillStyle = st.ink; ctx.font = "bold 24px sans-serif";
+      ctx.fillText(`/ 100 · ${diag.grade}`, padX + 162, y + 114);
+      ctx.fillStyle = st.sub; ctx.font = "14.5px sans-serif";
+      ctx.fillText(`风险画像：${diag.riskProfile}  ·  组合预估年化现金流：${diag.estYieldPct.toFixed(2)}%${cfg.showAmount ? ` (约 ¥${fmt(Math.round(totalWan * 10000 * diag.estYieldPct / 100), 0)}/年)` : ""}`, padX + 26, y + 154);
+
+      // 4-Dimension Scorecard
+      y += heroH + 18;
+      const dH = 128, dGap = 14, dW = (innerW - dGap * 3) / 4;
+      diag.dims.forEach((dm, i) => {
+        const dx = padX + i * (dW + dGap);
+        ctx.fillStyle = st.card; ctx.fillRect(dx, y, dW, dH);
+        ctx.fillStyle = dm.col; ctx.fillRect(dx, y, dW, 5);
+        ctx.fillStyle = st.sub; ctx.font = "14px sans-serif";
+        ctx.fillText(dm.label, dx + 14, y + 34);
+        ctx.fillStyle = dm.col; ctx.font = "bold 30px monospace";
+        ctx.fillText(`${dm.score}分`, dx + 14, y + 78);
+        ctx.fillStyle = st.sub; ctx.font = "12.5px sans-serif";
+        ctx.fillText(fitCanvasText(ctx, dm.status, dW - 24), dx + 14, y + 110);
+      });
+
+      // 6-Bucket Asset Allocation Visual Breakdown
+      y += dH + 18;
+      const bH = 446;
+      ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, bH);
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, bH);
+      ctx.fillStyle = st.accent; ctx.font = "bold 17px sans-serif";
+      ctx.fillText("■ 六大类家庭资产结构明细（三层配置坐标）", padX + 20, y + 34);
+      ctx.fillStyle = lineCol; ctx.fillRect(padX + 20, y + 48, innerW - 40, 1);
+
+      // Stacked overview bar
+      let sx = padX + 20;
+      const sbW = innerW - 40;
+      diag.buckets.forEach(bk => {
+        const bw = Math.max(0, (bk.pct / 100) * sbW);
+        if (bw > 0) { ctx.fillStyle = bk.col; ctx.fillRect(sx, y + 60, bw, 18); sx += bw; }
+      });
+
+      const rH = 56;
+      diag.buckets.forEach((bk, idx) => {
+        const ry = y + 96 + idx * rH;
+        if (idx % 2 === 0) { ctx.fillStyle = subtleBg; ctx.fillRect(padX + 18, ry, innerW - 36, rH - 6); }
+        ctx.fillStyle = bk.col; ctx.fillRect(padX + 18, ry, 5, rH - 6);
+        ctx.fillStyle = st.ink; ctx.font = "bold 16.5px sans-serif";
+        ctx.fillText(`${bk.name}（${bk.layer}）`, padX + 34, ry + 24);
+        ctx.fillStyle = st.sub; ctx.font = "12.5px sans-serif";
+        ctx.fillText(`参考年化现金流 ~${bk.yieldPct}% · ${bk.role}`, padX + 34, ry + 43);
+
+        ctx.textAlign = "right"; ctx.fillStyle = st.ink; ctx.font = "bold 20px monospace";
+        const amtStr = cfg.showAmount ? `  ¥${(totalWan * bk.pct / 100).toFixed(1)}万` : "";
+        ctx.fillText(`${bk.pct}%${amtStr}`, padX + innerW - 26, ry + 32);
+        ctx.textAlign = "left";
+      });
+
+      // 3 Actionable Plain-Language Suggestions
+      y += bH + 18;
+      const aH = Math.max(220, H - y - 82);
+      ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, aH);
+      ctx.fillStyle = st.accent; ctx.fillRect(padX, y, 6, aH);
+      ctx.fillStyle = st.accent; ctx.font = "bold 16px sans-serif";
+      ctx.fillText("■ 定制化普惠调仓与避坑建议", padX + 24, y + 34);
+      ctx.fillStyle = st.ink; ctx.font = "15.5px sans-serif";
+      diag.advice.slice(0, 3).forEach((ad, i) => {
+        const lines = wrapCanvasLines(ctx, `${i + 1}. ${ad}`, innerW - 48, 2);
+        lines.forEach((ln, li) => ctx.fillText(ln, padX + 24, y + 68 + i * 56 + li * 22));
+      });
+
+      if (cfg.showWatermark) {
+        const fy = H - 44;
+        ctx.fillStyle = lineCol; ctx.fillRect(padX, fy - 22, innerW, 1);
+        ctx.fillStyle = st.sub; ctx.font = "12.5px monospace";
+        ctx.fillText(fitCanvasText(ctx, cfg.footerNote || "DAVYLAB · 家庭资产健康体检卡", innerW - 240), padX, fy);
+        ctx.textAlign = "right"; ctx.fillStyle = st.accent;
+        ctx.fillText("1080×1440px · finhub.chenzhe223.workers.dev", W - padX, fy); ctx.textAlign = "left";
+      }
+    }
+
     function drawPosterCanvas() {
       const canvas = document.getElementById("poster-canvas");
       const ctx = canvas.getContext("2d");
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       const st = POSTER_STYLES.find(x => x.id === state.posterStyle) || POSTER_STYLES[0];
+
+      if (state.posterMode === "p2_inclusive_card") {
+        drawP2PosterCanvas(canvas, st);
+        return;
+      }
 
       if (state.posterMode === "inclusive_radar_full") {
         drawInclusivePosterCanvas(canvas, st);
@@ -18833,6 +19099,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const link = document.createElement("a");
       const slugMap = {
         corp: state.selectedComp.ticker,
+        p2_inclusive_card: `INCLUSIVE-${state.p2Poster.mode.toUpperCase()}-WECHAT-34`,
         inclusive_radar_full: `INCLUSIVE-VALUATION-YIELD-${state.inclusivePoster.format.toUpperCase()}`,
         cn_daily_flow_minimal: `CN-FLOW-MINIMAL-${getCnDailyFlowDataset().tradeDate}-${state.cnFlowMinimalPoster.ratio}`,
         cn_daily_flow_full: `CN-DAILY-FLOW-${getCnDailyFlowDataset().tradeDate}-2X`,
@@ -19423,11 +19690,188 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       `;
     }
 
+    /* =========================================================================
+       13.44 P2 全球财经大事前瞻日历 & 普通家庭资产健康体检 (#sec-inclusive-p2)
+       ========================================================================= */
+    function getUpcomingFinanceEvents() {
+      const now = new Date();
+      const addDays = (d) => {
+        const dt = new Date(now.getTime() + d * 86400000);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      };
+      return [
+        { id: "cn_pmi",  region: "CN",   flag: "🇨🇳", daysLeft: 1,  dateStr: addDays(1),  stars: 3, title: "中国官方制造业与非制造业 PMI 发布", assets: "A股顺周期 · 恒生指数 · 铜/螺纹钢", plain: "高于 50 代表经济扩张，直接反映工厂订单与内需冷暖。", tip: "数据公布早盘易出现冲高回落，切忌仅凭单月 PMI 追涨周期股。" },
+        { id: "us_nfp",  region: "US",   flag: "🇺🇸", daysLeft: 5,  dateStr: addDays(5),  stars: 3, title: "美国非农就业报告 & 失业率公布",     assets: "黄金 · 美债10Y · 纳斯达克 · 美元汇率", plain: "就业过热会推迟美联储降息（利空黄金/美股），就业降温则利好降息预期。", tip: "非农夜 21:30 黄金与汇率瞬时波动剧烈，普通投资者远离高杠杆合约。" },
+        { id: "cn_cpi",  region: "CN",   flag: "🇨🇳", daysLeft: 9,  dateStr: addDays(9),  stars: 2, title: "中国 CPI / PPI 物价通胀数据公布",    assets: "国债 · 消费蓝筹 · 银行红利", plain: "衡量老百姓日常买菜物价与工业出厂价，决定国内货币宽松空间。", tip: "温和通胀环境下，高股息红利与国债底仓的防御价值依然突出。" },
+        { id: "us_cpi",  region: "US",   flag: "🇺🇸", daysLeft: 12, dateStr: addDays(12), stars: 3, title: "美国核心 CPI 通胀数据公布",          assets: "黄金 · 标普500 · 全球科技股 · 人民币", plain: "美联储最盯紧的通胀温度计，直接左右全球资金成本与美元强弱。", tip: "美股当前估值温度偏高，CPI 超预期时容易引发科技股高位回调。" },
+        { id: "us_fomc", region: "US",   flag: "🇺🇸", daysLeft: 18, dateStr: addDays(18), stars: 3, title: "美联储 FOMC 利率决议与点阵图",       assets: "全球股市 · 黄金白银 · 中美利差", plain: "全球资产定价总阀门，点阵图比当次升降息本身更影响未来半年预期。", tip: "决议前保持合理现金比例，避免满仓单押单一方向赌消息。" },
+        { id: "cn_lpr",  region: "CN",   flag: "🇨🇳", daysLeft: 20, dateStr: addDays(20), stars: 3, title: "中国 1 年期 / 5 年期 LPR 报价日",    assets: "个人房贷 · 银行存款 · A股地产金融", plain: "每月 20 日公布，5 年期 LPR 直接决定你的房贷重定价利息支出。", tip: "若 LPR 继续下调，稳健理财与存款利率将同步走低，提前做好现金流规划。" },
+        { id: "ai_earn", region: "CORP", flag: "🤖", daysLeft: 24, dateStr: addDays(24), stars: 2, title: "中美 AI 算力与云巨头新一轮财报窗口", assets: "英伟达 · 微软 · 寒武纪 · 中际旭创", plain: "检验全球 AI 巨额资本开支能否转化为真实利润与订单增速的试金石。", tip: "财报季个股单日振幅常超 8%–15%，优先用宽基或产业链分散配置降低踩雷风险。" }
+      ];
+    }
+
+    function evaluateFamilyAssetHealth() {
+      const a = state.p2Hub.alloc || { cash: 15, bond: 25, cnDiv: 25, usTech: 15, gold: 12, highRisk: 8 };
+      const rawSum = Math.max(1, (a.cash || 0) + (a.bond || 0) + (a.cnDiv || 0) + (a.usTech || 0) + (a.gold || 0) + (a.highRisk || 0));
+      const norm = (k) => Math.round(((Number(a[k]) || 0) / rawSum) * 100);
+      const pCash = norm("cash"), pBond = norm("bond"), pCnDiv = norm("cnDiv"), pUsTech = norm("usTech"), pGold = norm("gold");
+      const pHigh = Math.max(0, 100 - pCash - pBond - pCnDiv - pUsTech - pGold);
+
+      const buckets = [
+        { key: "cash",     name: "应急现金 / 货币基金", layer: "防御底仓", pct: pCash,   yieldPct: 1.35, col: "#6C757D", role: "3–6个月生活安全垫" },
+        { key: "bond",     name: "定存 / 国债 / 纯债基",layer: "防御底仓", pct: pBond,   yieldPct: 2.10, col: "#24486E", role: "低波动压舱石" },
+        { key: "cnDiv",    name: "A/港高股息红利与宽基",layer: "现金流中枢",pct: pCnDiv,  yieldPct: 4.80, col: "#2E6B5E", role: "分红收息 + 低估定投" },
+        { key: "usTech",   name: "美股宽基 / 全球科技", layer: "进攻弹性", pct: pUsTech, yieldPct: 1.10, col: "#4B3F72", role: "全球成长 + 币种分散" },
+        { key: "gold",     name: "黄金 ETF / 银行金条", layer: "抗通胀锚", pct: pGold,   yieldPct: 0.00, col: "#B8862D", role: "对冲汇率与极端风险" },
+        { key: "highRisk", name: "个股主题 / 高波权益", layer: "进攻弹性", pct: pHigh,   yieldPct: 0.80, col: "#B43B32", role: "严控上限防深度回撤" }
+      ];
+
+      // 4-Dimension Scoring
+      const liqScore = pCash >= 10 && pCash <= 30 ? 92 : (pCash < 10 ? Math.max(35, pCash * 7) : 78);
+      const hedgeScore = pGold >= 8 && pGold <= 22 ? 94 : (pGold < 8 ? Math.max(40, 40 + pGold * 6) : 76);
+      const nonZero = buckets.filter(b => b.pct >= 5).length;
+      const maxBucket = Math.max(...buckets.map(b => b.pct));
+      const divScore = Math.max(35, Math.min(96, nonZero * 16 - Math.max(0, maxBucket - 40) * 1.2));
+      const riskRatio = pCnDiv + pUsTech + pHigh;
+      const balScore = riskRatio >= 25 && riskRatio <= 65 && pHigh <= 15 ? 92 : (pHigh > 25 ? 48 : 74);
+
+      const score = Math.round(liqScore * 0.25 + hedgeScore * 0.20 + divScore * 0.30 + balScore * 0.25);
+      const estYieldPct = buckets.reduce((s, b) => s + (b.pct / 100) * b.yieldPct, 0);
+
+      let grade = "健康优良", scoreCol = "#2E6B5E";
+      if (score < 62) { grade = "失衡需优化"; scoreCol = "#B43B32"; }
+      else if (score < 78) { grade = "基本合理"; scoreCol = "#B8862D"; }
+
+      let riskProfile = "攻守兼备 · 平衡型";
+      if (riskRatio < 25) riskProfile = "稳健防御 · 低波保值型";
+      else if (riskRatio > 65 || pHigh > 20) riskProfile = "进取高波 · 需控回撤型";
+
+      const advice = [];
+      if (pCash < 10) advice.push(`应急现金占比仅 ${pCash}%，低于 10% 安全线，建议优先补足 3–6 个月家庭生活备用金至货币基金。`);
+      else if (pCash + pBond > 75) advice.push(`低息现金与存款占比高达 ${pCash + pBond}%，在低利率环境下易受通胀侵蚀，可分批配置部分中证红利或宽基定投。`);
+      if (pGold < 6) advice.push(`黄金等硬资产占比仅 ${pGold}%，建议逢回调逐步建立 8%–15% 黄金底仓，对冲地缘与汇率波动。`);
+      if (pHigh > 18) advice.push(`高波动个股/主题仓位达 ${pHigh}%，建议将单只个股及高风险仓位控制在 15% 以内，避免情绪化追涨杀跌。`);
+      if (pUsTech < 5) advice.push(`当前缺乏海外/美股资产对冲，可适度通过 QDII 宽基定投分散单一市场周期风险。`);
+      if (advice.length < 3) advice.push(`当前资产结构三层分布较均衡（预计年化现金流 ~${estYieldPct.toFixed(2)}%），建议每季度或半年做一次「再平衡」：卖掉涨超比例的部分、补回低估底仓。`);
+      if (advice.length < 3) advice.push(`投资纪律提醒：结合本平台「估值温度计」，30°以下分批加码定投，70°以上严控一次性追高。`);
+
+      return {
+        score, grade, scoreCol, riskProfile, estYieldPct, buckets,
+        dims: [
+          { label: "应急流动性", score: Math.round(liqScore), status: pCash >= 10 ? "安全垫充足" : "建议补足≥10%", col: liqScore >= 80 ? "#2E6B5E" : "#B43B32" },
+          { label: "抗通胀硬资产", score: Math.round(hedgeScore), status: pGold >= 8 ? "黄金对冲到位" : "建议增配黄金", col: hedgeScore >= 80 ? "#B8862D" : "#B43B32" },
+          { label: "跨市场分散度", score: Math.round(divScore), status: nonZero >= 4 ? `覆盖${nonZero}大类` : "过于集中", col: divScore >= 75 ? "#24486E" : "#B43B32" },
+          { label: "攻守平衡度", score: Math.round(balScore), status: `权益占比${riskRatio}%`, col: balScore >= 80 ? "#4B3F72" : "#B8862D" }
+        ],
+        advice: advice.slice(0, 3)
+      };
+    }
+
+    function applyFamilyPreset(type) {
+      if (type === "conservative") state.p2Hub.alloc = { cash: 25, bond: 45, cnDiv: 18, usTech: 4, gold: 8, highRisk: 0 };
+      else if (type === "balanced") state.p2Hub.alloc = { cash: 15, bond: 25, cnDiv: 25, usTech: 15, gold: 12, highRisk: 8 };
+      else state.p2Hub.alloc = { cash: 10, bond: 10, cnDiv: 25, usTech: 30, gold: 10, highRisk: 15 };
+      renderInclusiveP2();
+    }
+
+    function updateFamilyAlloc(key, val) {
+      state.p2Hub.alloc[key] = Math.max(0, Math.min(100, Number(val) || 0));
+      renderInclusiveP2();
+    }
+
+    function renderInclusiveP2() {
+      const root = document.getElementById("inclusive-p2-root");
+      if (!root) return;
+      const cf = state.p2Hub.calFilter || "all";
+      const events = getUpcomingFinanceEvents().filter(e => cf === "all" || e.region === cf);
+      const diag = evaluateFamilyAssetHealth();
+      const totalWan = Number(state.p2Hub.totalWan || 50);
+
+      root.innerHTML = `
+        <div class="grid-2" style="gap:14px;align-items:start;">
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <strong class="serif" style="font-size:14.5px;">🧭 未来 30 天影响钱袋子的全球财经大事</strong>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                ${[["all","全部"],["US","🇺🇸 美国"],["CN","🇨🇳 中国"],["CORP","🤖 科技财报"]].map(([k, l]) => `
+                  <button class="btn-mini" style="padding:1px 6px;font-size:10.5px;${cf === k ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.p2Hub.calFilter='${k}';renderInclusiveP2()">${l}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${events.map(ev => `
+                <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-left:4px solid ${ev.stars >= 3 ? "#B43B32" : "var(--accent-gold)"};border-radius:5px;padding:8px 10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <strong style="font-size:12.5px;">${ev.flag} ${ev.title}</strong>
+                    <span class="mono" style="font-size:10.5px;padding:1px 6px;border-radius:3px;background:${ev.stars >= 3 ? "rgba(180,59,50,0.12)" : "var(--accent-gold-soft)"};color:${ev.stars >= 3 ? "#B43B32" : "var(--accent-gold-text)"};font-weight:700;white-space:nowrap;">${ev.dateStr} · D-${ev.daysLeft}天</span>
+                  </div>
+                  <div style="font-size:10.5px;color:var(--accent-gold-text);font-weight:700;margin-top:3px;">影响资产：${ev.assets}</div>
+                  <div style="font-size:11px;color:var(--ink-primary);margin-top:2px;line-height:1.5;">💡 ${ev.plain}</div>
+                  <div style="font-size:10.5px;color:var(--ink-muted);margin-top:2px;">⚠️ 避坑提醒：${ev.tip}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <strong class="serif" style="font-size:14.5px;">🩺 普通家庭资产健康体检（6 维诊断）</strong>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <button class="btn-mini" style="padding:1px 6px;font-size:10.5px;" onclick="applyFamilyPreset('conservative')">稳健防御</button>
+                <button class="btn-mini" style="padding:1px 6px;font-size:10.5px;" onclick="applyFamilyPreset('balanced')">平衡全天候</button>
+                <button class="btn-mini" style="padding:1px 6px;font-size:10.5px;" onclick="applyFamilyPreset('growth')">进取成长</button>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--bg-card);border:1px solid var(--border-hairline);border-left:4px solid ${diag.scoreCol};border-radius:5px;padding:9px 12px;margin-bottom:9px;">
+              <div>
+                <div style="font-size:11px;color:var(--ink-muted);">综合健康评分 · ${diag.riskProfile}</div>
+                <div class="mono" style="font-size:24px;font-weight:700;color:${diag.scoreCol};">${diag.score} <span style="font-size:12px;color:var(--ink-primary);">/ 100 · ${diag.grade}</span></div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:10.5px;color:var(--ink-muted);">测算总资产(万元)
+                  <input type="number" class="inp mono" style="width:66px;padding:2px 5px;font-size:11.5px;text-align:right;margin-left:4px;" value="${totalWan}" min="1" step="10" oninput="state.p2Hub.totalWan=Math.max(1,Number(this.value)||10);renderInclusiveP2()" />
+                </div>
+                <div class="mono" style="font-size:11.5px;color:#2E6B5E;font-weight:700;margin-top:3px;">预估被动现金流：${diag.estYieldPct.toFixed(2)}% (¥${fmt(Math.round(totalWan * 10000 * diag.estYieldPct / 100), 0)}/年)</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:9px;">
+              ${diag.dims.map(d => `
+                <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-top:3px solid ${d.col};border-radius:4px;padding:6px 7px;text-align:center;">
+                  <div style="font-size:10px;color:var(--ink-muted);">${d.label}</div>
+                  <div class="mono" style="font-size:15px;font-weight:700;color:${d.col};margin:2px 0;">${d.score}分</div>
+                  <div style="font-size:9.5px;color:var(--ink-secondary);">${d.status}</div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:9px;">
+              ${diag.buckets.map(bk => `
+                <div style="display:grid;grid-template-columns:138px 1fr 48px 58px;align-items:center;gap:6px;font-size:11px;background:var(--bg-card);padding:4px 8px;border-radius:4px;border:1px solid var(--border-hairline);">
+                  <span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${bk.role}">${bk.name}</span>
+                  <input type="range" min="0" max="80" value="${state.p2Hub.alloc[bk.key] || 0}" oninput="updateFamilyAlloc('${bk.key}', this.value)" style="accent-color:${bk.col};" />
+                  <span class="mono" style="text-align:right;font-weight:700;color:${bk.col};">${bk.pct}%</span>
+                  <span class="mono" style="text-align:right;font-size:10px;color:var(--ink-muted);">¥${(totalWan * bk.pct / 100).toFixed(1)}万</span>
+                </div>
+              `).join("")}
+            </div>
+
+            <div style="background:var(--bg-card);border:1px solid var(--accent-gold);border-radius:5px;padding:8px 10px;">
+              <div style="font-size:11.5px;font-weight:700;color:var(--accent-gold-text);margin-bottom:4px;">💡 定制化普惠调仓与避坑建议</div>
+              ${diag.advice.map((ad, i) => `<div style="font-size:11px;color:var(--ink-secondary);line-height:1.55;margin-bottom:2px;"><strong>${i + 1}.</strong> ${ad}</div>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderDynamicSections() {
       renderMetals();
       renderEquities();
       renderCnDailyFlow();
       renderInclusiveRadar();
+      renderInclusiveP2();
       renderFx();
       renderMyStocks();
       renderAiLeaders();
@@ -20352,6 +20796,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       { id: "markets",         icon: "📈", zh: "中美港核心股指与全球市场", tag: "MARKETS",   desc: "上证/深证/恒生 + 标普/纳指/道指实时涨跌" },
       { id: "cn_daily_flow",   icon: "💰", zh: "沪深主力资金Top10与每日复盘", tag: "CN FLOW", desc: "上证/深证进出前10股票、行业聚类与每日股市报告" },
       { id: "inclusive_radar", icon: "🌡", zh: "全球宽基估值温度与红利比价", tag: "VALUATION", desc: "7大宽基定投温度计(0-100°) + 存款/国债/红利比价" },
+      { id: "events_health",   icon: "🗓", zh: "全球财经大事日历与家庭体检", tag: "CALENDAR",  desc: "下周影响钱袋子的重磅事件倒计时 + 家庭资产配置体检" },
       { id: "metals",          icon: "🥇", zh: "贵金属5年走势与金店挂牌价", tag: "METALS",    desc: "国际/中国克价 + 5年趋势 + 周大福/周生生等工费" },
       { id: "fx_travel",       icon: "💱", zh: "人民币汇率与出境游购买力", tag: "FX/TRAVEL", desc: "12国近1年汇率走势 + 升贬值消费购买力排行" },
       { id: "ai_chain",        icon: "🤖", zh: "中美 AI 全产业链股市专栏", tag: "AI CHAIN",  desc: "算力基建/供应链/原材料电力/大模型/终端 29龙头" },
@@ -20588,6 +21033,32 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
     function getWxModuleLiveSnapshot(modId) {
       const u = usdCny();
+      if (modId === "events_health") {
+        const events = getUpcomingFinanceEvents().slice(0, 6);
+        const diag = evaluateFamilyAssetHealth();
+        return {
+          title: "全球财经大事前瞻与家庭资产体检",
+          subtitle: `未来30天重磅宏观节点倒计时 · 家庭资产健康分 ${diag.score}/100 (${diag.grade})`,
+          badge: "EVENTS & HEALTH",
+          kpis: [
+            { k: "未来重磅大事", v: `${events.length} 项前瞻`, dir: 0 },
+            { k: "家庭体检评分", v: `${diag.score}分 (${diag.grade})`, dir: diag.score >= 75 ? 1 : -1 },
+            { k: "预估年化现金流", v: `${diag.estYieldPct.toFixed(2)}%`, dir: 1 }
+          ],
+          rows: events.map(e => ({
+            left: `${e.flag} ${e.title}`,
+            sub: `${e.plain} ｜ 避坑：${e.tip}`,
+            right: `${e.dateStr} (D-${e.daysLeft}天)`,
+            dir: e.stars >= 3 ? 1 : 0
+          })),
+          takeaway: diag.advice[0] || "提前看清宏观窗口期，用三层家庭资产结构平稳穿越市场波动。",
+          promptLines: [
+            ...events.map(e => `- [${e.dateStr} / D-${e.daysLeft}天] ${e.title}（影响：${e.assets}；白话：${e.plain}；提醒：${e.tip}）`),
+            `- 家庭资产健康体检基准：综合 ${diag.score}/100 (${diag.riskProfile})，预估年化被动现金流 ${diag.estYieldPct.toFixed(2)}%`,
+            ...diag.advice.map(a => `- 普惠调仓建议：${a}`)
+          ]
+        };
+      }
       if (modId === "inclusive_radar") {
         const ds = getInclusiveRadarDataset();
         const bm = ds.benchmarks || { cn10y: 1.88, us10y: 4.28, avgCnTemp: 30, avgUsTemp: 73 };
@@ -22308,6 +22779,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     ];
 
     const POSTER_HUB_SINGLE_CATALOG = [
+      { id: "p2_inclusive_card",    kind: "static", badge: "微信3:4 直传",    icon: "🗓", zh: "全球财经大事前瞻 / 家庭体检卡",desc: "一键生成1080×1440周日大事前瞻图或脱敏版普通家庭资产健康体检卡，直传公众号", action: "launchHubSingle('p2_inclusive_card')" },
       { id: "inclusive_radar_full", kind: "static", badge: "微信3:4 / 2×全景", icon: "🌡", zh: "全球宽基定投温度与红利比价图",desc: "7大宽基估值温度计(0–100°防追高) + 存款/国债/高股息红利/LPR闲钱比价与家庭配置建议", action: "launchHubSingle('inclusive_radar_full')" },
       { id: "cn_daily_flow_minimal",kind: "static", badge: "微信直传 · 3:4/1:1/封面", icon: "✨", zh: "沪深主力资金极简微信贴图",desc: "极简瑞士报刊美学，一键输出1080×1440/1080×1080/900×383微信标准尺寸，3秒看懂今日资金主线", action: "launchHubSingle('cn_daily_flow_minimal')" },
       { id: "cn_daily_flow_full",   kind: "static", badge: "2× 超清 · 2200px", icon: "💰", zh: "沪深主力资金Top10每日复盘海报",desc: "上证与深证主力资金净流入/出前十、行业聚类雷达与每日股市分析报告全景", action: "launchHubSingle('cn_daily_flow_full')" },
@@ -22328,7 +22800,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     function launchHubSingle(mode) {
       // Sync unified hub visual style into Poster Studio before opening!
       state.posterStyle = state.posterHub.style || state.posterStyle;
-      if (mode === "inclusive_radar_full") openInclusivePoster("wechat_34");
+      if (mode === "p2_inclusive_card") openP2Poster("calendar");
+      else if (mode === "inclusive_radar_full") openInclusivePoster("wechat_34");
       else if (mode === "cn_daily_flow_minimal") openCnFlowMinimalPoster();
       else if (mode === "cn_daily_flow_full") openCnDailyFlowPoster();
       else if (mode === "ai_chain_full") openAiChainPoster();
@@ -23271,7 +23744,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border-hairline);">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn ${hub.tab === "compose" ? "active" : ""}" onclick="updatePosterHubField('tab','compose',true)">🧩 跨模块有机组合拼装台 (${enabledCount} 积木已选)</button>
-            <button class="btn ${hub.tab === "matrix" ? "active" : ""}" onclick="updatePosterHubField('tab','matrix',true)">🎛 全站单模块海报总控矩阵 (15 引擎 + 微信专栏)</button>
+            <button class="btn ${hub.tab === "matrix" ? "active" : ""}" onclick="updatePosterHubField('tab','matrix',true)">🎛 全站单模块海报总控矩阵 (16 引擎 + 微信专栏)</button>
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
             <span class="mono" style="font-size:11px;color:var(--ink-muted);margin-right:3px;">全局风格同步：</span>
