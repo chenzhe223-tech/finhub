@@ -4510,7 +4510,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     const DEFAULT_LAYOUT = [
       { id: "sec-metals",     group: "markets", zh: "贵金属市场",         en: "Precious Metals",   visible: true },
       { id: "sec-equities",      group: "markets", zh: "中美核心股指",       en: "CN & US Indices",      visible: true },
-      { id: "sec-cn-daily-flow", group: "markets", zh: "沪深每日资金与复盘", en: "CN Daily Flow Report", visible: true },
+      { id: "sec-cn-daily-flow",   group: "markets", zh: "沪深每日资金与复盘",   en: "CN Daily Flow Report", visible: true },
+      { id: "sec-inclusive-radar", group: "markets", zh: "估值温度计与红利比价", en: "Valuation & Yield Hub",visible: true },
       { id: "sec-fx",         group: "markets", zh: "人民币汇率兑换",     en: "CNY FX Exchange",   visible: true },
       { id: "sec-my-stocks",  group: "corp",    zh: "我的持仓与个股投研", en: "My Stocks & Research", visible: true },
       { id: "sec-ai",         group: "corp",    zh: "中美 AI 产业链专栏", en: "US-China AI Chain",  visible: true },
@@ -5225,6 +5226,24 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         showTakeaway: true,
         showWatermark: true
       },
+      inclusiveRadar: {
+        data: null,
+        loading: false,
+        loaded: false,
+        calcWan: 10,         // 10 | 30 | 50 | 100 (万元闲钱测算)
+        regionFilter: "all"  // "all" | "CN" | "HK" | "US"
+      },
+      inclusivePoster: {
+        format: "wechat_34", // "wechat_34" (1080x1440 微信直传极简) | "full_2x" (2200px 全景超清)
+        calcWan: 10,
+        title: "全球宽基定投温度计与闲钱收益比价",
+        subtitle: "看清历史估值分位防追高 · 对比存款/国债/高股息红利守住家庭购买力",
+        footerNote: "DAVYLAB · 普惠金融资产坐标系（仅供参考，不构成投资建议）",
+        secTemp: true,
+        secYield: true,
+        secAdvice: true,
+        showWatermark: true
+      },
       myStocks: (() => {
         const def = [
           {
@@ -5735,6 +5754,22 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               </div>
             </div>
             <div class="card" id="cn-daily-flow-root"></div>
+          </section>`,
+        "sec-inclusive-radar": `
+          <section class="section" id="sec-inclusive-radar">
+            <div class="section-head">
+              <div class="sec-title-box">
+                <span class="sec-tag" style="background:#2E6B5E;color:#fff;">INCLUSIVE FINANCE RADAR</span>
+                <h2 class="sec-title">${isZh ? "全球宽基估值温度计 · 利率与高股息红利比价台" : "Global Valuation Thermometer & Yield Comparison"}</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="sec-sub mobile-hide">${isZh ? "7大宽基定投温度(0–100°) · 存款/国债/红利/LPR 闲钱比价" : "7 Core ETFs Temp (0-100°) · Rates vs Dividends"}</span>
+                <button class="btn-mini" onclick="fetchInclusiveRadarLive(true)">🔄 刷新估值利率</button>
+                <button class="btn" onclick="openInclusivePoster('wechat_34')">✨ 极简定投温度图(微信)</button>
+                <button class="btn primary" onclick="openInclusivePoster('full_2x')">🖼 估值红利全景海报(2×)</button>
+              </div>
+            </div>
+            <div class="card" id="inclusive-radar-root"></div>
           </section>`,
         "sec-fx": `
           <section class="section" id="sec-fx">
@@ -12619,6 +12654,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     function renderPosterStudio() {
       const isZh = state.lang === "zh";
       document.getElementById("poster-mode-tabs").innerHTML = [
+        { id: "inclusive_radar_full",  zh: "🌡 估值温度与红利比价",     en: "🌡 Valuation & Yield" },
         { id: "cn_daily_flow_minimal", zh: "✨ 沪深资金极简贴图 (微信)", en: "✨ CN Flow Minimal (WeChat)" },
         { id: "cn_daily_flow_full",   zh: "💰 沪深每日资金复盘 (2×)",   en: "💰 CN Daily Flow (2x)" },
         { id: "ai_chain_full",        zh: "🤖 中美 AI 产业链海报 (2×)", en: "🤖 US-CN AI Chain (2x)" },
@@ -12657,6 +12693,17 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         if (btnCopy) btnCopy.style.display = "none";
         if (animBar) animBar.style.display = "none";
         renderTradePosterControls();
+      } else if (state.posterMode === "inclusive_radar_full") {
+        stopPosterAnimation();
+        if (!state.inclusiveRadar.loaded && !state.inclusiveRadar.loading) fetchInclusiveRadarLive(false);
+        if (dialog) dialog.style.maxWidth = "1220px";
+        if (body) body.classList.add("with-custom");
+        if (panel) panel.style.display = "block";
+        if (btnVid) btnVid.style.display = "none";
+        if (btnGif) btnGif.style.display = "none";
+        if (btnCopy) btnCopy.style.display = "none";
+        if (animBar) animBar.style.display = "none";
+        renderInclusivePosterControls();
       } else if (state.posterMode === "cn_daily_flow_minimal") {
         stopPosterAnimation();
         if (!state.cnDailyFlow.loaded && !state.cnDailyFlow.loading) fetchCnDailyFlowLive(false);
@@ -18167,11 +18214,325 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       }
     }
 
+    /* =========================================================================
+       12.13 普惠金融核心坐标：全球宽基估值温度计与闲钱收益比价海报 (微信3:4极简 / 2×超清全景 · 0重叠)
+       ========================================================================= */
+    function openInclusivePoster(fmtMode) {
+      if (fmtMode) state.inclusivePoster.format = fmtMode;
+      state.posterMode = "inclusive_radar_full";
+      if (!state.inclusiveRadar.loaded && !state.inclusiveRadar.loading) fetchInclusiveRadarLive(false);
+      document.getElementById("poster-modal").classList.add("open");
+      renderPosterStudio();
+    }
+
+    function updateInclusivePosterField(key, val, rerender = false) {
+      state.inclusivePoster[key] = val;
+      if (rerender) renderInclusivePosterControls();
+      drawPosterCanvas();
+    }
+
+    function renderInclusivePosterControls() {
+      const panel = document.getElementById("poster-custom-panel");
+      if (!panel) return;
+      const cfg = state.inclusivePoster;
+      const chk = (key, label) => `<label class="poster-chk-pill ${cfg[key] ? "checked" : ""}"><input type="checkbox" ${cfg[key] ? "checked" : ""} onchange="updateInclusivePosterField('${key}', this.checked, true)" /><span>${label}</span></label>`;
+
+      panel.innerHTML = `
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title">
+            <span>🌡 估值温度与红利比价海报</span>
+            <span class="mono" style="font-size:10px;color:var(--accent-gold-text);">${cfg.format === "wechat_34" ? "1080×1440px" : "2200px PNG"}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+            <button class="btn-mini" style="${cfg.format === "wechat_34" ? "background:var(--accent-gold);color:#fff;border-color:var(--accent-gold);font-weight:700;" : ""}" onclick="updateInclusivePosterField('format','wechat_34',true)">✨ 微信极简 3:4</button>
+            <button class="btn-mini" style="${cfg.format === "full_2x" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateInclusivePosterField('format','full_2x',true)">🖼 2×全景深度图</button>
+          </div>
+          <select class="inp poster-field-inp" style="margin-bottom:0;" onchange="updateInclusivePosterField('calcWan', Number(this.value), true)">
+            ${[10, 30, 50, 100].map(w => `<option value="${w}" ${cfg.calcWan === w ? "selected" : ""}>闲钱年收益测算基准：¥${w} 万元</option>`).join("")}
+          </select>
+        </div>
+
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title"><span>标题与页脚自定义</span></div>
+          <input class="inp poster-field-inp" value="${escAttr(cfg.title)}" placeholder="主标题" oninput="updateInclusivePosterField('title', this.value, false)" />
+          <input class="inp poster-field-inp" value="${escAttr(cfg.subtitle)}" placeholder="副标题" oninput="updateInclusivePosterField('subtitle', this.value, false)" />
+          <input class="inp poster-field-inp" value="${escAttr(cfg.footerNote)}" placeholder="底部落款" oninput="updateInclusivePosterField('footerNote', this.value, false)" />
+        </div>
+
+        <div class="poster-cfg-group" style="margin-bottom:0;">
+          <div class="poster-cfg-title"><span>展示模块开关</span></div>
+          <div class="poster-chk-grid">
+            ${chk("secTemp", "7大宽基定投温度计")}
+            ${chk("secYield", "存款/国债/红利比价")}
+            ${chk("secAdvice", "普惠三层配置建议")}
+            ${chk("showWatermark", "口径与水印")}
+          </div>
+        </div>
+      `;
+    }
+
+    function drawInclusivePosterCanvas(canvas, st) {
+      const cfg = state.inclusivePoster;
+      const ds = getInclusiveRadarDataset();
+      const bm = ds.benchmarks || { cn10y: 1.88, us10y: 4.28, avgCnTemp: 42, avgUsTemp: 76 };
+      const scale = Math.max(1, Number(cfg.calcWan || 10)) / 10;
+      const lineCol = st.isDark ? "rgba(255,255,255,0.13)" : "rgba(35,33,30,0.13)";
+      const subtleBg = st.isDark ? "rgba(255,255,255,0.048)" : "rgba(35,33,30,0.042)";
+
+      if (cfg.format === "wechat_34") {
+        // Exact 1080 x 1440 px WeChat Minimalist Thermometer & Yield Card
+        const W = 1080, H = 1440;
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+        ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = st.accent; ctx.fillRect(0, 0, W, 10);
+        ctx.strokeStyle = lineCol; ctx.lineWidth = 2; ctx.strokeRect(28, 30, W - 56, H - 60);
+
+        const padX = 58, innerW = W - padX * 2;
+        const tsInfo = ds.updatedAt || state.updatedAt;
+        ctx.fillStyle = st.accent; ctx.font = "bold 14.5px monospace";
+        ctx.fillText(fitCanvasText(ctx, `DAVYLAB · 普惠金融坐标 · 刷新 ${tsInfo}`, innerW - 220), padX, 82);
+        ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "bold 14px monospace";
+        ctx.fillText(`中10Y ${bm.cn10y}% · 美10Y ${bm.us10y}%`, W - padX, 82); ctx.textAlign = "left";
+
+        ctx.fillStyle = st.ink; ctx.font = "bold 42px Georgia, serif";
+        ctx.fillText(fitCanvasText(ctx, cfg.title || "全球宽基定投温度计与闲钱收益比价", innerW), padX, 140);
+        ctx.fillStyle = st.sub; ctx.font = "16px sans-serif";
+        ctx.fillText(fitCanvasText(ctx, cfg.subtitle || "看清历史分位防追高 · 对比存款国债与红利守住购买力", innerW), padX, 174);
+        ctx.fillStyle = st.border; ctx.fillRect(padX, 194, innerW, 2.5);
+
+        let y = 216;
+        // Section 1: 7-Index Valuation Thermometer
+        if (cfg.secTemp) {
+          const tH = 516;
+          ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, tH);
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, tH);
+          ctx.fillStyle = st.accent; ctx.font = "bold 16.5px sans-serif";
+          ctx.fillText("■ 全球 7 大核心宽基定投温度计（0° 极低估 → 100° 极高估）", padX + 20, y + 32);
+          ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "12.5px monospace";
+          ctx.fillText(`中国/港股均温 ${bm.avgCnTemp}°  ·  美股均温 ${bm.avgUsTemp}°`, padX + innerW - 20, y + 32); ctx.textAlign = "left";
+          ctx.fillStyle = lineCol; ctx.fillRect(padX + 20, y + 46, innerW - 40, 1);
+
+          const rowH = 64;
+          (ds.valuations || []).slice(0, 7).forEach((v, idx) => {
+            const ry = y + 58 + idx * rowH;
+            if (idx % 2 === 0) {
+              ctx.fillStyle = subtleBg; ctx.fillRect(padX + 18, ry, innerW - 36, rowH - 6);
+            }
+            ctx.fillStyle = v.color; ctx.fillRect(padX + 18, ry, 5, rowH - 6);
+
+            // Left: Name + PE/PB/ERP
+            ctx.fillStyle = st.ink; ctx.font = "bold 17.5px sans-serif";
+            ctx.fillText(`${v.name}`, padX + 34, ry + 24);
+            ctx.fillStyle = st.sub; ctx.font = "12.5px monospace";
+            ctx.fillText(`PE ${v.pe} · 股息 ${v.divYield}% · 股债性价比 ${v.erp >= 0 ? "+" : ""}${v.erp}%`, padX + 34, ry + 46);
+
+            // Center: 0-100° thermometer bar
+            const barX = padX + 410, barW = 290, barY = ry + 22;
+            ctx.fillStyle = lineCol; ctx.fillRect(barX, barY, barW, 12);
+            ctx.fillStyle = v.color; ctx.fillRect(barX, barY, Math.max(12, Math.round((v.temp / 100) * barW)), 12);
+
+            // Right: Temp + Zone
+            ctx.textAlign = "right";
+            ctx.fillStyle = v.color; ctx.font = "bold 22px monospace";
+            ctx.fillText(`${v.temp}°`, padX + innerW - 150, ry + 34);
+            ctx.font = "bold 14px sans-serif";
+            ctx.fillText(v.zone, padX + innerW - 28, ry + 34);
+            ctx.textAlign = "left";
+          });
+          y += tH + 18;
+        }
+
+        // Section 2: Idle Money Yield Comparison (6 key tiers)
+        if (cfg.secYield) {
+          const yH = 382;
+          ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, yH);
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, yH);
+          ctx.fillStyle = st.accent; ctx.font = "bold 16.5px sans-serif";
+          ctx.fillText(`■ 闲钱怎么放：利率、国债与高股息比价（按 ¥${cfg.calcWan || 10} 万测算年收益）`, padX + 20, y + 32);
+          ctx.fillStyle = lineCol; ctx.fillRect(padX + 20, y + 46, innerW - 40, 1);
+
+          const yList = (ds.yields || []).slice(0, 8);
+          const colGap = 16, cw = (innerW - 40 - colGap) / 2, rh = 76;
+          yList.forEach((it, idx) => {
+            const col = idx % 2, row = Math.floor(idx / 2);
+            const bx = padX + 20 + col * (cw + colGap);
+            const by = y + 58 + row * (rh + 6);
+            const ann = Math.round((it.annual100k || 0) * scale);
+            ctx.fillStyle = subtleBg; ctx.fillRect(bx, by, cw, rh);
+            ctx.fillStyle = it.yieldPct >= 4.5 ? "#2E6B5E" : (it.id === "lpr5y" ? "#B43B32" : st.accent);
+            ctx.fillRect(bx, by, 4, rh);
+
+            ctx.fillStyle = st.ink; ctx.font = "bold 15px sans-serif";
+            ctx.fillText(fitCanvasText(ctx, it.name, cw - 110), bx + 14, by + 26);
+            ctx.textAlign = "right"; ctx.fillStyle = st.accent; ctx.font = "bold 18px monospace";
+            ctx.fillText(`${it.yieldPct.toFixed(2)}%`, bx + cw - 12, by + 26); ctx.textAlign = "left";
+
+            ctx.fillStyle = st.sub; ctx.font = "12px sans-serif";
+            ctx.fillText(fitCanvasText(ctx, `${it.risk} · ${it.tag}`, cw - 145), bx + 14, by + 56);
+            ctx.textAlign = "right"; ctx.fillStyle = st.ink; ctx.font = "bold 13px monospace";
+            ctx.fillText(`年约 ¥${fmt(ann, 0)}`, bx + cw - 12, by + 56); ctx.textAlign = "left";
+          });
+          y += yH + 18;
+        }
+
+        // Section 3: Inclusive Advice Box
+        if (cfg.secAdvice) {
+          const aH = Math.max(132, H - y - 82);
+          ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, aH);
+          ctx.fillStyle = st.accent; ctx.fillRect(padX, y, 6, aH);
+          ctx.fillStyle = st.accent; ctx.font = "bold 15px sans-serif";
+          ctx.fillText("■ 普通家庭三层配置白话要点（防追高 · 守购买力）", padX + 22, y + 30);
+          ctx.fillStyle = st.ink; ctx.font = "14px sans-serif";
+          (ds.inclusiveAdvice || []).slice(0, 3).forEach((adv, i) => {
+            ctx.fillText(fitCanvasText(ctx, `${i + 1}. ${adv}`, innerW - 44), padX + 22, y + 60 + i * 32);
+          });
+        }
+
+        // Footer
+        if (cfg.showWatermark) {
+          const fy = H - 44;
+          ctx.fillStyle = lineCol; ctx.fillRect(padX, fy - 22, innerW, 1);
+          ctx.fillStyle = st.sub; ctx.font = "12.5px monospace";
+          ctx.fillText(fitCanvasText(ctx, cfg.footerNote || "DAVYLAB · 普惠金融资产坐标系", innerW - 240), padX, fy);
+          ctx.textAlign = "right"; ctx.fillStyle = st.accent;
+          ctx.fillText("1080×1440px · finhub.chenzhe223.workers.dev", W - padX, fy); ctx.textAlign = "left";
+        }
+        return;
+      }
+
+      // Full 2x Panorama (1100 x dynamic @ 2x -> 2200px wide)
+      const W = 1100, dpr = 2;
+      const calcH = () => {
+        let yy = 144;
+        if (cfg.secTemp) yy += 334 + 14;
+        if (cfg.secYield) yy += 332 + 14;
+        if (cfg.secAdvice) yy += 134 + 14;
+        if (cfg.showWatermark) yy += 42;
+        return Math.max(760, Math.ceil(yy + 18));
+      };
+      const H = calcH();
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = st.border; ctx.lineWidth = 3; ctx.strokeRect(20, 20, W - 40, H - 40);
+
+      const padX = 44, innerW = W - padX * 2;
+      const tsInfo = ds.updatedAt || state.updatedAt;
+      const rightMeta = `刷新时点 ${tsInfo} · 中10Y ${bm.cn10y}% / 美10Y ${bm.us10y}%`;
+      ctx.font = "11px monospace";
+      const rw = Math.min(480, ctx.measureText(rightMeta).width + 18);
+      ctx.fillStyle = st.accent; ctx.font = "bold 12px monospace";
+      ctx.fillText(fitCanvasText(ctx, "DAVYLAB · INCLUSIVE FINANCE VALUATION & YIELD COMPASS", innerW - rw), padX, 48);
+      ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "11px monospace";
+      ctx.fillText(fitCanvasText(ctx, rightMeta, rw), W - padX, 48); ctx.textAlign = "left";
+
+      ctx.fillStyle = st.ink; ctx.font = "bold 28px Georgia, serif";
+      ctx.fillText(fitCanvasText(ctx, cfg.title || "全球宽基定投温度计与闲钱收益比价", innerW), padX, 88);
+      ctx.fillStyle = st.sub; ctx.font = "12.5px sans-serif";
+      ctx.fillText(fitCanvasText(ctx, cfg.subtitle || "看清历史分位防追高 · 对比存款国债与红利守住购买力", innerW), padX, 112);
+      ctx.fillStyle = st.border; ctx.fillRect(padX, 128, innerW, 2.5);
+
+      let y = 144;
+      if (cfg.secTemp) {
+        const bh = 334;
+        ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, bh);
+        ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, bh);
+        ctx.fillStyle = st.accent; ctx.font = "bold 13.5px sans-serif";
+        ctx.fillText("■ 全球 7 大核心宽基指数估值与定投温度计（0°–100°）", padX + 14, y + 24);
+        ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "11px monospace";
+        ctx.fillText(`中国/港股均温 ${bm.avgCnTemp}° · 美股均温 ${bm.avgUsTemp}°`, padX + innerW - 14, y + 24); ctx.textAlign = "left";
+        ctx.fillStyle = lineCol; ctx.fillRect(padX + 14, y + 34, innerW - 28, 1);
+
+        const rowH = 40;
+        (ds.valuations || []).slice(0, 7).forEach((v, i) => {
+          const ry = y + 44 + i * rowH;
+          if (i % 2 === 0) { ctx.fillStyle = subtleBg; ctx.fillRect(padX + 14, ry, innerW - 28, rowH - 4); }
+          ctx.fillStyle = v.color; ctx.fillRect(padX + 14, ry, 4, rowH - 4);
+
+          ctx.fillStyle = st.ink; ctx.font = "bold 13px sans-serif";
+          ctx.fillText(`${v.name} (${v.code})`, padX + 26, ry + 16);
+          ctx.fillStyle = st.sub; ctx.font = "10.5px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, v.note, 340), padX + 26, ry + 31);
+
+          ctx.fillStyle = st.ink; ctx.font = "11.5px monospace";
+          ctx.fillText(`PE ${v.pe} (${v.pePercentile}%分位) · 股息 ${v.divYield}% · ERP ${v.erp >= 0 ? "+" : ""}${v.erp}%`, padX + 380, ry + 22);
+
+          const bx = padX + 720, bw = 130;
+          ctx.fillStyle = lineCol; ctx.fillRect(bx, ry + 14, bw, 9);
+          ctx.fillStyle = v.color; ctx.fillRect(bx, ry + 14, Math.max(8, Math.round((v.temp / 100) * bw)), 9);
+
+          ctx.textAlign = "right"; ctx.fillStyle = v.color; ctx.font = "bold 13px monospace";
+          ctx.fillText(`${v.temp}° ${v.zone}`, padX + innerW - 18, ry + 22); ctx.textAlign = "left";
+        });
+        y += bh + 14;
+      }
+
+      if (cfg.secYield) {
+        const bh = 332;
+        ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, bh);
+        ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, bh);
+        ctx.fillStyle = st.accent; ctx.font = "bold 13.5px sans-serif";
+        ctx.fillText(`■ 闲钱怎么放：中美利率、存款、国债与高股息红利比价（按 ¥${cfg.calcWan || 10} 万元测算）`, padX + 14, y + 24);
+        ctx.fillStyle = lineCol; ctx.fillRect(padX + 14, y + 34, innerW - 28, 1);
+
+        const colGap = 14, cw = (innerW - 28 - colGap) / 2, rh = 64;
+        (ds.yields || []).slice(0, 8).forEach((it, i) => {
+          const col = i % 2, row = Math.floor(i / 2);
+          const bx = padX + 14 + col * (cw + colGap);
+          const by = y + 44 + row * (rh + 6);
+          const ann = Math.round((it.annual100k || 0) * scale);
+          ctx.fillStyle = subtleBg; ctx.fillRect(bx, by, cw, rh);
+          ctx.fillStyle = it.yieldPct >= 4.5 ? "#2E6B5E" : (it.id === "lpr5y" ? "#B43B32" : st.accent);
+          ctx.fillRect(bx, by, 4, rh);
+
+          ctx.fillStyle = st.ink; ctx.font = "bold 13px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, `${it.name} · ${it.risk}`, cw - 140), bx + 12, by + 22);
+          ctx.textAlign = "right"; ctx.fillStyle = st.accent; ctx.font = "bold 14px monospace";
+          ctx.fillText(`${it.yieldPct.toFixed(2)}% (¥${fmt(ann, 0)}/年)`, bx + cw - 10, by + 22); ctx.textAlign = "left";
+          ctx.fillStyle = st.sub; ctx.font = "11px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, it.note, cw - 24), bx + 12, by + 48);
+        });
+        y += bh + 14;
+      }
+
+      if (cfg.secAdvice) {
+        const bh = 134;
+        ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, bh);
+        ctx.strokeStyle = st.accent; ctx.lineWidth = 1.2; ctx.strokeRect(padX, y, innerW, bh);
+        ctx.fillStyle = st.accent; ctx.font = "bold 13px sans-serif";
+        ctx.fillText("■ 普惠金融家庭三层资产配置白话建议", padX + 14, y + 24);
+        ctx.fillStyle = st.ink; ctx.font = "11.5px sans-serif";
+        (ds.inclusiveAdvice || []).slice(0, 3).forEach((adv, i) => {
+          ctx.fillText(fitCanvasText(ctx, `${i + 1}. ${adv}`, innerW - 28), padX + 14, y + 52 + i * 26);
+        });
+        y += bh + 14;
+      }
+
+      if (cfg.showWatermark) {
+        ctx.fillStyle = st.border; ctx.fillRect(padX, y, innerW, 1);
+        ctx.fillStyle = st.sub; ctx.font = "11.5px monospace";
+        ctx.fillText(fitCanvasText(ctx, cfg.footerNote || "DAVYLAB · 普惠金融资产坐标系", innerW - 220), padX, y + 22);
+        ctx.textAlign = "right"; ctx.fillStyle = st.accent;
+        ctx.fillText("finhub.chenzhe223.workers.dev", W - padX, y + 22); ctx.textAlign = "left";
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
     function drawPosterCanvas() {
       const canvas = document.getElementById("poster-canvas");
       const ctx = canvas.getContext("2d");
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       const st = POSTER_STYLES.find(x => x.id === state.posterStyle) || POSTER_STYLES[0];
+
+      if (state.posterMode === "inclusive_radar_full") {
+        drawInclusivePosterCanvas(canvas, st);
+        return;
+      }
 
       if (state.posterMode === "cn_daily_flow_minimal") {
         drawCnFlowMinimalPosterCanvas(canvas, st);
@@ -18470,6 +18831,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const link = document.createElement("a");
       const slugMap = {
         corp: state.selectedComp.ticker,
+        inclusive_radar_full: `INCLUSIVE-VALUATION-YIELD-${state.inclusivePoster.format.toUpperCase()}`,
         cn_daily_flow_minimal: `CN-FLOW-MINIMAL-${getCnDailyFlowDataset().tradeDate}-${state.cnFlowMinimalPoster.ratio}`,
         cn_daily_flow_full: `CN-DAILY-FLOW-${getCnDailyFlowDataset().tradeDate}-2X`,
         ai_chain_full: `US-CN-AI-CHAIN-${state.aiChainPoster.mktFocus.toUpperCase()}-2X`,
@@ -18893,10 +19255,177 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       `;
     }
 
+    /* =========================================================================
+       13.43 普惠金融核心坐标：全球宽基估值温度计与利率红利比价台 (#sec-inclusive-radar)
+       ========================================================================= */
+    function buildFallbackInclusiveRadar() {
+      const cn10y = 1.88, us10y = 4.28;
+      const valuations = [
+        { id: "csi300",  name: "沪深300",    code: "000300.SH", region: "CN", pe: 12.85, pb: 1.38, divYield: 3.12, pePercentile: 36, erp: 5.90, temp: 31, zone: "合理持有区", zoneKey: "fair", action: "按计划定投 / 持有观察", color: "#24486E", note: "A股核心蓝筹压舱石，股债性价比处于历史高位区间" },
+        { id: "csidiv",  name: "中证红利",   code: "000922.SH", region: "CN", pe: 7.52,  pb: 0.78, divYield: 5.18, pePercentile: 32, erp: 11.42,temp: 24, zone: "低估定投区", zoneKey: "low",  action: "性价比突出 · 可适度加码定投", color: "#2E6B5E", note: "高股息现金流核心代表，股息率显著跑赢存款与国债" },
+        { id: "chinext", name: "创业板指",   code: "399006.SZ", region: "CN", pe: 32.10, pb: 4.15, divYield: 1.05, pePercentile: 18, erp: 1.24, temp: 27, zone: "低估定投区", zoneKey: "low",  action: "性价比突出 · 可适度加码定投", color: "#2E6B5E", note: "新能源与医疗科技成长代表，弹性高适合分批定投" },
+        { id: "hsi",     name: "恒生指数",   code: "HSI",       region: "HK", pe: 10.25, pb: 1.05, divYield: 3.95, pePercentile: 38, erp: 5.48, temp: 32, zone: "合理持有区", zoneKey: "fair", action: "按计划定投 / 持有观察", color: "#24486E", note: "离岸中国资产定价锚，低估值+高分红提供安全边际" },
+        { id: "hstech",  name: "恒生科技",   code: "HSTECH",    region: "HK", pe: 24.10, pb: 2.65, divYield: 0.92, pePercentile: 24, erp: -0.13,temp: 35, zone: "合理持有区", zoneKey: "fair", action: "按计划定投 / 持有观察", color: "#24486E", note: "中国互联网与AI应用龙头集合，波动大但修复空间足" },
+        { id: "spx",     name: "标普500",    code: "SPX",       region: "US", pe: 25.80, pb: 4.92, divYield: 1.28, pePercentile: 73, erp: -0.40,temp: 71, zone: "偏高观察区", zoneKey: "warm", action: "缩减定投额 · 持有看盈利兑现", color: "#B8862D", note: "全球核心权益资产，AI盈利兑现支撑高位估值，忌一次性追高" },
+        { id: "ndx",     name: "纳斯达克100",code: "NDX",       region: "US", pe: 32.40, pb: 7.60, divYield: 0.72, pePercentile: 66, erp: -1.19,temp: 74, zone: "高估警惕区", zoneKey: "high", action: "估值偏热 · 忌追高 / 分批止盈", color: "#B43B32", note: "全球科技与算力巨头核心仓，建议严守定投纪律控制回撤" }
+      ];
+      const yields = [
+        { id: "mmf",     name: "货币基金 / 余额宝",   cat: "活期现金", yieldPct: 1.35, risk: "R1 极低",   annual100k: 1350, tag: "应急备用金", note: "随存随取，适合保留 3–6 个月家庭生活备用金" },
+        { id: "dep3y",   name: "国有大行 3 年期定存", cat: "银行存款", yieldPct: 1.50, risk: "R1 极低",   annual100k: 1500, tag: "存款保险",   note: "50万以内受存款保险保障，利率步入低息时代" },
+        { id: "cn10y",   name: "中国 10 年期国债",    cat: "无风险锚", yieldPct: 1.88, risk: "R1 极低",   annual100k: 1880, tag: "国内基准",   note: "人民币无风险定价锚，决定国内债基与红利比价" },
+        { id: "lpr5y",   name: "5 年期 LPR (房贷锚)", cat: "负债成本", yieldPct: 3.50, risk: "负债参考",  annual100k: 3500, tag: "还贷对比",   note: "若稳健理财收益低于房贷利率，适度提前还贷性价比高" },
+        { id: "us10y",   name: "美国 10 年期国债",    cat: "美元基准", yieldPct: 4.28, risk: "R2 汇率风险",annual100k: 4280, tag: "全球定价锚", note: "票息具吸引力，但人民币投资者须综合考量汇率波动" },
+        { id: "bank_pwr",name: "A股银行/电力红利",   cat: "高股息股", yieldPct: 4.65, risk: "R3 中等",   annual100k: 4650, tag: "稳健现金流", note: "商业模式稳定、分红率高，适合作为权益底仓收息" },
+        { id: "csi_div", name: "中证红利指数 ETF",    cat: "红利宽基", yieldPct: 5.18, risk: "R3 中等",   annual100k: 5180, tag: "核心收息",   note: "股息率超国内 10Y 国债 +3.3%，兼具估值与现金流优势" },
+        { id: "hk_div",  name: "港股高股息央国企",    cat: "离岸红利", yieldPct: 6.40, risk: "R4 较高",   annual100k: 6400, tag: "高息低估",   note: "名义股息率高（港股通扣20%红利税后约5.1%），适合分批配置" }
+      ];
+      return {
+        ok: true, isFallback: true, updatedAt: state.updatedAt || "2026-11-30 11:30 (GMT+8)",
+        benchmarks: { cn10y, us10y, spreadBps: 240, avgCnTemp: 30, avgUsTemp: 73 },
+        valuations, yields,
+        inclusiveAdvice: [
+          "【看温度不追高】当前中国/港股宽基综合温度 30°（性价比较优），美股宽基综合温度 73°（高位偏热），坚持「低温度多定投、高温度严控追高」。",
+          "【低利率时代守购买力】国内 10Y 国债约 1.88%、定存约 1.5%，而中证红利股息率达 5.18%；家庭资产可采用「现金/债基底仓 + 红利收息中枢 + 科技成长弹性」三层配置。",
+          "【房贷与闲钱账本】当前 5 年期 LPR 为 3.50%，若稳健投资长期跑不赢存量房贷利率，预留应急现金后适度提前还贷即是确定性无风险收益（仅供参考，不构成投资建议）。"
+        ]
+      };
+    }
+
+    function getInclusiveRadarDataset() {
+      return state.inclusiveRadar.data || buildFallbackInclusiveRadar();
+    }
+
+    async function fetchInclusiveRadarLive(force = false) {
+      if (state.inclusiveRadar.loading) return;
+      state.inclusiveRadar.loading = true;
+      renderInclusiveRadar();
+      try {
+        const res = await fetch(`/api/valuation-yields${force ? "?force=1" : ""}`, { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.ok && Array.isArray(json.valuations) && json.valuations.length) {
+            state.inclusiveRadar.data = json;
+            state.inclusiveRadar.loaded = true;
+            if (force) showToast("已同步全球宽基估值温度计与中美利率红利数据");
+          }
+        }
+      } catch (e) {
+        if (force) showToast("估值利率接口暂不可达，已展示基准模型数据");
+      } finally {
+        state.inclusiveRadar.loading = false;
+        renderInclusiveRadar();
+        if (document.getElementById("poster-modal")?.classList.contains("open") && state.posterMode === "inclusive_radar_full") {
+          drawPosterCanvas();
+        }
+      }
+    }
+
+    function renderInclusiveRadar() {
+      const root = document.getElementById("inclusive-radar-root");
+      if (!root) return;
+      const ds = getInclusiveRadarDataset();
+      const bm = ds.benchmarks || { cn10y: 1.88, us10y: 4.28, spreadBps: 240, avgCnTemp: 30, avgUsTemp: 73 };
+      const calcWan = Number(state.inclusiveRadar.calcWan || 10);
+      const scale = calcWan / 10;
+      const rf = state.inclusiveRadar.regionFilter || "all";
+      const valList = (ds.valuations || []).filter(v => rf === "all" || v.region === rf);
+
+      root.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border-hairline);">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <span class="mono" style="font-size:11.5px;padding:3px 8px;border-radius:4px;background:rgba(46,107,94,0.12);color:#2E6B5E;font-weight:700;">🇨🇳 中/港宽基均温 ${bm.avgCnTemp}°</span>
+            <span class="mono" style="font-size:11.5px;padding:3px 8px;border-radius:4px;background:rgba(180,59,50,0.12);color:#B43B32;font-weight:700;">🇺🇸 美股宽基均温 ${bm.avgUsTemp}°</span>
+            <span class="mono" style="font-size:11px;color:var(--ink-muted);">中10Y国债 ${bm.cn10y}% · 美10Y国债 ${bm.us10y}% · 更新 ${ds.updatedAt}</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${[["all","全部宽基(7)"],["CN","A股"],["HK","港股"],["US","美股"]].map(([k, l]) => `
+              <button class="btn-mini" style="${rf === k ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.inclusiveRadar.regionFilter='${k}';renderInclusiveRadar()">${l}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:14px;align-items:start;">
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong class="serif" style="font-size:14.5px;">🌡 全球核心宽基定投温度计（0°–100°）</strong>
+              <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">&lt;30°低估 · 30-56°合理 · &gt;72°警惕</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${valList.map(v => `
+                <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-left:4px solid ${v.color};border-radius:5px;padding:8px 10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <div>
+                      <strong style="font-size:13px;">${v.name}</strong>
+                      <span class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-left:5px;">${v.code}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="mono" style="font-size:14px;font-weight:700;color:${v.color};">${v.temp}°</span>
+                      <span style="font-size:10.5px;padding:1px 6px;border-radius:3px;background:${v.color};color:#fff;font-weight:700;">${v.zone}</span>
+                    </div>
+                  </div>
+                  <div style="height:6px;background:var(--bg-subtle);border-radius:3px;overflow:hidden;margin:6px 0;">
+                    <div style="width:${v.temp}%;height:100%;background:${v.color};"></div>
+                  </div>
+                  <div class="mono" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:10.5px;color:var(--ink-secondary);">
+                    <span>PE ${v.pe} (${v.pePercentile}%分位) · PB ${v.pb} · 股息 ${v.divYield}%</span>
+                    <span>股债性价比 <strong>${v.erp >= 0 ? "+" : ""}${v.erp}%</strong></span>
+                  </div>
+                  <div style="font-size:11px;color:var(--ink-muted);margin-top:3px;">💡 ${v.action} — ${v.note}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <strong class="serif" style="font-size:14.5px;">🏦 闲钱怎么放：利率与高股息红利比价</strong>
+              <div style="display:flex;gap:4px;align-items:center;">
+                <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">测算本金：</span>
+                ${[10, 30, 50, 100].map(w => `
+                  <button class="btn-mini" style="padding:1px 6px;font-size:10.5px;${calcWan === w ? "background:var(--accent-gold);color:#fff;border-color:var(--accent-gold);font-weight:700;" : ""}" onclick="state.inclusiveRadar.calcWan=${w};renderInclusiveRadar()">¥${w}万</button>
+                `).join("")}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${(ds.yields || []).map(it => {
+                const ann = Math.round((it.annual100k || 0) * scale);
+                const bw = Math.min(100, Math.round((it.yieldPct / 7.0) * 100));
+                const col = it.yieldPct >= 4.5 ? "#2E6B5E" : (it.id === "lpr5y" ? "#B43B32" : "var(--accent-gold)");
+                return `
+                  <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:5px;padding:7px 10px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <div>
+                        <strong style="font-size:12.5px;">${it.name}</strong>
+                        <span style="font-size:10px;padding:0 5px;border-radius:3px;background:var(--bg-subtle);color:var(--ink-secondary);margin-left:4px;">${it.risk}</span>
+                      </div>
+                      <div class="mono" style="text-align:right;">
+                        <strong style="font-size:13.5px;color:${col};">${it.yieldPct.toFixed(2)}%</strong>
+                        <span style="font-size:11px;color:var(--ink-primary);margin-left:6px;">¥${fmt(ann, 0)}/年</span>
+                      </div>
+                    </div>
+                    <div style="height:4px;background:var(--bg-subtle);border-radius:2px;overflow:hidden;margin:4px 0;">
+                      <div style="width:${bw}%;height:100%;background:${col};"></div>
+                    </div>
+                    <div style="font-size:10.5px;color:var(--ink-muted);">${it.note}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;background:var(--bg-canvas);border:1px solid var(--accent-gold);border-radius:6px;padding:10px 14px;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--accent-gold-text);margin-bottom:5px;">🧭 普惠金融 · 家庭三层资产配置白话指南</div>
+          ${(ds.inclusiveAdvice || []).map((a, i) => `<div style="font-size:12px;color:var(--ink-secondary);line-height:1.65;margin-bottom:2px;"><strong>${i + 1}.</strong> ${a}</div>`).join("")}
+        </div>
+      `;
+    }
+
     function renderDynamicSections() {
       renderMetals();
       renderEquities();
       renderCnDailyFlow();
+      renderInclusiveRadar();
       renderFx();
       renderMyStocks();
       renderAiLeaders();
@@ -19820,6 +20349,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     const WX_STUDIO_MODULES = [
       { id: "markets",         icon: "📈", zh: "中美港核心股指与全球市场", tag: "MARKETS",   desc: "上证/深证/恒生 + 标普/纳指/道指实时涨跌" },
       { id: "cn_daily_flow",   icon: "💰", zh: "沪深主力资金Top10与每日复盘", tag: "CN FLOW", desc: "上证/深证进出前10股票、行业聚类与每日股市报告" },
+      { id: "inclusive_radar", icon: "🌡", zh: "全球宽基估值温度与红利比价", tag: "VALUATION", desc: "7大宽基定投温度计(0-100°) + 存款/国债/红利比价" },
       { id: "metals",          icon: "🥇", zh: "贵金属5年走势与金店挂牌价", tag: "METALS",    desc: "国际/中国克价 + 5年趋势 + 周大福/周生生等工费" },
       { id: "fx_travel",       icon: "💱", zh: "人民币汇率与出境游购买力", tag: "FX/TRAVEL", desc: "12国近1年汇率走势 + 升贬值消费购买力排行" },
       { id: "ai_chain",        icon: "🤖", zh: "中美 AI 全产业链股市专栏", tag: "AI CHAIN",  desc: "算力基建/供应链/原材料电力/大模型/终端 29龙头" },
@@ -19969,6 +20499,33 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
     function getWxModuleLiveSnapshot(modId) {
       const u = usdCny();
+      if (modId === "inclusive_radar") {
+        const ds = getInclusiveRadarDataset();
+        const bm = ds.benchmarks || { cn10y: 1.88, us10y: 4.28, avgCnTemp: 30, avgUsTemp: 73 };
+        const rows = (ds.valuations || []).slice(0, 7).map(v => ({
+          left: `${v.name} (${v.code}) · ${v.zone}`,
+          sub: `PE ${v.pe} (${v.pePercentile}%分位) · 股息 ${v.divYield}% · 股债性价比 ${v.erp >= 0 ? "+" : ""}${v.erp}%`,
+          right: `温度 ${v.temp}°`,
+          dir: v.temp < 45 ? -1 : (v.temp >= 70 ? 1 : 0)
+        }));
+        return {
+          title: "全球宽基估值温度计与闲钱收益比价",
+          subtitle: `中10Y国债 ${bm.cn10y}% · 美10Y国债 ${bm.us10y}% · 0°–100° 定投温度防追高`,
+          badge: "VALUATION & YIELD",
+          kpis: [
+            { k: "中国/港股均温", v: `${bm.avgCnTemp}°`, dir: -1 },
+            { k: "美股宽基均温", v: `${bm.avgUsTemp}°`, dir: 1 },
+            { k: "中证红利股息率", v: "5.18%", dir: 1 }
+          ],
+          rows,
+          takeaway: (ds.inclusiveAdvice || [])[0] || "低温度多定投、高温度严控追高，结合红利与无风险国债构建家庭底仓。",
+          promptLines: [
+            ...rows.map(r => `- ${r.left}: ${r.right}（${r.sub}）`),
+            `- 闲钱收益比价（10万元一年）：余额宝 ¥1,350(1.35%) ｜ 3年定存 ¥1,500(1.50%) ｜ 中国10Y国债 ¥1,880(${bm.cn10y}%) ｜ 5年LPR房贷锚 ¥3,500(3.50%) ｜ 中证红利 ¥5,180(5.18%)`,
+            ...((ds.inclusiveAdvice || []).map(a => `- 普惠建议：${a}`))
+          ]
+        };
+      }
       if (modId === "cn_daily_flow") {
         const ds = getCnDailyFlowDataset();
         const shIn = (ds.sh?.inTop10 || []).slice(0, 3);
@@ -21603,6 +22160,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     ];
 
     const POSTER_HUB_SINGLE_CATALOG = [
+      { id: "inclusive_radar_full", kind: "static", badge: "微信3:4 / 2×全景", icon: "🌡", zh: "全球宽基定投温度与红利比价图",desc: "7大宽基估值温度计(0–100°防追高) + 存款/国债/高股息红利/LPR闲钱比价与家庭配置建议", action: "launchHubSingle('inclusive_radar_full')" },
       { id: "cn_daily_flow_minimal",kind: "static", badge: "微信直传 · 3:4/1:1/封面", icon: "✨", zh: "沪深主力资金极简微信贴图",desc: "极简瑞士报刊美学，一键输出1080×1440/1080×1080/900×383微信标准尺寸，3秒看懂今日资金主线", action: "launchHubSingle('cn_daily_flow_minimal')" },
       { id: "cn_daily_flow_full",   kind: "static", badge: "2× 超清 · 2200px", icon: "💰", zh: "沪深主力资金Top10每日复盘海报",desc: "上证与深证主力资金净流入/出前十、行业聚类雷达与每日股市分析报告全景", action: "launchHubSingle('cn_daily_flow_full')" },
       { id: "ai_chain_full",        kind: "static", badge: "2× 超清 · 2200px", icon: "🤖", zh: "中美 AI 全产业链股市全景海报",desc: "覆盖算力基建、核心供应链、原材料/设备/电力、大模型与终端应用5大环节29家龙头", action: "launchHubSingle('ai_chain_full')" },
@@ -21622,7 +22180,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     function launchHubSingle(mode) {
       // Sync unified hub visual style into Poster Studio before opening!
       state.posterStyle = state.posterHub.style || state.posterStyle;
-      if (mode === "cn_daily_flow_minimal") openCnFlowMinimalPoster();
+      if (mode === "inclusive_radar_full") openInclusivePoster("wechat_34");
+      else if (mode === "cn_daily_flow_minimal") openCnFlowMinimalPoster();
       else if (mode === "cn_daily_flow_full") openCnDailyFlowPoster();
       else if (mode === "ai_chain_full") openAiChainPoster();
       else if (mode === "fx_travel_full") openFxTravelPoster();
@@ -22564,7 +23123,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border-hairline);">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn ${hub.tab === "compose" ? "active" : ""}" onclick="updatePosterHubField('tab','compose',true)">🧩 跨模块有机组合拼装台 (${enabledCount} 积木已选)</button>
-            <button class="btn ${hub.tab === "matrix" ? "active" : ""}" onclick="updatePosterHubField('tab','matrix',true)">🎛 全站单模块海报总控矩阵 (14 引擎 + 微信专栏)</button>
+            <button class="btn ${hub.tab === "matrix" ? "active" : ""}" onclick="updatePosterHubField('tab','matrix',true)">🎛 全站单模块海报总控矩阵 (15 引擎 + 微信专栏)</button>
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
             <span class="mono" style="font-size:11px;color:var(--ink-muted);margin-right:3px;">全局风格同步：</span>
@@ -22798,6 +23357,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       fetchMetals5YLive(false);
       fetchFx1YLive(false);
       fetchCnDailyFlowLive(false);
+      fetchInclusiveRadarLive(false);
       fetchMagazinesLive(false);
       if (state.myStockSelected) loadStockDetailLive(state.myStockSelected, state.myStockRange, false);
       syncAllData(false);
