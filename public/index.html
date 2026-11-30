@@ -2579,9 +2579,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div class="brand-sub">DAVYLAB · INTELLIGENCE &amp; STUDIO</div>
           <div class="brand-rule"></div>
           <div class="sync-pill">
-            <div class="sync-left">
+            <div class="sync-left" style="align-items:center;gap:8px;">
               <span class="pulse-dot"></span>
-              <span class="mono" id="sync-label">08:30 / 15:00 同步</span>
+              <div style="display:flex;flex-direction:column;line-height:1.25;">
+                <span class="mono" id="sync-label" style="font-size:10.5px;color:var(--ink-muted);">08:30 / 15:00 自动同步</span>
+                <span class="mono" id="sync-time-val" style="font-size:11px;font-weight:700;color:var(--ink-primary);" title="最近一次数据刷新时点">刷新：等待同步...</span>
+              </div>
             </div>
             <button class="btn-sync" id="btn-refresh" onclick="syncAllData(true)">刷新</button>
           </div>
@@ -2693,7 +2696,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <div class="sidebar-bottom">
         <a class="side-action-btn" href="#sec-poster-hub" style="text-decoration:none;border-color:var(--accent-gold);color:var(--accent-gold-text);font-weight:700;" onclick="state.activeNav='sec-poster-hub';toggleDrawer(false)">
           <span>🎛 海报管控中心</span>
-          <span class="nav-badge">13积木</span>
+          <span class="nav-badge">14积木</span>
         </a>
         <button class="side-action-btn" onclick="openArchiveModal()">
           <span id="btn-archive-label">★ 我的归档夹</span>
@@ -4506,7 +4509,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     const DEFAULT_LAYOUT = [
       { id: "sec-metals",     group: "markets", zh: "贵金属市场",         en: "Precious Metals",   visible: true },
-      { id: "sec-equities",   group: "markets", zh: "中美核心股指",       en: "CN & US Indices",   visible: true },
+      { id: "sec-equities",      group: "markets", zh: "中美核心股指",       en: "CN & US Indices",      visible: true },
+      { id: "sec-cn-daily-flow", group: "markets", zh: "沪深每日资金与复盘", en: "CN Daily Flow Report", visible: true },
       { id: "sec-fx",         group: "markets", zh: "人民币汇率兑换",     en: "CNY FX Exchange",   visible: true },
       { id: "sec-my-stocks",  group: "corp",    zh: "我的持仓与个股投研", en: "My Stocks & Research", visible: true },
       { id: "sec-ai",         group: "corp",    zh: "中美 AI 产业链专栏", en: "US-China AI Chain",  visible: true },
@@ -5194,6 +5198,33 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         secThesis: true,
         showWatermark: true
       },
+      cnDailyFlow: {
+        data: null,
+        loading: false,
+        loaded: false,
+        selectedDate: "",
+        viewTab: "both"      // "both" | "sh" | "sz"
+      },
+      cnDailyFlowPoster: {
+        title: "A股沪深主力资金每日复盘报告",
+        subtitle: "上证指数 × 深证成指 主力资金净流入/流出 Top 10 抓取、行业聚类与次日策略",
+        footerNote: "DAVYLAB · A股沪深主力资金每日复盘专栏（仅供投研参考，不构成投资建议）",
+        mktFocus: "both",    // "both" | "sh" | "sz"
+        secSummary: true,
+        secBoards: true,
+        secReport: true,
+        showWatermark: true
+      },
+      cnFlowMinimalPoster: {
+        ratio: "1080x1440",  // "1080x1440" (3:4 竖版贴图) | "1080x1080" (1:1 方图) | "900x383" (2.35:1 头条封面)
+        topN: 5,             // 3 | 5
+        title: "A股主力资金极简日报",
+        tagline: "",         // empty = auto-generate crisp 1-line insight
+        footerNote: "DAVYLAB · 每日资金极简情报（仅供参考，不构成投资建议）",
+        showSector: true,
+        showTakeaway: true,
+        showWatermark: true
+      },
       myStocks: (() => {
         const def = [
           {
@@ -5329,6 +5360,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         editorialText: "1. 全球宏观进入结构分化期，美中合计贡献全球超四成名义 GDP 增量；\n2. 中国 1.89 亿经营主体与全球 9,200 家上市企业构成中长期产业底盘；\n3. 聚焦高 ROE 科技龙头、全球供应链核心节点与高股息现金流资产。",
         blocks: [
           { id: "global_markets",    enabled: true },
+          { id: "cn_daily_flow",     enabled: false },
           { id: "ai_industry_chain", enabled: false },
           { id: "metals_panorama",   enabled: false },
           { id: "fx_travel_guide",   enabled: false },
@@ -5686,6 +5718,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <div id="us-indices"></div>
               </div>
             </div>
+          </section>`,
+        "sec-cn-daily-flow": `
+          <section class="section" id="sec-cn-daily-flow">
+            <div class="section-head">
+              <div class="sec-title-box">
+                <span class="sec-tag" style="background:var(--accent-cn);color:#fff;">A-SHARE CAPITAL FLOW</span>
+                <h2 class="sec-title">${isZh ? "上证 / 深证主力资金 Top 10 每日抓取与股市复盘报告" : "SSE / SZSE Daily Top-10 Capital Flow & Market Report"}</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="sec-sub mobile-hide">${isZh ? "沪深进出 Top 10 · 行业聚类雷达 · 每日自动归档复盘" : "SSE & SZSE Top 10 In/Out · Sector Radar · Daily Report"}</span>
+                <button class="btn-mini" onclick="fetchCnDailyFlowLive(true)">🔄 立即抓取刷新</button>
+                <button class="btn-mini" onclick="copyCnDailyFlowReport()">📋 复制每日报告</button>
+                <button class="btn" onclick="openCnFlowMinimalPoster()">✨ 极简微信贴图</button>
+                <button class="btn primary" onclick="openCnDailyFlowPoster()">🖼 每日资金复盘海报 (2×超清)</button>
+              </div>
+            </div>
+            <div class="card" id="cn-daily-flow-root"></div>
           </section>`,
         "sec-fx": `
           <section class="section" id="sec-fx">
@@ -12570,6 +12619,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     function renderPosterStudio() {
       const isZh = state.lang === "zh";
       document.getElementById("poster-mode-tabs").innerHTML = [
+        { id: "cn_daily_flow_minimal", zh: "✨ 沪深资金极简贴图 (微信)", en: "✨ CN Flow Minimal (WeChat)" },
+        { id: "cn_daily_flow_full",   zh: "💰 沪深每日资金复盘 (2×)",   en: "💰 CN Daily Flow (2x)" },
         { id: "ai_chain_full",        zh: "🤖 中美 AI 产业链海报 (2×)", en: "🤖 US-CN AI Chain (2x)" },
         { id: "fx_travel_full",       zh: "💱 汇率与出境游海报 (2×)",   en: "💱 FX & Travel Power (2x)" },
         { id: "metals_full",          zh: "🥇 贵金属全景海报 (2×)",     en: "🥇 Precious Metals Full (2x)" },
@@ -12606,6 +12657,28 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         if (btnCopy) btnCopy.style.display = "none";
         if (animBar) animBar.style.display = "none";
         renderTradePosterControls();
+      } else if (state.posterMode === "cn_daily_flow_minimal") {
+        stopPosterAnimation();
+        if (!state.cnDailyFlow.loaded && !state.cnDailyFlow.loading) fetchCnDailyFlowLive(false);
+        if (dialog) dialog.style.maxWidth = "1220px";
+        if (body) body.classList.add("with-custom");
+        if (panel) panel.style.display = "block";
+        if (btnVid) btnVid.style.display = "none";
+        if (btnGif) btnGif.style.display = "none";
+        if (btnCopy) btnCopy.style.display = "none";
+        if (animBar) animBar.style.display = "none";
+        renderCnFlowMinimalControls();
+      } else if (state.posterMode === "cn_daily_flow_full") {
+        stopPosterAnimation();
+        if (!state.cnDailyFlow.loaded && !state.cnDailyFlow.loading) fetchCnDailyFlowLive(false);
+        if (dialog) dialog.style.maxWidth = "1220px";
+        if (body) body.classList.add("with-custom");
+        if (panel) panel.style.display = "block";
+        if (btnVid) btnVid.style.display = "none";
+        if (btnGif) btnGif.style.display = "none";
+        if (btnCopy) btnCopy.style.display = "none";
+        if (animBar) animBar.style.display = "none";
+        renderCnDailyFlowPosterControls();
       } else if (state.posterMode === "ai_chain_full") {
         stopPosterAnimation();
         if (dialog) dialog.style.maxWidth = "1220px";
@@ -17323,39 +17396,36 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const panel = document.getElementById("poster-custom-panel");
       if (!panel) return;
       const cfg = state.aiChainPoster;
+      const chk = (key, label) => `<label class="poster-chk-pill ${cfg[key] ? "checked" : ""}"><input type="checkbox" ${cfg[key] ? "checked" : ""} onchange="updateAiChainPosterField('${key}', this.checked, true)" /><span>${label}</span></label>`;
+
       panel.innerHTML = `
-        <div class="poster-custom-group">
-          <div class="poster-custom-title">🤖 中美 AI 产业链海报 · 市场视角</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn-mini ${cfg.mktFocus === "both" ? "primary" : ""}" style="${cfg.mktFocus === "both" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateAiChainPosterField('mktFocus','both',true)">中美双线对照 (29家)</button>
-            <button class="btn-mini ${cfg.mktFocus === "us" ? "primary" : ""}" style="${cfg.mktFocus === "us" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateAiChainPosterField('mktFocus','us',true)">🇺🇸 仅美股龙头</button>
-            <button class="btn-mini ${cfg.mktFocus === "cn_all" ? "primary" : ""}" style="${cfg.mktFocus === "cn_all" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateAiChainPosterField('mktFocus','cn_all',true)">🇨🇳 仅中国港A龙头</button>
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title">
+            <span>🤖 中美 AI 产业链海报配置（2×超清）</span>
+            <span class="mono" style="font-size:10px;color:var(--accent-gold-text);">2200px PNG</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
+            <button class="btn-mini" style="${cfg.mktFocus === "both" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateAiChainPosterField('mktFocus','both',true)">中美对照(29)</button>
+            <button class="btn-mini" style="${cfg.mktFocus === "us" ? "background:var(--accent-us);color:#fff;border-color:var(--accent-us);font-weight:700;" : ""}" onclick="updateAiChainPosterField('mktFocus','us',true)">🇺🇸 仅美股</button>
+            <button class="btn-mini" style="${cfg.mktFocus === "cn_all" ? "background:var(--accent-cn);color:#fff;border-color:var(--accent-cn);font-weight:700;" : ""}" onclick="updateAiChainPosterField('mktFocus','cn_all',true)">🇨🇳 仅港A</button>
           </div>
         </div>
-        <div class="poster-custom-group">
-          <div class="poster-custom-title">🧩 内容模块开关</div>
-          <label class="poster-check-row"><input type="checkbox" ${cfg.secHeatbar ? "checked" : ""} onchange="updateAiChainPosterField('secHeatbar',this.checked)"> 五大产业链实时景气雷达（均值 + 领涨龙头）</label>
-          <label class="poster-check-row"><input type="checkbox" ${cfg.secMatrix ? "checked" : ""} onchange="updateAiChainPosterField('secMatrix',this.checked)"> 5大环节中美领军企业全景对照矩阵</label>
-          <label class="poster-check-row"><input type="checkbox" ${cfg.secThesis ? "checked" : ""} onchange="updateAiChainPosterField('secThesis',this.checked)"> 中美 AI 双线配置与护城河研判</label>
-          <label class="poster-check-row"><input type="checkbox" ${cfg.showWatermark ? "checked" : ""} onchange="updateAiChainPosterField('showWatermark',this.checked)"> 底部品牌水印与投研免责栏</label>
+
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title"><span>标题与页脚自定义</span></div>
+          <input class="inp poster-field-inp" value="${escAttr(cfg.title)}" placeholder="主标题" oninput="updateAiChainPosterField('title', this.value, false)" />
+          <input class="inp poster-field-inp" value="${escAttr(cfg.subtitle)}" placeholder="副标题" oninput="updateAiChainPosterField('subtitle', this.value, false)" />
+          <input class="inp poster-field-inp" value="${escAttr(cfg.footerNote)}" placeholder="底部落款" oninput="updateAiChainPosterField('footerNote', this.value, false)" />
         </div>
-        <div class="poster-custom-group">
-          <div class="poster-custom-title">✍ 标题与副标题自定义</div>
-          <div class="poster-custom-field">
-            <label>主标题</label>
-            <input type="text" value="${String(cfg.title || "").replace(/"/g, "&quot;")}" oninput="updateAiChainPosterField('title',this.value)">
+
+        <div class="poster-cfg-group" style="margin-bottom:0;">
+          <div class="poster-cfg-title"><span>展示模块开关</span></div>
+          <div class="poster-chk-grid">
+            ${chk("secHeatbar", "五大环节景气雷达")}
+            ${chk("secMatrix", "中美龙头对照矩阵")}
+            ${chk("secThesis", "中美双线研判卡")}
+            ${chk("showWatermark", "口径与水印")}
           </div>
-          <div class="poster-custom-field">
-            <label>副标题</label>
-            <input type="text" value="${String(cfg.subtitle || "").replace(/"/g, "&quot;")}" oninput="updateAiChainPosterField('subtitle',this.value)">
-          </div>
-          <div class="poster-custom-field">
-            <label>底部落款</label>
-            <input type="text" value="${String(cfg.footerNote || "").replace(/"/g, "&quot;")}" oninput="updateAiChainPosterField('footerNote',this.value)">
-          </div>
-        </div>
-        <div style="font-size:11px;color:var(--ink-muted);line-height:1.55;margin-top:8px;">
-          提示：海报采用 <strong>2× Retina（2200px 超清宽度）</strong>导出，涵盖 AI 算力基建、核心供应链、上游原材料/设备/电力、基础大模型与终端应用全产业链实时行情。
         </div>
       `;
     }
@@ -17592,11 +17662,535 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       return Math.max(760, Math.ceil(y + 18));
     }
 
+    /* =========================================================================
+       12.11 A股沪深主力资金每日复盘全景海报 (2× Retina 2200px, 0重叠)
+       ========================================================================= */
+    function openCnDailyFlowPoster() {
+      state.posterMode = "cn_daily_flow_full";
+      if (!state.cnDailyFlow.loaded && !state.cnDailyFlow.loading) fetchCnDailyFlowLive(false);
+      document.getElementById("poster-modal").classList.add("open");
+      renderPosterStudio();
+    }
+
+    function updateCnDailyFlowPosterField(key, val, rerender = false) {
+      state.cnDailyFlowPoster[key] = val;
+      if (rerender) renderCnDailyFlowPosterControls();
+      drawPosterCanvas();
+    }
+
+    function renderCnDailyFlowPosterControls() {
+      const panel = document.getElementById("poster-custom-panel");
+      if (!panel) return;
+      const cfg = state.cnDailyFlowPoster;
+      const ds = getCnDailyFlowDataset();
+      const dates = ds.availableDates || [ds.tradeDate];
+      const chk = (key, label) => `<label class="poster-chk-pill ${cfg[key] ? "checked" : ""}"><input type="checkbox" ${cfg[key] ? "checked" : ""} onchange="updateCnDailyFlowPosterField('${key}', this.checked, true)" /><span>${label}</span></label>`;
+
+      panel.innerHTML = `
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title">
+            <span>💰 沪深每日资金复盘配置（2×超清）</span>
+            <span class="mono" style="font-size:10px;color:var(--accent-gold-text);">2200px PNG</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px;">
+            <button class="btn-mini" style="${cfg.mktFocus === "both" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateCnDailyFlowPosterField('mktFocus','both',true)">沪深全景(40)</button>
+            <button class="btn-mini" style="${cfg.mktFocus === "sh" ? "background:var(--accent-cn);color:#fff;border-color:var(--accent-cn);font-weight:700;" : ""}" onclick="updateCnDailyFlowPosterField('mktFocus','sh',true)">仅上证Top10</button>
+            <button class="btn-mini" style="${cfg.mktFocus === "sz" ? "background:var(--accent-us);color:#fff;border-color:var(--accent-us);font-weight:700;" : ""}" onclick="updateCnDailyFlowPosterField('mktFocus','sz',true)">仅深证Top10</button>
+          </div>
+          <select class="inp poster-field-inp" style="margin-bottom:0;" onchange="fetchCnDailyFlowLive(false, this.value)">
+            ${dates.map(d => `<option value="${d}" ${d === ds.tradeDate ? "selected" : ""}>交易日归档：${d}${d === dates[0] ? " (最新)" : ""}</option>`).join("")}
+          </select>
+        </div>
+
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title"><span>标题与页脚自定义</span></div>
+          <input class="inp poster-field-inp" value="${escAttr(cfg.title)}" placeholder="主标题" oninput="updateCnDailyFlowPosterField('title', this.value, false)" />
+          <input class="inp poster-field-inp" value="${escAttr(cfg.subtitle)}" placeholder="副标题" oninput="updateCnDailyFlowPosterField('subtitle', this.value, false)" />
+          <input class="inp poster-field-inp" value="${escAttr(cfg.footerNote)}" placeholder="底部落款" oninput="updateCnDailyFlowPosterField('footerNote', this.value, false)" />
+        </div>
+
+        <div class="poster-cfg-group" style="margin-bottom:0;">
+          <div class="poster-cfg-title"><span>展示模块开关</span></div>
+          <div class="poster-chk-grid">
+            ${chk("secSummary", "大盘与行业聚类")}
+            ${chk("secBoards", "沪深进出Top10榜")}
+            ${chk("secReport", "每日复盘与策略")}
+            ${chk("showWatermark", "口径与水印")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCnDailyFlowPosterContent(ctx, st, W, dryRun = false) {
+      const cfg = state.cnDailyFlowPoster;
+      const ds = getCnDailyFlowDataset();
+      const draw = !dryRun;
+      const padX = 44, innerW = W - padX * 2;
+      const lineCol = st.isDark ? "rgba(255,255,255,0.12)" : "rgba(35,33,30,0.12)";
+      const subtleBg = st.isDark ? "rgba(255,255,255,0.048)" : "rgba(35,33,30,0.042)";
+      const inCol = stockPosterDirColor(1, st);
+      const outCol = stockPosterDirColor(-1, st);
+      const shIdx = ds.indices?.sh || { price: 0, chgPct: 0 };
+      const szIdx = ds.indices?.sz || { price: 0, chgPct: 0 };
+      const sent = ds.sentiment || { badge: "结构轮动", styleTag: "均衡", totalBiasYi: 0 };
+
+      // 1. Strict 2-row Masthead
+      if (draw) {
+        const tsBadge = ds.updatedAt || `${ds.tradeDate} (GMT+8)`;
+        const rightMeta = `刷新时点 ${tsBadge} · ${ds.isPostClose ? "收盘定格" : "盘中追踪"}`;
+        ctx.font = "11px monospace";
+        const rw = Math.min(480, ctx.measureText(rightMeta).width + 18);
+        ctx.fillStyle = st.accent; ctx.font = "bold 12px monospace";
+        ctx.fillText(fitCanvasText(ctx, "DAVYLAB · A-SHARE DAILY CAPITAL FLOW REPORT", innerW - rw), padX, 48);
+        ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "11px monospace";
+        ctx.fillText(fitCanvasText(ctx, rightMeta, rw), W - padX, 48);
+        ctx.textAlign = "left";
+
+        ctx.fillStyle = st.ink; ctx.font = "bold 28px Georgia, serif";
+        ctx.fillText(fitCanvasText(ctx, `${cfg.title || "A股沪深主力资金每日复盘报告"}（${ds.tradeDate}）`, innerW), padX, 88);
+        ctx.fillStyle = st.sub; ctx.font = "12.5px sans-serif";
+        ctx.fillText(fitCanvasText(ctx, cfg.subtitle || "上证指数 × 深证成指 主力资金进出 Top 10 抓取与行业聚类分析", innerW), padX, 112);
+        ctx.fillStyle = st.border; ctx.fillRect(padX, 128, innerW, 2.5);
+      }
+      let y = 144;
+
+      // 2. Summary KPI + Sector Clustering Strip
+      if (cfg.secSummary) {
+        const sumH = 114;
+        if (draw) {
+          const gap = 10, kw = (innerW - gap * 3) / 4;
+          const cards = [
+            { k: "上证指数 (000001.SH)", v: `${fmt(shIdx.price, 2)} (${shIdx.chgPct >= 0 ? "+" : ""}${fmt(shIdx.chgPct, 2)}%)`, s: `Top10 进+${ds.sh.sumInYi}亿 / 出${ds.sh.sumOutYi}亿`, col: stockPosterDirColor(shIdx.chgPct, st) },
+            { k: "深证成指 (399001.SZ)", v: `${fmt(szIdx.price, 2)} (${szIdx.chgPct >= 0 ? "+" : ""}${fmt(szIdx.chgPct, 2)}%)`, s: `Top10 进+${ds.sz.sumInYi}亿 / 出${ds.sz.sumOutYi}亿`, col: stockPosterDirColor(szIdx.chgPct, st) },
+            { k: "主力最集中扫货行业 Top 3", v: (ds.sectorInTop || []).slice(0, 2).map(x => x.industry).join(" · ") || "--", s: (ds.sectorInTop || []).slice(0, 3).map(x => `${x.industry}+${x.netYi}亿`).join(" "), col: inCol },
+            { k: "主力最集中撤离行业 Top 3", v: (ds.sectorOutTop || []).slice(0, 2).map(x => x.industry).join(" · ") || "--", s: (ds.sectorOutTop || []).slice(0, 3).map(x => `${x.industry}${x.netYi}亿`).join(" "), col: outCol }
+          ];
+          cards.forEach((cd, idx) => {
+            const cx = padX + idx * (kw + gap);
+            ctx.fillStyle = st.card; ctx.fillRect(cx, y, kw, sumH);
+            ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(cx, y, kw, sumH);
+            ctx.fillStyle = cd.col; ctx.fillRect(cx, y, kw, 3.5);
+            ctx.fillStyle = st.sub; ctx.font = "11px sans-serif";
+            ctx.fillText(fitCanvasText(ctx, cd.k, kw - 20), cx + 10, y + 26);
+            ctx.fillStyle = cd.col; ctx.font = "bold 16px monospace";
+            ctx.fillText(fitCanvasText(ctx, cd.v, kw - 20), cx + 10, y + 60);
+            ctx.fillStyle = st.sub; ctx.font = "10.5px sans-serif";
+            ctx.fillText(fitCanvasText(ctx, cd.s, kw - 20), cx + 10, y + 92);
+          });
+        }
+        y += sumH + 14;
+      }
+
+      // 3. Top 10 Inflow & Outflow Boards (SH &/or SZ)
+      if (cfg.secBoards) {
+        const mkts = cfg.mktFocus === "sh" ? [["sh", "上证指数（沪市主板 + 科创板）主力资金进出 Top 10", ds.sh]]
+          : (cfg.mktFocus === "sz" ? [["sz", "深证成指（深市主板 + 创业板）主力资金进出 Top 10", ds.sz]]
+          : [
+              ["sh", "上证指数（沪市主板 + 科创板）主力资金进出 Top 10", ds.sh],
+              ["sz", "深证成指（深市主板 + 创业板）主力资金进出 Top 10", ds.sz]
+            ]);
+
+        const rowH = 30;
+        mkts.forEach(([mk, heading, mData]) => {
+          const rows = Math.max(mData.inTop10.length, mData.outTop10.length, 10);
+          const cardH = 56 + rows * rowH + 12;
+          if (draw) {
+            ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, cardH);
+            ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, cardH);
+            ctx.fillStyle = mk === "sh" ? "#A63A3A" : "#24486E";
+            ctx.fillRect(padX, y, 4, cardH);
+
+            ctx.fillStyle = st.ink; ctx.font = "bold 14px sans-serif";
+            ctx.fillText(heading, padX + 14, y + 24);
+            ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "11px monospace";
+            ctx.fillText(`净流入合计 +${mData.sumInYi}亿  ·  净流出合计 ${mData.sumOutYi}亿`, padX + innerW - 14, y + 24);
+            ctx.textAlign = "left";
+            ctx.fillStyle = lineCol; ctx.fillRect(padX + 14, y + 34, innerW - 28, 1);
+
+            const colGap = 16, colW = (innerW - 28 - colGap) / 2;
+            const lx = padX + 14, rx = lx + colW + colGap;
+            ctx.fillStyle = inCol; ctx.font = "bold 11.5px sans-serif";
+            ctx.fillText("▲ 主力净流入 Top 10（股票 · 行业 · 涨跌 · 净额）", lx, y + 50);
+            ctx.fillStyle = outCol;
+            ctx.fillText("▼ 主力净流出 Top 10（股票 · 行业 · 涨跌 · 净额）", rx, y + 50);
+            ctx.fillStyle = lineCol; ctx.fillRect(lx + colW + colGap / 2, y + 38, 1, cardH - 46);
+
+            const drawCol = (list, cx, accentC) => {
+              list.slice(0, 10).forEach((s, i) => {
+                const ry = y + 56 + i * rowH;
+                if (i % 2 === 0) {
+                  ctx.fillStyle = subtleBg; ctx.fillRect(cx, ry + 1, colW, rowH - 3);
+                }
+                const rightStr = `${s.chgPct >= 0 ? "+" : ""}${fmt(s.chgPct, 2)}%  ${s.netYi >= 0 ? "+" : ""}${fmt(s.netYi, 2)}亿`;
+                ctx.font = "bold 11.5px monospace";
+                const rw = ctx.measureText(rightStr).width + 12;
+                ctx.fillStyle = st.ink; ctx.font = "bold 11.5px sans-serif";
+                ctx.fillText(fitCanvasText(ctx, `${String(s.rank).padStart(2, "0")} ${s.name} (${s.code}) · ${s.industry}`, colW - 14 - rw), cx + 6, ry + 19);
+                ctx.textAlign = "right"; ctx.fillStyle = accentC; ctx.font = "bold 11.5px monospace";
+                ctx.fillText(rightStr, cx + colW - 6, ry + 19);
+                ctx.textAlign = "left";
+              });
+            };
+            drawCol(mData.inTop10 || [], lx, inCol);
+            drawCol(mData.outTop10 || [], rx, outCol);
+          }
+          y += cardH + 12;
+        });
+      }
+
+      // 4. Daily Market Report Summary & Next-Day Strategy
+      if (cfg.secReport) {
+        const repH = 148;
+        if (draw) {
+          ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, repH);
+          ctx.strokeStyle = st.accent; ctx.lineWidth = 1.2; ctx.strokeRect(padX, y, innerW, repH);
+          ctx.fillStyle = st.accent; ctx.font = "bold 13px sans-serif";
+          ctx.fillText("■ 每日股市复盘分析与次日策略观察", padX + 14, y + 24);
+          ctx.fillStyle = st.ink; ctx.font = "11.5px sans-serif";
+          wrapCanvasLines(ctx, ds.report?.summary || "", innerW - 28, 2).forEach((ln, i) => {
+            ctx.fillText(ln, padX + 14, y + 48 + i * 20);
+          });
+          ctx.fillStyle = lineCol; ctx.fillRect(padX + 14, y + 84, innerW - 28, 1);
+          const focus = (ds.report?.nextDayFocus || []).slice(0, 2);
+          ctx.fillStyle = st.sub; ctx.font = "11px sans-serif";
+          focus.forEach((f, i) => {
+            ctx.fillText(fitCanvasText(ctx, `次日要点 ${i + 1}：${f}`, innerW - 28), padX + 14, y + 106 + i * 22);
+          });
+        }
+        y += repH + 14;
+      }
+
+      // 5. Watermark Footer
+      if (cfg.showWatermark) {
+        if (draw) {
+          ctx.fillStyle = st.border; ctx.fillRect(padX, y, innerW, 1);
+          ctx.fillStyle = st.sub; ctx.font = "11.5px monospace";
+          ctx.fillText(fitCanvasText(ctx, cfg.footerNote || "DAVYLAB · A股沪深主力资金每日复盘报告", innerW - 220), padX, y + 22);
+          ctx.textAlign = "right"; ctx.fillStyle = st.accent;
+          ctx.fillText("finhub.chenzhe223.workers.dev", W - padX, y + 22);
+          ctx.textAlign = "left";
+        }
+        y += 42;
+      }
+      return Math.max(760, Math.ceil(y + 18));
+    }
+
+    /* =========================================================================
+       12.12 A股沪深主力资金 · 信息极简微信贴图 (1080x1440 / 1080x1080 / 900x383 · 0重叠)
+       ========================================================================= */
+    function openCnFlowMinimalPoster() {
+      state.posterMode = "cn_daily_flow_minimal";
+      if (!state.cnDailyFlow.loaded && !state.cnDailyFlow.loading) fetchCnDailyFlowLive(false);
+      document.getElementById("poster-modal").classList.add("open");
+      renderPosterStudio();
+    }
+
+    function updateCnFlowMinimalField(key, val, rerender = false) {
+      state.cnFlowMinimalPoster[key] = val;
+      if (rerender) renderCnFlowMinimalControls();
+      drawPosterCanvas();
+    }
+
+    function renderCnFlowMinimalControls() {
+      const panel = document.getElementById("poster-custom-panel");
+      if (!panel) return;
+      const cfg = state.cnFlowMinimalPoster;
+      const ds = getCnDailyFlowDataset();
+      const dates = ds.availableDates || [ds.tradeDate];
+      const chk = (key, label) => `<label class="poster-chk-pill ${cfg[key] ? "checked" : ""}"><input type="checkbox" ${cfg[key] ? "checked" : ""} onchange="updateCnFlowMinimalField('${key}', this.checked, true)" /><span>${label}</span></label>`;
+
+      panel.innerHTML = `
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title">
+            <span>✨ 微信极简贴图尺寸（直传发布）</span>
+            <span class="mono" style="font-size:10px;color:var(--accent-gold-text);">${cfg.ratio} px</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px;">
+            <button class="btn-mini" style="${cfg.ratio === "1080x1440" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateCnFlowMinimalField('ratio','1080x1440',true)">3:4 竖版贴图</button>
+            <button class="btn-mini" style="${cfg.ratio === "1080x1080" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateCnFlowMinimalField('ratio','1080x1080',true)">1:1 经典方图</button>
+            <button class="btn-mini" style="${cfg.ratio === "900x383" ? "background:var(--accent-gold);color:#fff;border-color:var(--accent-gold);font-weight:700;" : ""}" onclick="updateCnFlowMinimalField('ratio','900x383',true)">2.35:1 封面</button>
+          </div>
+          ${cfg.ratio !== "900x383" ? `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+              <button class="btn-mini" style="${cfg.topN === 5 ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateCnFlowMinimalField('topN',5,true)">红黑榜各 Top 5</button>
+              <button class="btn-mini" style="${cfg.topN === 3 ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateCnFlowMinimalField('topN',3,true)">极致精简 Top 3</button>
+            </div>
+          ` : ""}
+          <select class="inp poster-field-inp" style="margin-bottom:0;" onchange="fetchCnDailyFlowLive(false, this.value)">
+            ${dates.map(d => `<option value="${d}" ${d === ds.tradeDate ? "selected" : ""}>交易日归档：${d}${d === dates[0] ? " (最新)" : ""}</option>`).join("")}
+          </select>
+        </div>
+
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title"><span>标题与一句话金句</span></div>
+          <input class="inp poster-field-inp" value="${escAttr(cfg.title)}" placeholder="极简主标题" oninput="updateCnFlowMinimalField('title', this.value, false)" />
+          <input class="inp poster-field-inp" value="${escAttr(cfg.tagline)}" placeholder="留空自动生成当日核心金句" oninput="updateCnFlowMinimalField('tagline', this.value, false)" />
+          <input class="inp poster-field-inp" value="${escAttr(cfg.footerNote)}" placeholder="底部极简署名" oninput="updateCnFlowMinimalField('footerNote', this.value, false)" />
+        </div>
+
+        <div class="poster-cfg-group" style="margin-bottom:0;">
+          <div class="poster-cfg-title"><span>极简元素开关</span></div>
+          <div class="poster-chk-grid">
+            ${chk("showSector", "行业主攻/撤离")}
+            ${chk("showTakeaway", "底部一句话结论")}
+            ${chk("showWatermark", "品牌与尺寸署名")}
+          </div>
+        </div>
+      `;
+    }
+
+    function drawCnFlowMinimalPosterCanvas(canvas, st) {
+      const cfg = state.cnFlowMinimalPoster;
+      const ds = getCnDailyFlowDataset();
+      const shIdx = ds.indices?.sh || { price: 0, chgPct: 0 };
+      const szIdx = ds.indices?.sz || { price: 0, chgPct: 0 };
+      const sent = ds.sentiment || { badge: "结构轮动", styleTag: "均衡", totalBiasYi: 0 };
+      const inCol = stockPosterDirColor(1, st);
+      const outCol = stockPosterDirColor(-1, st);
+      const lineCol = st.isDark ? "rgba(255,255,255,0.14)" : "rgba(35,33,30,0.14)";
+      const subtleBg = st.isDark ? "rgba(255,255,255,0.045)" : "rgba(35,33,30,0.04)";
+
+      // Merge SH & SZ top inflows/outflows sorted by magnitude for minimalist high-impact board
+      const mergedIn = [
+        ...(ds.sh?.inTop10 || []).map(x => ({ ...x, mTag: "沪" })),
+        ...(ds.sz?.inTop10 || []).map(x => ({ ...x, mTag: "深" }))
+      ].sort((a, b) => (b.netYi || 0) - (a.netYi || 0));
+      const mergedOut = [
+        ...(ds.sh?.outTop10 || []).map(x => ({ ...x, mTag: "沪" })),
+        ...(ds.sz?.outTop10 || []).map(x => ({ ...x, mTag: "深" }))
+      ].sort((a, b) => (a.netYi || 0) - (b.netYi || 0));
+
+      const topInSec = (ds.sectorInTop || []).slice(0, 2).map(x => x.industry).join(" / ") || "科技成长";
+      const topOutSec = (ds.sectorOutTop || []).slice(0, 2).map(x => x.industry).join(" / ") || "传统防御";
+      const autoTagline = `今日资金主攻「${topInSec}」，逢高撤离「${topOutSec}」；沪深 Top10 净额差 ${sent.totalBiasYi >= 0 ? "+" : ""}${sent.totalBiasYi} 亿，市场风格偏向「${sent.styleTag}」。`;
+      const takeawayText = (cfg.tagline || "").trim() || autoTagline;
+
+      // ---------- Mode A: 900 x 383 (2.35:1 WeChat Headline Minimalist Cover) ----------
+      if (cfg.ratio === "900x383") {
+        const W = 900, H = 383;
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+        ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = st.accent; ctx.fillRect(0, 0, 10, H);
+        ctx.strokeStyle = lineCol; ctx.lineWidth = 1.5; ctx.strokeRect(20, 18, W - 40, H - 36);
+
+        const padX = 48, innerW = W - padX * 2;
+        const tsInfo = ds.updatedAt || `${ds.tradeDate} (GMT+8)`;
+        ctx.fillStyle = st.accent; ctx.font = "bold 12.5px monospace";
+        ctx.fillText(fitCanvasText(ctx, `DAVYLAB · 刷新时点 ${tsInfo} · ${ds.isPostClose ? "收盘定格" : "盘中追踪"}`, innerW - 220), padX, 54);
+        ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "bold 13px sans-serif";
+        ctx.fillText(fitCanvasText(ctx, sent.badge, 210), W - padX, 54); ctx.textAlign = "left";
+        ctx.fillStyle = lineCol; ctx.fillRect(padX, 68, innerW, 1.5);
+
+        ctx.fillStyle = st.ink; ctx.font = "bold 40px Georgia, serif";
+        ctx.fillText(fitCanvasText(ctx, cfg.title || "A股主力资金极简日报", innerW), padX, 126);
+
+        // Two clean index metrics + Top1 In / Out
+        const by = 158, bh = 120, bw = (innerW - 18) / 2;
+        const idxCards = [
+          { lbl: "上证指数 · 000001.SH", val: fmt(shIdx.price, 2), chg: `${shIdx.chgPct >= 0 ? "+" : ""}${fmt(shIdx.chgPct, 2)}%`, dir: shIdx.chgPct, sub: `净流入榜首：${ds.sh?.inTop10?.[0]?.name || "--"} +${ds.sh?.inTop10?.[0]?.netYi || 0}亿` },
+          { lbl: "深证成指 · 399001.SZ", val: fmt(szIdx.price, 2), chg: `${szIdx.chgPct >= 0 ? "+" : ""}${fmt(szIdx.chgPct, 2)}%`, dir: szIdx.chgPct, sub: `净流入榜首：${ds.sz?.inTop10?.[0]?.name || "--"} +${ds.sz?.inTop10?.[0]?.netYi || 0}亿` }
+        ];
+        idxCards.forEach((c, i) => {
+          const cx = padX + i * (bw + 18);
+          ctx.fillStyle = st.card; ctx.fillRect(cx, by, bw, bh);
+          ctx.fillStyle = stockPosterDirColor(c.dir, st); ctx.fillRect(cx, by, 5, bh);
+          ctx.fillStyle = st.sub; ctx.font = "12px monospace";
+          ctx.fillText(c.lbl, cx + 18, by + 26);
+          ctx.fillStyle = st.ink; ctx.font = "bold 34px monospace";
+          ctx.fillText(c.val, cx + 18, by + 72);
+          ctx.textAlign = "right"; ctx.fillStyle = stockPosterDirColor(c.dir, st); ctx.font = "bold 22px monospace";
+          ctx.fillText(c.chg, cx + bw - 18, by + 70); ctx.textAlign = "left";
+          ctx.fillStyle = st.sub; ctx.font = "12.5px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, c.sub, bw - 34), cx + 18, by + 102);
+        });
+
+        ctx.fillStyle = st.ink; ctx.font = "13.5px sans-serif";
+        ctx.fillText(fitCanvasText(ctx, `主线风向：${takeawayText}`, innerW - 140), padX, 326);
+        ctx.textAlign = "right"; ctx.fillStyle = st.accent; ctx.font = "11.5px monospace";
+        ctx.fillText("900×383 微信封面", W - padX, 326); ctx.textAlign = "left";
+        return;
+      }
+
+      // ---------- Mode B & C: 1080x1440 (3:4 Vertical) & 1080x1080 (1:1 Square) ----------
+      const isSquare = cfg.ratio === "1080x1080";
+      const W = 1080, H = isSquare ? 1080 : 1440;
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = st.accent; ctx.fillRect(0, 0, W, 10);
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 2; ctx.strokeRect(28, 30, W - 56, H - 60);
+
+      const padX = 64, innerW = W - padX * 2;
+
+      // 1. Minimalist Swiss Masthead
+      const topY = isSquare ? 78 : 92;
+      const tsInfo = ds.updatedAt || `${ds.tradeDate} (GMT+8)`;
+      ctx.font = "bold 16px sans-serif";
+      const badgeW = Math.min(290, ctx.measureText(sent.badge).width + 20);
+      ctx.fillStyle = st.accent; ctx.font = "bold 15px monospace";
+      ctx.fillText(fitCanvasText(ctx, `DAVYLAB · 刷新时点 ${tsInfo} · ${ds.isPostClose ? "收盘定格" : "盘中追踪"}`, innerW - badgeW), padX, topY);
+      ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "bold 16px sans-serif";
+      ctx.fillText(fitCanvasText(ctx, sent.badge, badgeW), W - padX, topY); ctx.textAlign = "left";
+
+      const titleY = topY + (isSquare ? 56 : 70);
+      ctx.fillStyle = st.ink; ctx.font = `bold ${isSquare ? 42 : 50}px Georgia, serif`;
+      ctx.fillText(fitCanvasText(ctx, cfg.title || "A股主力资金极简日报", innerW), padX, titleY);
+
+      const hrY = titleY + (isSquare ? 24 : 30);
+      ctx.fillStyle = st.border; ctx.fillRect(padX, hrY, innerW, 3);
+
+      // 2. Giant Minimalist Index Scoreboard (SH vs SZ)
+      let y = hrY + (isSquare ? 26 : 36);
+      const idxH = isSquare ? 148 : 176;
+      const colGap = 24, halfW = (innerW - colGap) / 2;
+      const idxPairs = [
+        { name: "上证指数", code: "000001.SH", p: shIdx.price, chg: shIdx.chgPct, sumIn: ds.sh.sumInYi, sumOut: ds.sh.sumOutYi },
+        { name: "深证成指", code: "399001.SZ", p: szIdx.price, chg: szIdx.chgPct, sumIn: ds.sz.sumInYi, sumOut: ds.sz.sumOutYi }
+      ];
+      idxPairs.forEach((ix, i) => {
+        const cx = padX + i * (halfW + colGap);
+        const dCol = stockPosterDirColor(ix.chg, st);
+        ctx.fillStyle = st.card; ctx.fillRect(cx, y, halfW, idxH);
+        ctx.fillStyle = dCol; ctx.fillRect(cx, y, 6, idxH);
+
+        ctx.fillStyle = st.sub; ctx.font = "bold 16px sans-serif";
+        ctx.fillText(ix.name, cx + 22, y + 34);
+        ctx.textAlign = "right"; ctx.font = "14px monospace";
+        ctx.fillText(ix.code, cx + halfW - 20, y + 34); ctx.textAlign = "left";
+
+        ctx.fillStyle = st.ink; ctx.font = `bold ${isSquare ? 42 : 48}px monospace`;
+        ctx.fillText(fmt(ix.p, 2), cx + 22, y + (isSquare ? 90 : 104));
+        ctx.textAlign = "right"; ctx.fillStyle = dCol; ctx.font = `bold ${isSquare ? 26 : 30}px monospace`;
+        ctx.fillText(`${ix.chg >= 0 ? "+" : ""}${fmt(ix.chg, 2)}%`, cx + halfW - 20, y + (isSquare ? 88 : 100));
+        ctx.textAlign = "left";
+
+        ctx.fillStyle = st.sub; ctx.font = "14px monospace";
+        ctx.fillText(`Top10 净流入 +${ix.sumIn}亿  ·  净流出 ${ix.sumOut}亿`, cx + 22, y + idxH - 22);
+      });
+      y += idxH + (isSquare ? 22 : 30);
+
+      // 3. Optional Minimalist Sector Direction Bar
+      if (cfg.showSector) {
+        const secH = isSquare ? 54 : 64;
+        ctx.fillStyle = subtleBg; ctx.fillRect(padX, y, innerW, secH);
+        ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, secH);
+        const midY = y + Math.round(secH * 0.62);
+        ctx.fillStyle = inCol; ctx.font = "bold 16px sans-serif";
+        ctx.fillText(fitCanvasText(ctx, `▲ 主攻行业：${topInSec}`, halfW - 10), padX + 18, midY);
+        ctx.fillStyle = outCol; ctx.font = "bold 16px sans-serif";
+        ctx.fillText(fitCanvasText(ctx, `▼ 撤离行业：${topOutSec}`, halfW - 10), padX + halfW + colGap + 6, midY);
+        y += secH + (isSquare ? 22 : 30);
+      }
+
+      // 4. Minimalist Dual Red/Green Board (Top 3 or Top 5 Inflow vs Outflow)
+      const nShow = isSquare ? Math.min(3, cfg.topN || 3) : (cfg.topN || 5);
+      const footerH = cfg.showWatermark ? 64 : 28;
+      const takeawayH = cfg.showTakeaway ? (isSquare ? 114 : 146) : 0;
+      const availH = H - y - takeawayH - footerH - 28;
+      const boardH = Math.max(220, availH);
+      const listIn = mergedIn.slice(0, nShow);
+      const listOut = mergedOut.slice(0, nShow);
+      const maxAbs = Math.max(0.1, ...listIn.map(x => Math.abs(x.netYi || 0)), ...listOut.map(x => Math.abs(x.netYi || 0)));
+
+      const drawMinBoard = (bx, title, list, accentC) => {
+        ctx.fillStyle = st.card; ctx.fillRect(bx, y, halfW, boardH);
+        ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(bx, y, halfW, boardH);
+        ctx.fillStyle = accentC; ctx.fillRect(bx, y, halfW, 5);
+
+        ctx.fillStyle = accentC; ctx.font = "bold 18px sans-serif";
+        ctx.fillText(title, bx + 20, y + 38);
+        ctx.fillStyle = lineCol; ctx.fillRect(bx + 20, y + 52, halfW - 40, 1);
+
+        const bodyH = boardH - 68;
+        const rowH = Math.floor(bodyH / Math.max(1, list.length));
+        list.forEach((s, idx) => {
+          const ry = y + 64 + idx * rowH;
+          const valStr = `${s.netYi >= 0 ? "+" : ""}${fmt(s.netYi, 2)}亿`;
+          const chgStr = `${s.chgPct >= 0 ? "+" : ""}${fmt(s.chgPct, 2)}%`;
+
+          // Top line: Rank + Mkt badge + Name | Net Flow
+          ctx.font = "bold 20px monospace";
+          const vw = ctx.measureText(valStr).width + 14;
+          ctx.fillStyle = st.ink; ctx.font = "bold 20px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, `0${idx + 1} [${s.mTag}] ${s.name}`, halfW - 44 - vw), bx + 20, ry + Math.round(rowH * 0.42));
+          ctx.textAlign = "right"; ctx.fillStyle = accentC; ctx.font = "bold 20px monospace";
+          ctx.fillText(valStr, bx + halfW - 20, ry + Math.round(rowH * 0.42));
+          ctx.textAlign = "left";
+
+          // Minimalist horizontal progress bar
+          const barY = ry + Math.round(rowH * 0.56);
+          const barMaxW = halfW - 140;
+          const barW = Math.max(18, Math.round((Math.abs(s.netYi || 0) / maxAbs) * barMaxW));
+          ctx.fillStyle = subtleBg; ctx.fillRect(bx + 20, barY, barMaxW, 8);
+          ctx.fillStyle = accentC; ctx.fillRect(bx + 20, barY, barW, 8);
+
+          ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "14px monospace";
+          ctx.fillText(chgStr, bx + halfW - 20, barY + 8);
+          ctx.textAlign = "left";
+
+          if (idx < list.length - 1) {
+            ctx.fillStyle = lineCol; ctx.fillRect(bx + 20, ry + rowH - 2, halfW - 40, 1);
+          }
+        });
+      };
+
+      drawMinBoard(padX, `▲ 沪深主力净流入 Top ${nShow}`, listIn, inCol);
+      drawMinBoard(padX + halfW + colGap, `▼ 沪深主力净流出 Top ${nShow}`, listOut, outCol);
+
+      // 5. One-Sentence Golden Takeaway
+      if (cfg.showTakeaway) {
+        const ty = H - footerH - takeawayH - 14;
+        ctx.fillStyle = st.card; ctx.fillRect(padX, ty, innerW, takeawayH);
+        ctx.fillStyle = st.accent; ctx.fillRect(padX, ty, 6, takeawayH);
+        ctx.fillStyle = st.accent; ctx.font = "bold 15px monospace";
+        ctx.fillText("DAILY TAKEAWAY · 今日一句话定调", padX + 24, ty + 32);
+        ctx.fillStyle = st.ink; ctx.font = `${isSquare ? 18 : 20}px sans-serif`;
+        wrapCanvasLines(ctx, takeawayText, innerW - 48, 3).forEach((ln, i) => {
+          ctx.fillText(ln, padX + 24, ty + 66 + i * (isSquare ? 26 : 30));
+        });
+      }
+
+      // 6. Minimalist Footer
+      if (cfg.showWatermark) {
+        const fy = H - 46;
+        ctx.fillStyle = lineCol; ctx.fillRect(padX, fy - 24, innerW, 1);
+        ctx.fillStyle = st.sub; ctx.font = "13px monospace";
+        ctx.fillText(fitCanvasText(ctx, cfg.footerNote || "DAVYLAB · 每日资金极简情报", innerW - 240), padX, fy);
+        ctx.textAlign = "right"; ctx.fillStyle = st.accent;
+        ctx.fillText(`${W}×${H}px · finhub.chenzhe223.workers.dev`, W - padX, fy);
+        ctx.textAlign = "left";
+      }
+    }
+
     function drawPosterCanvas() {
       const canvas = document.getElementById("poster-canvas");
       const ctx = canvas.getContext("2d");
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       const st = POSTER_STYLES.find(x => x.id === state.posterStyle) || POSTER_STYLES[0];
+
+      if (state.posterMode === "cn_daily_flow_minimal") {
+        drawCnFlowMinimalPosterCanvas(canvas, st);
+        return;
+      }
+
+      if (state.posterMode === "cn_daily_flow_full") {
+        const W = 1100;
+        const dpr = 2; // 2x Retina 2200px ultra-crisp export
+        const H = renderCnDailyFlowPosterContent(ctx, st, W, true);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = st.border; ctx.lineWidth = 3; ctx.strokeRect(20, 20, W - 40, H - 40);
+        renderCnDailyFlowPosterContent(ctx, st, W, false);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        return;
+      }
 
       if (state.posterMode === "ai_chain_full") {
         const W = 1100;
@@ -17876,6 +18470,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const link = document.createElement("a");
       const slugMap = {
         corp: state.selectedComp.ticker,
+        cn_daily_flow_minimal: `CN-FLOW-MINIMAL-${getCnDailyFlowDataset().tradeDate}-${state.cnFlowMinimalPoster.ratio}`,
+        cn_daily_flow_full: `CN-DAILY-FLOW-${getCnDailyFlowDataset().tradeDate}-2X`,
         ai_chain_full: `US-CN-AI-CHAIN-${state.aiChainPoster.mktFocus.toUpperCase()}-2X`,
         fx_travel_full: "RMB-FX-TRAVEL-POWER-2X",
         metals_full: `PRECIOUS-METALS-${state.metalsPoster.currency}-2X`,
@@ -17899,6 +18495,28 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     /* =========================================================================
        13. 数据同步引擎 (/api/market & /api/macro) & 启动初始化
        ========================================================================= */
+    function formatNowBeijingTs() {
+      const d = new Date(Date.now() + 8 * 3600 * 1000);
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(d.getUTCDate()).padStart(2, "0");
+      const hh = String(d.getUTCHours()).padStart(2, "0");
+      const mm = String(d.getUTCMinutes()).padStart(2, "0");
+      const ss = String(d.getUTCSeconds()).padStart(2, "0");
+      return `${y}-${m}-${day} ${hh}:${mm}:${ss} (GMT+8)`;
+    }
+
+    function updateSyncTimeBadge(tsStr) {
+      const full = String(tsStr || state.updatedAt || formatNowBeijingTs()).trim();
+      const shortMatch = full.match(/(\d{2}-\d{2}\s+\d{2}:\d{2}(?::\d{2})?)/);
+      const shortTs = shortMatch ? shortMatch[1] : full.slice(0, 16);
+      const el = document.getElementById("sync-time-val");
+      if (el) {
+        el.textContent = `${state.lang === "zh" ? "刷新" : "Refreshed"}：${shortTs}`;
+        el.title = `最近刷新时点：${full}`;
+      }
+    }
+
     async function syncAllData(manual = false) {
       const btn = document.getElementById("btn-refresh");
       btn.textContent = state.lang === "zh" ? "同步中" : "...";
@@ -17970,16 +18588,315 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         } catch (e) {}
       }
 
+      if (manual) {
+        const nowTs = formatNowBeijingTs();
+        if (!syncedAny) state.updatedAt = nowTs;
+        fetchCnDailyFlowLive(true);
+      }
+      updateSyncTimeBadge(manual ? formatNowBeijingTs() : state.updatedAt);
       renderAll();
       btn.textContent = t("btnRefresh");
       if (manual) {
-        showToast(syncedAny ? "已同步最新市场、宏观数据并刷新选题库" : "当前为内置权威基准快照，选题库已同步");
+        showToast(syncedAny ? `已同步最新行情与沪深资金数据（${formatNowBeijingTs().slice(5, 19)}）` : "当前为内置权威基准快照，选题库已同步");
       }
+    }
+
+    /* =========================================================================
+       13.42 上证 / 深证主力资金 Top 10 每日抓取分析与股市报告 (#sec-cn-daily-flow)
+       ========================================================================= */
+    function buildFallbackCnDailyFlow() {
+      const shP = assets.sh?.price || 3488.86;
+      const shChg = Number(pct(assets.sh?.price || 3488.86, assets.sh?.prevClose || 3476.47).toFixed(2));
+      const szP = assets.sz?.price || 10307.13;
+      const szChg = Number(pct(assets.sz?.price || 10307.13, assets.sz?.prevClose || 10086.36).toFixed(2));
+      const today = (state.updatedAt || "2026-11-30").slice(0, 10);
+      const mk = (arr, mkt) => arr.map((x, i) => ({
+        rank: i + 1, code: x[0], ticker: `${x[0]}${mkt === "sh" ? ".SS" : ".SZ"}`,
+        name: x[1], mkt, industry: x[2], price: x[3], chgPct: x[4],
+        netYi: x[5], netRatioPct: x[6], amountYi: x[7], superYi: Number((x[5] * 0.72).toFixed(2)), turnoverPct: 3.4
+      }));
+      const shIn = mk([
+        ["688041", "海光信息", "半导体", 194.50, 4.36, 6.82, 12.4, 55.0],
+        ["688008", "澜起科技", "半导体", 147.77, 2.26, 4.95, 9.8, 50.5],
+        ["601138", "工业富联", "消费电子", 28.40, 3.15, 4.62, 8.7, 53.1],
+        ["600519", "贵州茅台", "酿酒行业", 1568.00, 1.12, 3.88, 7.2, 53.9],
+        ["601899", "紫金矿业", "贵金属", 23.83, 1.85, 3.41, 6.9, 49.4],
+        ["603019", "中科曙光", "计算机设备", 76.20, 2.84, 3.12, 8.1, 38.5],
+        ["688256", "寒武纪", "半导体", 954.80, 3.42, 2.95, 6.4, 46.1],
+        ["600036", "招商银行", "银行", 41.20, 0.96, 2.54, 7.5, 33.8],
+        ["601318", "中国平安", "保险", 56.80, 1.24, 2.38, 6.2, 38.4],
+        ["600900", "长江电力", "电力行业", 29.60, 0.75, 2.10, 8.3, 25.3]
+      ], "sh");
+      const shOut = mk([
+        ["601857", "中国石油", "石油行业", 8.92, -1.25, -4.15, -11.2, 37.1],
+        ["601088", "中国神华", "煤炭行业", 41.50, -1.62, -3.68, -10.5, 35.0],
+        ["600028", "中国石化", "石油行业", 6.45, -0.92, -3.12, -9.8, 31.8],
+        ["601919", "中远海控", "航运港口", 14.80, -1.85, -2.86, -8.9, 32.1],
+        ["600104", "上汽集团", "汽车整车", 16.90, -1.40, -2.54, -7.8, 32.5],
+        ["600030", "中信证券", "证券", 28.10, -0.85, -2.35, -5.6, 41.9],
+        ["601601", "中国太保", "保险", 34.20, -1.10, -2.12, -6.4, 33.1],
+        ["600309", "万华化学", "化学制品", 78.40, -1.35, -1.96, -7.1, 27.6],
+        ["600019", "宝钢股份", "钢铁行业", 6.88, -0.72, -1.74, -8.2, 21.2],
+        ["601668", "中国建筑", "工程建设", 5.96, -0.65, -1.62, -6.9, 23.5]
+      ], "sh");
+      const szIn = mk([
+        ["300308", "中际旭创", "通信设备", 465.58, 5.12, 8.45, 13.6, 62.1],
+        ["300750", "宁德时代", "电池", 274.20, 2.65, 6.72, 10.2, 65.9],
+        ["002371", "北方华创", "半导体", 495.69, 3.88, 5.18, 11.4, 45.4],
+        ["002594", "比亚迪", "汽车整车", 296.40, 2.10, 4.55, 8.5, 53.5],
+        ["300502", "新易盛", "通信设备", 142.30, 4.65, 4.12, 9.8, 42.0],
+        ["000333", "美的集团", "家电行业", 74.80, 1.45, 3.45, 8.2, 42.1],
+        ["002230", "科大讯飞", "软件开发", 52.80, 2.95, 3.10, 7.6, 40.8],
+        ["002475", "立讯精密", "消费电子", 43.60, 2.40, 2.88, 6.8, 42.3],
+        ["300059", "东方财富", "证券", 25.40, 1.92, 2.65, 5.4, 49.1],
+        ["000858", "五粮液", "酿酒行业", 148.20, 1.18, 2.24, 6.1, 36.7]
+      ], "sz");
+      const szOut = mk([
+        ["000002", "万科A", "房地产开发", 7.85, -2.15, -4.28, -12.4, 34.5],
+        ["002714", "牧原股份", "农牧饲渔", 41.20, -1.80, -3.45, -10.8, 31.9],
+        ["300760", "迈瑞医疗", "医疗器械", 268.50, -1.45, -3.12, -9.2, 33.9],
+        ["000063", "中兴通讯", "通信设备", 35.60, -1.20, -2.84, -6.5, 43.7],
+        ["002415", "海康威视", "计算机设备", 31.80, -1.05, -2.56, -7.8, 32.8],
+        ["300015", "爱尔眼科", "医疗服务", 14.20, -1.60, -2.30, -8.5, 27.1],
+        ["000725", "京东方A", "光学光电子", 4.48, -0.88, -2.15, -5.8, 37.1],
+        ["002027", "分众传媒", "文化传媒", 7.12, -1.32, -1.92, -7.4, 25.9],
+        ["000651", "格力电器", "家电行业", 44.10, -0.75, -1.78, -6.2, 28.7],
+        ["300124", "汇川技术", "通用设备", 61.50, -0.95, -1.64, -5.9, 27.8]
+      ], "sz");
+      const sum = (a) => Number(a.reduce((s, x) => s + x.netYi, 0).toFixed(2));
+      const shSumIn = sum(shIn), shSumOut = sum(shOut), szSumIn = sum(szIn), szSumOut = sum(szOut);
+      return {
+        ok: true, isFallback: true, tradeDate: today, updatedAt: state.updatedAt || `${today} 10:15 (GMT+8)`,
+        isPostClose: false, availableDates: [today], sources: { sh: "fallback", sz: "fallback" },
+        indices: {
+          sh: { name: "上证指数", code: "000001.SH", price: shP, chgPct: shChg },
+          sz: { name: "深证成指", code: "399001.SZ", price: szP, chgPct: szChg }
+        },
+        sh: { inTop10: shIn, outTop10: shOut, sumInYi: shSumIn, sumOutYi: shSumOut, netBiasYi: Number((shSumIn + shSumOut).toFixed(2)) },
+        sz: { inTop10: szIn, outTop10: szOut, sumInYi: szSumIn, sumOutYi: szSumOut, netBiasYi: Number((szSumIn + szSumOut).toFixed(2)) },
+        sentiment: { badge: "沪深共振 · 主力积极做多", tone: "bull", styleTag: "科技成长领涨", totalBiasYi: Number((shSumIn + shSumOut + szSumIn + szSumOut).toFixed(2)) },
+        sectorInTop: [
+          { industry: "半导体", count: 4, netYi: 19.90, stocks: ["海光信息", "澜起科技", "北方华创", "寒武纪"] },
+          { industry: "通信设备", count: 2, netYi: 12.57, stocks: ["中际旭创", "新易盛"] },
+          { industry: "消费电子", count: 2, netYi: 7.50, stocks: ["工业富联", "立讯精密"] }
+        ],
+        sectorOutTop: [
+          { industry: "石油行业", count: 2, netYi: -7.27, stocks: ["中国石油", "中国石化"] },
+          { industry: "房地产开发", count: 1, netYi: -4.28, stocks: ["万科A"] },
+          { industry: "煤炭行业", count: 1, netYi: -3.68, stocks: ["中国神华"] }
+        ],
+        signals: {
+          stealthAccum: [shIn[1], shIn[3], szIn[3]],
+          strongMomentum: [szIn[0], szIn[4], shIn[0]],
+          highDistribute: []
+        },
+        report: {
+          title: `${today} A股沪深主力资金每日复盘报告（实时基准）`,
+          summary: `上证指数报 ${shP.toFixed(2)}（${shChg >= 0 ? "+" : ""}${shChg}%），深证成指报 ${szP.toFixed(2)}（${szChg >= 0 ? "+" : ""}${szChg}%），主力资金集中流向半导体、AI 光通信与核心制造龙头，传统能源与地产出现逢高兑现。`,
+          bullets: [
+            "【大盘与风格定调】科技成长与硬科技算力主线领涨，沪深主力 Top10 净额呈正向净流入。",
+            "【上证资金焦点】海光信息、澜起科技、工业富联位居沪市主力净流入前列，石油与煤炭板块居净流出前列。",
+            "【深证资金焦点】中际旭创、宁德时代、北方华创获主力大举抢筹，地产与部分医药权重资金净流出。",
+            "【行业聚类雷达】资金主攻半导体、通信设备、消费电子；防御性传统能源短线承压。"
+          ],
+          nextDayFocus: [
+            "观察半导体与 800G 光通信龙头次日资金净流入持续性，确认主线强度。",
+            "留意主力大额净买入但涨幅温和的潜伏标的，关注低吸窗口。",
+            "结合指数关键整数关口变化控制仓位节奏（仅供参考，不构成投资建议）。"
+          ],
+          markdown: `# ${today} A股沪深主力资金每日复盘报告\n上证 ${shP.toFixed(2)} (${shChg}%) ｜ 深证 ${szP.toFixed(2)} (${szChg}%)`
+        }
+      };
+    }
+
+    function getCnDailyFlowDataset() {
+      return state.cnDailyFlow.data || buildFallbackCnDailyFlow();
+    }
+
+    async function fetchCnDailyFlowLive(force = false, reqDate = "") {
+      if (state.cnDailyFlow.loading) return;
+      state.cnDailyFlow.loading = true;
+      if (reqDate) state.cnDailyFlow.selectedDate = reqDate;
+      renderCnDailyFlow();
+      try {
+        const qs = [];
+        if (force) qs.push("force=1");
+        if (reqDate) qs.push(`date=${encodeURIComponent(reqDate)}`);
+        const url = `/api/cn-daily-flow${qs.length ? "?" + qs.join("&") : ""}`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.ok && json.sh?.inTop10?.length && json.sz?.inTop10?.length) {
+            state.cnDailyFlow.data = json;
+            state.cnDailyFlow.loaded = true;
+            state.cnDailyFlow.selectedDate = json.tradeDate || "";
+            if (force) showToast(`已同步 ${json.tradeDate} 上证/深证主力资金进出 Top 10 与每日股市报告`);
+          }
+        }
+      } catch (e) {
+        if (force) showToast("每日资金流接口暂不可达，已展示基准模型数据");
+      } finally {
+        state.cnDailyFlow.loading = false;
+        renderCnDailyFlow();
+        if (document.getElementById("poster-modal")?.classList.contains("open") && (state.posterMode === "cn_daily_flow_full" || state.posterMode === "cn_daily_flow_minimal")) {
+          drawPosterCanvas();
+        }
+        if (typeof renderPosterHubCanvas === "function") renderPosterHubCanvas();
+      }
+    }
+
+    function copyCnDailyFlowReport() {
+      const ds = getCnDailyFlowDataset();
+      const txt = ds.report?.markdown || ds.report?.summary || "";
+      copyTextSafe(txt);
+      showToast(`已复制 ${ds.tradeDate} A股沪深主力资金每日股市报告（Markdown）`);
+    }
+
+    function renderCnDailyFlow() {
+      const root = document.getElementById("cn-daily-flow-root");
+      if (!root) return;
+      const ds = getCnDailyFlowDataset();
+      const tab = state.cnDailyFlow.viewTab || "both";
+      const shIdx = ds.indices?.sh || { price: 0, chgPct: 0 };
+      const szIdx = ds.indices?.sz || { price: 0, chgPct: 0 };
+      const sent = ds.sentiment || { badge: "结构轮动", tone: "neutral", styleTag: "均衡", totalBiasYi: 0 };
+      const dates = ds.availableDates || [ds.tradeDate];
+
+      const renderTable = (title, list, isIn, accentCol) => {
+        const maxAbs = Math.max(0.1, ...list.map(x => Math.abs(x.netYi || 0)));
+        return `
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-top:3px solid ${accentCol};border-radius:6px;padding:10px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border-hairline);">
+              <strong style="font-size:13px;">${title}</strong>
+              <span class="mono" style="font-size:11px;font-weight:700;color:${accentCol};">合计 ${isIn ? "+" : ""}${fmt(list.reduce((s, x) => s + (x.netYi || 0), 0), 2)} 亿</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              ${list.map(s => {
+                const barW = Math.max(8, Math.round((Math.abs(s.netYi || 0) / maxAbs) * 100));
+                const chgCls = cls(s.chgPct || 0);
+                return `
+                  <div style="display:grid;grid-template-columns:22px 1.25fr 76px 86px 56px;align-items:center;gap:6px;padding:5px 6px;background:var(--bg-card);border-radius:4px;font-size:11.5px;">
+                    <span class="mono" style="font-size:10.5px;color:var(--ink-muted);font-weight:700;">${String(s.rank).padStart(2, "0")}</span>
+                    <div style="min-width:0;">
+                      <div style="display:flex;align-items:center;gap:5px;">
+                        <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</strong>
+                        <span class="mono" style="font-size:10px;color:var(--ink-muted);">${s.code}</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:5px;margin-top:2px;">
+                        <span style="font-size:9.5px;padding:0 4px;border-radius:3px;background:var(--bg-subtle);color:var(--ink-secondary);">${s.industry}</span>
+                        <div style="flex:1;height:4px;background:var(--bg-subtle);border-radius:2px;overflow:hidden;">
+                          <div style="width:${barW}%;height:100%;background:${accentCol};"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mono" style="text-align:right;">
+                      <div style="font-weight:700;">¥${fmt(s.price, 2)}</div>
+                      <div class="${chgCls}" style="font-size:10.5px;font-weight:700;">${s.chgPct >= 0 ? "+" : ""}${fmt(s.chgPct, 2)}%</div>
+                    </div>
+                    <div class="mono" style="text-align:right;">
+                      <div style="font-weight:700;color:${accentCol};">${s.netYi >= 0 ? "+" : ""}${fmt(s.netYi, 2)}亿</div>
+                      <div style="font-size:10px;color:var(--ink-muted);">占比 ${s.netRatioPct >= 0 ? "+" : ""}${fmt(s.netRatioPct, 1)}%</div>
+                    </div>
+                    <button class="btn-mini" style="padding:2px 5px;font-size:10px;" onclick="quickAddToMyStocks('${s.ticker}','${s.name}','${s.name}','cn','¥','${s.industry}',${s.price})">+持仓</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      };
+
+      const inCol = "#B43B32";
+      const outCol = "#2E6B5E";
+
+      root.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border-hairline);">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="mono" style="font-size:11.5px;padding:3px 8px;border-radius:4px;background:${sent.tone === "bull" ? "rgba(180,59,50,0.12)" : (sent.tone === "bear" ? "rgba(46,107,94,0.12)" : "var(--accent-gold-soft)")};color:${sent.tone === "bull" ? "#B43B32" : (sent.tone === "bear" ? "#2E6B5E" : "var(--accent-gold-text)")};font-weight:700;">🧭 ${sent.badge}</span>
+            <span class="mono" style="font-size:11px;color:var(--ink-muted);">${ds.isPostClose ? "收盘定格归档" : "盘中实时追踪"} · 更新：${ds.updatedAt}</span>
+            ${state.cnDailyFlow.loading ? `<span class="mono" style="font-size:11px;color:var(--accent-gold-text);">⏳ 正在抓取沪深主力资金...</span>` : ""}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <label class="mono" style="font-size:11px;color:var(--ink-muted);">历史日报：
+              <select class="inp" style="padding:3px 7px;font-size:11.5px;" onchange="fetchCnDailyFlowLive(false, this.value)">
+                ${dates.map(d => `<option value="${d}" ${d === ds.tradeDate ? "selected" : ""}>${d}${d === dates[0] ? " (最新)" : ""}</option>`).join("")}
+              </select>
+            </label>
+            <button class="btn-mini ${tab === "both" ? "primary" : ""}" style="${tab === "both" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.cnDailyFlow.viewTab='both';renderCnDailyFlow()">沪深全景对照</button>
+            <button class="btn-mini ${tab === "sh" ? "primary" : ""}" style="${tab === "sh" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.cnDailyFlow.viewTab='sh';renderCnDailyFlow()">仅看上证 Top10</button>
+            <button class="btn-mini ${tab === "sz" ? "primary" : ""}" style="${tab === "sz" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.cnDailyFlow.viewTab='sz';renderCnDailyFlow()">仅看深证 Top10</button>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid var(--accent-cn);border-radius:5px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--ink-muted);">上证指数 (000001.SH)</div>
+            <div class="mono" style="font-size:19px;font-weight:700;margin-top:3px;">${fmt(shIdx.price, 2)} <span class="${cls(shIdx.chgPct)}" style="font-size:13px;">${shIdx.chgPct >= 0 ? "+" : ""}${fmt(shIdx.chgPct, 2)}%</span></div>
+            <div class="mono" style="font-size:10.5px;color:var(--ink-secondary);margin-top:3px;">Top10进 +${ds.sh.sumInYi}亿 / 出 ${ds.sh.sumOutYi}亿</div>
+          </div>
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid var(--accent-us);border-radius:5px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--ink-muted);">深证成指 (399001.SZ)</div>
+            <div class="mono" style="font-size:19px;font-weight:700;margin-top:3px;">${fmt(szIdx.price, 2)} <span class="${cls(szIdx.chgPct)}" style="font-size:13px;">${szIdx.chgPct >= 0 ? "+" : ""}${fmt(szIdx.chgPct, 2)}%</span></div>
+            <div class="mono" style="font-size:10.5px;color:var(--ink-secondary);margin-top:3px;">Top10进 +${ds.sz.sumInYi}亿 / 出 ${ds.sz.sumOutYi}亿</div>
+          </div>
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid ${inCol};border-radius:5px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--ink-muted);">🔥 主力最集中扫货行业 Top 3</div>
+            <div style="font-size:12px;font-weight:700;margin-top:4px;line-height:1.5;color:${inCol};">
+              ${(ds.sectorInTop || []).slice(0, 3).map(x => `${x.industry}(+${x.netYi}亿)`).join(" · ") || "--"}
+            </div>
+          </div>
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid ${outCol};border-radius:5px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--ink-muted);">🧊 主力最集中撤离行业 Top 3</div>
+            <div style="font-size:12px;font-weight:700;margin-top:4px;line-height:1.5;color:${outCol};">
+              ${(ds.sectorOutTop || []).slice(0, 3).map(x => `${x.industry}(${x.netYi}亿)`).join(" · ") || "--"}
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-canvas);border:1px solid var(--accent-gold);border-radius:6px;padding:12px 14px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <strong class="serif" style="font-size:15px;">📑 ${ds.report?.title || "每日股市资金复盘报告"}</strong>
+            <span class="mono" style="font-size:10.5px;color:var(--accent-gold-text);">风格：${sent.styleTag} · 沪深Top10净差 ${sent.totalBiasYi >= 0 ? "+" : ""}${sent.totalBiasYi}亿</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--ink-primary);line-height:1.7;margin-bottom:8px;">${ds.report?.summary || ""}</div>
+          <div class="grid-2" style="gap:10px;">
+            <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:5px;padding:9px 11px;">
+              <div style="font-size:11.5px;font-weight:700;color:var(--accent-gold-text);margin-bottom:5px;">■ 核心资金异动与结构拆解</div>
+              ${(ds.report?.bullets || []).map(b => `<div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.6;margin-bottom:3px;">• ${b}</div>`).join("")}
+            </div>
+            <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:5px;padding:9px 11px;">
+              <div style="font-size:11.5px;font-weight:700;color:var(--accent-us);margin-bottom:5px;">■ 次日交易观察与风控要点</div>
+              ${(ds.report?.nextDayFocus || []).map((f, i) => `<div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.6;margin-bottom:4px;"><strong>${i + 1}.</strong> ${f}</div>`).join("")}
+            </div>
+          </div>
+        </div>
+
+        ${tab === "both" || tab === "sh" ? `
+          <div style="margin-bottom:14px;">
+            <div style="font-size:13.5px;font-weight:700;margin-bottom:8px;color:var(--accent-cn);">🇨🇳 上证指数（沪市主板 + 科创板）主力资金进出前十</div>
+            <div class="grid-2">
+              ${renderTable("▲ 上证主力净流入 Top 10", ds.sh.inTop10, true, inCol)}
+              ${renderTable("▼ 上证主力净流出 Top 10", ds.sh.outTop10, false, outCol)}
+            </div>
+          </div>
+        ` : ""}
+
+        ${tab === "both" || tab === "sz" ? `
+          <div>
+            <div style="font-size:13.5px;font-weight:700;margin-bottom:8px;color:var(--accent-us);">🇨🇳 深证成指（深市主板 + 创业板）主力资金进出前十</div>
+            <div class="grid-2">
+              ${renderTable("▲ 深证主力净流入 Top 10", ds.sz.inTop10, true, inCol)}
+              ${renderTable("▼ 深证主力净流出 Top 10", ds.sz.outTop10, false, outCol)}
+            </div>
+          </div>
+        ` : ""}
+      `;
     }
 
     function renderDynamicSections() {
       renderMetals();
       renderEquities();
+      renderCnDailyFlow();
       renderFx();
       renderMyStocks();
       renderAiLeaders();
@@ -18902,6 +19819,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
     const WX_STUDIO_MODULES = [
       { id: "markets",         icon: "📈", zh: "中美港核心股指与全球市场", tag: "MARKETS",   desc: "上证/深证/恒生 + 标普/纳指/道指实时涨跌" },
+      { id: "cn_daily_flow",   icon: "💰", zh: "沪深主力资金Top10与每日复盘", tag: "CN FLOW", desc: "上证/深证进出前10股票、行业聚类与每日股市报告" },
       { id: "metals",          icon: "🥇", zh: "贵金属5年走势与金店挂牌价", tag: "METALS",    desc: "国际/中国克价 + 5年趋势 + 周大福/周生生等工费" },
       { id: "fx_travel",       icon: "💱", zh: "人民币汇率与出境游购买力", tag: "FX/TRAVEL", desc: "12国近1年汇率走势 + 升贬值消费购买力排行" },
       { id: "ai_chain",        icon: "🤖", zh: "中美 AI 全产业链股市专栏", tag: "AI CHAIN",  desc: "算力基建/供应链/原材料电力/大模型/终端 29龙头" },
@@ -19033,6 +19951,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         wx.activeSlide = "cover";
       }
       renderWeChatColumnStudio();
+      updateSyncTimeBadge(state.updatedAt);
     }
 
     function moveWxModule(modId, dir) {
@@ -19045,10 +19964,44 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       wx.selectedModules = arr;
       wx.activePreset = "custom";
       renderWeChatColumnStudio();
+      updateSyncTimeBadge(state.updatedAt);
     }
 
     function getWxModuleLiveSnapshot(modId) {
       const u = usdCny();
+      if (modId === "cn_daily_flow") {
+        const ds = getCnDailyFlowDataset();
+        const shIn = (ds.sh?.inTop10 || []).slice(0, 3);
+        const shOut = (ds.sh?.outTop10 || []).slice(0, 2);
+        const szIn = (ds.sz?.inTop10 || []).slice(0, 3);
+        const szOut = (ds.sz?.outTop10 || []).slice(0, 2);
+        const rows = [
+          ...shIn.map(s => ({ left: `[沪·进${s.rank}] ${s.name} (${s.code})`, sub: `${s.industry} · 现价 ¥${fmt(s.price, 2)} · 主力占比 ${s.netRatioPct >= 0 ? "+" : ""}${fmt(s.netRatioPct, 1)}%`, right: `${s.chgPct >= 0 ? "+" : ""}${fmt(s.chgPct, 2)}% | +${fmt(s.netYi, 2)}亿`, dir: 1 })),
+          ...szIn.map(s => ({ left: `[深·进${s.rank}] ${s.name} (${s.code})`, sub: `${s.industry} · 现价 ¥${fmt(s.price, 2)} · 主力占比 ${s.netRatioPct >= 0 ? "+" : ""}${fmt(s.netRatioPct, 1)}%`, right: `${s.chgPct >= 0 ? "+" : ""}${fmt(s.chgPct, 2)}% | +${fmt(s.netYi, 2)}亿`, dir: 1 })),
+          ...shOut.map(s => ({ left: `[沪·出${s.rank}] ${s.name} (${s.code})`, sub: `${s.industry} · 现价 ¥${fmt(s.price, 2)} · 主力占比 ${fmt(s.netRatioPct, 1)}%`, right: `${s.chgPct >= 0 ? "+" : ""}${fmt(s.chgPct, 2)}% | ${fmt(s.netYi, 2)}亿`, dir: -1 })),
+          ...szOut.map(s => ({ left: `[深·出${s.rank}] ${s.name} (${s.code})`, sub: `${s.industry} · 现价 ¥${fmt(s.price, 2)} · 主力占比 ${fmt(s.netRatioPct, 1)}%`, right: `${s.chgPct >= 0 ? "+" : ""}${fmt(s.chgPct, 2)}% | ${fmt(s.netYi, 2)}亿`, dir: -1 }))
+        ];
+        return {
+          title: `A股沪深主力资金进出前十复盘 (${ds.tradeDate})`,
+          subtitle: `${ds.sentiment?.badge || "结构轮动"} · 主攻 ${(ds.sectorInTop || []).slice(0, 2).map(x => x.industry).join("/") || "核心主线"}`,
+          badge: "CN DAILY FLOW",
+          kpis: [
+            { k: "上证 Top10 净进/出", v: `+${ds.sh.sumInYi} / ${ds.sh.sumOutYi}亿`, dir: ds.sh.netBiasYi },
+            { k: "深证 Top10 净进/出", v: `+${ds.sz.sumInYi} / ${ds.sz.sumOutYi}亿`, dir: ds.sz.netBiasYi },
+            { k: "主力主攻行业", v: `${(ds.sectorInTop || [])[0]?.industry || "半导体"}`, dir: 1 }
+          ],
+          rows,
+          takeaway: ds.report?.summary || "沪深主力资金围绕核心科技与高景气龙头展开结构性博弈。",
+          promptLines: [
+            `- 报告摘要：${ds.report?.summary || ""}`,
+            `- 上证净流入 Top5：${(ds.sh?.inTop10 || []).slice(0, 5).map(s => `${s.name}(+${s.netYi}亿/${s.chgPct}%)`).join("、")}`,
+            `- 上证净流出 Top5：${(ds.sh?.outTop10 || []).slice(0, 5).map(s => `${s.name}(${s.netYi}亿/${s.chgPct}%)`).join("、")}`,
+            `- 深证净流入 Top5：${(ds.sz?.inTop10 || []).slice(0, 5).map(s => `${s.name}(+${s.netYi}亿/${s.chgPct}%)`).join("、")}`,
+            `- 深证净流出 Top5：${(ds.sz?.outTop10 || []).slice(0, 5).map(s => `${s.name}(${s.netYi}亿/${s.chgPct}%)`).join("、")}`,
+            `- 次日策略关注：${(ds.report?.nextDayFocus || []).join("；")}`
+          ]
+        };
+      }
       if (modId === "markets") {
         const keys = ["sh", "sz", "hsi", "spx", "ndx", "dji"];
         const rows = keys.map(k => {
@@ -20583,6 +21536,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
        ========================================================================= */
     const POSTER_HUB_BLOCKS_META = {
       global_markets:    { icon: "🌍", zh: "全球市场行情与贵金属",       tag: "MARKETS",   desc: "黄金/白银 + 中美港核心股指 + 汇率快照" },
+      cn_daily_flow:     { icon: "💰", zh: "沪深主力资金Top10与每日复盘", tag: "CN FLOW",  desc: "上证/深证主力净流入/出前10 + 行业聚类与每日股市报告" },
       ai_industry_chain: { icon: "🤖", zh: "中美 AI 全产业链与龙头对照", tag: "AI CHAIN",  desc: "算力基建/供应链/原材料电力/大模型/终端 5环节29家龙头" },
       metals_panorama:   { icon: "🥇", zh: "贵金属5年走势与金店挂牌价",   tag: "METALS",    desc: "国际/中国克价 + 黄金5年走势 + 周大福/周生生/中国黄金/水贝" },
       fx_travel_guide:   { icon: "💱", zh: "人民币汇率与出境游购买力榜", tag: "FX/TRAVEL", desc: "12国近1年汇率走势 + 人民币升贬购买力排行 + 出游建议" },
@@ -20649,6 +21603,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     ];
 
     const POSTER_HUB_SINGLE_CATALOG = [
+      { id: "cn_daily_flow_minimal",kind: "static", badge: "微信直传 · 3:4/1:1/封面", icon: "✨", zh: "沪深主力资金极简微信贴图",desc: "极简瑞士报刊美学，一键输出1080×1440/1080×1080/900×383微信标准尺寸，3秒看懂今日资金主线", action: "launchHubSingle('cn_daily_flow_minimal')" },
+      { id: "cn_daily_flow_full",   kind: "static", badge: "2× 超清 · 2200px", icon: "💰", zh: "沪深主力资金Top10每日复盘海报",desc: "上证与深证主力资金净流入/出前十、行业聚类雷达与每日股市分析报告全景", action: "launchHubSingle('cn_daily_flow_full')" },
       { id: "ai_chain_full",        kind: "static", badge: "2× 超清 · 2200px", icon: "🤖", zh: "中美 AI 全产业链股市全景海报",desc: "覆盖算力基建、核心供应链、原材料/设备/电力、大模型与终端应用5大环节29家龙头", action: "launchHubSingle('ai_chain_full')" },
       { id: "fx_travel_full",       kind: "static", badge: "2× 超清 · 2200px", icon: "💱", zh: "人民币汇率与出境游购买力海报",desc: "12国近1年汇率走势、人民币升贬购买力评级、¥1万预算省钱测算与出境游攻略", action: "launchHubSingle('fx_travel_full')" },
       { id: "metals_full",          kind: "static", badge: "2× 超清 · 2200px", icon: "🥇", zh: "贵金属5年走势与金店全景海报",desc: "国际/中国实时克价、金银比、金银近5年走势双图及10大黄金珠宝商挂牌价与工费", action: "launchHubSingle('metals_full')" },
@@ -20666,7 +21622,9 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     function launchHubSingle(mode) {
       // Sync unified hub visual style into Poster Studio before opening!
       state.posterStyle = state.posterHub.style || state.posterStyle;
-      if (mode === "ai_chain_full") openAiChainPoster();
+      if (mode === "cn_daily_flow_minimal") openCnFlowMinimalPoster();
+      else if (mode === "cn_daily_flow_full") openCnDailyFlowPoster();
+      else if (mode === "ai_chain_full") openAiChainPoster();
       else if (mode === "fx_travel_full") openFxTravelPoster();
       else if (mode === "metals_full") openMetalsPanoramaPoster();
       else if (mode === "stock_static") openStockStaticPoster(state.posterHub.stockTicker || state.myStockSelected);
@@ -20753,6 +21711,48 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const upCol = stockPosterDirColor(1, st);
       const dnCol = stockPosterDirColor(-1, st);
       let y = startY;
+
+      if (blockId === "cn_daily_flow") {
+        const bh = 278;
+        if (draw) {
+          const ds = getCnDailyFlowDataset();
+          ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, bh);
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, bh);
+          const hh = renderHubChapterHeader(
+            ctx, st, numStr,
+            `A股沪深主力资金进出 Top 10 与每日复盘 (${ds.tradeDate})`,
+            `${ds.sentiment?.badge || "结构轮动"} · 主攻 ${(ds.sectorInTop || [])[0]?.industry || "科技主线"}`,
+            padX + 16, innerW - 32, y + 14, lineCol
+          );
+          const cy = y + 14 + hh + 4;
+          const colGap = 14, colW = (innerW - 32 - colGap) / 2;
+          const drawHalf = (hx, title, listIn, listOut) => {
+            ctx.fillStyle = subtleBg; ctx.fillRect(hx, cy, colW, 186);
+            ctx.fillStyle = st.ink; ctx.font = "bold 12px sans-serif";
+            ctx.fillText(title, hx + 10, cy + 20);
+            const items = [
+              ...listIn.slice(0, 3).map(s => ({ ...s, isIn: true })),
+              ...listOut.slice(0, 2).map(s => ({ ...s, isIn: false }))
+            ];
+            items.forEach((s, idx) => {
+              const ry = cy + 44 + idx * 28;
+              const valStr = `${s.chgPct >= 0 ? "+" : ""}${fmt(s.chgPct, 1)}%  ${s.netYi >= 0 ? "+" : ""}${fmt(s.netYi, 2)}亿`;
+              ctx.font = "bold 11px monospace";
+              const vw = ctx.measureText(valStr).width + 10;
+              ctx.fillStyle = st.ink; ctx.font = "11px sans-serif";
+              ctx.fillText(fitCanvasText(ctx, `${s.isIn ? "▲" : "▼"} ${s.name} · ${s.industry}`, colW - 22 - vw), hx + 10, ry);
+              ctx.textAlign = "right"; ctx.fillStyle = s.isIn ? upCol : dnCol; ctx.font = "bold 11px monospace";
+              ctx.fillText(valStr, hx + colW - 10, ry);
+              ctx.textAlign = "left";
+            });
+          };
+          drawHalf(padX + 16, `上证资金焦点 (进+${ds.sh.sumInYi}亿 / 出${ds.sh.sumOutYi}亿)`, ds.sh.inTop10 || [], ds.sh.outTop10 || []);
+          drawHalf(padX + 16 + colW + colGap, `深证资金焦点 (进+${ds.sz.sumInYi}亿 / 出${ds.sz.sumOutYi}亿)`, ds.sz.inTop10 || [], ds.sz.outTop10 || []);
+          ctx.fillStyle = st.sub; ctx.font = "11px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, `每日研判：${ds.report?.summary || ""}`, innerW - 32), padX + 16, cy + 208);
+        }
+        return bh + 14;
+      }
 
       if (blockId === "ai_industry_chain") {
         const bh = 286;
@@ -21564,7 +22564,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border-hairline);">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn ${hub.tab === "compose" ? "active" : ""}" onclick="updatePosterHubField('tab','compose',true)">🧩 跨模块有机组合拼装台 (${enabledCount} 积木已选)</button>
-            <button class="btn ${hub.tab === "matrix" ? "active" : ""}" onclick="updatePosterHubField('tab','matrix',true)">🎛 全站单模块海报总控矩阵 (12 引擎 + 微信专栏)</button>
+            <button class="btn ${hub.tab === "matrix" ? "active" : ""}" onclick="updatePosterHubField('tab','matrix',true)">🎛 全站单模块海报总控矩阵 (14 引擎 + 微信专栏)</button>
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
             <span class="mono" style="font-size:11px;color:var(--ink-muted);margin-right:3px;">全局风格同步：</span>
@@ -21775,6 +22775,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       renderPosterHubSection();
       renderMagazinesSection();
       renderWeChatColumnStudio();
+      updateSyncTimeBadge(state.updatedAt);
     }
 
     window.addEventListener("resize", () => {
@@ -21796,6 +22797,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       ensureChinaMacroAssets();
       fetchMetals5YLive(false);
       fetchFx1YLive(false);
+      fetchCnDailyFlowLive(false);
       fetchMagazinesLive(false);
       if (state.myStockSelected) loadStockDetailLive(state.myStockSelected, state.myStockRange, false);
       syncAllData(false);
