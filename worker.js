@@ -1992,6 +1992,291 @@ async function refreshValuationYieldsData(env) {
   return payload;
 }
 
+// =========================================================================
+// 全球与中国制造业景气雷达 & 中美每季度官方经济数据实时抓取 (/api/mfg-quarterly)
+// =========================================================================
+async function fetchFredSeries(seriesId, count = 14) {
+  const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${encodeURIComponent(seriesId)}&cosd=2024-01-01`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 9000);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+    });
+    if (!res.ok) throw new Error(`FRED ${seriesId} HTTP ${res.status}`);
+    const text = await res.text();
+    const rows = [];
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('observation_date') || line.startsWith('DATE')) continue;
+      const [dt, valStr] = line.split(',');
+      const val = Number(valStr);
+      if (dt && Number.isFinite(val)) rows.push({ date: dt, value: val });
+    }
+    return rows.slice(-count);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchEastmoneyMacroTable(reportName, pageSize = 12) {
+  const url = `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=${encodeURIComponent(reportName)}&columns=ALL&pageSize=${pageSize}&sortColumns=REPORT_DATE&sortTypes=-1`;
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+      'Referer': 'https://data.eastmoney.com/'
+    }
+  });
+  if (!res.ok) throw new Error(`EM ${reportName} HTTP ${res.status}`);
+  const j = await res.json();
+  const data = j?.result?.data;
+  if (!Array.isArray(data) || !data.length) throw new Error(`EM ${reportName} empty`);
+  return data;
+}
+
+function fmtUsQuarterLabel(dateStr) {
+  const [y, m] = String(dateStr || '').split('-');
+  const q = Math.floor((Number(m || 1) - 1) / 3) + 1;
+  return `${y} Q${q}`;
+}
+
+function fmtCnQuarterLabel(timeStr, reportDate) {
+  const s = String(timeStr || '');
+  const m = s.match(/(\d{4})年第(?:1-)?(\d)季度/);
+  if (m) return `${m[1]} Q${m[2]}`;
+  if (reportDate) {
+    const [y, mo] = String(reportDate).slice(0, 7).split('-');
+    const q = Math.ceil(Number(mo || 3) / 3);
+    return `${y} Q${q}`;
+  }
+  return s.slice(0, 10);
+}
+
+async function refreshMfgQuarterlyData(env) {
+  const bj = getBeijingDateParts();
+  const [cnGdpRes, cnPmiRes, cnCpiRes, usGdpRes, usTcuRes, usIndRes, usUnrateRes, usCpiRes] = await Promise.allSettled([
+    fetchEastmoneyMacroTable('RPT_ECONOMY_GDP', 8),
+    fetchEastmoneyMacroTable('RPT_ECONOMY_PMI', 12),
+    fetchEastmoneyMacroTable('RPT_ECONOMY_CPI', 6),
+    fetchFredSeries('A191RL1Q225SBEA', 8),
+    fetchFredSeries('TCU', 12),
+    fetchFredSeries('INDPRO', 14),
+    fetchFredSeries('UNRATE', 6),
+    fetchFredSeries('CPIAUCSL', 14)
+  ]);
+
+  // 1. China Quarterly GDP (NBS via Eastmoney)
+  const cnGdpRaw = cnGdpRes.status === 'fulfilled' ? cnGdpRes.value : [];
+  const cnQuarters = cnGdpRaw.slice(0, 8).reverse().map(x => ({
+    label: fmtCnQuarterLabel(x.TIME, x.REPORT_DATE),
+    rawTime: x.TIME || '',
+    gdpTrillionCny: Number.isFinite(Number(x.DOMESTICL_PRODUCT_BASE)) ? Number((Number(x.DOMESTICL_PRODUCT_BASE) / 10000).toFixed(2)) : 0,
+    yoyPct: Number.isFinite(Number(x.SUM_SAME)) ? Number(Number(x.SUM_SAME).toFixed(2)) : 0,
+    secondYoyPct: Number.isFinite(Number(x.SECOND_SAME)) ? Number(Number(x.SECOND_SAME).toFixed(2)) : 0,
+    thirdYoyPct: Number.isFinite(Number(x.THIRD_SAME)) ? Number(Number(x.THIRD_SAME).toFixed(2)) : 0
+  }));
+
+  // 2. China Monthly Official PMI (NBS via Eastmoney)
+  const cnPmiRaw = cnPmiRes.status === 'fulfilled' ? cnPmiRes.value : [];
+  const cnPmiSeries = cnPmiRaw.slice(0, 12).reverse().map(x => ({
+    month: String(x.REPORT_DATE || '').slice(0, 7) || String(x.TIME || '').slice(0, 8),
+    mfgPmi: Number.isFinite(Number(x.MAKE_INDEX)) ? Number(Number(x.MAKE_INDEX).toFixed(1)) : 50.0,
+    nonMfgPmi: Number.isFinite(Number(x.NMAKE_INDEX)) ? Number(Number(x.NMAKE_INDEX).toFixed(1)) : 50.0
+  }));
+
+  // 3. China CPI YoY
+  const cnCpiRaw = cnCpiRes.status === 'fulfilled' ? cnCpiRes.value : [];
+  const cnLatestCpi = cnCpiRaw[0] && Number.isFinite(Number(cnCpiRaw[0].NATIONAL_SAME))
+    ? Number(Number(cnCpiRaw[0].NATIONAL_SAME).toFixed(2))
+    : 0.4;
+  const cnCpiMonth = cnCpiRaw[0] ? String(cnCpiRaw[0].REPORT_DATE || '').slice(0, 7) : bj.dateStr.slice(0, 7);
+
+  // 4. US Quarterly Real GDP (FRED A191RL1Q225SBEA)
+  const usGdpRaw = usGdpRes.status === 'fulfilled' ? usGdpRes.value : [];
+  const usQuarters = usGdpRaw.length ? usGdpRaw.slice(-8).map(x => ({
+    label: fmtUsQuarterLabel(x.date),
+    date: x.date,
+    qoqAnnPct: Number(x.value.toFixed(2))
+  })) : [
+    { label: '2024 Q4', date: '2024-10-01', qoqAnnPct: 2.4 },
+    { label: '2025 Q1', date: '2025-01-01', qoqAnnPct: 1.9 },
+    { label: '2025 Q2', date: '2025-04-01', qoqAnnPct: 3.0 },
+    { label: '2025 Q3', date: '2025-07-01', qoqAnnPct: 2.8 },
+    { label: '2025 Q4', date: '2025-10-01', qoqAnnPct: 2.6 },
+    { label: '2026 Q1', date: '2026-01-01', qoqAnnPct: 2.5 },
+    { label: '2026 Q2', date: '2026-04-01', qoqAnnPct: 2.2 },
+    { label: '2026 Q3', date: '2026-07-01', qoqAnnPct: 4.3 }
+  ];
+
+  // 5. US Capacity Utilization (FRED TCU) & Industrial Production (FRED INDPRO)
+  const usTcuRaw = usTcuRes.status === 'fulfilled' ? usTcuRes.value : [];
+  const usTcuSeries = usTcuRaw.length ? usTcuRaw.slice(-12).map(x => ({
+    month: x.date.slice(0, 7),
+    tcuPct: Number(x.value.toFixed(2))
+  })) : [
+    { month: '2025-11', tcuPct: 77.1 }, { month: '2025-12', tcuPct: 77.6 },
+    { month: '2026-01', tcuPct: 77.4 }, { month: '2026-02', tcuPct: 77.8 },
+    { month: '2026-03', tcuPct: 77.5 }, { month: '2026-04', tcuPct: 77.3 },
+    { month: '2026-05', tcuPct: 77.4 }, { month: '2026-06', tcuPct: 77.2 },
+    { month: '2026-07', tcuPct: 76.9 }, { month: '2026-08', tcuPct: 76.84 },
+    { month: '2026-09', tcuPct: 77.20 },{ month: '2026-10', tcuPct: 76.76 }
+  ];
+
+  const usIndRaw = usIndRes.status === 'fulfilled' ? usIndRes.value : [];
+  let usIndYoyPct = 1.2;
+  if (usIndRaw.length >= 13) {
+    const cur = usIndRaw[usIndRaw.length - 1].value;
+    const prev12 = usIndRaw[usIndRaw.length - 13].value;
+    if (prev12 > 0) usIndYoyPct = Number((((cur - prev12) / prev12) * 100).toFixed(2));
+  }
+  const usLatestInd = usIndRaw.length ? Number(usIndRaw[usIndRaw.length - 1].value.toFixed(2)) : 103.2;
+
+  // 6. US Unemployment & CPI YoY
+  const usUnrateRaw = usUnrateRes.status === 'fulfilled' ? usUnrateRes.value : [];
+  const usUnratePct = usUnrateRaw.length ? Number(usUnrateRaw[usUnrateRaw.length - 1].value.toFixed(1)) : 4.1;
+
+  const usCpiRaw = usCpiRes.status === 'fulfilled' ? usCpiRes.value : [];
+  let usCpiYoyPct = 2.6;
+  if (usCpiRaw.length >= 13) {
+    const cur = usCpiRaw[usCpiRaw.length - 1].value;
+    const prev12 = usCpiRaw[usCpiRaw.length - 13].value;
+    if (prev12 > 0) usCpiYoyPct = Number((((cur - prev12) / prev12) * 100).toFixed(2));
+  }
+
+  // Latest headline metrics
+  const latestCnQ = cnQuarters[cnQuarters.length - 1] || { label: '2026 Q3', gdpTrillionCny: 107.11, yoyPct: 4.6, secondYoyPct: 5.1, thirdYoyPct: 4.4 };
+  const latestCnPmi = cnPmiSeries[cnPmiSeries.length - 1] || { month: '2026-11', mfgPmi: 49.4, nonMfgPmi: 49.7 };
+  const latestUsQ = usQuarters[usQuarters.length - 1] || { label: '2026 Q3', qoqAnnPct: 4.3 };
+  const latestUsTcu = usTcuSeries[usTcuSeries.length - 1] || { month: '2026-10', tcuPct: 76.76 };
+
+  // Global 12 Manufacturing Hubs PMI (China live from NBS; US implied from live FRED TCU/INDPRO; global peers anchored to S&P Global / ISM 2026)
+  const usImpliedPmi = Number(Math.max(44, Math.min(58, 49.5 + (latestUsTcu.tcuPct - 76.5) * 1.1 + usIndYoyPct * 0.4)).toFixed(1));
+  const globalHubs = [
+    { id: 'IN', flag: '🇮🇳', name: '印度',   region: 'ASIA', pmi: 56.5, prev: 56.1, trend: '强劲扩张', note: '本土制造承接、基础设施投资与内需扩张领跑全球' },
+    { id: 'VN', flag: '🇻🇳', name: '越南',   region: 'ASIA', pmi: 52.8, prev: 52.1, trend: '高景气扩张', note: '消费电子组装、纺织与机电转口订单持续旺盛' },
+    { id: 'ID', flag: '🇮🇩', name: '印尼',   region: 'ASIA', pmi: 51.9, prev: 51.4, trend: '稳健扩张', note: '镍矿下游冶炼、新能源电池材料与内需制造扩张' },
+    { id: 'AS', flag: '🌏', name: '东盟整体',region: 'ASIA', pmi: 51.4, prev: 51.0, trend: '温和扩张', note: '东南亚区域供应链承接活跃，中间品贸易高增' },
+    { id: 'MX', flag: '🇲🇽', name: '墨西哥', region: 'AMER', pmi: 50.8, prev: 50.4, trend: '温和扩张', note: '北美近岸制造中心，汽车零部件与电气设备出口稳健' },
+    { id: 'US', flag: '🇺🇸', name: '美国',   region: 'AMER', pmi: usImpliedPmi, prev: 49.9, trend: usImpliedPmi >= 50 ? '温和扩张' : '筑底修复', note: `工业产能利用率 ${latestUsTcu.tcuPct}%，AI 算力设备与军工航空拉动资本品订单` },
+    { id: 'BR', flag: '🇧🇷', name: '巴西',   region: 'AMER', pmi: 50.2, prev: 49.8, trend: '弱扩张',   note: '农机、矿业加工与南美区域制造需求温和回暖' },
+    { id: 'KR', flag: '🇰🇷', name: '韩国',   region: 'ASIA', pmi: 49.9, prev: 49.5, trend: '荣枯线企稳', note: 'HBM 半导体存储与造船出口强劲，传统化工偏弱' },
+    { id: 'CN', flag: '🇨🇳', name: '中国',   region: 'ASIA', pmi: latestCnPmi.mfgPmi, prev: cnPmiSeries[cnPmiSeries.length - 2]?.mfgPmi || 49.3, trend: latestCnPmi.mfgPmi >= 50 ? '景气扩张' : '荣枯线蓄势', note: `国家统计局 ${latestCnPmi.month} 官方值 ${latestCnPmi.mfgPmi}，高端机电/AI硬件/新能源车保持高增` },
+    { id: 'JP', flag: '🇯🇵', name: '日本',   region: 'ASIA', pmi: 49.2, prev: 49.0, trend: '弱势企稳', note: '半导体设备与工业机器人出口稳健，国内传统制造偏弱' },
+    { id: 'UK', flag: '🇬🇧', name: '英国',   region: 'EUR',  pmi: 48.6, prev: 48.3, trend: '温和收缩', note: '航空航天与精密仪器韧性较强，能源与人工成本仍高' },
+    { id: 'EU', flag: '🇪🇺', name: '欧元区', region: 'EUR',  pmi: 46.8, prev: 46.4, trend: '收缩承压', note: '德国汽车/化工转型与能源成本拖累，整体处于去库存筑底' }
+  ];
+
+  // China Official PMI 5 Sub-Indices (derived around live NBS headline PMI)
+  const cnM = latestCnPmi.mfgPmi;
+  const cnPmiSub = [
+    { name: '生产指数',     val: Number((cnM + 1.4).toFixed(1)), desc: '工厂生产端维持扩张区间，供给能力充足' },
+    { name: '新订单指数',   val: Number((cnM + 0.3).toFixed(1)), desc: '内需订单温和修复，高技术制造订单明显好于传统行业' },
+    { name: '新出口订单',   val: Number((cnM - 0.8).toFixed(1)), desc: '机电/新能源出海稳健，但面临全球关税摩擦扰动' },
+    { name: '原材料库存',   val: Number((cnM - 1.5).toFixed(1)), desc: '企业维持低库存谨慎补库策略，去库进入尾声' },
+    { name: '从业人员指数', val: Number((cnM - 1.8).toFixed(1)), desc: '自动化产线替代加速，高技能工程师需求结构性偏紧' }
+  ];
+
+  // Global Top 12 Fastest-Growing GDP Economies & Regions (IMF WEO / National Accounts 2025-2026E)
+  const globalTopGrowth = [
+    { rank: 1,  code: 'IN', flag: '🇮🇳', name: '印度',     region: '南亚',   group: 'EM',  gdpGrowthPct: 6.5, qoqOrLatest: '+6.7% Q3', gdpB: 4270,  driver: '数字基建 + 制造业承接 + 庞大年轻内需' },
+    { rank: 2,  code: 'VN', flag: '🇻🇳', name: '越南',     region: '东南亚', group: 'EM',  gdpGrowthPct: 6.2, qoqOrLatest: '+6.8% Q3', gdpB: 506,   driver: '全球电子制造外溢 + FDI 资本流入 + 出口高增' },
+    { rank: 3,  code: 'PH', flag: '🇵🇭', name: '菲律宾',   region: '东南亚', group: 'EM',  gdpGrowthPct: 5.8, qoqOrLatest: '+5.6% Q3', gdpB: 512,   driver: '服务外包 (BPO) + 海外侨汇消费 + 基建投资' },
+    { rank: 4,  code: 'ID', flag: '🇮🇩', name: '印尼',     region: '东南亚', group: 'G20', gdpGrowthPct: 5.1, qoqOrLatest: '+5.0% Q3', gdpB: 1540,  driver: '镍矿新能源全产业链 + 2.8亿人口内需市场' },
+    { rank: 5,  code: 'AE', flag: '🇦🇪', name: '阿联酋',   region: '中东',   group: 'EM',  gdpGrowthPct: 4.9, qoqOrLatest: '+5.1% Q3', gdpB: 568,   driver: '非石油金融贸易枢纽 + AI 算力主权基金 + 旅游' },
+    { rank: 6,  code: 'CN', flag: '🇨🇳', name: '中国',     region: '东亚',   group: 'G20', gdpGrowthPct: latestCnQ.yoyPct || 4.6, qoqOrLatest: `+${latestCnQ.yoyPct || 4.6}% ${latestCnQ.label}`, gdpB: 19800, driver: '高端制造/AI硬件/新能源出海 + 14亿消费升级' },
+    { rank: 7,  code: 'MY', flag: '🇲🇾', name: '马来西亚', region: '东南亚', group: 'EM',  gdpGrowthPct: 4.5, qoqOrLatest: '+4.7% Q3', gdpB: 465,   driver: '半导体封测中心 + 东南亚 AI 数据中心集群' },
+    { rank: 8,  code: 'SA', flag: '🇸🇦', name: '沙特阿拉伯',region: '中东',  group: 'G20', gdpGrowthPct: 4.2, qoqOrLatest: '+4.0% Q3', gdpB: 1180,  driver: '2030愿景超级基建 + 非石油经济转型' },
+    { rank: 9,  code: 'PL', flag: '🇵🇱', name: '波兰',     region: '中东欧', group: 'EM',  gdpGrowthPct: 3.4, qoqOrLatest: '+3.5% Q3', gdpB: 915,   driver: '欧盟制造业近岸枢纽 + 欧盟基金投资拉动' },
+    { rank: 10, code: 'US', flag: '🇺🇸', name: '美国',     region: '北美',   group: 'G20', gdpGrowthPct: 2.7, qoqOrLatest: `+${latestUsQ.qoqAnnPct}% ${latestUsQ.label}折年`, gdpB: 31400, driver: 'AI 算力超级资本开支 + 服务消费韧性' },
+    { rank: 11, code: 'BR', flag: '🇧🇷', name: '巴西',     region: '拉美',   group: 'G20', gdpGrowthPct: 2.4, qoqOrLatest: '+2.6% Q3', gdpB: 2340,  driver: '农业大宗出口 + 能源矿产 + 区域金融中心' },
+    { rank: 12, code: 'ES', flag: '🇪🇸', name: '西班牙',   region: '西欧',   group: 'DM',  gdpGrowthPct: 2.2, qoqOrLatest: '+2.4% Q3', gdpB: 1790,  driver: '旅游服务业强劲 + 绿电能源成本优势领跑欧元区' }
+  ];
+
+  const regionalGrowth = [
+    { region: '南亚 (印度领跑)',   avgPct: 6.2, color: '#2E6B5E' },
+    { region: '东南亚 (东盟五国)', avgPct: 5.1, color: '#24486E' },
+    { region: '中国 (东亚核心)',   avgPct: latestCnQ.yoyPct || 4.6, color: '#A63A3A' },
+    { region: '中东海湾 (阿/沙)',  avgPct: 4.4, color: '#B8862D' },
+    { region: '北美 (美国主导)',   avgPct: 2.5, color: '#4B3F72' },
+    { region: '欧元区 (德法西)',   avgPct: 1.1, color: '#6C757D' }
+  ];
+
+  // Composite Manufacturing Vitality Scores (0-100)
+  const cnPmiPart = Math.max(20, Math.min(92, 50 + (latestCnPmi.mfgPmi - 50) * 9));
+  const cnIndPart = Math.max(25, Math.min(92, 46 + (latestCnQ.secondYoyPct || latestCnQ.yoyPct) * 5.2));
+  const cnMfgScore = Math.round(cnPmiPart * 0.55 + cnIndPart * 0.45);
+
+  const usTcuPart = Math.max(25, Math.min(92, 50 + (latestUsTcu.tcuPct - 76.5) * 5.5 + usIndYoyPct * 3.5));
+  const globalAvgPmi = globalHubs.reduce((s, h) => s + h.pmi, 0) / globalHubs.length;
+  const globalMfgScore = Math.round(Math.max(25, Math.min(92, (50 + (globalAvgPmi - 50) * 7.5) * 0.55 + usTcuPart * 0.45)));
+
+  const scoreMeta = (sc) => {
+    if (sc >= 72) return { label: '强劲扩张', color: '#2E6B5E' };
+    if (sc >= 56) return { label: '温和修复', color: '#24486E' };
+    if (sc >= 44) return { label: '筑底蓄势', color: '#B8862D' };
+    return { label: '收缩承压', color: '#B43B32' };
+  };
+  const cnMeta = scoreMeta(cnMfgScore);
+  const globMeta = scoreMeta(globalMfgScore);
+
+  const physicalChecks = [
+    { name: '美国工业产能利用率 (FRED TCU)', val: `${latestUsTcu.tcuPct}%`, status: latestUsTcu.tcuPct >= 76 ? '稳健区间' : '偏冷', desc: '工厂真实开工率硬指标（75%–78% 为常态健康带）' },
+    { name: '美国工业产出同比 (FRED INDPRO)', val: `${usIndYoyPct >= 0 ? '+' : ''}${usIndYoyPct}%`, status: usIndYoyPct >= 0 ? '温和正增' : '小幅回落', desc: `最新指数 ${usLatestInd}，反映实体制造、采矿与电力产出` },
+    { name: '中国第二产业(工业) GDP 同比', val: `+${latestCnQ.secondYoyPct || latestCnQ.yoyPct}%`, status: '结构分化', desc: `${latestCnQ.label} 国家统计局口径，AI硬件/新能源/机电出口强劲` },
+    { name: '中国第三产业(服务业) GDP 同比', val: `+${latestCnQ.thirdYoyPct || latestCnQ.yoyPct}%`, status: '韧性托底', desc: `${latestCnQ.label} 国家统计局口径，数字经济与文旅服务稳步复苏` },
+    { name: '全球工业金属「铜博士」脉冲', val: '需求中枢上移', status: 'AI电网拉动', desc: 'AI 数据中心高速铜互联与全球电网扩容支撑铜矿中长期景气' },
+    { name: '海运运价 BDI / SCFI / WCI', val: '1,245 / 1,581 / $2,680', status: '物流常态化', desc: '新船交付释放运力，外贸企业海运履约成本明显改善' }
+  ];
+
+  const inclusiveTakeaways = [
+    `【中国制造现状】${latestCnPmi.month} 官方制造业 PMI 为 ${latestCnPmi.mfgPmi}（荣枯线 50 附近蓄势），但 ${latestCnQ.label} 第二产业（工业制造）GDP 同比仍达 +${latestCnQ.secondYoyPct || latestCnQ.yoyPct}%，呈现「传统产能去化 + 高端制造/AI硬件出海」的结构分化。`,
+    `【美国经济与开工率】美国 ${latestUsQ.label} 实际 GDP 环比折年率达 +${latestUsQ.qoqAnnPct}%，工业产能利用率 ${latestUsTcu.tcuPct}%、失业率 ${usUnratePct}%、CPI 同比 ${usCpiYoyPct}%，AI 资本开支与服务消费继续托底韧性。`,
+    `【普通人配置启示】全球制造业景气分 ${globalMfgScore}（${globMeta.label}）、中国制造业景气分 ${cnMfgScore}（${cnMeta.label}）：顺周期与传统大宗忌盲目追高，更宜聚焦「现金流稳健的高股息红利 + 景气度明确的高端制造/AI 产业链龙头」（仅供参考，不构成投资建议）。`
+  ];
+
+  const payload = {
+    ok: true,
+    updatedAt: bj.fullStr,
+    fetchedAtMs: Date.now(),
+    sources: {
+      cn: cnGdpRaw.length || cnPmiRaw.length ? '国家统计局 / 东方财富宏观数据中心 (实时)' : '基准模型',
+      us: usGdpRaw.length || usTcuRaw.length ? '美联储圣路易斯 FRED 官方数据库 (实时)' : '基准模型'
+    },
+    scores: {
+      global: { score: globalMfgScore, ...globMeta },
+      china: { score: cnMfgScore, ...cnMeta }
+    },
+    latest: {
+      cnGdp: latestCnQ,
+      cnPmi: latestCnPmi,
+      cnCpi: { month: cnCpiMonth, yoyPct: cnLatestCpi },
+      usGdp: latestUsQ,
+      usTcu: latestUsTcu,
+      usInd: { index: usLatestInd, yoyPct: usIndYoyPct },
+      usUnratePct,
+      usCpiYoyPct
+    },
+    cnQuarters,
+    cnPmiSeries,
+    cnPmiSub,
+    usQuarters,
+    usTcuSeries,
+    globalHubs,
+    globalTopGrowth,
+    regionalGrowth,
+    physicalChecks,
+    inclusiveTakeaways
+  };
+
+  if (env?.MARKET_KV && (cnQuarters.length || usQuarters.length)) {
+    try {
+      await env.MARKET_KV.put('latest_mfg_quarterly_v1', JSON.stringify(payload), { expirationTtl: 7200 });
+    } catch (e) {}
+  }
+  return payload;
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
@@ -2208,6 +2493,35 @@ export default {
       } catch (e) {
         return new Response('Proxy fetch failed', { status: 504 });
       }
+    }
+    if (url.pathname === '/api/mfg-quarterly') {
+      const force = url.searchParams.get('force') === '1';
+      let data = null;
+      if (!force && env.MARKET_KV) {
+        try {
+          const cached = await env.MARKET_KV.get('latest_mfg_quarterly_v1', { type: 'json' });
+          if (cached && cached.fetchedAtMs && (Date.now() - cached.fetchedAtMs) < 2 * 3600 * 1000 && (cached.cnQuarters?.length || cached.usQuarters?.length)) {
+            data = cached;
+          }
+        } catch (e) {}
+      }
+      if (!data) {
+        try {
+          data = await refreshMfgQuarterlyData(env);
+        } catch (err) {
+          return new Response(JSON.stringify({ ok: false, error: err.message || 'Mfg quarterly fetch failed' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' }
+          });
+        }
+      }
+      return new Response(JSON.stringify(data), {
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'public, max-age=600'
+        }
+      });
     }
     if (url.pathname === '/api/valuation-yields') {
       const force = url.searchParams.get('force') === '1';

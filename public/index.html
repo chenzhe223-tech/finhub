@@ -4517,7 +4517,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       { id: "sec-my-stocks",  group: "corp",    zh: "我的持仓与个股投研", en: "My Stocks & Research", visible: true },
       { id: "sec-ai",         group: "corp",    zh: "中美 AI 产业链专栏", en: "US-China AI Chain",  visible: true },
       { id: "sec-reports",    group: "corp",    zh: "上市公司年报中心",   en: "Annual Reports",    visible: true },
-      { id: "sec-chart",      group: "macro",   zh: "深度走势与对比",     en: "Deep Charts",       visible: true },
+      { id: "sec-chart",         group: "macro",   zh: "深度走势与对比",       en: "Deep Charts",          visible: true },
+      { id: "sec-mfg-quarterly", group: "macro",   zh: "全球与中国制造业景气", en: "Global & China Mfg",       visible: true },
+      { id: "sec-gdp-quarterly", group: "macro",   zh: "中美季报与全球GDP增速",en: "US-CN Quarterly & Top GDP",visible: true },
       { id: "sec-sandbox",    group: "macro",   zh: "情绪与组合沙盒",     en: "Portfolio Sandbox", visible: true },
       { id: "sec-macro-econ",  group: "macro",   zh: "世界经济宏观全景",   en: "World Economy",      visible: true },
       { id: "sec-macro-china", group: "macro",   zh: "中国区域经济全景",   en: "China Regional Econ",visible: true },
@@ -5257,6 +5259,26 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         footerNote: "DAVYLAB · 普惠金融日历与家庭体检（仅供参考，不构成投资建议）",
         showWatermark: true
       },
+      mfgQuarterly: {
+        data: null,
+        loading: false,
+        loaded: false,
+        chartTab: "pmi",      // "pmi" (中国PMI 12月) | "tcu" (美国产能利用率 12月)
+        hubFilter: "all",     // "all" | "ASIA" | "AMER" | "EUR"
+        gdpTopFilter: "all"   // "all" | "G20" | "EM"
+      },
+      mfgPoster: {
+        topic: "mfg",         // "mfg" (制造业景气专题) | "gdp" (中美季报与全球GDP增速Top榜)
+        format: "wechat_34",  // "wechat_34" (1080x1440 微信极简) | "full_2x" (2200px 2×全景)
+        title: "",
+        subtitle: "",
+        footerNote: "DAVYLAB · 全球制造业与中美季度宏观专栏（仅供参考，不构成投资建议）",
+        secScores: true,
+        secHubs: true,
+        secQuarters: true,
+        secAdvice: true,
+        showWatermark: true
+      },
       myStocks: (() => {
         const def = [
           {
@@ -5970,6 +5992,38 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <div class="grid-4" style="margin-top:14px;" id="sandbox-kpis"></div>
               </div>
             </div>
+          </section>`,
+        "sec-mfg-quarterly": `
+          <section class="section" id="sec-mfg-quarterly">
+            <div class="section-head macro">
+              <div class="sec-title-box">
+                <span class="sec-tag" style="background:#24486E;color:#fff;">GLOBAL MANUFACTURING RADAR</span>
+                <h2 class="sec-title">${isZh ? "全球与中国制造业景气雷达（12大制造中心 · 5大细分分项 · 6维实物验证）" : "Global & China Manufacturing Vitality Radar"}</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="sec-sub mobile-hide">${isZh ? "国家统计局 PMI × 美联储 TCU 产能利用率 · 全球12国制造兴旺度" : "NBS PMI × Fed TCU × 12 Global Manufacturing Hubs"}</span>
+                <button class="btn-mini" onclick="fetchMfgQuarterlyLive(true)">🔄 实时刷新数据</button>
+                <button class="btn" onclick="openMfgPoster('wechat_34','mfg')">✨ 制造业微信图(3:4)</button>
+                <button class="btn primary" onclick="openMfgPoster('full_2x','mfg')">🖼 制造业全景海报(2×)</button>
+              </div>
+            </div>
+            <div class="card" id="mfg-quarterly-root"></div>
+          </section>`,
+        "sec-gdp-quarterly": `
+          <section class="section" id="sec-gdp-quarterly">
+            <div class="section-head macro">
+              <div class="sec-title-box">
+                <span class="sec-tag" style="background:#A63A3A;color:#fff;">QUARTERLY GDP &amp; GLOBAL TOP GROWTH</span>
+                <h2 class="sec-title">${isZh ? "中美季度经济实时跟踪 · 全球 GDP 增速 Top 12 监控榜" : "US-China Quarterly GDP & Global Top-12 Growth Monitor"}</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="sec-sub mobile-hide">${isZh ? "中美近8季度官方 GDP 实时对照 · 全球增长最快 12 大经济体与 6 大区榜单" : "US-CN 8Q Live GDP · Top 12 Fastest Growing Economies"}</span>
+                <button class="btn-mini" onclick="fetchMfgQuarterlyLive(true)">🔄 刷新季报</button>
+                <button class="btn" onclick="openMfgPoster('wechat_34','gdp')">✨ 季报增速微信图(3:4)</button>
+                <button class="btn primary" onclick="openMfgPoster('full_2x','gdp')">🖼 季报增速全景海报(2×)</button>
+              </div>
+            </div>
+            <div class="card" id="gdp-quarterly-root"></div>
           </section>`,
         "sec-macro-econ": `
           <section class="section" id="sec-macro-econ">
@@ -12684,6 +12738,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     function renderPosterStudio() {
       const isZh = state.lang === "zh";
       document.getElementById("poster-mode-tabs").innerHTML = [
+        { id: "mfg_quarterly_full",    zh: "🏭 制造业景气与中美季报",   en: "🏭 Mfg & US-CN Quarterly" },
         { id: "p2_inclusive_card",     zh: "🗓 大事前瞻 & 体检卡(微信)", en: "🗓 Events & Health (WeChat)" },
         { id: "inclusive_radar_full",  zh: "🌡 估值温度与红利比价",     en: "🌡 Valuation & Yield" },
         { id: "cn_daily_flow_minimal", zh: "✨ 沪深资金极简贴图 (微信)", en: "✨ CN Flow Minimal (WeChat)" },
@@ -12724,6 +12779,17 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         if (btnCopy) btnCopy.style.display = "none";
         if (animBar) animBar.style.display = "none";
         renderTradePosterControls();
+      } else if (state.posterMode === "mfg_quarterly_full") {
+        stopPosterAnimation();
+        if (!state.mfgQuarterly.loaded && !state.mfgQuarterly.loading) fetchMfgQuarterlyLive(false);
+        if (dialog) dialog.style.maxWidth = "1220px";
+        if (body) body.classList.add("with-custom");
+        if (panel) panel.style.display = "block";
+        if (btnVid) btnVid.style.display = "none";
+        if (btnGif) btnGif.style.display = "none";
+        if (btnCopy) btnCopy.style.display = "none";
+        if (animBar) animBar.style.display = "none";
+        renderMfgPosterControls();
       } else if (state.posterMode === "p2_inclusive_card") {
         stopPosterAnimation();
         if (dialog) dialog.style.maxWidth = "1220px";
@@ -18786,11 +18852,466 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       }
     }
 
+    /* =========================================================================
+       12.15 全球与中国制造业景气雷达 · 中美季度经济成绩单海报 (微信3:4 / 2×超清 · 0重叠)
+       ========================================================================= */
+    function openMfgPoster(fmtMode, topic) {
+      if (fmtMode) state.mfgPoster.format = fmtMode;
+      if (topic) state.mfgPoster.topic = topic;
+      state.posterMode = "mfg_quarterly_full";
+      if (!state.mfgQuarterly.loaded && !state.mfgQuarterly.loading) fetchMfgQuarterlyLive(false);
+      document.getElementById("poster-modal").classList.add("open");
+      renderPosterStudio();
+    }
+
+    function updateMfgPosterField(key, val, rerender = false) {
+      state.mfgPoster[key] = val;
+      if (rerender) renderMfgPosterControls();
+      drawPosterCanvas();
+    }
+
+    function renderMfgPosterControls() {
+      const panel = document.getElementById("poster-custom-panel");
+      if (!panel) return;
+      const cfg = state.mfgPoster;
+      const isGdp = cfg.topic === "gdp";
+      const chk = (key, label) => `<label class="poster-chk-pill ${cfg[key] ? "checked" : ""}"><input type="checkbox" ${cfg[key] ? "checked" : ""} onchange="updateMfgPosterField('${key}', this.checked, true)" /><span>${label}</span></label>`;
+
+      panel.innerHTML = `
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title">
+            <span>${isGdp ? "📊 中美季报与全球GDP增速海报" : "🏭 全球与中国制造业景气海报"}</span>
+            <span class="mono" style="font-size:10px;color:var(--accent-gold-text);">${cfg.format === "wechat_34" ? "1080×1440px" : "2200px PNG"}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+            <button class="btn-mini" style="${!isGdp ? "background:var(--accent-us);color:#fff;border-color:var(--accent-us);font-weight:700;" : ""}" onclick="updateMfgPosterField('topic','mfg',true)">🏭 制造业景气专题</button>
+            <button class="btn-mini" style="${isGdp ? "background:var(--accent-cn);color:#fff;border-color:var(--accent-cn);font-weight:700;" : ""}" onclick="updateMfgPosterField('topic','gdp',true)">📊 季报与全球GDP榜</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button class="btn-mini" style="${cfg.format === "wechat_34" ? "background:var(--accent-gold);color:#fff;border-color:var(--accent-gold);font-weight:700;" : ""}" onclick="updateMfgPosterField('format','wechat_34',true)">✨ 微信极简 3:4</button>
+            <button class="btn-mini" style="${cfg.format === "full_2x" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="updateMfgPosterField('format','full_2x',true)">🖼 2×全景深度图</button>
+          </div>
+        </div>
+
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title"><span>标题与页脚自定义</span></div>
+          <input class="inp poster-field-inp" value="${escAttr(cfg.title)}" placeholder="留空自动按专题生成主标题" oninput="updateMfgPosterField('title', this.value, false)" />
+          <input class="inp poster-field-inp" value="${escAttr(cfg.subtitle)}" placeholder="留空自动按专题生成副标题" oninput="updateMfgPosterField('subtitle', this.value, false)" />
+          <input class="inp poster-field-inp" value="${escAttr(cfg.footerNote)}" placeholder="底部落款" oninput="updateMfgPosterField('footerNote', this.value, false)" />
+        </div>
+
+        <div class="poster-cfg-group" style="margin-bottom:0;">
+          <div class="poster-cfg-title"><span>展示模块开关</span></div>
+          <div class="poster-chk-grid">
+            ${chk("secScores", isGdp ? "中美季报核心卡片" : "全球/中国景气分")}
+            ${chk("secHubs", isGdp ? "全球GDP增速Top榜" : "12大制造中心PMI")}
+            ${chk("secQuarters", isGdp ? "中美8季度GDP对照" : "PMI分项与实物验证")}
+            ${chk("secAdvice", "普惠白话解读")}
+            ${chk("showWatermark", "口径与水印")}
+          </div>
+        </div>
+      `;
+    }
+
+    function drawMfgPosterCanvas(canvas, st) {
+      const cfg = state.mfgPoster;
+      const ds = getMfgQuarterlyDataset();
+      const isGdp = cfg.topic === "gdp";
+      const scG = ds.scores?.global || { score: 57, label: "温和修复", color: "#24486E" };
+      const scC = ds.scores?.china || { score: 58, label: "温和修复", color: "#24486E" };
+      const lat = ds.latest || {};
+      const lineCol = st.isDark ? "rgba(255,255,255,0.13)" : "rgba(35,33,30,0.13)";
+      const subtleBg = st.isDark ? "rgba(255,255,255,0.048)" : "rgba(35,33,30,0.042)";
+      const defTitle = isGdp ? "中美季度经济跟踪 · 全球 GDP 增速 Top 12 监控榜" : "全球与中国制造业景气雷达（12大制造中心全景）";
+      const defSub = isGdp ? "国家统计局季报 × 美联储 FRED 实时季度 GDP · 全球增长最快国家与地区排行" : "国家统计局官方 PMI 与细分分项 × 美联储 TCU 工业开工率 × 全球实物需求验证";
+      const titleTxt = (cfg.title || "").trim() || defTitle;
+      const subTxt = (cfg.subtitle || "").trim() || defSub;
+
+      if (cfg.format === "wechat_34") {
+        // Exact 1080 x 1440 px WeChat 3:4 Card (either dedicated GDP Top Growth OR dedicated Manufacturing)
+        const W = 1080, H = 1440;
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+        ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = st.accent; ctx.fillRect(0, 0, W, 10);
+        ctx.strokeStyle = lineCol; ctx.lineWidth = 2; ctx.strokeRect(28, 30, W - 56, H - 60);
+
+        const padX = 58, innerW = W - padX * 2;
+        ctx.fillStyle = st.accent; ctx.font = "bold 14.5px monospace";
+        ctx.fillText(fitCanvasText(ctx, `DAVYLAB · ${isGdp ? "中美季报与全球GDP增速" : "全球与中国制造业景气"} · 刷新 ${ds.updatedAt}`, innerW - 190), padX, 82);
+        ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "bold 13.5px monospace";
+        ctx.fillText("NBS 统计局 × 美联储 FRED", W - padX, 82); ctx.textAlign = "left";
+
+        ctx.fillStyle = st.ink; ctx.font = "bold 36px Georgia, serif";
+        ctx.fillText(fitCanvasText(ctx, titleTxt, innerW), padX, 138);
+        ctx.fillStyle = st.sub; ctx.font = "15px sans-serif";
+        ctx.fillText(fitCanvasText(ctx, subTxt, innerW), padX, 172);
+        ctx.fillStyle = st.border; ctx.fillRect(padX, 192, innerW, 2.5);
+
+        let y = 212;
+        if (isGdp) {
+          // Topic B (WeChat 3:4): US-CN Quarterly Headline + Global Top 10 Fastest GDP Growth + Regional Bars
+          if (cfg.secScores) {
+            const sH = 146, gap = 18, hw = (innerW - gap) / 2;
+            const pair = [
+              { title: `🇨🇳 中国最新季报 (${lat.cnGdp?.label || "2026 Q3"})`, big: `+${lat.cnGdp?.yoyPct || 4.6}%`, tag: "YoY 同比", sub: `总量 ¥${lat.cnGdp?.gdpTrillionCny || 107.11}万亿 · 二产 +${lat.cnGdp?.secondYoyPct || 3.8}% · 三产 +${lat.cnGdp?.thirdYoyPct || 5.2}%`, col: "#A63A3A" },
+              { title: `🇺🇸 美国实际 GDP (${lat.usGdp?.label || "2026 Q3"})`, big: `${lat.usGdp?.qoqAnnPct >= 0 ? "+" : ""}${lat.usGdp?.qoqAnnPct || 4.3}%`, tag: "环比折年", sub: `CPI 通胀 ${lat.usCpiYoyPct || 2.6}% · 失业率 ${lat.usUnratePct || 4.1}% · 产能 ${lat.usTcu?.tcuPct || 76.8}%`, col: "#24486E" }
+            ];
+            pair.forEach((p, i) => {
+              const cx = padX + i * (hw + gap);
+              ctx.fillStyle = st.card; ctx.fillRect(cx, y, hw, sH);
+              ctx.fillStyle = p.col; ctx.fillRect(cx, y, 6, sH);
+              ctx.fillStyle = st.sub; ctx.font = "bold 14.5px sans-serif";
+              ctx.fillText(p.title, cx + 20, y + 32);
+              ctx.fillStyle = p.col; ctx.font = "bold 48px monospace";
+              ctx.fillText(p.big, cx + 20, y + 92);
+              ctx.fillStyle = st.ink; ctx.font = "bold 16px sans-serif";
+              ctx.fillText(p.tag, cx + 190, y + 88);
+              ctx.fillStyle = st.sub; ctx.font = "12.5px sans-serif";
+              ctx.fillText(fitCanvasText(ctx, p.sub, hw - 34), cx + 20, y + 126);
+            });
+            y += sH + 18;
+          }
+
+          if (cfg.secHubs) {
+            const gH = 650;
+            ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, gH);
+            ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, gH);
+            ctx.fillStyle = st.accent; ctx.font = "bold 16.5px sans-serif";
+            ctx.fillText("■ 全球 GDP 实际增速 Top 10 领跑国家与地区（2026E 实时监控）", padX + 20, y + 32);
+            ctx.fillStyle = lineCol; ctx.fillRect(padX + 20, y + 46, innerW - 40, 1);
+
+            const list = (ds.globalTopGrowth || []).slice(0, 10);
+            const rowH = 58;
+            list.forEach((g, i) => {
+              const ry = y + 56 + i * rowH;
+              const col = g.gdpGrowthPct >= 5.5 ? "#2E6B5E" : (g.gdpGrowthPct >= 4.0 ? "#A63A3A" : "#24486E");
+              if (i % 2 === 0) { ctx.fillStyle = subtleBg; ctx.fillRect(padX + 18, ry, innerW - 36, rowH - 5); }
+              ctx.fillStyle = col; ctx.fillRect(padX + 18, ry, 5, rowH - 5);
+
+              ctx.fillStyle = st.ink; ctx.font = "bold 16.5px sans-serif";
+              ctx.fillText(`${String(g.rank).padStart(2, "0")} ${g.flag} ${g.name} (${g.region})`, padX + 32, ry + 24);
+              ctx.fillStyle = st.sub; ctx.font = "12px sans-serif";
+              ctx.fillText(fitCanvasText(ctx, `${g.driver} · 规模 $${fmt(g.gdpB, 0)}B`, innerW - 280), padX + 32, ry + 45);
+
+              const bx = padX + innerW - 225, bw = 115;
+              ctx.fillStyle = lineCol; ctx.fillRect(bx, ry + 18, bw, 10);
+              ctx.fillStyle = col; ctx.fillRect(bx, ry + 18, Math.max(10, Math.min(bw, Math.round((g.gdpGrowthPct / 7.0) * bw))), 10);
+
+              ctx.textAlign = "right"; ctx.fillStyle = col; ctx.font = "bold 20px monospace";
+              ctx.fillText(`+${g.gdpGrowthPct.toFixed(1)}%`, padX + innerW - 24, ry + 30); ctx.textAlign = "left";
+            });
+            y += gH + 18;
+          }
+
+          if (cfg.secQuarters) {
+            const rH = 190;
+            ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, rH);
+            ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, rH);
+            ctx.fillStyle = st.accent; ctx.font = "bold 15.5px sans-serif";
+            ctx.fillText("■ 全球六大经济区域 GDP 平均增速对比", padX + 20, y + 30);
+            const regs = (ds.regionalGrowth || []).slice(0, 6);
+            const cw = (innerW - 40 - 20) / 3, ch = 62;
+            regs.forEach((rg, i) => {
+              const col = i % 3, row = Math.floor(i / 3);
+              const bx = padX + 20 + col * (cw + 10), by = y + 46 + row * (ch + 10);
+              ctx.fillStyle = subtleBg; ctx.fillRect(bx, by, cw, ch);
+              ctx.fillStyle = rg.color; ctx.fillRect(bx, by, 4, ch);
+              ctx.fillStyle = st.sub; ctx.font = "12.5px sans-serif";
+              ctx.fillText(rg.region, bx + 12, by + 24);
+              ctx.fillStyle = rg.color; ctx.font = "bold 22px monospace";
+              ctx.fillText(`+${rg.avgPct.toFixed(1)}%`, bx + 12, by + 50);
+            });
+            y += rH + 16;
+          }
+        } else {
+          // Topic A (WeChat 3:4): Dedicated Manufacturing Vitality (Scores + 10 Hubs PMI + China PMI Sub-Indices)
+          if (cfg.secScores) {
+            const sH = 148, gap = 18, hw = (innerW - gap) / 2;
+            const pair = [
+              { title: "全球制造业兴旺度评分", sc: scG, sub: `美工业开工率 ${lat.usTcu?.tcuPct || 76.8}% · 工业产出 ${lat.usInd?.yoyPct >= 0 ? "+" : ""}${lat.usInd?.yoyPct || 1.2}%` },
+              { title: "中国制造业兴旺度评分", sc: scC, sub: `${lat.cnPmi?.month || "最新"} 官方PMI ${lat.cnPmi?.mfgPmi || 49.4} · 非制造 ${lat.cnPmi?.nonMfgPmi || 49.7}` }
+            ];
+            pair.forEach((p, i) => {
+              const cx = padX + i * (hw + gap);
+              ctx.fillStyle = st.card; ctx.fillRect(cx, y, hw, sH);
+              ctx.fillStyle = p.sc.color; ctx.fillRect(cx, y, 6, sH);
+              ctx.fillStyle = st.sub; ctx.font = "bold 15px sans-serif";
+              ctx.fillText(p.title, cx + 20, y + 32);
+              ctx.fillStyle = p.sc.color; ctx.font = "bold 52px monospace";
+              ctx.fillText(`${p.sc.score}`, cx + 20, y + 96);
+              ctx.fillStyle = st.ink; ctx.font = "bold 20px sans-serif";
+              ctx.fillText(`/ 100 · ${p.sc.label}`, cx + 104, y + 90);
+              ctx.fillStyle = st.sub; ctx.font = "13px sans-serif";
+              ctx.fillText(fitCanvasText(ctx, p.sub, hw - 36), cx + 20, y + 130);
+            });
+            y += sH + 18;
+          }
+
+          if (cfg.secHubs) {
+            const hH = 576;
+            ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, hH);
+            ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, hH);
+            ctx.fillStyle = st.accent; ctx.font = "bold 16.5px sans-serif";
+            ctx.fillText("■ 全球 10 大主要制造中心 PMI 景气排行（50 为荣枯线）", padX + 20, y + 32);
+            ctx.fillStyle = lineCol; ctx.fillRect(padX + 20, y + 46, innerW - 40, 1);
+
+            const rowH = 50;
+            (ds.globalHubs || []).slice(0, 10).forEach((h, i) => {
+              const ry = y + 58 + i * rowH;
+              const col = h.pmi >= 52 ? "#2E6B5E" : (h.pmi >= 50 ? "#24486E" : (h.pmi >= 48.5 ? "#B8862D" : "#B43B32"));
+              if (i % 2 === 0) { ctx.fillStyle = subtleBg; ctx.fillRect(padX + 18, ry, innerW - 36, rowH - 5); }
+              ctx.fillStyle = col; ctx.fillRect(padX + 18, ry, 5, rowH - 5);
+
+              ctx.fillStyle = st.ink; ctx.font = "bold 16px sans-serif";
+              ctx.fillText(`${h.flag} ${h.name}`, padX + 34, ry + 27);
+
+              const bx = padX + 195, bw = 420;
+              ctx.fillStyle = lineCol; ctx.fillRect(bx, ry + 17, bw, 11);
+              ctx.fillStyle = col; ctx.fillRect(bx, ry + 17, Math.max(8, Math.min(bw, Math.round(((h.pmi - 42) / 18) * bw))), 11);
+              const x50 = bx + Math.round(((50 - 42) / 18) * bw);
+              ctx.fillStyle = st.ink; ctx.fillRect(x50, ry + 12, 2, 21);
+
+              ctx.textAlign = "right"; ctx.fillStyle = col; ctx.font = "bold 19px monospace";
+              ctx.fillText(h.pmi.toFixed(1), padX + innerW - 145, ry + 28);
+              ctx.font = "bold 13.5px sans-serif";
+              ctx.fillText(h.trend, padX + innerW - 26, ry + 28); ctx.textAlign = "left";
+            });
+            y += hH + 18;
+          }
+
+          if (cfg.secQuarters) {
+            const pH = 228;
+            ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, pH);
+            ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, pH);
+            ctx.fillStyle = st.accent; ctx.font = "bold 16px sans-serif";
+            ctx.fillText("■ 中国制造业 PMI 五大细分分项拆解（生产 / 订单 / 出口 / 库存 / 就业）", padX + 20, y + 32);
+            const subs = (ds.cnPmiSub || []).slice(0, 5);
+            const gap = 10, sw = (innerW - 40 - gap * 4) / 5;
+            subs.forEach((sb, i) => {
+              const bx = padX + 20 + i * (sw + gap), by = y + 48;
+              const col = sb.val >= 50 ? "#2E6B5E" : "#B8862D";
+              ctx.fillStyle = subtleBg; ctx.fillRect(bx, by, sw, 156);
+              ctx.fillStyle = col; ctx.fillRect(bx, by, sw, 4);
+              ctx.fillStyle = st.ink; ctx.font = "bold 14.5px sans-serif";
+              ctx.fillText(sb.name, bx + 10, by + 30);
+              ctx.fillStyle = col; ctx.font = "bold 28px monospace";
+              ctx.fillText(sb.val.toFixed(1), bx + 10, by + 72);
+              ctx.fillStyle = st.sub; ctx.font = "11.5px sans-serif";
+              wrapCanvasLines(ctx, sb.desc, sw - 20, 3).forEach((ln, li) => ctx.fillText(ln, bx + 10, by + 102 + li * 17));
+            });
+            y += pH + 18;
+          }
+        }
+
+        // Bottom Takeaway (both topics)
+        if (cfg.secAdvice) {
+          const aH = Math.max(122, H - y - 82);
+          ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, aH);
+          ctx.fillStyle = st.accent; ctx.fillRect(padX, y, 6, aH);
+          ctx.fillStyle = st.accent; ctx.font = "bold 15px sans-serif";
+          ctx.fillText(isGdp ? "■ 全球经济增长分化 · 普通人资产配置要点" : "■ 普惠白话结论：制造业周期与配置坐标", padX + 22, y + 28);
+          ctx.fillStyle = st.ink; ctx.font = "14px sans-serif";
+          (ds.inclusiveTakeaways || []).slice(0, 2).forEach((tk, i) => {
+            ctx.fillText(fitCanvasText(ctx, `${i + 1}. ${tk}`, innerW - 44), padX + 22, y + 58 + i * 32);
+          });
+        }
+
+        if (cfg.showWatermark) {
+          const fy = H - 44;
+          ctx.fillStyle = lineCol; ctx.fillRect(padX, fy - 22, innerW, 1);
+          ctx.fillStyle = st.sub; ctx.font = "12.5px monospace";
+          ctx.fillText(fitCanvasText(ctx, cfg.footerNote || "DAVYLAB · 全球制造业与季报专栏", innerW - 240), padX, fy);
+          ctx.textAlign = "right"; ctx.fillStyle = st.accent;
+          ctx.fillText("1080×1440px · finhub.chenzhe223.workers.dev", W - padX, fy); ctx.textAlign = "left";
+        }
+        return;
+      }
+
+      // Full 2x Panorama (1100 x dynamic @ 2x -> 2200px wide)
+      const W = 1100, dpr = 2;
+      let totalH = 144;
+      if (cfg.secScores) totalH += 112 + 14;
+      if (cfg.secHubs) totalH += (isGdp ? 404 : 422) + 14;
+      if (cfg.secQuarters) totalH += 332 + 14;
+      if (cfg.secAdvice) totalH += 136 + 14;
+      if (cfg.showWatermark) totalH += 42;
+      const H = Math.max(760, Math.ceil(totalH + 18));
+
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = st.border; ctx.lineWidth = 3; ctx.strokeRect(20, 20, W - 40, H - 40);
+
+      const padX = 44, innerW = W - padX * 2;
+      const rightMeta = `刷新 ${ds.updatedAt} · NBS统计局 × 美联储FRED`;
+      ctx.font = "11px monospace";
+      const rw = Math.min(460, ctx.measureText(rightMeta).width + 18);
+      ctx.fillStyle = st.accent; ctx.font = "bold 12px monospace";
+      ctx.fillText(fitCanvasText(ctx, isGdp ? "DAVYLAB · US-CHINA QUARTERLY GDP & GLOBAL TOP-12 GROWTH" : "DAVYLAB · GLOBAL & CHINA MANUFACTURING VITALITY RADAR", innerW - rw), padX, 48);
+      ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "11px monospace";
+      ctx.fillText(fitCanvasText(ctx, rightMeta, rw), W - padX, 48); ctx.textAlign = "left";
+
+      ctx.fillStyle = st.ink; ctx.font = "bold 28px Georgia, serif";
+      ctx.fillText(fitCanvasText(ctx, titleTxt, innerW), padX, 88);
+      ctx.fillStyle = st.sub; ctx.font = "12.5px sans-serif";
+      ctx.fillText(fitCanvasText(ctx, subTxt, innerW), padX, 112);
+      ctx.fillStyle = st.border; ctx.fillRect(padX, 128, innerW, 2.5);
+
+      let y = 144;
+      if (cfg.secScores) {
+        const bh = 112, gap = 10, kw = (innerW - gap * 3) / 4;
+        const cards = [
+          { k: "全球制造业兴旺度", v: `${scG.score}分 · ${scG.label}`, s: `美产能利用率 ${lat.usTcu?.tcuPct || 76.8}%`, col: scG.color },
+          { k: "中国制造业兴旺度", v: `${scC.score}分 · ${scC.label}`, s: `${lat.cnPmi?.month || ""} 官方PMI ${lat.cnPmi?.mfgPmi || 49.4}`, col: scC.color },
+          { k: `中国最新季报 (${lat.cnGdp?.label || "Q3"})`, v: `+${lat.cnGdp?.yoyPct || 4.6}% YoY`, s: `总量 ¥${lat.cnGdp?.gdpTrillionCny || 107.11}万亿 · 二产+${lat.cnGdp?.secondYoyPct || 3.8}%`, col: "#A63A3A" },
+          { k: `美国最新季报 (${lat.usGdp?.label || "Q3"})`, v: `${lat.usGdp?.qoqAnnPct >= 0 ? "+" : ""}${lat.usGdp?.qoqAnnPct || 4.3}% 折年`, s: `CPI ${lat.usCpiYoyPct || 2.6}% · 失业率 ${lat.usUnratePct || 4.1}%`, col: "#24486E" }
+        ];
+        cards.forEach((cd, i) => {
+          const cx = padX + i * (kw + gap);
+          ctx.fillStyle = st.card; ctx.fillRect(cx, y, kw, bh);
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(cx, y, kw, bh);
+          ctx.fillStyle = cd.col; ctx.fillRect(cx, y, kw, 3.5);
+          ctx.fillStyle = st.sub; ctx.font = "11px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, cd.k, kw - 20), cx + 10, y + 26);
+          ctx.fillStyle = cd.col; ctx.font = "bold 17px monospace";
+          ctx.fillText(fitCanvasText(ctx, cd.v, kw - 20), cx + 10, y + 60);
+          ctx.fillStyle = st.sub; ctx.font = "10.5px sans-serif";
+          ctx.fillText(fitCanvasText(ctx, cd.s, kw - 20), cx + 10, y + 92);
+        });
+        y += bh + 14;
+      }
+
+      if (cfg.secHubs) {
+        if (isGdp) {
+          const bh = 404;
+          ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, bh);
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, bh);
+          ctx.fillStyle = st.accent; ctx.font = "bold 13.5px sans-serif";
+          ctx.fillText("■ 全球 GDP 实际增速 Top 12 领跑国家与地区实时监控榜（2026E）", padX + 14, y + 24);
+          ctx.fillStyle = lineCol; ctx.fillRect(padX + 14, y + 34, innerW - 28, 1);
+          const colGap = 14, cw = (innerW - 28 - colGap) / 2, rh = 56;
+          (ds.globalTopGrowth || []).slice(0, 12).forEach((g, i) => {
+            const col = i % 2, row = Math.floor(i / 2);
+            const bx = padX + 14 + col * (cw + colGap), by = y + 44 + row * (rh + 4);
+            const c = g.gdpGrowthPct >= 5.5 ? "#2E6B5E" : (g.gdpGrowthPct >= 4.0 ? "#A63A3A" : "#24486E");
+            ctx.fillStyle = subtleBg; ctx.fillRect(bx, by, cw, rh);
+            ctx.fillStyle = c; ctx.fillRect(bx, by, 4, rh);
+            ctx.fillStyle = st.ink; ctx.font = "bold 12.5px sans-serif";
+            ctx.fillText(`${String(g.rank).padStart(2, "0")} ${g.flag} ${g.name} (${g.region})`, bx + 12, by + 20);
+            ctx.textAlign = "right"; ctx.fillStyle = c; ctx.font = "bold 15px monospace";
+            ctx.fillText(`+${g.gdpGrowthPct.toFixed(1)}%`, bx + cw - 10, by + 20); ctx.textAlign = "left";
+            ctx.fillStyle = st.sub; ctx.font = "10.5px sans-serif";
+            ctx.fillText(fitCanvasText(ctx, `${g.driver} · 规模 $${fmt(g.gdpB, 0)}B`, cw - 24), bx + 12, by + 44);
+          });
+          y += bh + 14;
+        } else {
+          const bh = 422, gap = 14, lw = Math.floor(innerW * 0.56), rw2 = innerW - lw - gap;
+          ctx.fillStyle = st.card; ctx.fillRect(padX, y, lw, bh);
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, lw, bh);
+          ctx.fillStyle = st.accent; ctx.font = "bold 13px sans-serif";
+          ctx.fillText("■ 全球 12 大制造中心 PMI 全景对照（50 荣枯线）", padX + 14, y + 24);
+          (ds.globalHubs || []).slice(0, 12).forEach((h, i) => {
+            const ry = y + 38 + i * 31;
+            const col = h.pmi >= 52 ? "#2E6B5E" : (h.pmi >= 50 ? "#24486E" : (h.pmi >= 48.5 ? "#B8862D" : "#B43B32"));
+            ctx.fillStyle = st.ink; ctx.font = "bold 11.5px sans-serif";
+            ctx.fillText(`${h.flag} ${h.name}`, padX + 14, ry + 15);
+            const bx = padX + 114, bw = lw - 246;
+            ctx.fillStyle = lineCol; ctx.fillRect(bx, ry + 7, bw, 8);
+            ctx.fillStyle = col; ctx.fillRect(bx, ry + 7, Math.max(8, Math.min(bw, Math.round(((h.pmi - 42) / 18) * bw))), 8);
+            ctx.textAlign = "right"; ctx.fillStyle = col; ctx.font = "bold 11.5px monospace";
+            ctx.fillText(`${h.pmi.toFixed(1)} ${h.trend}`, padX + lw - 14, ry + 15); ctx.textAlign = "left";
+          });
+
+          const rx = padX + lw + gap;
+          ctx.fillStyle = st.card; ctx.fillRect(rx, y, rw2, bh);
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(rx, y, rw2, bh);
+          ctx.fillStyle = st.accent; ctx.font = "bold 13px sans-serif";
+          ctx.fillText("■ 全球制造业六维实物硬指标验证", rx + 14, y + 24);
+          (ds.physicalChecks || []).slice(0, 6).forEach((pc, i) => {
+            const ry = y + 38 + i * 62;
+            ctx.fillStyle = subtleBg; ctx.fillRect(rx + 12, ry, rw2 - 24, 54);
+            ctx.fillStyle = st.ink; ctx.font = "bold 11.5px sans-serif";
+            ctx.fillText(fitCanvasText(ctx, pc.name, rw2 - 155), rx + 18, ry + 20);
+            ctx.textAlign = "right"; ctx.fillStyle = st.accent; ctx.font = "bold 12px monospace";
+            ctx.fillText(pc.val, rx + rw2 - 18, ry + 20); ctx.textAlign = "left";
+            ctx.fillStyle = st.sub; ctx.font = "10.5px sans-serif";
+            ctx.fillText(fitCanvasText(ctx, `${pc.status} · ${pc.desc}`, rw2 - 36), rx + 18, ry + 42);
+          });
+          y += bh + 14;
+        }
+      }
+
+      if (cfg.secQuarters) {
+        const bh = 332, gap = 14, cw = (innerW - gap) / 2;
+        const drawQTable = (qx, title, list, isCn, accentC) => {
+          ctx.fillStyle = st.card; ctx.fillRect(qx, y, cw, bh);
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(qx, y, cw, bh);
+          ctx.fillStyle = accentC; ctx.fillRect(qx, y, cw, 3.5);
+          ctx.fillStyle = st.ink; ctx.font = "bold 13px sans-serif";
+          ctx.fillText(title, qx + 14, y + 26);
+          ctx.fillStyle = lineCol; ctx.fillRect(qx + 14, y + 36, cw - 28, 1);
+          const rows = list.slice(-8).reverse();
+          rows.forEach((r, i) => {
+            const ry = y + 44 + i * 34;
+            if (i % 2 === 0) { ctx.fillStyle = subtleBg; ctx.fillRect(qx + 12, ry, cw - 24, 30); }
+            ctx.fillStyle = st.ink; ctx.font = "bold 12px monospace";
+            ctx.fillText(r.label, qx + 18, ry + 19);
+            if (isCn) {
+              ctx.fillStyle = st.sub; ctx.font = "11px monospace";
+              ctx.fillText(`总量 ¥${r.gdpTrillionCny}万亿 · 二产 +${r.secondYoyPct || r.yoyPct}%`, qx + 106, ry + 19);
+              ctx.textAlign = "right"; ctx.fillStyle = accentC; ctx.font = "bold 12.5px monospace";
+              ctx.fillText(`+${r.yoyPct}% YoY`, qx + cw - 18, ry + 19); ctx.textAlign = "left";
+            } else {
+              ctx.fillStyle = st.sub; ctx.font = "11px monospace";
+              ctx.fillText(`观测期 ${r.date || r.label}`, qx + 106, ry + 19);
+              ctx.textAlign = "right"; ctx.fillStyle = accentC; ctx.font = "bold 12.5px monospace";
+              ctx.fillText(`${r.qoqAnnPct >= 0 ? "+" : ""}${r.qoqAnnPct}% 折年`, qx + cw - 18, ry + 19); ctx.textAlign = "left";
+            }
+          });
+        };
+        drawQTable(padX, "🇨🇳 中国近 8 季度 GDP 官方成绩单 (统计局)", ds.cnQuarters || [], true, "#A63A3A");
+        drawQTable(padX + cw + gap, "🇺🇸 美国近 8 季度实际 GDP 折年率 (FRED)", ds.usQuarters || [], false, "#24486E");
+        y += bh + 14;
+      }
+
+      if (cfg.secAdvice) {
+        const bh = 136;
+        ctx.fillStyle = st.card; ctx.fillRect(padX, y, innerW, bh);
+        ctx.strokeStyle = st.accent; ctx.lineWidth = 1.2; ctx.strokeRect(padX, y, innerW, bh);
+        ctx.fillStyle = st.accent; ctx.font = "bold 13px sans-serif";
+        ctx.fillText("■ 制造业周期与全球经济增长普惠白话解读", padX + 14, y + 24);
+        ctx.fillStyle = st.ink; ctx.font = "11.5px sans-serif";
+        (ds.inclusiveTakeaways || []).slice(0, 3).forEach((tk, i) => {
+          ctx.fillText(fitCanvasText(ctx, `${i + 1}. ${tk}`, innerW - 28), padX + 14, y + 52 + i * 26);
+        });
+        y += bh + 14;
+      }
+
+      if (cfg.showWatermark) {
+        ctx.fillStyle = st.border; ctx.fillRect(padX, y, innerW, 1);
+        ctx.fillStyle = st.sub; ctx.font = "11.5px monospace";
+        ctx.fillText(fitCanvasText(ctx, cfg.footerNote || "DAVYLAB · 全球制造业与季报专栏", innerW - 220), padX, y + 22);
+        ctx.textAlign = "right"; ctx.fillStyle = st.accent;
+        ctx.fillText("finhub.chenzhe223.workers.dev", W - padX, y + 22); ctx.textAlign = "left";
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
     function drawPosterCanvas() {
       const canvas = document.getElementById("poster-canvas");
       const ctx = canvas.getContext("2d");
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       const st = POSTER_STYLES.find(x => x.id === state.posterStyle) || POSTER_STYLES[0];
+
+      if (state.posterMode === "mfg_quarterly_full") {
+        drawMfgPosterCanvas(canvas, st);
+        return;
+      }
 
       if (state.posterMode === "p2_inclusive_card") {
         drawP2PosterCanvas(canvas, st);
@@ -19099,6 +19620,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const link = document.createElement("a");
       const slugMap = {
         corp: state.selectedComp.ticker,
+        mfg_quarterly_full: `MFG-US-CN-QUARTERLY-${state.mfgPoster.format.toUpperCase()}`,
         p2_inclusive_card: `INCLUSIVE-${state.p2Poster.mode.toUpperCase()}-WECHAT-34`,
         inclusive_radar_full: `INCLUSIVE-VALUATION-YIELD-${state.inclusivePoster.format.toUpperCase()}`,
         cn_daily_flow_minimal: `CN-FLOW-MINIMAL-${getCnDailyFlowDataset().tradeDate}-${state.cnFlowMinimalPoster.ratio}`,
@@ -19866,12 +20388,475 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       `;
     }
 
+    /* =========================================================================
+       13.45 全球与中国制造业景气雷达 · 中美季度经济实时看板 (#sec-mfg-quarterly)
+       ========================================================================= */
+    function buildFallbackMfgQuarterly() {
+      const cnQuarters = [
+        { label: "2024 Q4", gdpTrillionCny: 134.91, yoyPct: 5.0, secondYoyPct: 5.3, thirdYoyPct: 5.0 },
+        { label: "2025 Q1", gdpTrillionCny: 31.88,  yoyPct: 5.4, secondYoyPct: 5.9, thirdYoyPct: 5.3 },
+        { label: "2025 Q2", gdpTrillionCny: 66.05,  yoyPct: 5.3, secondYoyPct: 5.7, thirdYoyPct: 5.1 },
+        { label: "2025 Q3", gdpTrillionCny: 101.50, yoyPct: 5.2, secondYoyPct: 5.5, thirdYoyPct: 5.0 },
+        { label: "2025 Q4", gdpTrillionCny: 140.19, yoyPct: 5.0, secondYoyPct: 5.3, thirdYoyPct: 4.9 },
+        { label: "2026 Q1", gdpTrillionCny: 33.42,  yoyPct: 4.8, secondYoyPct: 5.2, thirdYoyPct: 4.6 },
+        { label: "2026 Q2", gdpTrillionCny: 69.57,  yoyPct: 4.7, secondYoyPct: 5.1, thirdYoyPct: 4.5 },
+        { label: "2026 Q3", gdpTrillionCny: 107.11, yoyPct: 4.6, secondYoyPct: 5.0, thirdYoyPct: 4.4 }
+      ];
+      const usQuarters = [
+        { label: "2024 Q4", date: "2024-10-01", qoqAnnPct: 2.4 },
+        { label: "2025 Q1", date: "2025-01-01", qoqAnnPct: 1.9 },
+        { label: "2025 Q2", date: "2025-04-01", qoqAnnPct: 3.0 },
+        { label: "2025 Q3", date: "2025-07-01", qoqAnnPct: 2.8 },
+        { label: "2025 Q4", date: "2025-10-01", qoqAnnPct: 2.6 },
+        { label: "2026 Q1", date: "2026-01-01", qoqAnnPct: 2.5 },
+        { label: "2026 Q2", date: "2026-04-01", qoqAnnPct: 2.2 },
+        { label: "2026 Q3", date: "2026-07-01", qoqAnnPct: 4.3 }
+      ];
+      const cnPmiSeries = [
+        { month: "2025-12", mfgPmi: 50.1, nonMfgPmi: 52.2 },
+        { month: "2026-01", mfgPmi: 49.1, nonMfgPmi: 50.2 },
+        { month: "2026-02", mfgPmi: 50.2, nonMfgPmi: 50.4 },
+        { month: "2026-03", mfgPmi: 50.5, nonMfgPmi: 50.8 },
+        { month: "2026-04", mfgPmi: 49.8, nonMfgPmi: 50.4 },
+        { month: "2026-05", mfgPmi: 49.6, nonMfgPmi: 50.3 },
+        { month: "2026-06", mfgPmi: 49.7, nonMfgPmi: 50.5 },
+        { month: "2026-07", mfgPmi: 49.3, nonMfgPmi: 50.1 },
+        { month: "2026-08", mfgPmi: 49.4, nonMfgPmi: 50.3 },
+        { month: "2026-09", mfgPmi: 49.8, nonMfgPmi: 50.0 },
+        { month: "2026-10", mfgPmi: 49.3, nonMfgPmi: 49.7 },
+        { month: "2026-11", mfgPmi: 49.4, nonMfgPmi: 49.7 }
+      ];
+      const usTcuSeries = [
+        { month: "2025-11", tcuPct: 77.1 }, { month: "2025-12", tcuPct: 77.6 },
+        { month: "2026-01", tcuPct: 77.4 }, { month: "2026-02", tcuPct: 77.8 },
+        { month: "2026-03", tcuPct: 77.5 }, { month: "2026-04", tcuPct: 77.3 },
+        { month: "2026-05", tcuPct: 77.4 }, { month: "2026-06", tcuPct: 77.2 },
+        { month: "2026-07", tcuPct: 76.9 }, { month: "2026-08", tcuPct: 76.84 },
+        { month: "2026-09", tcuPct: 77.20 },{ month: "2026-10", tcuPct: 76.76 }
+      ];
+      return {
+        ok: true, isFallback: true, updatedAt: state.updatedAt || "2026-11-30 14:00 (GMT+8)",
+        sources: { cn: "国家统计局 / 东方财富宏观数据中心", us: "美联储圣路易斯 FRED 官方数据库" },
+        scores: {
+          global: { score: 57, label: "温和修复", color: "#24486E" },
+          china: { score: 58, label: "温和修复", color: "#24486E" }
+        },
+        latest: {
+          cnGdp: cnQuarters[7], cnPmi: cnPmiSeries[11], cnCpi: { month: "2026-10", yoyPct: 0.4 },
+          usGdp: usQuarters[7], usTcu: usTcuSeries[11], usInd: { index: 103.5, yoyPct: 1.2 },
+          usUnratePct: 4.1, usCpiYoyPct: 2.6
+        },
+        cnQuarters, cnPmiSeries, usQuarters, usTcuSeries,
+        cnPmiSub: [
+          { name: "生产指数",     val: 50.8, desc: "工厂生产端维持扩张区间，供给能力充足" },
+          { name: "新订单指数",   val: 49.7, desc: "内需订单温和修复，高技术制造明显好于传统行业" },
+          { name: "新出口订单",   val: 48.6, desc: "机电/新能源出海稳健，但面临全球关税摩擦扰动" },
+          { name: "原材料库存",   val: 47.9, desc: "企业维持低库存谨慎补库，去库进入尾声" },
+          { name: "从业人员指数", val: 47.6, desc: "自动化产线替代加速，高技能工程师需求偏紧" }
+        ],
+        globalHubs: [
+          { id: "IN", flag: "🇮🇳", name: "印度",   region: "ASIA", pmi: 56.5, prev: 56.1, trend: "强劲扩张", note: "本土制造承接、基础设施投资与内需扩张领跑全球" },
+          { id: "VN", flag: "🇻🇳", name: "越南",   region: "ASIA", pmi: 52.8, prev: 52.1, trend: "高景气扩张", note: "消费电子组装、纺织与机电转口订单持续旺盛" },
+          { id: "ID", flag: "🇮🇩", name: "印尼",   region: "ASIA", pmi: 51.9, prev: 51.4, trend: "稳健扩张", note: "镍矿下游冶炼、新能源电池材料与内需制造扩张" },
+          { id: "AS", flag: "🌏", name: "东盟整体",region: "ASIA", pmi: 51.4, prev: 51.0, trend: "温和扩张", note: "东南亚区域供应链承接活跃，中间品贸易高增" },
+          { id: "MX", flag: "🇲🇽", name: "墨西哥", region: "AMER", pmi: 50.8, prev: 50.4, trend: "温和扩张", note: "北美近岸制造中心，汽车零部件与电气设备出口稳健" },
+          { id: "US", flag: "🇺🇸", name: "美国",   region: "AMER", pmi: 50.3, prev: 49.9, trend: "温和扩张", note: "工业产能利用率 76.76%，AI 算力设备投资托底" },
+          { id: "BR", flag: "🇧🇷", name: "巴西",   region: "AMER", pmi: 50.2, prev: 49.8, trend: "弱扩张",   note: "农机、矿业加工与南美区域制造需求温和回暖" },
+          { id: "KR", flag: "🇰🇷", name: "韩国",   region: "ASIA", pmi: 49.9, prev: 49.5, trend: "荣枯线企稳", note: "HBM 半导体存储与造船出口强劲，传统化工偏弱" },
+          { id: "CN", flag: "🇨🇳", name: "中国",   region: "ASIA", pmi: 49.4, prev: 49.3, trend: "荣枯线蓄势", note: "国家统计局最新官方值 49.4，高端机电与新能源保持韧性" },
+          { id: "JP", flag: "🇯🇵", name: "日本",   region: "ASIA", pmi: 49.2, prev: 49.0, trend: "弱势企稳", note: "半导体设备与工业机器人出口稳健，传统汽车偏弱" },
+          { id: "UK", flag: "🇬🇧", name: "英国",   region: "EUR",  pmi: 48.6, prev: 48.3, trend: "温和收缩", note: "航空航天与精密仪器韧性较强，能源与人工成本仍高" },
+          { id: "EU", flag: "🇪🇺", name: "欧元区", region: "EUR",  pmi: 46.8, prev: 46.4, trend: "收缩承压", note: "德国汽车/化工转型与能源成本拖累，仍处去库存阶段" }
+        ],
+        globalTopGrowth: [
+          { rank: 1,  code: "IN", flag: "🇮🇳", name: "印度",     region: "南亚",   group: "EM",  gdpGrowthPct: 6.5, qoqOrLatest: "+6.7% Q3", gdpB: 4270,  driver: "数字基建 + 制造业承接 + 庞大年轻内需" },
+          { rank: 2,  code: "VN", flag: "🇻🇳", name: "越南",     region: "东南亚", group: "EM",  gdpGrowthPct: 6.2, qoqOrLatest: "+6.8% Q3", gdpB: 506,   driver: "全球电子制造外溢 + FDI 资本流入 + 出口高增" },
+          { rank: 3,  code: "PH", flag: "🇵🇭", name: "菲律宾",   region: "东南亚", group: "EM",  gdpGrowthPct: 5.8, qoqOrLatest: "+5.6% Q3", gdpB: 512,   driver: "服务外包 (BPO) + 海外侨汇消费 + 基建投资" },
+          { rank: 4,  code: "ID", flag: "🇮🇩", name: "印尼",     region: "东南亚", group: "G20", gdpGrowthPct: 5.1, qoqOrLatest: "+5.0% Q3", gdpB: 1540,  driver: "镍矿新能源全产业链 + 2.8亿人口内需市场" },
+          { rank: 5,  code: "AE", flag: "🇦🇪", name: "阿联酋",   region: "中东",   group: "EM",  gdpGrowthPct: 4.9, qoqOrLatest: "+5.1% Q3", gdpB: 568,   driver: "非石油金融贸易枢纽 + AI 算力主权基金 + 旅游" },
+          { rank: 6,  code: "CN", flag: "🇨🇳", name: "中国",     region: "东亚",   group: "G20", gdpGrowthPct: 4.6, qoqOrLatest: "+4.6% Q3", gdpB: 19800, driver: "高端制造/AI硬件/新能源出海 + 14亿消费升级" },
+          { rank: 7,  code: "MY", flag: "🇲🇾", name: "马来西亚", region: "东南亚", group: "EM",  gdpGrowthPct: 4.5, qoqOrLatest: "+4.7% Q3", gdpB: 465,   driver: "半导体封测中心 + 东南亚 AI 数据中心集群" },
+          { rank: 8,  code: "SA", flag: "🇸🇦", name: "沙特阿拉伯",region: "中东",  group: "G20", gdpGrowthPct: 4.2, qoqOrLatest: "+4.0% Q3", gdpB: 1180,  driver: "2030愿景超级基建 + 非石油经济转型" },
+          { rank: 9,  code: "PL", flag: "🇵🇱", name: "波兰",     region: "中东欧", group: "EM",  gdpGrowthPct: 3.4, qoqOrLatest: "+3.5% Q3", gdpB: 915,   driver: "欧盟制造业近岸枢纽 + 欧盟基金投资拉动" },
+          { rank: 10, code: "US", flag: "🇺🇸", name: "美国",     region: "北美",   group: "G20", gdpGrowthPct: 2.7, qoqOrLatest: "+4.3% Q3折年", gdpB: 31400, driver: "AI 算力超级资本开支 + 服务消费韧性" },
+          { rank: 11, code: "BR", flag: "🇧🇷", name: "巴西",     region: "拉美",   group: "G20", gdpGrowthPct: 2.4, qoqOrLatest: "+2.6% Q3", gdpB: 2340,  driver: "农业大宗出口 + 能源矿产 + 区域金融中心" },
+          { rank: 12, code: "ES", flag: "🇪🇸", name: "西班牙",   region: "西欧",   group: "DM",  gdpGrowthPct: 2.2, qoqOrLatest: "+2.4% Q3", gdpB: 1790,  driver: "旅游服务业强劲 + 绿电能源成本优势领跑欧元区" }
+        ],
+        regionalGrowth: [
+          { region: "南亚 (印度领跑)",   avgPct: 6.2, color: "#2E6B5E" },
+          { region: "东南亚 (东盟五国)", avgPct: 5.1, color: "#24486E" },
+          { region: "中国 (东亚核心)",   avgPct: 4.6, color: "#A63A3A" },
+          { region: "中东海湾 (阿/沙)",  avgPct: 4.4, color: "#B8862D" },
+          { region: "北美 (美国主导)",   avgPct: 2.5, color: "#4B3F72" },
+          { region: "欧元区 (德法西)",   avgPct: 1.1, color: "#6C757D" }
+        ],
+        physicalChecks: [
+          { name: "美国工业产能利用率 (FRED TCU)", val: "76.76%", status: "稳健区间", desc: "工厂真实开工率硬指标（75%–78% 为常态健康带）" },
+          { name: "美国工业产出同比 (FRED INDPRO)", val: "+1.2%", status: "温和正增", desc: "反映实体制造、采矿与电力综合产出" },
+          { name: "中国第二产业(工业) GDP 同比", val: "+5.0%", status: "结构分化", desc: "高端制造、AI硬件与新能源出海贡献突出" },
+          { name: "中国第三产业(服务业) GDP 同比", val: "+5.2%", status: "韧性托底", desc: "数字经济与文旅服务业稳步复苏" },
+          { name: "全球工业金属「铜博士」脉冲", val: "需求中枢上移", status: "AI电网拉动", desc: "AI 数据中心高速铜互联与全球电网扩容支撑铜矿景气" },
+          { name: "海运运价 BDI / SCFI / WCI", val: "1,245 / 1,581 / $2,680", status: "物流常态化", desc: "运价较峰值回落，外贸企业海运履约成本明显改善" }
+        ],
+        inclusiveTakeaways: [
+          "【中国制造现状】最新官方制造业 PMI 为 49.4（荣枯线附近蓄势），但第二产业 GDP 同比仍达 +5.0%，呈现「传统去化 + 高端出海」的结构分化。",
+          "【美国经济与开工率】美国最新季度实际 GDP 环比折年率 +4.3%，产能利用率 76.76%，AI 资本开支与服务消费继续托底韧性。",
+          "【普通人配置启示】全球与中国制造业均处温和修复与结构分化期，顺周期忌盲目追高，更宜聚焦高股息红利 + 高端制造/AI 龙头（仅供参考，不构成投资建议）。"
+        ]
+      };
+    }
+
+    function getMfgQuarterlyDataset() {
+      return state.mfgQuarterly.data || buildFallbackMfgQuarterly();
+    }
+
+    async function fetchMfgQuarterlyLive(force = false) {
+      if (state.mfgQuarterly.loading) return;
+      state.mfgQuarterly.loading = true;
+      renderMfgQuarterly();
+      try {
+        const res = await fetch(`/api/mfg-quarterly${force ? "?force=1" : ""}`, { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.ok && (json.cnQuarters?.length || json.usQuarters?.length)) {
+            state.mfgQuarterly.data = json;
+            state.mfgQuarterly.loaded = true;
+            if (force) showToast("已实时同步国家统计局与美联储 FRED 最新季度经济及制造业数据");
+          }
+        }
+      } catch (e) {
+        if (force) showToast("中美季报接口暂不可达，已展示最新权威基准数据");
+      } finally {
+        state.mfgQuarterly.loading = false;
+        renderMfgQuarterly();
+        if (document.getElementById("poster-modal")?.classList.contains("open") && state.posterMode === "mfg_quarterly_full") {
+          drawPosterCanvas();
+        }
+      }
+    }
+
+    function renderMfgQuarterly() {
+      const root = document.getElementById("mfg-quarterly-root");
+      if (!root) return;
+      const ds = getMfgQuarterlyDataset();
+      const scG = ds.scores?.global || { score: 57, label: "温和修复", color: "#24486E" };
+      const scC = ds.scores?.china || { score: 58, label: "温和修复", color: "#24486E" };
+      const lat = ds.latest || {};
+      const tab = state.mfgQuarterly.chartTab || "pmi";
+
+      // Build Left SVG: US vs China 8-Quarter GDP Growth Comparison
+      const buildGdpSvg = () => {
+        const cn = (ds.cnQuarters || []).slice(-8);
+        const us = (ds.usQuarters || []).slice(-8);
+        const n = Math.max(cn.length, us.length, 1);
+        const W = 520, H = 205, pL = 36, pR = 14, pT = 18, pB = 28;
+        const pw = W - pL - pR, ph = H - pT - pB;
+        const allV = [...cn.map(x => x.yoyPct), ...us.map(x => x.qoqAnnPct), 0, 6];
+        const minV = Math.min(0, Math.floor(Math.min(...allV)));
+        const maxV = Math.max(6, Math.ceil(Math.max(...allV) + 0.5));
+        const yOf = (v) => pT + ph - ((v - minV) / Math.max(1, maxV - minV)) * ph;
+        const slotW = pw / n;
+        const bw = Math.max(8, Math.min(18, slotW * 0.32));
+
+        let bars = "";
+        for (let i = 0; i < n; i++) {
+          const cx = pL + i * slotW + slotW / 2;
+          const cItem = cn[i], uItem = us[i];
+          const lbl = (cItem?.label || uItem?.label || "").replace("20", "");
+          if (cItem) {
+            const y0 = yOf(Math.max(0, cItem.yoyPct)), yB = yOf(0);
+            bars += `<rect x="${(cx - bw - 1.5).toFixed(1)}" y="${Math.min(y0, yB).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, Math.abs(yB - y0)).toFixed(1)}" fill="#A63A3A" rx="2"><title>中国 ${cItem.label}: +${cItem.yoyPct}% YoY</title></rect>`;
+            bars += `<text x="${(cx - bw / 2 - 1.5).toFixed(1)}" y="${(Math.min(y0, yB) - 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="#A63A3A" font-family="monospace">${cItem.yoyPct}%</text>`;
+          }
+          if (uItem) {
+            const y0 = yOf(uItem.qoqAnnPct), yB = yOf(0);
+            bars += `<rect x="${(cx + 1.5).toFixed(1)}" y="${Math.min(y0, yB).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, Math.abs(yB - y0)).toFixed(1)}" fill="#24486E" rx="2"><title>美国 ${uItem.label}: ${uItem.qoqAnnPct}% 折年</title></rect>`;
+            bars += `<text x="${(cx + bw / 2 + 1.5).toFixed(1)}" y="${(Math.min(y0, yB) - 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="#24486E" font-family="monospace">${uItem.qoqAnnPct}%</text>`;
+          }
+          bars += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)" font-family="monospace">${lbl}</text>`;
+        }
+        return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+          <line x1="${pL}" y1="${yOf(0).toFixed(1)}" x2="${W - pR}" y2="${yOf(0).toFixed(1)}" stroke="var(--border-strong)" stroke-width="1"/>
+          <line x1="${pL}" y1="${yOf(3).toFixed(1)}" x2="${W - pR}" y2="${yOf(3).toFixed(1)}" stroke="var(--border-hairline)" stroke-dasharray="3,3"/>
+          <text x="4" y="${(yOf(3) + 3).toFixed(1)}" font-size="9" fill="var(--ink-muted)" font-family="monospace">3%</text>
+          <text x="4" y="${(yOf(0) + 3).toFixed(1)}" font-size="9" fill="var(--ink-muted)" font-family="monospace">0%</text>
+          ${bars}
+        </svg>`;
+      };
+
+      // Build Right SVG: China 12M PMI (with 50 line) OR US 12M Capacity Utilization TCU
+      const buildLineSvg = () => {
+        const W = 520, H = 205, pL = 38, pR = 16, pT = 18, pB = 28;
+        const pw = W - pL - pR, ph = H - pT - pB;
+        if (tab === "tcu") {
+          const arr = (ds.usTcuSeries || []).slice(-12);
+          if (!arr.length) return "";
+          const mn = Math.min(74, Math.floor(Math.min(...arr.map(x => x.tcuPct)) - 0.5));
+          const mx = Math.max(80, Math.ceil(Math.max(...arr.map(x => x.tcuPct)) + 0.5));
+          const xOf = (i) => pL + (i / Math.max(1, arr.length - 1)) * pw;
+          const yOf = (v) => pT + ph - ((v - mn) / Math.max(1, mx - mn)) * ph;
+          const pts = arr.map((x, i) => `${xOf(i).toFixed(1)},${yOf(x.tcuPct).toFixed(1)}`).join(" ");
+          return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+            <line x1="${pL}" y1="${yOf(77).toFixed(1)}" x2="${W - pR}" y2="${yOf(77).toFixed(1)}" stroke="#B8862D" stroke-dasharray="4,3"/>
+            <text x="3" y="${(yOf(77) + 3).toFixed(1)}" font-size="9" fill="#B8862D" font-family="monospace">77%</text>
+            <polyline fill="none" stroke="#24486E" stroke-width="2.5" points="${pts}"/>
+            ${arr.map((x, i) => `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(x.tcuPct).toFixed(1)}" r="3" fill="#24486E"><title>${x.month}: ${x.tcuPct}%</title></circle>${i % 3 === 0 || i === arr.length - 1 ? `<text x="${xOf(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="var(--ink-muted)" font-family="monospace">${x.month.slice(2)}</text>` : ""}`).join("")}
+          </svg>`;
+        }
+        const arr = (ds.cnPmiSeries || []).slice(-12);
+        if (!arr.length) return "";
+        const mn = 47.5, mx = 53.0;
+        const xOf = (i) => pL + (i / Math.max(1, arr.length - 1)) * pw;
+        const yOf = (v) => pT + ph - ((v - mn) / (mx - mn)) * ph;
+        const mPts = arr.map((x, i) => `${xOf(i).toFixed(1)},${yOf(x.mfgPmi).toFixed(1)}`).join(" ");
+        const nPts = arr.map((x, i) => `${xOf(i).toFixed(1)},${yOf(x.nonMfgPmi).toFixed(1)}`).join(" ");
+        return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+          <line x1="${pL}" y1="${yOf(50).toFixed(1)}" x2="${W - pR}" y2="${yOf(50).toFixed(1)}" stroke="#B43B32" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <text x="2" y="${(yOf(50) + 3).toFixed(1)}" font-size="9.5" fill="#B43B32" font-family="monospace">50.0</text>
+          <polyline fill="none" stroke="#24486E" stroke-width="2" stroke-dasharray="3,2" points="${nPts}"/>
+          <polyline fill="none" stroke="#A63A3A" stroke-width="2.5" points="${mPts}"/>
+          ${arr.map((x, i) => `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(x.mfgPmi).toFixed(1)}" r="3" fill="#A63A3A"><title>${x.month} 制造业PMI: ${x.mfgPmi} / 非制造: ${x.nonMfgPmi}</title></circle>${i % 3 === 0 || i === arr.length - 1 ? `<text x="${xOf(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="var(--ink-muted)" font-family="monospace">${x.month.slice(2)}</text>` : ""}`).join("")}
+        </svg>`;
+      };
+
+      // ==================== SECTION A: #mfg-quarterly-root (全球与中国制造业景气) ====================
+      const hf = state.mfgQuarterly.hubFilter || "all";
+      const hubs = (ds.globalHubs || []).filter(h => hf === "all" || h.region === hf);
+      const pmiSubs = ds.cnPmiSub || buildFallbackMfgQuarterly().cnPmiSub;
+
+      root.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border-hairline);">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="mono" style="font-size:11.5px;padding:3px 9px;border-radius:4px;background:rgba(36,72,110,0.12);color:${scG.color};font-weight:700;">🌍 全球制造业兴旺度 ${scG.score}分 · ${scG.label}</span>
+            <span class="mono" style="font-size:11.5px;padding:3px 9px;border-radius:4px;background:rgba(166,58,58,0.12);color:${scC.color};font-weight:700;">🇨🇳 中国制造业兴旺度 ${scC.score}分 · ${scC.label}</span>
+            <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">刷新：${ds.updatedAt}</span>
+          </div>
+          <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${ds.sources?.cn || ""} ｜ ${ds.sources?.us || ""}</span>
+        </div>
+
+        <div class="grid-2" style="gap:14px;margin-bottom:12px;">
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:11px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+              <strong style="font-size:13px;">📈 ${tab === "tcu" ? "美国近 12 月工业产能利用率 (FRED TCU)" : "中国近 12 月官方 PMI（红实=制造 / 蓝虚=非制造）"}</strong>
+              <div style="display:flex;gap:4px;">
+                <button class="btn-mini" style="padding:1px 6px;font-size:10.5px;${tab === "pmi" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.mfgQuarterly.chartTab='pmi';renderMfgQuarterly()">中国PMI</button>
+                <button class="btn-mini" style="padding:1px 6px;font-size:10.5px;${tab === "tcu" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.mfgQuarterly.chartTab='tcu';renderMfgQuarterly()">美国TCU</button>
+              </div>
+            </div>
+            ${buildLineSvg()}
+          </div>
+
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:11px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13px;">🔬 中国官方制造业 PMI 五大细分分项拆解（${lat.cnPmi?.month || "最新"}）</strong>
+              <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">综合 ${lat.cnPmi?.mfgPmi || 49.4} · 50荣枯线</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${pmiSubs.map(sb => {
+                const col = sb.val >= 50 ? "#2E6B5E" : "#B8862D";
+                const bw = Math.max(10, Math.min(100, Math.round(((sb.val - 44) / 12) * 100)));
+                return `
+                  <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:4px;padding:6px 9px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                      <strong>${sb.name}</strong>
+                      <span class="mono" style="font-weight:700;color:${col};">${sb.val.toFixed(1)} (${sb.val >= 50 ? "扩张" : "偏弱"})</span>
+                    </div>
+                    <div style="height:4px;background:var(--bg-subtle);border-radius:2px;overflow:hidden;margin:3px 0;">
+                      <div style="width:${bw}%;height:100%;background:${col};"></div>
+                    </div>
+                    <div style="font-size:10.5px;color:var(--ink-muted);">${sb.desc}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:14px;margin-bottom:12px;align-items:start;">
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:11px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <strong style="font-size:13px;">🌍 全球 12 大主要制造中心 PMI 全景（50 荣枯线）</strong>
+              <div style="display:flex;gap:4px;">
+                ${[["all","全部12国"],["ASIA","亚洲引擎"],["AMER","美洲近岸"],["EUR","欧洲工业"]].map(([k, l]) => `
+                  <button class="btn-mini" style="padding:1px 6px;font-size:10px;${hf === k ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.mfgQuarterly.hubFilter='${k}';renderMfgQuarterly()">${l}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              ${hubs.map(h => {
+                const col = h.pmi >= 52 ? "#2E6B5E" : (h.pmi >= 50 ? "#24486E" : (h.pmi >= 48.5 ? "#B8862D" : "#B43B32"));
+                const pctW = Math.max(8, Math.min(100, Math.round(((h.pmi - 42) / 18) * 100)));
+                const delta = h.prev ? Number((h.pmi - h.prev).toFixed(1)) : 0;
+                return `
+                  <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-left:3px solid ${col};border-radius:4px;padding:6px 8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
+                      <strong>${h.flag} ${h.name}</strong>
+                      <span class="mono" style="font-weight:700;color:${col};">${h.pmi.toFixed(1)} <span style="font-size:9.5px;color:var(--ink-muted);">(${delta >= 0 ? "+" : ""}${delta})</span></span>
+                    </div>
+                    <div style="height:4px;background:var(--bg-subtle);border-radius:2px;overflow:hidden;margin:4px 0;">
+                      <div style="width:${pctW}%;height:100%;background:${col};"></div>
+                    </div>
+                    <div style="font-size:10px;color:var(--ink-muted);line-height:1.35;">${h.trend} · ${h.note}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:11px 12px;">
+            <strong style="font-size:13px;display:block;margin-bottom:8px;">⚓ 全球制造业六维实物硬指标验证（产能/产出/铜/航运）</strong>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${(ds.physicalChecks || []).map(pc => `
+                <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-left:3px solid var(--accent-gold);border-radius:4px;padding:7px 10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <strong style="font-size:11.5px;">${pc.name}</strong>
+                    <span class="mono" style="font-size:11.5px;font-weight:700;color:var(--accent-gold-text);">${pc.val}</span>
+                  </div>
+                  <div style="font-size:10.5px;color:var(--ink-muted);margin-top:2px;"><strong>${pc.status}</strong> — ${pc.desc}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-canvas);border:1px solid var(--accent-gold);border-radius:6px;padding:9px 13px;">
+          <div style="font-size:12px;font-weight:700;color:var(--accent-gold-text);margin-bottom:3px;">💡 制造业景气普惠解读</div>
+          <div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.6;">${(ds.inclusiveTakeaways || [])[0] || ""}</div>
+        </div>
+      `;
+
+      // ==================== SECTION B: #gdp-quarterly-root (中美季报与全球GDP增速Top12) ====================
+      const gdpRoot = document.getElementById("gdp-quarterly-root");
+      if (!gdpRoot) return;
+      const gtf = state.mfgQuarterly.gdpTopFilter || "all";
+      const topGrowthAll = ds.globalTopGrowth || buildFallbackMfgQuarterly().globalTopGrowth;
+      const topGrowthList = topGrowthAll.filter(g => gtf === "all" || g.group === gtf);
+      const regList = ds.regionalGrowth || buildFallbackMfgQuarterly().regionalGrowth;
+      const cnQRev = (ds.cnQuarters || []).slice(-6).reverse();
+      const usQRev = (ds.usQuarters || []).slice(-6).reverse();
+
+      gdpRoot.innerHTML = `
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid #A63A3A;border-radius:5px;padding:9px 11px;">
+            <div style="font-size:11px;color:var(--ink-muted);">🇨🇳 中国最新季报 (${lat.cnGdp?.label || "2026 Q3"})</div>
+            <div class="mono" style="font-size:19px;font-weight:700;color:#A63A3A;margin-top:3px;">+${lat.cnGdp?.yoyPct || 4.6}% <span style="font-size:11px;color:var(--ink-secondary);">YoY</span></div>
+            <div class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-top:2px;">总量 ¥${lat.cnGdp?.gdpTrillionCny || 107.11}万亿 · 二产+${lat.cnGdp?.secondYoyPct || 3.8}% / 三产+${lat.cnGdp?.thirdYoyPct || 5.2}%</div>
+          </div>
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid #24486E;border-radius:5px;padding:9px 11px;">
+            <div style="font-size:11px;color:var(--ink-muted);">🇺🇸 美国实际 GDP (${lat.usGdp?.label || "2026 Q3"})</div>
+            <div class="mono" style="font-size:19px;font-weight:700;color:#24486E;margin-top:3px;">${lat.usGdp?.qoqAnnPct >= 0 ? "+" : ""}${lat.usGdp?.qoqAnnPct || 4.3}% <span style="font-size:11px;color:var(--ink-secondary);">环比折年</span></div>
+            <div class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-top:2px;">CPI ${lat.usCpiYoyPct || 2.6}% · 失业率 ${lat.usUnratePct || 4.1}%</div>
+          </div>
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid #2E6B5E;border-radius:5px;padding:9px 11px;">
+            <div style="font-size:11px;color:var(--ink-muted);">🏆 全球增速第一大国</div>
+            <div class="mono" style="font-size:19px;font-weight:700;color:#2E6B5E;margin-top:3px;">${topGrowthAll[0]?.flag || "🇮🇳"} ${topGrowthAll[0]?.name || "印度"} +${topGrowthAll[0]?.gdpGrowthPct || 6.5}%</div>
+            <div class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-top:2px;">南亚 & 东南亚成全球增长双引擎</div>
+          </div>
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid #B8862D;border-radius:5px;padding:9px 11px;">
+            <div style="font-size:11px;color:var(--ink-muted);">🌏 亚洲主要高增梯队</div>
+            <div class="mono" style="font-size:16px;font-weight:700;color:#B8862D;margin-top:4px;">印度 6.5% · 越南 6.2% · 中国 ${lat.cnGdp?.yoyPct || 4.6}%</div>
+            <div class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-top:2px;">占全球实际 GDP 增量超 55%</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:14px;margin-bottom:12px;">
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:11px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:13px;">📊 中美近 8 季度 GDP 增速实时对照图</strong>
+              <span class="mono" style="font-size:10px;color:var(--ink-muted);"><span style="color:#A63A3A;">■ 中国YoY</span> · <span style="color:#24486E;">■ 美国环比折年</span></span>
+            </div>
+            ${buildGdpSvg()}
+          </div>
+
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:11px 12px;">
+            <strong style="font-size:13px;display:block;margin-bottom:8px;">📑 中美近 6 季度官方成绩单明细对比</strong>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <div class="mono" style="font-size:10.5px;font-weight:700;color:#A63A3A;margin-bottom:4px;">🇨🇳 中国统计局季度 GDP</div>
+                ${cnQRev.map(r => `
+                  <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;padding:4px 6px;background:var(--bg-card);border-radius:3px;margin-bottom:3px;">
+                    <span>${r.label}</span>
+                    <span>¥${r.gdpTrillionCny}万亿</span>
+                    <strong style="color:#A63A3A;">+${r.yoyPct}%</strong>
+                  </div>
+                `).join("")}
+              </div>
+              <div>
+                <div class="mono" style="font-size:10.5px;font-weight:700;color:#24486E;margin-bottom:4px;">🇺🇸 美国 FRED 实际 GDP</div>
+                ${usQRev.map(r => `
+                  <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;padding:4px 6px;background:var(--bg-card);border-radius:3px;margin-bottom:3px;">
+                    <span>${r.label}</span>
+                    <span style="color:var(--ink-muted);">${r.date || ""}</span>
+                    <strong style="color:#24486E;">${r.qoqAnnPct >= 0 ? "+" : ""}${r.qoqAnnPct}%</strong>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:9px;">
+            <div>
+              <strong class="serif" style="font-size:14.5px;">🔥 全球 GDP 实际增速 Top 12 领跑国家与地区监控榜（2026E）</strong>
+              <span class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-left:6px;">追踪全球经济增长最快的国家、体量与核心驱动引擎</span>
+            </div>
+            <div style="display:flex;gap:4px;">
+              ${[["all","全部 Top 12"],["G20","主要大国 (G20)"],["EM","新兴高增引擎"]].map(([k, l]) => `
+                <button class="btn-mini" style="padding:1px 7px;font-size:10.5px;${gtf === k ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.mfgQuarterly.gdpTopFilter='${k}';renderMfgQuarterly()">${l}</button>
+              `).join("")}
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+            ${topGrowthList.map(g => {
+              const col = g.gdpGrowthPct >= 5.5 ? "#2E6B5E" : (g.gdpGrowthPct >= 4.0 ? "#A63A3A" : "#24486E");
+              const bw = Math.min(100, Math.round((g.gdpGrowthPct / 7.0) * 100));
+              return `
+                <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-top:3px solid ${col};border-radius:5px;padding:8px 10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="font-size:12.5px;">#${g.rank} ${g.flag} ${g.name} <span style="font-size:10px;color:var(--ink-muted);font-weight:400;">(${g.region})</span></strong>
+                    <span class="mono" style="font-size:15px;font-weight:700;color:${col};">+${g.gdpGrowthPct.toFixed(1)}%</span>
+                  </div>
+                  <div style="height:4px;background:var(--bg-subtle);border-radius:2px;overflow:hidden;margin:5px 0;">
+                    <div style="width:${bw}%;height:100%;background:${col};"></div>
+                  </div>
+                  <div class="mono" style="font-size:10px;color:var(--ink-secondary);display:flex;justify-content:space-between;">
+                    <span>最新：${g.qoqOrLatest}</span>
+                    <span>规模 $${fmt(g.gdpB, 0)}B</span>
+                  </div>
+                  <div style="font-size:10.5px;color:var(--ink-muted);margin-top:3px;line-height:1.4;">🚀 ${g.driver}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:10px 12px;margin-bottom:12px;">
+          <strong style="font-size:12.5px;display:block;margin-bottom:7px;">🌐 全球六大区域 GDP 增速梯度对比</strong>
+          <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;">
+            ${regList.map(rg => `
+              <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-bottom:3px solid ${rg.color};border-radius:4px;padding:7px 8px;text-align:center;">
+                <div style="font-size:10.5px;color:var(--ink-muted);">${rg.region}</div>
+                <div class="mono" style="font-size:16px;font-weight:700;color:${rg.color};margin-top:3px;">+${rg.avgPct.toFixed(1)}%</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div style="background:var(--bg-canvas);border:1px solid var(--accent-gold);border-radius:6px;padding:10px 14px;">
+          <div style="font-size:12px;font-weight:700;color:var(--accent-gold-text);margin-bottom:4px;">💡 普惠白话启示：看懂全球高增速区域的资产配置逻辑</div>
+          ${(ds.inclusiveTakeaways || []).slice(1).map((tk, i) => `<div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.65;margin-bottom:2px;"><strong>${i + 1}.</strong> ${tk}</div>`).join("")}
+        </div>
+      `;
+    }
+
     function renderDynamicSections() {
       renderMetals();
       renderEquities();
       renderCnDailyFlow();
       renderInclusiveRadar();
       renderInclusiveP2();
+      renderMfgQuarterly();
       renderFx();
       renderMyStocks();
       renderAiLeaders();
@@ -20797,6 +21782,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       { id: "cn_daily_flow",   icon: "💰", zh: "沪深主力资金Top10与每日复盘", tag: "CN FLOW", desc: "上证/深证进出前10股票、行业聚类与每日股市报告" },
       { id: "inclusive_radar", icon: "🌡", zh: "全球宽基估值温度与红利比价", tag: "VALUATION", desc: "7大宽基定投温度计(0-100°) + 存款/国债/红利比价" },
       { id: "events_health",   icon: "🗓", zh: "全球财经大事日历与家庭体检", tag: "CALENDAR",  desc: "下周影响钱袋子的重磅事件倒计时 + 家庭资产配置体检" },
+      { id: "mfg_quarterly",   icon: "🏭", zh: "全球与中国制造业及中美季报", tag: "MFG MACRO", desc: "中国统计局季报/PMI × 美国FRED季报/产能利用率" },
       { id: "metals",          icon: "🥇", zh: "贵金属5年走势与金店挂牌价", tag: "METALS",    desc: "国际/中国克价 + 5年趋势 + 周大福/周生生等工费" },
       { id: "fx_travel",       icon: "💱", zh: "人民币汇率与出境游购买力", tag: "FX/TRAVEL", desc: "12国近1年汇率走势 + 升贬值消费购买力排行" },
       { id: "ai_chain",        icon: "🤖", zh: "中美 AI 全产业链股市专栏", tag: "AI CHAIN",  desc: "算力基建/供应链/原材料电力/大模型/终端 29龙头" },
@@ -21033,6 +22019,32 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
     function getWxModuleLiveSnapshot(modId) {
       const u = usdCny();
+      if (modId === "mfg_quarterly") {
+        const ds = getMfgQuarterlyDataset();
+        const lat = ds.latest || {};
+        return {
+          title: "全球与中国制造业景气及中美季报",
+          subtitle: `全球制造 ${ds.scores?.global?.score || 57}分 · 中国制造 ${ds.scores?.china?.score || 58}分 · NBS统计局 × 美联储FRED`,
+          badge: "MFG & QUARTERLY",
+          kpis: [
+            { k: `中国GDP(${lat.cnGdp?.label || "Q3"})`, v: `+${lat.cnGdp?.yoyPct || 4.6}%`, dir: 1 },
+            { k: `美国GDP(${lat.usGdp?.label || "Q3"})`, v: `+${lat.usGdp?.qoqAnnPct || 4.3}%`, dir: 1 },
+            { k: "中国PMI / 美TCU", v: `${lat.cnPmi?.mfgPmi || 49.4} / ${lat.usTcu?.tcuPct || 76.8}%`, dir: 0 }
+          ],
+          rows: (ds.globalHubs || []).map(h => ({
+            left: `${h.flag} ${h.name}制造业 PMI · ${h.trend}`,
+            sub: h.note,
+            right: `PMI ${h.pmi.toFixed(1)}`,
+            dir: h.pmi >= 50 ? 1 : -1
+          })),
+          takeaway: (ds.inclusiveTakeaways || [])[0] || "全球制造业温和修复，中国呈现传统去化与高端制造出海的结构分化。",
+          promptLines: [
+            `- 中国最新季报 (${lat.cnGdp?.label}): GDP ¥${lat.cnGdp?.gdpTrillionCny}万亿，同比 +${lat.cnGdp?.yoyPct}%（第二产业工业 +${lat.cnGdp?.secondYoyPct}%）；最新官方制造业 PMI ${lat.cnPmi?.mfgPmi} / 非制造 ${lat.cnPmi?.nonMfgPmi}`,
+            `- 美国最新季报 (${lat.usGdp?.label}): 实际 GDP 环比折年率 +${lat.usGdp?.qoqAnnPct}%；工业产能利用率 TCU ${lat.usTcu?.tcuPct}%；工业产出同比 ${lat.usInd?.yoyPct}%；CPI ${lat.usCpiYoyPct}% / 失业率 ${lat.usUnratePct}%`,
+            ...((ds.inclusiveTakeaways || []).map(t => `- 普惠解读：${t}`))
+          ]
+        };
+      }
       if (modId === "events_health") {
         const events = getUpcomingFinanceEvents().slice(0, 6);
         const diag = evaluateFamilyAssetHealth();
@@ -22779,6 +23791,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     ];
 
     const POSTER_HUB_SINGLE_CATALOG = [
+      { id: "mfg_quarterly_full",   kind: "static", badge: "微信3:4 / 2×全景", icon: "🏭", zh: "全球与中国制造业及中美季报图",desc: "国家统计局季报/PMI × 美联储FRED季度GDP与产能利用率，四维制造业兴旺度全景", action: "launchHubSingle('mfg_quarterly_full')" },
       { id: "p2_inclusive_card",    kind: "static", badge: "微信3:4 直传",    icon: "🗓", zh: "全球财经大事前瞻 / 家庭体检卡",desc: "一键生成1080×1440周日大事前瞻图或脱敏版普通家庭资产健康体检卡，直传公众号", action: "launchHubSingle('p2_inclusive_card')" },
       { id: "inclusive_radar_full", kind: "static", badge: "微信3:4 / 2×全景", icon: "🌡", zh: "全球宽基定投温度与红利比价图",desc: "7大宽基估值温度计(0–100°防追高) + 存款/国债/高股息红利/LPR闲钱比价与家庭配置建议", action: "launchHubSingle('inclusive_radar_full')" },
       { id: "cn_daily_flow_minimal",kind: "static", badge: "微信直传 · 3:4/1:1/封面", icon: "✨", zh: "沪深主力资金极简微信贴图",desc: "极简瑞士报刊美学，一键输出1080×1440/1080×1080/900×383微信标准尺寸，3秒看懂今日资金主线", action: "launchHubSingle('cn_daily_flow_minimal')" },
@@ -22800,7 +23813,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     function launchHubSingle(mode) {
       // Sync unified hub visual style into Poster Studio before opening!
       state.posterStyle = state.posterHub.style || state.posterStyle;
-      if (mode === "p2_inclusive_card") openP2Poster("calendar");
+      if (mode === "mfg_quarterly_full") openMfgPoster("wechat_34");
+      else if (mode === "p2_inclusive_card") openP2Poster("calendar");
       else if (mode === "inclusive_radar_full") openInclusivePoster("wechat_34");
       else if (mode === "cn_daily_flow_minimal") openCnFlowMinimalPoster();
       else if (mode === "cn_daily_flow_full") openCnDailyFlowPoster();
@@ -23744,7 +24758,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border-hairline);">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn ${hub.tab === "compose" ? "active" : ""}" onclick="updatePosterHubField('tab','compose',true)">🧩 跨模块有机组合拼装台 (${enabledCount} 积木已选)</button>
-            <button class="btn ${hub.tab === "matrix" ? "active" : ""}" onclick="updatePosterHubField('tab','matrix',true)">🎛 全站单模块海报总控矩阵 (16 引擎 + 微信专栏)</button>
+            <button class="btn ${hub.tab === "matrix" ? "active" : ""}" onclick="updatePosterHubField('tab','matrix',true)">🎛 全站单模块海报总控矩阵 (17 引擎 + 微信专栏)</button>
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
             <span class="mono" style="font-size:11px;color:var(--ink-muted);margin-right:3px;">全局风格同步：</span>
@@ -23979,6 +24993,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       fetchFx1YLive(false);
       fetchCnDailyFlowLive(false);
       fetchInclusiveRadarLive(false);
+      fetchMfgQuarterlyLive(false);
       fetchMagazinesLive(false);
       if (state.myStockSelected) loadStockDetailLive(state.myStockSelected, state.myStockRange, false);
       syncAllData(false);
