@@ -1995,8 +1995,8 @@ async function refreshValuationYieldsData(env) {
 // =========================================================================
 // 全球与中国制造业景气雷达 & 中美每季度官方经济数据实时抓取 (/api/mfg-quarterly)
 // =========================================================================
-async function fetchFredSeries(seriesId, count = 14) {
-  const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${encodeURIComponent(seriesId)}&cosd=2024-01-01`;
+async function fetchFredSeries(seriesId, count = 14, startDate = '2024-01-01') {
+  const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${encodeURIComponent(seriesId)}&cosd=${encodeURIComponent(startDate)}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 9000);
   try {
@@ -2056,19 +2056,19 @@ function fmtCnQuarterLabel(timeStr, reportDate) {
 async function refreshMfgQuarterlyData(env) {
   const bj = getBeijingDateParts();
   const [cnGdpRes, cnPmiRes, cnCpiRes, usGdpRes, usTcuRes, usIndRes, usUnrateRes, usCpiRes] = await Promise.allSettled([
-    fetchEastmoneyMacroTable('RPT_ECONOMY_GDP', 8),
+    fetchEastmoneyMacroTable('RPT_ECONOMY_GDP', 40),
     fetchEastmoneyMacroTable('RPT_ECONOMY_PMI', 12),
     fetchEastmoneyMacroTable('RPT_ECONOMY_CPI', 6),
-    fetchFredSeries('A191RL1Q225SBEA', 8),
-    fetchFredSeries('TCU', 12),
-    fetchFredSeries('INDPRO', 14),
-    fetchFredSeries('UNRATE', 6),
-    fetchFredSeries('CPIAUCSL', 14)
+    fetchFredSeries('A191RL1Q225SBEA', 40, '2016-01-01'),
+    fetchFredSeries('TCU', 12, '2024-01-01'),
+    fetchFredSeries('INDPRO', 14, '2024-01-01'),
+    fetchFredSeries('UNRATE', 6, '2024-01-01'),
+    fetchFredSeries('CPIAUCSL', 14, '2024-01-01')
   ]);
 
-  // 1. China Quarterly GDP (NBS via Eastmoney)
+  // 1. China Quarterly GDP (NBS via Eastmoney - up to 40 quarters / 10 years)
   const cnGdpRaw = cnGdpRes.status === 'fulfilled' ? cnGdpRes.value : [];
-  const cnQuarters = cnGdpRaw.slice(0, 8).reverse().map(x => ({
+  const cnQuarters = cnGdpRaw.slice(0, 40).reverse().map(x => ({
     label: fmtCnQuarterLabel(x.TIME, x.REPORT_DATE),
     rawTime: x.TIME || '',
     gdpTrillionCny: Number.isFinite(Number(x.DOMESTICL_PRODUCT_BASE)) ? Number((Number(x.DOMESTICL_PRODUCT_BASE) / 10000).toFixed(2)) : 0,
@@ -2092,22 +2092,25 @@ async function refreshMfgQuarterlyData(env) {
     : 0.4;
   const cnCpiMonth = cnCpiRaw[0] ? String(cnCpiRaw[0].REPORT_DATE || '').slice(0, 7) : bj.dateStr.slice(0, 7);
 
-  // 4. US Quarterly Real GDP (FRED A191RL1Q225SBEA)
+  // 4. US Quarterly Real GDP (FRED A191RL1Q225SBEA - up to 40 quarters / 10 years, BEA official benchmark fallback)
   const usGdpRaw = usGdpRes.status === 'fulfilled' ? usGdpRes.value : [];
-  const usQuarters = usGdpRaw.length ? usGdpRaw.slice(-8).map(x => ({
+  const usFallback40 = [
+    ['2016 Q4','2016-10-01',2.2],['2017 Q1','2017-01-01',2.0],['2017 Q2','2017-04-01',2.3],['2017 Q3','2017-07-01',3.2],
+    ['2017 Q4','2017-10-01',4.6],['2018 Q1','2018-01-01',3.3],['2018 Q2','2018-04-01',2.1],['2018 Q3','2018-07-01',2.5],
+    ['2018 Q4','2018-10-01',0.6],['2019 Q1','2019-01-01',2.5],['2019 Q2','2019-04-01',3.4],['2019 Q3','2019-07-01',4.8],
+    ['2019 Q4','2019-10-01',2.8],['2020 Q1','2020-01-01',-5.5],['2020 Q2','2020-04-01',-28.1],['2020 Q3','2020-07-01',35.2],
+    ['2020 Q4','2020-10-01',4.4],['2021 Q1','2021-01-01',5.6],['2021 Q2','2021-04-01',6.4],['2021 Q3','2021-07-01',3.5],
+    ['2021 Q4','2021-10-01',7.4],['2022 Q1','2022-01-01',-1.0],['2022 Q2','2022-04-01',0.3],['2022 Q3','2022-07-01',2.7],
+    ['2022 Q4','2022-10-01',3.4],['2023 Q1','2023-01-01',2.8],['2023 Q2','2023-04-01',2.4],['2023 Q3','2023-07-01',4.4],
+    ['2023 Q4','2023-10-01',3.2],['2024 Q1','2024-01-01',1.6],['2024 Q2','2024-04-01',3.0],['2024 Q3','2024-07-01',3.1],
+    ['2024 Q4','2024-10-01',2.4],['2025 Q1','2025-01-01',1.9],['2025 Q2','2025-04-01',3.0],['2025 Q3','2025-07-01',2.8],
+    ['2025 Q4','2025-10-01',2.6],['2026 Q1','2026-01-01',2.5],['2026 Q2','2026-04-01',2.2],['2026 Q3','2026-07-01',4.3]
+  ].map(([label, date, qoqAnnPct]) => ({ label, date, qoqAnnPct }));
+  const usQuarters = usGdpRaw.length >= 8 ? usGdpRaw.slice(-40).map(x => ({
     label: fmtUsQuarterLabel(x.date),
     date: x.date,
     qoqAnnPct: Number(x.value.toFixed(2))
-  })) : [
-    { label: '2024 Q4', date: '2024-10-01', qoqAnnPct: 2.4 },
-    { label: '2025 Q1', date: '2025-01-01', qoqAnnPct: 1.9 },
-    { label: '2025 Q2', date: '2025-04-01', qoqAnnPct: 3.0 },
-    { label: '2025 Q3', date: '2025-07-01', qoqAnnPct: 2.8 },
-    { label: '2025 Q4', date: '2025-10-01', qoqAnnPct: 2.6 },
-    { label: '2026 Q1', date: '2026-01-01', qoqAnnPct: 2.5 },
-    { label: '2026 Q2', date: '2026-04-01', qoqAnnPct: 2.2 },
-    { label: '2026 Q3', date: '2026-07-01', qoqAnnPct: 4.3 }
-  ];
+  })) : usFallback40;
 
   // 5. US Capacity Utilization (FRED TCU) & Industrial Production (FRED INDPRO)
   const usTcuRaw = usTcuRes.status === 'fulfilled' ? usTcuRes.value : [];

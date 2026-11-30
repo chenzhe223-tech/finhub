@@ -5265,7 +5265,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         loaded: false,
         chartTab: "pmi",      // "pmi" (中国PMI 12月) | "tcu" (美国产能利用率 12月)
         hubFilter: "all",     // "all" | "ASIA" | "AMER" | "EUR"
-        gdpTopFilter: "all"   // "all" | "G20" | "EM"
+        gdpTopFilter: "all",  // "all" | "G20" | "EM"
+        gdpChartType: "bar",  // "bar" (柱状图) | "line" (折线图)
+        gdpSpan: "8q"         // "8q" (近2年) | "20q" (近5年) | "40q" (近10年)
       },
       mfgPoster: {
         topic: "mfg",         // "mfg" (制造业景气专题) | "gdp" (中美季报与全球GDP增速Top榜)
@@ -20393,25 +20395,29 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
        ========================================================================= */
     function buildFallbackMfgQuarterly() {
       const cnQuarters = [
-        { label: "2024 Q4", gdpTrillionCny: 134.91, yoyPct: 5.0, secondYoyPct: 5.3, thirdYoyPct: 5.0 },
-        { label: "2025 Q1", gdpTrillionCny: 31.88,  yoyPct: 5.4, secondYoyPct: 5.9, thirdYoyPct: 5.3 },
-        { label: "2025 Q2", gdpTrillionCny: 66.05,  yoyPct: 5.3, secondYoyPct: 5.7, thirdYoyPct: 5.1 },
-        { label: "2025 Q3", gdpTrillionCny: 101.50, yoyPct: 5.2, secondYoyPct: 5.5, thirdYoyPct: 5.0 },
-        { label: "2025 Q4", gdpTrillionCny: 140.19, yoyPct: 5.0, secondYoyPct: 5.3, thirdYoyPct: 4.9 },
-        { label: "2026 Q1", gdpTrillionCny: 33.42,  yoyPct: 4.8, secondYoyPct: 5.2, thirdYoyPct: 4.6 },
-        { label: "2026 Q2", gdpTrillionCny: 69.57,  yoyPct: 4.7, secondYoyPct: 5.1, thirdYoyPct: 4.5 },
-        { label: "2026 Q3", gdpTrillionCny: 107.11, yoyPct: 4.6, secondYoyPct: 5.0, thirdYoyPct: 4.4 }
-      ];
+        ["2016 Q4",74.64,6.8,6.3,7.7],["2017 Q1",18.19,7.0,6.4,7.7],["2017 Q2",38.15,7.0,6.4,7.7],["2017 Q3",59.33,6.9,6.3,7.8],
+        ["2017 Q4",83.20,6.9,5.9,8.3],["2018 Q1",20.20,6.9,6.3,7.5],["2018 Q2",41.90,6.8,6.1,7.6],["2018 Q3",65.09,6.7,5.8,7.7],
+        ["2018 Q4",91.93,6.7,5.8,8.0],["2019 Q1",21.81,6.3,6.1,7.0],["2019 Q2",45.09,6.2,5.8,7.0],["2019 Q3",69.78,6.1,5.6,7.0],
+        ["2019 Q4",98.65,6.0,5.7,6.9],["2020 Q1",20.65,-6.8,-9.6,-5.2],["2020 Q2",45.66,-1.6,-1.9,-1.6],["2020 Q3",72.28,0.7,0.9,0.4],
+        ["2020 Q4",101.36,2.2,2.5,1.9],["2021 Q1",24.93,18.3,24.4,15.6],["2021 Q2",53.22,12.7,14.8,11.8],["2021 Q3",82.31,9.8,10.6,9.5],
+        ["2021 Q4",114.92,8.4,8.7,8.5],["2022 Q1",27.02,4.8,5.8,4.0],["2022 Q2",56.26,2.5,3.2,1.8],["2022 Q3",87.03,3.0,3.9,2.3],
+        ["2022 Q4",120.47,3.0,3.8,2.3],["2023 Q1",28.50,4.5,3.3,5.4],["2023 Q2",59.30,5.5,4.3,6.4],["2023 Q3",91.30,5.2,4.4,6.0],
+        ["2023 Q4",126.06,5.2,4.7,5.8],["2024 Q1",29.63,5.3,6.0,5.0],["2024 Q2",61.68,5.0,5.8,4.6],["2024 Q3",94.97,4.8,5.4,4.7],
+        ["2024 Q4",134.91,5.0,5.3,5.0],["2025 Q1",31.88,5.4,5.9,5.3],["2025 Q2",66.05,5.3,5.7,5.1],["2025 Q3",101.50,5.2,5.5,5.0],
+        ["2025 Q4",140.19,5.0,5.3,4.9],["2026 Q1",33.42,4.8,5.2,4.6],["2026 Q2",69.57,4.7,5.1,4.5],["2026 Q3",107.11,4.6,5.0,4.4]
+      ].map(([label, gdpTrillionCny, yoyPct, secondYoyPct, thirdYoyPct]) => ({ label, gdpTrillionCny, yoyPct, secondYoyPct, thirdYoyPct }));
       const usQuarters = [
-        { label: "2024 Q4", date: "2024-10-01", qoqAnnPct: 2.4 },
-        { label: "2025 Q1", date: "2025-01-01", qoqAnnPct: 1.9 },
-        { label: "2025 Q2", date: "2025-04-01", qoqAnnPct: 3.0 },
-        { label: "2025 Q3", date: "2025-07-01", qoqAnnPct: 2.8 },
-        { label: "2025 Q4", date: "2025-10-01", qoqAnnPct: 2.6 },
-        { label: "2026 Q1", date: "2026-01-01", qoqAnnPct: 2.5 },
-        { label: "2026 Q2", date: "2026-04-01", qoqAnnPct: 2.2 },
-        { label: "2026 Q3", date: "2026-07-01", qoqAnnPct: 4.3 }
-      ];
+        ["2016 Q4","2016-10-01",2.2],["2017 Q1","2017-01-01",2.0],["2017 Q2","2017-04-01",2.3],["2017 Q3","2017-07-01",3.2],
+        ["2017 Q4","2017-10-01",4.6],["2018 Q1","2018-01-01",3.3],["2018 Q2","2018-04-01",2.1],["2018 Q3","2018-07-01",2.5],
+        ["2018 Q4","2018-10-01",0.6],["2019 Q1","2019-01-01",2.5],["2019 Q2","2019-04-01",3.4],["2019 Q3","2019-07-01",4.8],
+        ["2019 Q4","2019-10-01",2.8],["2020 Q1","2020-01-01",-5.5],["2020 Q2","2020-04-01",-28.1],["2020 Q3","2020-07-01",35.2],
+        ["2020 Q4","2020-10-01",4.4],["2021 Q1","2021-01-01",5.6],["2021 Q2","2021-04-01",6.4],["2021 Q3","2021-07-01",3.5],
+        ["2021 Q4","2021-10-01",7.4],["2022 Q1","2022-01-01",-1.0],["2022 Q2","2022-04-01",0.3],["2022 Q3","2022-07-01",2.7],
+        ["2022 Q4","2022-10-01",3.4],["2023 Q1","2023-01-01",2.8],["2023 Q2","2023-04-01",2.4],["2023 Q3","2023-07-01",4.4],
+        ["2023 Q4","2023-10-01",3.2],["2024 Q1","2024-01-01",1.6],["2024 Q2","2024-04-01",3.0],["2024 Q3","2024-07-01",3.1],
+        ["2024 Q4","2024-10-01",2.4],["2025 Q1","2025-01-01",1.9],["2025 Q2","2025-04-01",3.0],["2025 Q3","2025-07-01",2.8],
+        ["2025 Q4","2025-10-01",2.6],["2026 Q1","2026-01-01",2.5],["2026 Q2","2026-04-01",2.2],["2026 Q3","2026-07-01",4.3]
+      ].map(([label, date, qoqAnnPct]) => ({ label, date, qoqAnnPct }));
       const cnPmiSeries = [
         { month: "2025-12", mfgPmi: 50.1, nonMfgPmi: 52.2 },
         { month: "2026-01", mfgPmi: 49.1, nonMfgPmi: 50.2 },
@@ -20442,8 +20448,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
           china: { score: 58, label: "温和修复", color: "#24486E" }
         },
         latest: {
-          cnGdp: cnQuarters[7], cnPmi: cnPmiSeries[11], cnCpi: { month: "2026-10", yoyPct: 0.4 },
-          usGdp: usQuarters[7], usTcu: usTcuSeries[11], usInd: { index: 103.5, yoyPct: 1.2 },
+          cnGdp: cnQuarters[cnQuarters.length - 1], cnPmi: cnPmiSeries[11], cnCpi: { month: "2026-10", yoyPct: 0.4 },
+          usGdp: usQuarters[usQuarters.length - 1], usTcu: usTcuSeries[11], usInd: { index: 103.5, yoyPct: 1.2 },
           usUnratePct: 4.1, usCpiYoyPct: 2.6
         },
         cnQuarters, cnPmiSeries, usQuarters, usTcuSeries,
@@ -20544,44 +20550,87 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const lat = ds.latest || {};
       const tab = state.mfgQuarterly.chartTab || "pmi";
 
-      // Build Left SVG: US vs China 8-Quarter GDP Growth Comparison
+      // Build Left SVG: US vs China Quarterly GDP Growth Comparison (Bar / Line + 8Q / 20Q / 40Q 10Y lookback)
+      const gdpChartType = state.mfgQuarterly.gdpChartType || "bar";
+      const gdpSpan = state.mfgQuarterly.gdpSpan || "8q";
+      const spanN = gdpSpan === "40q" ? 40 : (gdpSpan === "20q" ? 20 : 8);
+      const spanLbl = gdpSpan === "40q" ? "近 10 年 (40季)" : (gdpSpan === "20q" ? "近 5 年 (20季)" : "近 8 季度");
+
       const buildGdpSvg = () => {
-        const cn = (ds.cnQuarters || []).slice(-8);
-        const us = (ds.usQuarters || []).slice(-8);
+        const cnAll = ds.cnQuarters?.length ? ds.cnQuarters : buildFallbackMfgQuarterly().cnQuarters;
+        const usAll = ds.usQuarters?.length ? ds.usQuarters : buildFallbackMfgQuarterly().usQuarters;
+        const cn = cnAll.slice(-spanN);
+        const us = usAll.slice(-spanN);
         const n = Math.max(cn.length, us.length, 1);
-        const W = 520, H = 205, pL = 36, pR = 14, pT = 18, pB = 28;
+        const W = 520, H = 220, pL = 38, pR = 14, pT = 20, pB = 28;
         const pw = W - pL - pR, ph = H - pT - pB;
-        const allV = [...cn.map(x => x.yoyPct), ...us.map(x => x.qoqAnnPct), 0, 6];
-        const minV = Math.min(0, Math.floor(Math.min(...allV)));
-        const maxV = Math.max(6, Math.ceil(Math.max(...allV) + 0.5));
+        const allV = [...cn.map(x => x.yoyPct), ...us.map(x => x.qoqAnnPct), 0, 5];
+        const rawMin = Math.min(...allV), rawMax = Math.max(...allV);
+        const minV = rawMin < 0 ? Math.floor(rawMin - 1) : 0;
+        const maxV = Math.max(6, Math.ceil(rawMax + 1));
         const yOf = (v) => pT + ph - ((v - minV) / Math.max(1, maxV - minV)) * ph;
         const slotW = pw / n;
-        const bw = Math.max(8, Math.min(18, slotW * 0.32));
+        const xStep = n <= 8 ? 1 : (n <= 20 ? 4 : 8);
 
-        let bars = "";
-        for (let i = 0; i < n; i++) {
-          const cx = pL + i * slotW + slotW / 2;
-          const cItem = cn[i], uItem = us[i];
-          const lbl = (cItem?.label || uItem?.label || "").replace("20", "");
-          if (cItem) {
-            const y0 = yOf(Math.max(0, cItem.yoyPct)), yB = yOf(0);
-            bars += `<rect x="${(cx - bw - 1.5).toFixed(1)}" y="${Math.min(y0, yB).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, Math.abs(yB - y0)).toFixed(1)}" fill="#A63A3A" rx="2"><title>中国 ${cItem.label}: +${cItem.yoyPct}% YoY</title></rect>`;
-            bars += `<text x="${(cx - bw / 2 - 1.5).toFixed(1)}" y="${(Math.min(y0, yB) - 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="#A63A3A" font-family="monospace">${cItem.yoyPct}%</text>`;
+        // Y-axis grid ticks
+        const ticks = rawMin < -5 ? [minV, 0, Math.round(maxV / 2), maxV] : [0, 3, Math.max(6, Math.round(maxV))];
+        let gridHtml = ticks.map(tv => `
+          <line x1="${pL}" y1="${yOf(tv).toFixed(1)}" x2="${W - pR}" y2="${yOf(tv).toFixed(1)}" stroke="${tv === 0 ? "var(--border-strong)" : "var(--border-hairline)"}" stroke-width="${tv === 0 ? 1.2 : 0.8}" ${tv === 0 ? "" : 'stroke-dasharray="3,3"'}/>
+          <text x="${pL - 5}" y="${(yOf(tv) + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--ink-muted)" font-family="monospace">${tv}%</text>
+        `).join("");
+
+        let bodyHtml = "";
+        if (gdpChartType === "line") {
+          const xOf = (i) => pL + (n === 1 ? pw / 2 : (i / (n - 1)) * pw);
+          const cnPts = cn.map((c, i) => `${xOf(i).toFixed(1)},${yOf(c.yoyPct).toFixed(1)}`).join(" ");
+          const usPts = us.map((u, i) => `${xOf(i).toFixed(1)},${yOf(u.qoqAnnPct).toFixed(1)}`).join(" ");
+          bodyHtml += `<polyline fill="none" stroke="#A63A3A" stroke-width="2.2" points="${cnPts}"/>`;
+          bodyHtml += `<polyline fill="none" stroke="#24486E" stroke-width="2.2" points="${usPts}"/>`;
+          for (let i = 0; i < n; i++) {
+            const cx = xOf(i);
+            const cItem = cn[i], uItem = us[i];
+            const lbl = (cItem?.label || uItem?.label || "").replace("20", "");
+            const rDot = n <= 12 ? 3.2 : 2.3;
+            if (cItem) {
+              bodyHtml += `<circle cx="${cx.toFixed(1)}" cy="${yOf(cItem.yoyPct).toFixed(1)}" r="${rDot}" fill="#A63A3A"><title>中国 ${cItem.label}: ${cItem.yoyPct >= 0 ? "+" : ""}${cItem.yoyPct}% YoY</title></circle>`;
+              if (n <= 8 || i === n - 1) {
+                bodyHtml += `<text x="${cx.toFixed(1)}" y="${(yOf(cItem.yoyPct) - 6).toFixed(1)}" text-anchor="${i === n - 1 ? "end" : "middle"}" font-size="8.5" fill="#A63A3A" font-family="monospace">${cItem.yoyPct}%</text>`;
+              }
+            }
+            if (uItem) {
+              bodyHtml += `<circle cx="${cx.toFixed(1)}" cy="${yOf(uItem.qoqAnnPct).toFixed(1)}" r="${rDot}" fill="#24486E"><title>美国 ${uItem.label}: ${uItem.qoqAnnPct >= 0 ? "+" : ""}${uItem.qoqAnnPct}% 折年</title></circle>`;
+              if (n <= 8 || i === n - 1) {
+                const dy = cItem && Math.abs(yOf(cItem.yoyPct) - yOf(uItem.qoqAnnPct)) < 14 ? 13 : -6;
+                bodyHtml += `<text x="${cx.toFixed(1)}" y="${(yOf(uItem.qoqAnnPct) + dy).toFixed(1)}" text-anchor="${i === n - 1 ? "end" : "middle"}" font-size="8.5" fill="#24486E" font-family="monospace">${uItem.qoqAnnPct}%</text>`;
+              }
+            }
+            if (i % xStep === 0 || i === n - 1) {
+              bodyHtml += `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9" fill="var(--ink-muted)" font-family="monospace">${lbl}</text>`;
+            }
           }
-          if (uItem) {
-            const y0 = yOf(uItem.qoqAnnPct), yB = yOf(0);
-            bars += `<rect x="${(cx + 1.5).toFixed(1)}" y="${Math.min(y0, yB).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, Math.abs(yB - y0)).toFixed(1)}" fill="#24486E" rx="2"><title>美国 ${uItem.label}: ${uItem.qoqAnnPct}% 折年</title></rect>`;
-            bars += `<text x="${(cx + bw / 2 + 1.5).toFixed(1)}" y="${(Math.min(y0, yB) - 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="#24486E" font-family="monospace">${uItem.qoqAnnPct}%</text>`;
+        } else {
+          const bw = Math.max(3, Math.min(18, slotW * 0.36));
+          const gapB = n > 20 ? 0.5 : 1.5;
+          for (let i = 0; i < n; i++) {
+            const cx = pL + i * slotW + slotW / 2;
+            const cItem = cn[i], uItem = us[i];
+            const lbl = (cItem?.label || uItem?.label || "").replace("20", "");
+            if (cItem) {
+              const y0 = yOf(cItem.yoyPct), yB = yOf(0);
+              bodyHtml += `<rect x="${(cx - bw - gapB).toFixed(1)}" y="${Math.min(y0, yB).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, Math.abs(yB - y0)).toFixed(1)}" fill="#A63A3A" rx="${n > 20 ? 1 : 2}"><title>中国 ${cItem.label}: ${cItem.yoyPct >= 0 ? "+" : ""}${cItem.yoyPct}% YoY</title></rect>`;
+              if (n <= 8) bodyHtml += `<text x="${(cx - bw / 2 - gapB).toFixed(1)}" y="${(Math.min(y0, yB) - 3).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="#A63A3A" font-family="monospace">${cItem.yoyPct}%</text>`;
+            }
+            if (uItem) {
+              const y0 = yOf(uItem.qoqAnnPct), yB = yOf(0);
+              bodyHtml += `<rect x="${(cx + gapB).toFixed(1)}" y="${Math.min(y0, yB).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, Math.abs(yB - y0)).toFixed(1)}" fill="#24486E" rx="${n > 20 ? 1 : 2}"><title>美国 ${uItem.label}: ${uItem.qoqAnnPct >= 0 ? "+" : ""}${uItem.qoqAnnPct}% 折年</title></rect>`;
+              if (n <= 8) bodyHtml += `<text x="${(cx + bw / 2 + gapB).toFixed(1)}" y="${(Math.min(y0, yB) - 3).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="#24486E" font-family="monospace">${uItem.qoqAnnPct}%</text>`;
+            }
+            if (i % xStep === 0 || i === n - 1) {
+              bodyHtml += `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9" fill="var(--ink-muted)" font-family="monospace">${lbl}</text>`;
+            }
           }
-          bars += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)" font-family="monospace">${lbl}</text>`;
         }
-        return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
-          <line x1="${pL}" y1="${yOf(0).toFixed(1)}" x2="${W - pR}" y2="${yOf(0).toFixed(1)}" stroke="var(--border-strong)" stroke-width="1"/>
-          <line x1="${pL}" y1="${yOf(3).toFixed(1)}" x2="${W - pR}" y2="${yOf(3).toFixed(1)}" stroke="var(--border-hairline)" stroke-dasharray="3,3"/>
-          <text x="4" y="${(yOf(3) + 3).toFixed(1)}" font-size="9" fill="var(--ink-muted)" font-family="monospace">3%</text>
-          <text x="4" y="${(yOf(0) + 3).toFixed(1)}" font-size="9" fill="var(--ink-muted)" font-family="monospace">0%</text>
-          ${bars}
-        </svg>`;
+        return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${gridHtml}${bodyHtml}</svg>`;
       };
 
       // Build Right SVG: China 12M PMI (with 50 line) OR US 12M Capacity Utilization TCU
@@ -20761,9 +20810,19 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
         <div class="grid-2" style="gap:14px;margin-bottom:12px;">
           <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:11px 12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong style="font-size:13px;">📊 中美近 8 季度 GDP 增速实时对照图</strong>
-              <span class="mono" style="font-size:10px;color:var(--ink-muted);"><span style="color:#A63A3A;">■ 中国YoY</span> · <span style="color:#24486E;">■ 美国环比折年</span></span>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <div>
+                <strong style="font-size:13px;">📊 中美${spanLbl} GDP 增速实时对照图</strong>
+                <span class="mono" style="font-size:10px;color:var(--ink-muted);margin-left:6px;"><span style="color:#A63A3A;">■ 中国YoY</span> · <span style="color:#24486E;">■ 美国折年</span></span>
+              </div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <button class="btn-mini" style="padding:1px 6px;font-size:10px;${gdpChartType === "bar" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.mfgQuarterly.gdpChartType='bar';renderMfgQuarterly()">柱状图</button>
+                <button class="btn-mini" style="padding:1px 6px;font-size:10px;${gdpChartType === "line" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.mfgQuarterly.gdpChartType='line';renderMfgQuarterly()">折线图</button>
+                <span style="width:1px;background:var(--border-hairline);margin:0 2px;"></span>
+                ${[["8q","近2年"],["20q","近5年"],["40q","近10年"]].map(([k, l]) => `
+                  <button class="btn-mini" style="padding:1px 6px;font-size:10px;${gdpSpan === k ? "background:var(--accent-gold);color:#fff;border-color:var(--accent-gold);font-weight:700;" : ""}" onclick="state.mfgQuarterly.gdpSpan='${k}';renderMfgQuarterly()">${l}</button>
+                `).join("")}
+              </div>
             </div>
             ${buildGdpSvg()}
           </div>
