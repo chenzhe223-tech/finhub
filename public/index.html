@@ -5416,6 +5416,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         articleStyle: "deep_report",   // "deep_report" | "morning_brief" | "consumer_guide" | "commentary" | "greenbook"
         wordCount: "2800",             // "1500" | "2800" | "4500"
         includeImgPrompts: true,
+        plainLanguageMode: true,       // 普惠白话解读与避坑提示层开关
+        activeFixedSlot: "",           // "morning_0830" | "close_1510" | "weekend_macro" | ""
         selectedTopicIdx: 0,
         customAngle: "",
         activePreset: "morning_panorama",
@@ -20363,6 +20365,93 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       { id: "fx_reserves",     icon: "🏦", zh: "全球货币支付与外汇储备",   tag: "SWIFT",     desc: "SWIFT国际支付份额与主要储备货币结构变迁" }
     ];
 
+    const WX_FIXED_COLUMNS = [
+      {
+        id: "morning_0830",
+        time: "08:30 日更",
+        icon: "🌅",
+        zh: "《全球财经早报》",
+        desc: "美股收盘 + 黄金/金店 + 人民币汇率 + 国际外刊一夜要闻",
+        modules: ["markets", "metals", "fx_travel", "magazines"],
+        style: "morning_brief",
+        wordCount: "1500",
+        assetMode: "multi",
+        slideRatio: "1080x1440",
+        quickPoster: "fx_travel_full",
+        makeTitle: (mmdd) => `${mmdd} 全球财经早报：隔夜美股、金价与国际外刊核心风向`,
+        makeSub: () => "3 分钟读懂影响今天钱袋子的全球市场变化 · 附十大金店克价与汇率红利"
+      },
+      {
+        id: "close_1510",
+        time: "15:10 收盘",
+        icon: "🔔",
+        zh: "《A股资金极简复盘》",
+        desc: "上证/深证主力资金进出 Top10 + 核心股指 + 中美 AI 产业链",
+        modules: ["cn_daily_flow", "markets", "ai_chain"],
+        style: "greenbook",
+        wordCount: "1500",
+        assetMode: "multi",
+        slideRatio: "1080x1440",
+        quickPoster: "cn_daily_flow_minimal",
+        makeTitle: (mmdd) => `${mmdd} A股收盘资金极简复盘：沪深主力进出 Top 10 与主线信号`,
+        makeSub: () => "看清今天主力资金在买什么、撤什么 · 3:4 极简微信贴图一键直发"
+      },
+      {
+        id: "weekend_macro",
+        time: "周末特刊",
+        icon: "🧭",
+        zh: "《家庭资产与全球周报》",
+        desc: "7大宽基定投温度计 + 存款/红利比价 + 世界/中国宏观与 9200 上市",
+        modules: ["inclusive_radar", "metals", "fx_travel", "world_macro", "china_ownership"],
+        style: "consumer_guide",
+        wordCount: "2800",
+        assetMode: "multi",
+        slideRatio: "1080x1440",
+        quickPoster: "inclusive_radar_full",
+        makeTitle: (mmdd) => `周末家庭资产体检（${mmdd}）：宽基定投温度计与闲钱红利比价`,
+        makeSub: () => "看清估值位置防追高 · 对比存款、国债与高股息红利，守住家庭购买力"
+      }
+    ];
+
+    const INCLUSIVE_GLOSSARY = [
+      { term: "估值温度计 (0°–100°)", mods: ["inclusive_radar", "markets"], plain: "把指数当前市盈率放在过去 10 年历史里打分，就像穿衣看气温：30°以下偏便宜适合分批定投，70°以上偏热别盲目追高。", pitfall: "低估不代表明天立刻大涨，核心是用分批定投代替一次性梭哈。" },
+      { term: "股债性价比 (ERP)", mods: ["inclusive_radar"], plain: "股票盈利收益率减去 10 年期国债利率；差值越大，说明买宽基/红利相比买国债越划算。", pitfall: "只看单日波动容易被洗出局，ERP 更适合作为半年以上的定投仓位参考。" },
+      { term: "5 年期 LPR 房贷锚", mods: ["inclusive_radar"], plain: "决定个人房贷利率的基准尺子；如果手里稳健理财收益率长期低于房贷利率，提前还贷相当于稳赚无风险收益。", pitfall: "切忌把家庭 3–6 个月应急备用金全部拿去提前还贷，留足现金安全垫。" },
+      { term: "主力资金净流入/流出", mods: ["cn_daily_flow", "markets"], plain: "大单与超大单主动买入减去主动卖出的差额，反映当天机构与大资金的真实态度。", pitfall: "单日主力净流入可能是短线脉冲，连续 2–3 日同板块上榜才更具趋势意义。" },
+      { term: "金银比与金店工费", mods: ["metals"], plain: "1 盎司黄金能换多少盎司白银；品牌金店挂牌价 = 大盘基础金价 + 品牌溢价 + 加工费。", pitfall: "投资保值优先选低溢价银行金条或黄金 ETF，婚庆首饰务必对比克减与水贝工费。" },
+      { term: "汇率购买力分位", mods: ["fx_travel"], plain: "把今天 100 元人民币能换多少外币放在过去 1 年里排名，分位越高说明现在去该国旅游越划算。", pitfall: "机场柜台换汇点差极高，建议提前在手机银行分批购现汇或用免货转费全币种卡。" },
+      { term: "AI 产业链五层架构", mods: ["ai_chain"], plain: "从卖铲子（芯片/光模块/核电铜矿）到建机房（云平台/大模型）再到卖终端（手机/智驾），越靠上游业绩兑现越早。", pitfall: "题材炒作阶段波动剧烈，优先盯紧有真实营收和毛利率验证的龙头企业。" },
+      { term: "BDI / SCFI 航运指数", mods: ["world_trade"], plain: "全球海运集装箱和干散货的“运费晴雨表”，运价回落意味着外贸企业物流成本回归正常。", pitfall: "海运运价受新船交付与地缘绕行双重影响，不可单凭运价涨跌直接等同于外贸强弱。" },
+      { term: "红利税与名义股息率", mods: ["inclusive_radar", "my_stocks"], plain: "高股息公司每年把真金白银分给股东，但港股通个人投资者分红通常需扣除 20% 红利税。", pitfall: "买高股息要避开“业绩下滑导致股价腰斩”的假高息陷阱，盯紧自由现金流。" },
+      { term: "民营经济 56789 格局", mods: ["china_ownership", "china_34"], plain: "民营经济贡献了约 50% 税收、60% GDP、70% 技术创新、80% 城镇就业与 90% 企业数量。", pitfall: "看中国经济不能只看单一指标，结合 34 省区域结构与全球 9,200 家上市企业才更客观。" }
+    ];
+
+    function getRelevantGlossary(modIds) {
+      const set = new Set(modIds || []);
+      const matched = INCLUSIVE_GLOSSARY.filter(g => g.mods.some(m => set.has(m)));
+      return (matched.length ? matched : INCLUSIVE_GLOSSARY).slice(0, 5);
+    }
+
+    function applyWxFixedColumn(slotId) {
+      const col = WX_FIXED_COLUMNS.find(x => x.id === slotId);
+      if (!col) return;
+      const wx = state.wxColumn;
+      const mmdd = (state.updatedAt || "11-30").slice(5, 10).replace("-", ".");
+      wx.activeFixedSlot = col.id;
+      wx.activePreset = "custom";
+      wx.selectedModules = col.modules.slice(0, WX_MAX_MULTI_SLIDES);
+      wx.articleStyle = col.style;
+      wx.wordCount = col.wordCount;
+      wx.assetMode = col.assetMode;
+      wx.slideRatio = col.slideRatio;
+      wx.title = col.makeTitle(mmdd);
+      wx.subtitle = col.makeSub();
+      wx.activeSlide = "cover";
+      wx.plainLanguageMode = true;
+      renderWeChatColumnStudio();
+      showToast(`已一键切换固定栏目：${col.time} ${col.zh}（含 ${col.modules.length} 模块 + 白话避坑指令）`);
+    }
+
     const WX_STUDIO_PRESETS = [
       {
         id: "morning_panorama",
@@ -21004,16 +21093,28 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
           ].join("\n")
         : `## 四、配图插入规范\n请在正文对应章节精准标注插入以下数据贴图：\n${assetListDesc.map(f => `- \`${f}\``).join("\n")}`;
 
+      const glossaryMatched = getRelevantGlossary(mods);
+      const plainModeSection = wx.plainLanguageMode
+        ? [
+            `## 五、普惠金融白话翻译与「普通人避坑」硬性约束（已开启普惠模式）`,
+            `- **定位坚守**：本号定位为「普惠金融信息传播者」，坚持**做数据坐标尺、不做喊单预言家**，严禁出现“必涨/抄底暴富/推荐具体买入代码”等违规表述。`,
+            `- **白话翻译要求**：正文遇到专业术语（如 PE 分位、ERP、主力净占比、LPR、BDI 等），必须用 **1 句生活化大白话** 讲透，让零基础读者 1 分钟看懂。`,
+            `- **每章附带「⚠️ 普通人避坑提醒」**：在关键数据后用引用块写出 1 条具体防踩坑提示。`,
+            `- **本期重点术语白话参考底座**：`,
+            ...glossaryMatched.map(g => `  - **${g.term}**：${g.plain}（避坑：${g.pitfall}）`)
+          ].join("\n")
+        : "";
+
       return [
         `# 微信公众号全量发文制作指令（适配：${aiObj.zh}）`,
         ``,
-        `你现在是一位拥有 10 年经验的顶级财经自媒体主编兼视觉内容策划专家（兼具《经济学人》的数据严谨度与微信公众号 10w+ 爆款的传播节奏）。请严格基于下方提供的**实时真实数据**，为我一次性产出可直接发布的微信公众号全量发文素材。`,
+        `你现在是一位拥有 10 年经验的顶级财经自媒体主编兼普惠金融内容策划专家（兼具《经济学人》的数据严谨度、微信公众号 10w+ 传播节奏与面向普通家庭的白话亲和力）。请严格基于下方提供的**实时真实数据**，为我一次性产出可直接发布的微信公众号全量发文素材。`,
         ``,
         `## 一、本期选题与成稿规格`,
         `- **主选题标题**：${wx.title || chosenTopic.title}`,
         `- **副标题/核心卖点**：${wx.subtitle || chosenTopic.subtitle}`,
         `- **专栏期号与署名**：${wx.issueTag} ｜ ${wx.author}`,
-        `- **写作风格定位**：${styleObj.zh}`,
+        `- **写作风格定位**：${styleObj.zh}${wx.plainLanguageMode ? " × 普惠白话避坑模式" : ""}`,
         `- **目标字数**：约 ${wx.wordCount} 字（段落短促，手机端阅读每段不超过 3–4 行）`,
         `- **目标读者与切入视角**：${chosenTopic.audience}；${wx.customAngle || chosenTopic.angle}`,
         `- **作者核心导语/观点**：${wx.leadCopy}`,
@@ -21032,10 +21133,11 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         `6. **【文末互动提问 + 转发引导语】**：设计 1 个低门槛高共鸣的评论区投票/讨论问题。`,
         ``,
         imgPromptSection,
+        plainModeSection ? `\n${plainModeSection}` : "",
         ``,
-        `## 五、排版输出要求`,
+        `## ${wx.plainLanguageMode ? "六" : "五"}、排版输出要求`,
         `- 使用清晰规范的 Markdown 层级（\`#\`、\`##\`、\`>\` 金句引用块、\`**加粗重点**\`、表格），方便我直接复制到微信公众号编辑器 / 秀米 / 135 编辑器一键排版发布。`
-      ].join("\n");
+      ].filter(Boolean).join("\n");
     }
 
     function copyWeChatAiPrompt() {
@@ -22003,7 +22105,53 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         </div>
       `;
 
+      const relevantGlossary = getRelevantGlossary(mods);
+
       root.innerHTML = `
+        <div style="background:var(--bg-canvas);border:1px solid var(--accent-gold);border-radius:6px;padding:10px 12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div>
+              <strong class="serif" style="font-size:14px;">🗓 普惠财经三大固定栏目 · 一键生产流水线</strong>
+              <span class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-left:6px;">点选档期自动配齐模块 + 白话指令 + 微信标准贴图</span>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;cursor:pointer;padding:3px 9px;border-radius:4px;background:${wx.plainLanguageMode ? "rgba(46,107,94,0.14)" : "var(--bg-card)"};color:${wx.plainLanguageMode ? "#2E6B5E" : "var(--ink-secondary)"};border:1px solid ${wx.plainLanguageMode ? "#2E6B5E" : "var(--border-hairline)"};">
+              <input type="checkbox" ${wx.plainLanguageMode ? "checked" : ""} onchange="updateWxField('plainLanguageMode',this.checked,true)" />
+              <span>💡 普惠白话解读 &amp; 避坑提示模式</span>
+            </label>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+            ${WX_FIXED_COLUMNS.map(col => {
+              const active = wx.activeFixedSlot === col.id;
+              return `
+                <div style="background:var(--bg-card);border:1.5px solid ${active ? "var(--accent-gold)" : "var(--border-hairline)"};border-radius:5px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                      <strong style="font-size:12.5px;">${col.icon} ${col.zh}</strong>
+                      <span class="mono" style="font-size:10px;padding:1px 6px;border-radius:3px;background:${active ? "var(--accent-gold)" : "var(--bg-subtle)"};color:${active ? "#fff" : "var(--ink-secondary)"};font-weight:700;">${col.time}</span>
+                    </div>
+                    <div style="font-size:11px;color:var(--ink-muted);margin-top:4px;line-height:1.45;">${col.desc}</div>
+                  </div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button class="btn-mini" style="flex:1;${active ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="applyWxFixedColumn('${col.id}')">${active ? "✓ 已激活档期" : "一键装载栏目"}</button>
+                    <button class="btn-mini" onclick="applyWxFixedColumn('${col.id}');copyWeChatAiPrompt()">📋 复制指令</button>
+                    <button class="btn-mini" onclick="launchHubSingle('${col.quickPoster}')">✨ 极简图</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          ${wx.plainLanguageMode ? `
+            <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border-hairline);display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span class="mono" style="font-size:10.5px;font-weight:700;color:#2E6B5E;">💡 本期白话词典与避坑参考：</span>
+              ${relevantGlossary.map(g => `
+                <span style="font-size:11px;padding:2px 7px;border-radius:4px;background:var(--bg-card);border:1px solid var(--border-hairline);color:var(--ink-secondary);" title="大白话：${escAttr(g.plain)} ｜ 避坑：${escAttr(g.pitfall)}">
+                  <strong>${g.term}</strong>：${g.pitfall}
+                </span>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border-hairline);">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn ${tab === "prompt" ? "active" : ""}" onclick="updateWxField('workspaceTab','prompt',true)">🤖 选题生成 & AI 全量发文制作指令 (ChatGPT/Claude/Gemini/WorkBuddy)</button>
@@ -22028,7 +22176,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
             <div style="border-top:1px dashed var(--border-hairline);padding-top:8px;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:13px;">🧩 2. 全站 12 模块自由组织（多图上限10张）</strong>
+                <strong style="font-size:13px;">🧩 2. 全站 ${WX_STUDIO_MODULES.length} 模块自由组织（多图上限10张）</strong>
                 <span class="mono" style="font-size:10.5px;color:var(--accent-gold-text);font-weight:700;">已选 ${mods.length}/10</span>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:270px;overflow-y:auto;padding-right:2px;">
