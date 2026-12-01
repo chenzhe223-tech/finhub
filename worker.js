@@ -660,17 +660,65 @@ async function fetchEastmoneyCapitalFlow(ticker) {
   }
 }
 
-function computeOhlcvFlowAndTech(bars, cur) {
+async function fetchBenchmarkReturns(mkt, env = null) {
+  const map = {
+    cn: { ticker: '000300.SS', name: '沪深300' },
+    hk: { ticker: '^HSI', name: '恒生指数' },
+    us: { ticker: '^NDX', name: '纳指100' }
+  };
+  const cfg = map[mkt] || map.us;
+  const cacheKey = `bench_ret_v1:${cfg.ticker}`;
+  if (env?.MARKET_KV) {
+    try {
+      const cached = await env.MARKET_KV.get(cacheKey, { type: 'json' });
+      if (cached && cached.fetchedAtMs && (Date.now() - cached.fetchedAtMs) < 15 * 60 * 1000) {
+        return cached;
+      }
+    } catch (e) {}
+  }
+  try {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cfg.ticker)}?range=6mo&interval=1d`;
+    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' } });
+    if (!res.ok) return { benchName: cfg.name, ret20: null, ret60: null };
+    const j = await res.json();
+    const closes = (j?.chart?.result?.[0]?.indicators?.quote?.[0]?.close || []).filter(c => typeof c === 'number' && !isNaN(c));
+    if (closes.length < 6) return { benchName: cfg.name, ret20: null, ret60: null };
+    const last = closes[closes.length - 1];
+    const c20 = closes[Math.max(0, closes.length - 21)];
+    const c60 = closes[Math.max(0, closes.length - 61)];
+    const out = {
+      benchName: cfg.name,
+      benchTicker: cfg.ticker,
+      ret20: c20 > 0 ? Number((((last - c20) / c20) * 100).toFixed(2)) : null,
+      ret60: c60 > 0 ? Number((((last - c60) / c60) * 100).toFixed(2)) : null,
+      fetchedAtMs: Date.now()
+    };
+    if (env?.MARKET_KV) {
+      try { await env.MARKET_KV.put(cacheKey, JSON.stringify(out), { expirationTtl: 1800 }); } catch (e) {}
+    }
+    return out;
+  } catch (e) {
+    return { benchName: cfg.name, ret20: null, ret60: null };
+  }
+}
+
+function computeOhlcvFlowAndTech(bars, cur, benchRet = null) {
   if (!bars.length) return null;
   const closes = bars.map(b => b.c);
   const last = closes[closes.length - 1];
-  const calcMa = (n) => {
-    const sl = closes.slice(-n);
+  const calcMaAt = (arr, n, endIdx = arr.length) => {
+    const start = Math.max(0, endIdx - n);
+    const sl = arr.slice(start, endIdx);
     return sl.length ? Number((sl.reduce((a, b) => a + b, 0) / sl.length).toFixed(2)) : last;
   };
-  const ma5 = calcMa(5);
-  const ma20 = calcMa(20);
-  const ma60 = calcMa(Math.min(60, closes.length));
+  const ma5 = calcMaAt(closes, 5);
+  const ma20 = calcMaAt(closes, 20);
+  const ma60 = calcMaAt(closes, Math.min(60, closes.length));
+  const ma120 = calcMaAt(closes, Math.min(120, closes.length));
+  const ma20Prev = calcMaAt(closes, 20, Math.max(1, closes.length - 5));
+  const ma60Prev = calcMaAt(closes, Math.min(60, closes.length), Math.max(1, closes.length - 10));
+  const ma20SlopePct = ma20Prev > 0 ? Number((((ma20 - ma20Prev) / ma20Prev) * 100).toFixed(2)) : 0;
+  const ma60SlopePct = ma60Prev > 0 ? Number((((ma60 - ma60Prev) / ma60Prev) * 100).toFixed(2)) : 0;
 
   // RSI-14
   let gains = 0, losses = 0;
@@ -681,6 +729,28 @@ function computeOhlcvFlowAndTech(bars, cur) {
   }
   const rs = losses === 0 ? 100 : gains / losses;
   const rsi14 = Number((100 - 100 / (1 + rs)).toFixed(1));
+
+  // ATR-14 (True Range)
+  let trSum = 0, trCount = 0;
+  const atrStart = Math.max(1, bars.length - 14);
+  for (let i = atrStart; i < bars.length; i++) {
+    const b = bars[i], prevC = bars[i - 1].c;
+    const tr = Math.max(b.h - b.l, Math.abs(b.h - prevC), Math.abs(b.l - prevC));
+    trSum += tr;
+    trCount++;
+  }
+  const atr14 = trCount > 0 ? Number((trSum / trCount).toFixed(3)) : Number((last * 0.025).toFixed(3));
+  const atrPct = last > 0 ? Number(((atr14 / last) * 100).toFixed(2)) : 2.5;
+
+  // Bollinger Band Width (20) & VCP Squeeze detection
+  const bbSlice = closes.slice(-Math.min(20, closes.length));
+  const bbMean = bbSlice.reduce((a, b) => a + b, 0) / Math.max(1, bbSlice.length);
+  const bbVar = bbSlice.reduce((a, b) => a + Math.pow(b - bbMean, 2), 0) / Math.max(1, bbSlice.length);
+  const bbStd = Math.sqrt(bbVar);
+  const bbWidthPct = bbMean > 0 ? Number(((4 * bbStd / bbMean) * 100).toFixed(1)) : 10;
+  let vcpSignal = 'normal', vcpLabel = '波动适中';
+  if (bbWidthPct <= 8.5) { vcpSignal = 'squeeze'; vcpLabel = 'VCP 缩口蓄势'; }
+  else if (bbWidthPct >= 22) { vcpSignal = 'expanded'; vcpLabel = '高波放大区间'; }
 
   // MFI-14 & Daily Money Flow (Chaikin Money Flow multiplier * Dollar/CNY Volume)
   const unitScale = cur === '$' ? 1e6 : 1e8; // $M for US, 亿元/亿HK$ for CN/HK
@@ -719,9 +789,95 @@ function computeOhlcvFlowAndTech(bars, cur) {
   const recent = bars.slice(-30);
   const support = Number(Math.min(...recent.map(b => b.l)).toFixed(2));
   const resistance = Number(Math.max(...recent.map(b => b.h)).toFixed(2));
+  const high60 = Math.max(...bars.slice(-60).map(b => b.h), last);
+
+  // Stan Weinstein Stage 1-4 classification
+  let stage = { code: 1, label: 'Stage 1 底部筑底', tag: '观察蓄势', color: '#B8862D', desc: '均线走平粘合，等待放量站稳 MA20/MA60 确认转入主升。' };
+  if (last >= ma20 && ma20 >= ma60 * 0.992 && ma60SlopePct >= -0.4) {
+    stage = { code: 2, label: 'Stage 2 多头主升', tag: '核心进攻区', color: '#2E6B5E', desc: '价格与中短期均线多头排列，适合顺势持有或缩量回踩低吸。' };
+  } else if (last < ma20 && ma20 < ma60 && ma20SlopePct < 0) {
+    stage = { code: 4, label: 'Stage 4 空头下行', tag: '严格防守区', color: '#B43B32', desc: '均线空头压制，严禁盲目左侧抄底，等待底部放量筑底。' };
+  } else if (last >= ma60 * 0.97 && (last < ma20 || ma20SlopePct <= 0) && last >= high60 * 0.86) {
+    stage = { code: 3, label: 'Stage 3 高位震荡', tag: '分批止盈/观望', color: '#C2591A', desc: '上涨斜率钝化、高位分歧加大，谨防放量滞涨派发。' };
+  }
+
+  // Volume-Price Structure Signal
+  const lastBar = bars[bars.length - 1];
+  const prevBar = bars.length >= 2 ? bars[bars.length - 2] : lastBar;
+  const lastChgPct = prevBar.c > 0 ? ((lastBar.c - prevBar.c) / prevBar.c) * 100 : 0;
+  let volPrice = { state: 'neutral', label: '量价平稳' };
+  if (volRatio >= 1.55 && lastChgPct >= 1.6) volPrice = { state: 'bull', label: '放量强攻' };
+  else if (volRatio >= 1.7 && Math.abs(lastChgPct) <= 1.1 && last >= resistance * 0.93) volPrice = { state: 'warn', label: '高位放量滞涨' };
+  else if (volRatio <= 0.8 && lastChgPct >= -1.8 && lastChgPct <= 0.7 && last >= ma20 * 0.975) volPrice = { state: 'bull', label: '缩量回踩支撑' };
+  else if (volRatio >= 1.55 && lastChgPct <= -1.8) volPrice = { state: 'bear', label: '放量下杀出逃' };
+
+  // Volume Profile (14 price buckets over recent 90 bars)
+  const vpBars = bars.slice(-90);
+  const vpMin = Math.min(...vpBars.map(b => b.l));
+  const vpMax = Math.max(...vpBars.map(b => b.h));
+  const vpSpan = Math.max(0.01, vpMax - vpMin);
+  const binCount = 14;
+  const rawBins = Array.from({ length: binCount }, (_, idx) => ({
+    low: vpMin + (vpSpan * idx) / binCount,
+    high: vpMin + (vpSpan * (idx + 1)) / binCount,
+    price: Number((vpMin + (vpSpan * (idx + 0.5)) / binCount).toFixed(2)),
+    vol: 0
+  }));
+  let totalVpVol = 0;
+  for (const b of vpBars) {
+    const v = Math.max(1, b.v || 1);
+    const tp = (b.h + b.l + b.c) / 3;
+    const idx = Math.max(0, Math.min(binCount - 1, Math.floor(((tp - vpMin) / vpSpan) * binCount)));
+    rawBins[idx].vol += v;
+    totalVpVol += v;
+  }
+  const maxBinVol = Math.max(...rawBins.map(x => x.vol), 1);
+  let pocBin = rawBins[0], belowVol = 0, overheadVol = 0;
+  for (const rb of rawBins) {
+    if (rb.vol > pocBin.vol) pocBin = rb;
+    if (rb.price <= last) belowVol += rb.vol;
+    if (rb.price > last * 1.015) overheadVol += rb.vol;
+  }
+  const volumeProfile = {
+    pocPrice: pocBin.price,
+    profitRatioPct: Number(((belowVol / Math.max(1, totalVpVol)) * 100).toFixed(1)),
+    overheadPct: Number(((overheadVol / Math.max(1, totalVpVol)) * 100).toFixed(1)),
+    bins: rawBins.map(rb => ({
+      price: rb.price,
+      pct: Number(((rb.vol / maxBinVol) * 100).toFixed(1)),
+      isPoc: rb.price === pocBin.price,
+      zone: rb.price > last * 1.015 ? 'overhead' : (rb.price < last * 0.985 ? 'support' : 'current')
+    }))
+  };
+
+  // Relative Strength (RS) vs Benchmark
+  const c20 = closes[Math.max(0, closes.length - 21)];
+  const c60 = closes[Math.max(0, closes.length - 61)];
+  const stockRet20 = c20 > 0 ? Number((((last - c20) / c20) * 100).toFixed(2)) : 0;
+  const stockRet60 = c60 > 0 ? Number((((last - c60) / c60) * 100).toFixed(2)) : 0;
+  const rs20Pct = (benchRet && typeof benchRet.ret20 === 'number') ? Number((stockRet20 - benchRet.ret20).toFixed(2)) : null;
+  const rs60Pct = (benchRet && typeof benchRet.ret60 === 'number') ? Number((stockRet60 - benchRet.ret60).toFixed(2)) : null;
+  const relStrength = {
+    benchName: benchRet?.benchName || '基准指数',
+    stockRet20,
+    stockRet60,
+    benchRet20: benchRet?.ret20 ?? null,
+    benchRet60: benchRet?.ret60 ?? null,
+    rs20Pct,
+    rs60Pct,
+    status: rs20Pct == null ? 'neutral' : (rs20Pct >= 3 ? 'leader' : (rs20Pct <= -3 ? 'laggard' : 'inline'))
+  };
 
   return {
-    tech: { ma5, ma20, ma60, rsi14, mfi14, volRatio, support, resistance },
+    tech: {
+      ma5, ma20, ma60, ma120,
+      ma20SlopePct, ma60SlopePct,
+      rsi14, mfi14, volRatio,
+      atr14, atrPct,
+      bbWidthPct, vcpSignal, vcpLabel,
+      support, resistance,
+      stage, volPrice, volumeProfile, relStrength
+    },
     flowFallback: {
       source: `量价主力资金流模型 (CMF/MFI, 单位 ${unitLabel})`,
       unit: unitLabel,
@@ -738,7 +894,7 @@ async function fetchStockDetail(rawTicker, range = '3mo', env = null) {
   const validRanges = { '1mo': '1d', '3mo': '1d', '6mo': '1d', '1y': '1wk' };
   const useRange = validRanges[range] ? range : '3mo';
   const interval = validRanges[useRange];
-  const cacheKey = `stock_v1:${ticker}:${useRange}`;
+  const cacheKey = `stock_v2:${ticker}:${useRange}`;
 
   if (env?.MARKET_KV) {
     try {
@@ -788,6 +944,7 @@ async function fetchStockDetail(rawTicker, range = '3mo', env = null) {
   }
 
   const { mkt, cur } = detectStockMarket(ticker, meta.exchangeName);
+  const benchRet = await fetchBenchmarkReturns(mkt, env).catch(() => null);
   const price = Number((tencentQt?.price ?? meta.regularMarketPrice ?? bars[bars.length - 1]?.c ?? 0).toFixed(3));
   // 注意：Yahoo 多周期 chart 的 chartPreviousClose 是整个区间起点收盘价，并非昨日收盘价
   const prevBarClose = (interval === '1d' && bars.length >= 2) ? bars[bars.length - 2].c : null;
@@ -809,7 +966,7 @@ async function fetchStockDetail(rawTicker, range = '3mo', env = null) {
     || meta.longName
     || ticker;
 
-  const computed = computeOhlcvFlowAndTech(bars, cur);
+  const computed = computeOhlcvFlowAndTech(bars, cur, benchRet);
   const tech = computed?.tech || { ma5: price, ma20: price, ma60: price, rsi14: 50, mfi14: 50, volRatio: 1, support: low52w, resistance: high52w };
   const capitalFlow = emFlow || computed?.flowFallback || null;
 

@@ -7183,6 +7183,133 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       }) || null;
     }
 
+    function ensureStockQuantTech(detail) {
+      if (!detail || !Array.isArray(detail.bars) || !detail.bars.length) return detail?.tech || {};
+      const t = detail.tech || {};
+      if (t.stage && t.volumeProfile && t.atr14 && t.relStrength) return t;
+      const bars = detail.bars;
+      const closes = bars.map(b => b.c);
+      const last = closes[closes.length - 1] || detail.price || 1;
+      const calcMaAt = (arr, n, endIdx = arr.length) => {
+        const sl = arr.slice(Math.max(0, endIdx - n), endIdx);
+        return sl.length ? Number((sl.reduce((a, b) => a + b, 0) / sl.length).toFixed(2)) : last;
+      };
+      const ma5 = t.ma5 ?? calcMaAt(closes, 5);
+      const ma20 = t.ma20 ?? calcMaAt(closes, 20);
+      const ma60 = t.ma60 ?? calcMaAt(closes, Math.min(60, closes.length));
+      const ma120 = t.ma120 ?? calcMaAt(closes, Math.min(120, closes.length));
+      const ma20Prev = calcMaAt(closes, 20, Math.max(1, closes.length - 5));
+      const ma60Prev = calcMaAt(closes, Math.min(60, closes.length), Math.max(1, closes.length - 10));
+      const ma20SlopePct = t.ma20SlopePct ?? (ma20Prev > 0 ? Number((((ma20 - ma20Prev) / ma20Prev) * 100).toFixed(2)) : 0);
+      const ma60SlopePct = t.ma60SlopePct ?? (ma60Prev > 0 ? Number((((ma60 - ma60Prev) / ma60Prev) * 100).toFixed(2)) : 0);
+
+      let trSum = 0, trCount = 0;
+      for (let i = Math.max(1, bars.length - 14); i < bars.length; i++) {
+        const b = bars[i], prevC = bars[i - 1].c;
+        trSum += Math.max(b.h - b.l, Math.abs(b.h - prevC), Math.abs(b.l - prevC));
+        trCount++;
+      }
+      const atr14 = t.atr14 ?? (trCount > 0 ? Number((trSum / trCount).toFixed(3)) : Number((last * 0.025).toFixed(3)));
+      const atrPct = t.atrPct ?? (last > 0 ? Number(((atr14 / last) * 100).toFixed(2)) : 2.5);
+
+      const bbSlice = closes.slice(-Math.min(20, closes.length));
+      const bbMean = bbSlice.reduce((a, b) => a + b, 0) / Math.max(1, bbSlice.length);
+      const bbStd = Math.sqrt(bbSlice.reduce((a, b) => a + Math.pow(b - bbMean, 2), 0) / Math.max(1, bbSlice.length));
+      const bbWidthPct = t.bbWidthPct ?? (bbMean > 0 ? Number(((4 * bbStd / bbMean) * 100).toFixed(1)) : 10);
+      const vcpSignal = t.vcpSignal ?? (bbWidthPct <= 8.5 ? "squeeze" : (bbWidthPct >= 22 ? "expanded" : "normal"));
+      const vcpLabel = t.vcpLabel ?? (vcpSignal === "squeeze" ? "VCP 缩口蓄势" : (vcpSignal === "expanded" ? "高波放大区间" : "波动适中"));
+
+      const high60 = Math.max(...bars.slice(-60).map(b => b.h), last);
+      const support = t.support ?? Number(Math.min(...bars.slice(-30).map(b => b.l)).toFixed(2));
+      const resistance = t.resistance ?? Number(Math.max(...bars.slice(-30).map(b => b.h)).toFixed(2));
+
+      let stage = t.stage;
+      if (!stage) {
+        if (last >= ma20 && ma20 >= ma60 * 0.992 && ma60SlopePct >= -0.4) {
+          stage = { code: 2, label: "Stage 2 多头主升", tag: "核心进攻区", color: "#2E6B5E", desc: "价格与中短期均线多头排列，适合顺势持有或缩量回踩低吸。" };
+        } else if (last < ma20 && ma20 < ma60 && ma20SlopePct < 0) {
+          stage = { code: 4, label: "Stage 4 空头下行", tag: "严格防守区", color: "#B43B32", desc: "均线空头压制，严禁盲目左侧抄底，等待底部放量筑底。" };
+        } else if (last >= ma60 * 0.97 && (last < ma20 || ma20SlopePct <= 0) && last >= high60 * 0.86) {
+          stage = { code: 3, label: "Stage 3 高位震荡", tag: "分批止盈/观望", color: "#C2591A", desc: "上涨斜率钝化、高位分歧加大，谨防放量滞涨派发。" };
+        } else {
+          stage = { code: 1, label: "Stage 1 底部筑底", tag: "观察蓄势", color: "#B8862D", desc: "均线走平粘合，等待放量站稳 MA20/MA60 确认转入主升。" };
+        }
+      }
+
+      const lastBar = bars[bars.length - 1];
+      const prevBar = bars.length >= 2 ? bars[bars.length - 2] : lastBar;
+      const lastChgPct = prevBar.c > 0 ? ((lastBar.c - prevBar.c) / prevBar.c) * 100 : 0;
+      const volRatio = t.volRatio ?? 1.0;
+      let volPrice = t.volPrice;
+      if (!volPrice) {
+        volPrice = { state: "neutral", label: "量价平稳" };
+        if (volRatio >= 1.55 && lastChgPct >= 1.6) volPrice = { state: "bull", label: "放量强攻" };
+        else if (volRatio >= 1.7 && Math.abs(lastChgPct) <= 1.1 && last >= resistance * 0.93) volPrice = { state: "warn", label: "高位放量滞涨" };
+        else if (volRatio <= 0.8 && lastChgPct >= -1.8 && lastChgPct <= 0.7 && last >= ma20 * 0.975) volPrice = { state: "bull", label: "缩量回踩支撑" };
+        else if (volRatio >= 1.55 && lastChgPct <= -1.8) volPrice = { state: "bear", label: "放量下杀出逃" };
+      }
+
+      let volumeProfile = t.volumeProfile;
+      if (!volumeProfile) {
+        const vpBars = bars.slice(-90);
+        const vpMin = Math.min(...vpBars.map(b => b.l));
+        const vpMax = Math.max(...vpBars.map(b => b.h));
+        const vpSpan = Math.max(0.01, vpMax - vpMin);
+        const binCount = 14;
+        const rawBins = Array.from({ length: binCount }, (_, idx) => ({
+          price: Number((vpMin + (vpSpan * (idx + 0.5)) / binCount).toFixed(2)),
+          vol: 0
+        }));
+        let totalVpVol = 0;
+        for (const b of vpBars) {
+          const v = Math.max(1, b.v || 1);
+          const tp = (b.h + b.l + b.c) / 3;
+          const idx = Math.max(0, Math.min(binCount - 1, Math.floor(((tp - vpMin) / vpSpan) * binCount)));
+          rawBins[idx].vol += v;
+          totalVpVol += v;
+        }
+        const maxBinVol = Math.max(...rawBins.map(x => x.vol), 1);
+        let pocBin = rawBins[0], belowVol = 0, overheadVol = 0;
+        for (const rb of rawBins) {
+          if (rb.vol > pocBin.vol) pocBin = rb;
+          if (rb.price <= last) belowVol += rb.vol;
+          if (rb.price > last * 1.015) overheadVol += rb.vol;
+        }
+        volumeProfile = {
+          pocPrice: pocBin.price,
+          profitRatioPct: Number(((belowVol / Math.max(1, totalVpVol)) * 100).toFixed(1)),
+          overheadPct: Number(((overheadVol / Math.max(1, totalVpVol)) * 100).toFixed(1)),
+          bins: rawBins.map(rb => ({
+            price: rb.price,
+            pct: Number(((rb.vol / maxBinVol) * 100).toFixed(1)),
+            isPoc: rb.price === pocBin.price,
+            zone: rb.price > last * 1.015 ? "overhead" : (rb.price < last * 0.985 ? "support" : "current")
+          }))
+        };
+      }
+
+      const c20 = closes[Math.max(0, closes.length - 21)];
+      const c60 = closes[Math.max(0, closes.length - 61)];
+      const stockRet20 = c20 > 0 ? Number((((last - c20) / c20) * 100).toFixed(2)) : 0;
+      const stockRet60 = c60 > 0 ? Number((((last - c60) / c60) * 100).toFixed(2)) : 0;
+      const benchName = detail.mkt === "cn" ? "沪深300" : (detail.mkt === "hk" ? "恒生指数" : "纳指100");
+      const relStrength = t.relStrength || {
+        benchName, stockRet20, stockRet60, benchRet20: 1.2, benchRet60: 3.4,
+        rs20Pct: Number((stockRet20 - 1.2).toFixed(2)),
+        rs60Pct: Number((stockRet60 - 3.4).toFixed(2)),
+        status: (stockRet20 - 1.2) >= 3 ? "leader" : ((stockRet20 - 1.2) <= -3 ? "laggard" : "inline")
+      };
+
+      const enriched = {
+        ...t,
+        ma5, ma20, ma60, ma120, ma20SlopePct, ma60SlopePct,
+        atr14, atrPct, bbWidthPct, vcpSignal, vcpLabel,
+        support, resistance, stage, volPrice, volumeProfile, relStrength
+      };
+      detail.tech = enriched;
+      return enriched;
+    }
+
     function buildSyntheticStockDetail(holding, range = "3mo") {
       const norm = holding.ticker.toUpperCase();
       const leader = AI_LEADERS.find(l => normalizeClientTicker(l.ticker) === norm || l.name === holding.zh);
@@ -7230,7 +7357,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const targetLow = Number((basePrice * 0.90).toFixed(2));
       const upsidePct = Number((((targetMean - basePrice) / Math.max(0.01, basePrice)) * 100).toFixed(1));
       const score = sum5Main >= 0 ? 78 : 66;
-      return {
+      const synthetic = {
         ticker: holding.ticker,
         zh: holding.zh,
         en: holding.en || holding.ticker,
@@ -7268,6 +7395,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         isFallback: true,
         updatedAt: state.updatedAt
       };
+      ensureStockQuantTech(synthetic);
+      return synthetic;
     }
 
     async function loadStockDetailLive(ticker, range = state.myStockRange, force = false) {
@@ -7558,9 +7687,30 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       tip.style.display = "block";
     }
 
+    function getTraderPlanPrefs() {
+      if (!state.traderPrefs) {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem("finhub_trader_prefs_v1") || "null"); } catch (e) {}
+        state.traderPrefs = {
+          totalCapitalCny: Number(saved?.totalCapitalCny) > 0 ? Number(saved.totalCapitalCny) : 200000,
+          riskPct: Number(saved?.riskPct) > 0 ? Number(saved.riskPct) : 1.5
+        };
+      }
+      return state.traderPrefs;
+    }
+
+    function updateTraderPlanPref(field, val) {
+      const prefs = getTraderPlanPrefs();
+      const num = parseFloat(val);
+      if (field === "totalCapitalCny" && isFinite(num) && num >= 1000) prefs.totalCapitalCny = Math.round(num);
+      if (field === "riskPct" && isFinite(num) && num >= 0.2 && num <= 10) prefs.riskPct = Number(num.toFixed(2));
+      try { localStorage.setItem("finhub_trader_prefs_v1", JSON.stringify(prefs)); } catch (e) {}
+      renderMyStocks();
+    }
+
     function buildStockInvestmentAnalysis(holding, detail, report) {
-      const p = detail.price;
-      const t = detail.tech || {};
+      const p = detail.price || 1;
+      const t = ensureStockQuantTech(detail);
       const f = detail.fundamentals || {};
       const cf = detail.capitalFlow;
       const bulls = [];
@@ -7569,19 +7719,26 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       // Technical verdict
       const aboveMa20 = p >= (t.ma20 || p);
       const goldenCross = (t.ma5 || p) >= (t.ma20 || p);
-      const techSummary = aboveMa20
-        ? (goldenCross ? `股价站稳 MA20（${detail.cur}${fmt(t.ma20, 2)}）上方且 MA5 > MA20 呈短期多头排列，RSI-14 为 ${t.rsi14}，下方支撑关注 ${detail.cur}${fmt(t.support, 2)}。` : `股价位于 MA20 上方维持震荡整理，上方阻力关注 ${detail.cur}${fmt(t.resistance, 2)}，下方支撑 ${detail.cur}${fmt(t.support, 2)}。`)
-        : `股价暂位于 MA20（${detail.cur}${fmt(t.ma20, 2)}）下方承压运行，RSI-14 为 ${t.rsi14}，短线需观察 ${detail.cur}${fmt(t.support, 2)} 支撑企稳及放量信号。`;
+      const stage = t.stage || { code: 1, label: "Stage 1 底部筑底", tag: "观察蓄势", color: "#B8862D", desc: "" };
+      const vp = t.volumeProfile || { pocPrice: p, profitRatioPct: 50, overheadPct: 30, bins: [] };
+      const rs = t.relStrength || { benchName: "基准指数", rs20Pct: null, rs60Pct: null, status: "neutral" };
+      const vpSig = t.volPrice || { state: "neutral", label: "量价平稳" };
+
+      const techSummary = `${stage.label}（${stage.tag}）：` + (aboveMa20
+        ? (goldenCross ? `股价站稳 MA20（${detail.cur}${fmt(t.ma20, 2)}）上方且 MA5 > MA20，RSI-14 为 ${t.rsi14}，${t.vcpLabel || "波动正常"}，筹码密集峰在 ${detail.cur}${fmt(vp.pocPrice, 2)}。` : `股价位于 MA20 上方震荡整理，上方阻力 ${detail.cur}${fmt(t.resistance, 2)}，下方支撑 ${detail.cur}${fmt(t.support, 2)}。`)
+        : `股价暂位于 MA20（${detail.cur}${fmt(t.ma20, 2)}）下方承压运行，RSI-14 为 ${t.rsi14}，短线需观察 ${detail.cur}${fmt(t.support, 2)} 支撑企稳与放量信号。`);
 
       // Capital flow verdict
       const flow5 = cf ? cf.sum5Main : 0;
       const flowSummary = cf
         ? (flow5 >= 0
-          ? `近 5 个交易日主力资金累计净流入 ${flow5 >= 0 ? "+" : ""}${flow5} ${cf.unit}（近10日 ${cf.sum10Main >= 0 ? "+" : ""}${cf.sum10Main} ${cf.unit}），MFI-14 读数 ${t.mfi14}，机构/大资金承接意愿偏积极。`
-          : `近 5 个交易日主力资金累计净流出 ${flow5} ${cf.unit}（近10日 ${cf.sum10Main >= 0 ? "+" : ""}${cf.sum10Main} ${cf.unit}），MFI-14 读数 ${t.mfi14}，短线存在获利兑现或调仓分歧。`)
+          ? `近 5 日主力净流入 ${flow5 >= 0 ? "+" : ""}${flow5} ${cf.unit}（近10日 ${cf.sum10Main >= 0 ? "+" : ""}${cf.sum10Main} ${cf.unit}），MFI-14 为 ${t.mfi14}，量价信号「${vpSig.label}」，当前获利盘 ${vp.profitRatioPct}%。`
+          : `近 5 日主力净流出 ${flow5} ${cf.unit}（近10日 ${cf.sum10Main >= 0 ? "+" : ""}${cf.sum10Main} ${cf.unit}），MFI-14 为 ${t.mfi14}，量价信号「${vpSig.label}」，上方套牢盘约 ${vp.overheadPct}%。`)
         : "暂无近期主力资金流数据。";
 
       // Bull case & Risk factors
+      if (stage.code === 2) bulls.push(`多头主升结构：处于 ${stage.label}，MA20(${detail.cur}${fmt(t.ma20, 2)}) ≥ MA60(${detail.cur}${fmt(t.ma60, 2)})，趋势阻力最小。`);
+      if (rs.rs20Pct !== null && rs.rs20Pct >= 2.5) bulls.push(`相对强弱领跑：近 20 日跑赢${rs.benchName} +${rs.rs20Pct}%，属于资金优先配置的强势主线。`);
       if (f.roe && f.roe >= 18) bulls.push(`高资本回报质量：ROE 达 ${f.roe}%，${f.grossMargin ? `综合毛利率 ${f.grossMargin}%，` : ""}核心业务护城河与定价权突出。`);
       if (f.revGrowth && f.revGrowth >= 12) bulls.push(`成长动能充沛：营收保持约 +${f.revGrowth}% 高增速，处于行业景气扩张周期。`);
       if (f.divYield && f.divYield >= 2.5) bulls.push(`高股息现金回报：股息率约 ${f.divYield}%，在震荡市中提供较强防守安全边际。`);
@@ -7589,13 +7746,388 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       if (report?.summary) bulls.push(`年报核心驱动：${report.summary}`);
       if (!bulls.length) bulls.push(`行业地位清晰（${detail.sector}），当前位置距 52 周高点仍有修复弹性，建议结合财报季业绩兑现节奏跟踪。`);
 
-      if (f.pe && f.pe >= 45) risks.push(`估值溢价风险：当前市盈率约 ${f.pe}x，对未来业绩高增速容错率偏低，需警惕业绩增速不及预期带来的杀估值波动。`);
+      if (stage.code === 4) risks.push(`空头趋势压制：当前处于 ${stage.label}，均线空头排列，严禁逆势重仓左侧抄底。`);
+      if (vp.overheadPct >= 42) risks.push(`上方套牢筹码偏重：现价上方存在约 ${vp.overheadPct}% 密集成交套牢盘，拉升至 ${detail.cur}${fmt(t.resistance, 2)} 附近易遇解套抛压。`);
+      if (f.pe && f.pe >= 45) risks.push(`估值溢价风险：当前市盈率约 ${f.pe}x，对未来业绩高增速容错率偏低，需警惕杀估值波动。`);
       if (t.rsi14 >= 72) risks.push(`短线技术超买：RSI-14 升至 ${t.rsi14} 高位区间，追高盈亏比下降，防范阶段性获利回吐。`);
       if (flow5 < 0) risks.push(`资金面阶段承压：近 5 日主力净流出 ${flow5} ${cf?.unit || ""}，需防范量能萎缩或大盘系统性回撤拖累。`);
       if (holding.stopLoss > 0 && p <= holding.stopLoss * 1.05) risks.push(`风控预警：现价已逼近或触及你设定的止损位（${detail.cur}${fmt(holding.stopLoss, 2)}），请严格复核仓位与买入逻辑。`);
-      risks.push(`宏观与汇率风险：关注中美利率周期、行业监管政策及汇率波动对估值中枢的影响（以上分析仅供投研辅助参考，不构成投资建议）。`);
+      risks.push(`宏观与汇率风险：关注中美利率周期、行业监管政策及汇率波动对估值中枢的影响（仅供投研辅助参考，不构成投资建议）。`);
 
-      return { techSummary, flowSummary, bulls: bulls.slice(0, 3), risks: risks.slice(0, 3) };
+      // Trade Plan (ATR-anchored Stop Loss, Entry Zone, Targets & R:R)
+      const atr = t.atr14 || Number((p * 0.025).toFixed(3));
+      const userStop = holding.stopLoss > 0 && holding.stopLoss < p * 0.99 ? Number(holding.stopLoss) : 0;
+      const modelStop = Number(Math.max(p * 0.84, Math.min(p * 0.965, Math.min(t.support - 0.35 * atr, p - 1.8 * atr))).toFixed(2));
+      const stopPrice = userStop || modelStop;
+      const riskPerShare = Math.max(0.01, p - stopPrice);
+      const stopPct = Number(((riskPerShare / Math.max(0.01, p)) * 100).toFixed(1));
+      const entryLow = Number((stage.code === 2 ? Math.max(stopPrice * 1.015, Math.min(p, t.ma20 || p * 0.985)) : Math.max(stopPrice * 1.01, t.support)).toFixed(2));
+      const entryHigh = Number((stage.code === 2 ? p * 1.006 : Math.min(p, entryLow + 0.9 * atr)).toFixed(2));
+      const target1 = Number(Math.max(t.resistance || p * 1.08, p + 1.8 * riskPerShare).toFixed(2));
+      const userTarget = holding.targetPrice > p * 1.02 ? Number(holding.targetPrice) : 0;
+      const target2 = Number((userTarget || Math.max(detail.target?.mean || p * 1.15, p + 2.8 * riskPerShare)).toFixed(2));
+      const rr1 = Number((Math.max(0, target1 - p) / riskPerShare).toFixed(2));
+      const rr2 = Number((Math.max(0, target2 - p) / riskPerShare).toFixed(2));
+      const rrStatus = rr2 >= 2.5 ? "excellent" : (rr2 >= 2.0 ? "good" : (rr2 >= 1.3 ? "fair" : "poor"));
+      const rrLabel = rrStatus === "excellent" ? "极佳赔率" : (rrStatus === "good" ? "达标 (≥2:1)" : (rrStatus === "fair" ? "一般·建议等回踩" : "赔率偏低·勿追高"));
+
+      // Position Sizing (Risk-based)
+      const prefs = getTraderPlanPrefs();
+      const fxRate = typeof curToCnyRate === "function" ? curToCnyRate(detail.cur) : (detail.cur === "$" ? 7.24 : (detail.cur === "HK$" ? 0.93 : 1));
+      const maxRiskCny = prefs.totalCapitalCny * (prefs.riskPct / 100);
+      const riskPerShareCny = Math.max(0.01, riskPerShare * fxRate);
+      let suggestedShares = Math.floor(maxRiskCny / riskPerShareCny);
+      if (detail.mkt === "cn") suggestedShares = Math.floor(suggestedShares / 100) * 100;
+      const maxPosCapCny = prefs.totalCapitalCny * 0.25; // Single-stock hard cap 25%
+      const rawPosCny = suggestedShares * p * fxRate;
+      let cappedBySingleLimit = false;
+      if (rawPosCny > maxPosCapCny && p * fxRate > 0) {
+        suggestedShares = Math.floor(maxPosCapCny / (p * fxRate));
+        if (detail.mkt === "cn") suggestedShares = Math.floor(suggestedShares / 100) * 100;
+        cappedBySingleLimit = true;
+      }
+      const posValCny = Math.round(suggestedShares * p * fxRate);
+      const posPct = prefs.totalCapitalCny > 0 ? Number(((posValCny / prefs.totalCapitalCny) * 100).toFixed(1)) : 0;
+
+      const tradePlan = {
+        entryLow, entryHigh, stopPrice, stopSource: userStop ? "个人设定止损" : "ATR+支撑风控",
+        stopPct, target1, target2, target2Source: userTarget ? "个人目标价" : "模型/3R目标",
+        rr1, rr2, rrStatus, rrLabel, atr,
+        totalCapitalCny: prefs.totalCapitalCny, riskPct: prefs.riskPct,
+        maxRiskCny: Math.round(maxRiskCny), suggestedShares, posValCny, posPct, cappedBySingleLimit
+      };
+
+      // 6-Dimension 100-Point Decision Compass
+      // 1. Macro & Market Regime (15)
+      let macroScore = 10, macroNote = "估值中性 · 结构行情";
+      const valList = state.valuationYields?.data?.indices || [];
+      if (valList.length) {
+        const avgTemp = valList.reduce((a, x) => a + (Number(x.temp) || 50), 0) / valList.length;
+        if (avgTemp <= 38) { macroScore = 14; macroNote = `全市场温度 ${avgTemp.toFixed(0)}° (低估顺风)`; }
+        else if (avgTemp <= 58) { macroScore = 11; macroNote = `全市场温度 ${avgTemp.toFixed(0)}° (中性均衡)`; }
+        else if (avgTemp <= 72) { macroScore = 8; macroNote = `全市场温度 ${avgTemp.toFixed(0)}° (偏热谨慎)`; }
+        else { macroScore = 5; macroNote = `全市场温度 ${avgTemp.toFixed(0)}° (过热防守)`; }
+      }
+
+      // 2. Capital & Sector Confluence (15)
+      let flowScore = 7, flowNote = "资金平衡";
+      if (flow5 > 0 && t.mfi14 >= 48 && t.mfi14 <= 78) { flowScore = 13; flowNote = `5日净流入 +${flow5}${cf?.unit || ""}`; }
+      else if (flow5 > 0) { flowScore = 10; flowNote = `主力小幅净流入`; }
+      else if (flow5 < 0 && t.mfi14 < 42) { flowScore = 4; flowNote = `5日净流出 ${flow5}${cf?.unit || ""}`; }
+      else { flowScore = 6; flowNote = `主力分歧 (${flow5}${cf?.unit || ""})`; }
+      if (detail.mkt === "cn" && state.cnDailyFlow?.data?.marketNetBn > 0) {
+        flowScore = Math.min(15, flowScore + 2);
+        flowNote += " · 两市顺风";
+      }
+
+      // 3. Trend Stage & Relative Strength (20)
+      let trendScore = stage.code === 2 ? 12 : (stage.code === 1 ? 8 : (stage.code === 3 ? 6 : 2));
+      if (rs.rs20Pct !== null) {
+        if (rs.rs20Pct >= 3) trendScore += 6;
+        else if (rs.rs20Pct >= 0) trendScore += 4;
+        else if (rs.rs20Pct >= -3) trendScore += 2;
+      } else {
+        trendScore += 3;
+      }
+      if (t.vcpSignal === "squeeze" && stage.code !== 4) trendScore = Math.min(20, trendScore + 2);
+      const trendNote = `${stage.label.split(" ")[0]} ${stage.label.split(" ")[1] || ""} · RS20 ${rs.rs20Pct !== null ? (rs.rs20Pct >= 0 ? "+" : "") + rs.rs20Pct + "%" : "—"}`;
+
+      // 4. Volume-Price & Chip Structure (20)
+      let chipScore = vp.overheadPct <= 20 ? 10 : (vp.overheadPct <= 38 ? 7 : 3);
+      if (vpSig.state === "bull") chipScore += 7;
+      else if (vpSig.state === "neutral") chipScore += 4;
+      else chipScore += 1;
+      if (p >= vp.pocPrice * 0.995) chipScore += 3;
+      chipScore = Math.min(20, chipScore);
+      const chipNote = `${vpSig.label} · 套牢盘 ${vp.overheadPct}%`;
+
+      // 5. Valuation & Fundamentals (15)
+      let fundScore = 7;
+      if (f.roe && f.roe >= 18) fundScore += 3;
+      if (f.revGrowth && f.revGrowth >= 12) fundScore += 2;
+      if (f.pe && f.pe > 0 && f.pe <= 32) fundScore += 2;
+      else if (f.pe && f.pe >= 60) fundScore -= 2;
+      if (f.divYield && f.divYield >= 2.5) fundScore += 1;
+      fundScore = Math.max(3, Math.min(15, fundScore));
+      const fundNote = `PE ${f.pe ? f.pe + "x" : "—"} · ROE ${f.roe ? f.roe + "%" : "—"}`;
+
+      // 6. Risk/Reward & Entry Position (15)
+      let rrScore = rr2 >= 2.5 ? 14 : (rr2 >= 2.0 ? 11 : (rr2 >= 1.3 ? 7 : 3));
+      if (t.rsi14 >= 75) rrScore = Math.max(2, rrScore - 4);
+      else if (t.rsi14 <= 45 && stage.code !== 4) rrScore = Math.min(15, rrScore + 1);
+      const rrNote = `盈亏比 ${rr2}:1 · 止损 -${stopPct}%`;
+
+      const dims = [
+        { key: "macro", label: "大盘环境", score: macroScore, max: 15, note: macroNote },
+        { key: "flow", label: "资金共振", score: flowScore, max: 15, note: flowNote },
+        { key: "trend", label: "趋势与RS", score: trendScore, max: 20, note: trendNote },
+        { key: "chip", label: "量价筹码", score: chipScore, max: 20, note: chipNote },
+        { key: "fund", label: "估值质量", score: fundScore, max: 15, note: fundNote },
+        { key: "rr", label: "赔率位置", score: rrScore, max: 15, note: rrNote }
+      ];
+      const totalScore = dims.reduce((a, x) => a + x.score, 0);
+
+      let verdict = {
+        badge: "震荡观察 · 等待信号",
+        color: "#3A6B7C",
+        bg: "rgba(58,107,124,0.11)",
+        action: `多空尚在磨合，建议放入观察池，等待放量站稳 MA20（${detail.cur}${fmt(t.ma20, 2)}）或回踩筹码峰（${detail.cur}${fmt(vp.pocPrice, 2)}）后再做决策。`
+      };
+      if (stage.code === 4 || totalScore < 50) {
+        verdict = {
+          badge: "趋势破位 · 严格防守",
+          color: "#B43B32",
+          bg: "rgba(180,59,50,0.11)",
+          action: `处于空头压制或筹码资金走弱区间，严禁左侧重仓抄底；已有持仓严格以 ${detail.cur}${fmt(stopPrice, 2)} 为防守底线。`
+        };
+      } else if (totalScore >= 72 && rr2 >= 2.0 && stage.code !== 4) {
+        verdict = {
+          badge: "高赔率买点 · 分批建仓",
+          color: "#2E6B5E",
+          bg: "rgba(46,107,94,0.12)",
+          action: `趋势、筹码与盈亏比（${rr2}:1）共振达标，可按「以损定仓」参考股数分 2 批介入，首笔控制在目标仓位 50% 以内。`
+        };
+      } else if (totalScore >= 62 && stage.code === 2) {
+        verdict = {
+          badge: "主升持有 · 偏高待回踩",
+          color: "#B8862D",
+          bg: "rgba(184,134,45,0.13)",
+          action: `主升结构完好，已持仓可沿 MA20（${detail.cur}${fmt(t.ma20, 2)}）移动止盈；空仓者勿直接追高，等待回踩 ${detail.cur}${fmt(entryLow, 2)} 附近提升赔率。`
+        };
+      }
+
+      const invalidations = [
+        `价格与趋势证伪：有效跌破止损位 ${detail.cur}${fmt(stopPrice, 2)}（-${stopPct}%）或连续 2 日放量收于 MA20（${detail.cur}${fmt(t.ma20, 2)}）下方 → 无条件减仓/离场。`,
+        `量价与筹码证伪：若出现高位放量滞涨（量比 >1.7x 且滞涨）或放量跌穿筹码密集峰（${detail.cur}${fmt(vp.pocPrice, 2)}）→ 主力派发信号成立，撤销看多假设。`
+      ];
+
+      return {
+        techSummary, flowSummary,
+        bulls: bulls.slice(0, 3),
+        risks: risks.slice(0, 3),
+        compass: { totalScore, dims, verdict, invalidations },
+        tradePlan
+      };
+    }
+
+    function computeMarketRegime(scannedItems) {
+      // 1. Valuation Thermometer (0-30)
+      const valIndices = state.valuationYields?.data?.indices || [];
+      const avgTemp = valIndices.length
+        ? Number((valIndices.reduce((a, x) => a + (Number(x.temp) || 50), 0) / valIndices.length).toFixed(0))
+        : null;
+      let valScore = 18;
+      if (avgTemp !== null) {
+        valScore = avgTemp <= 35 ? 28 : (avgTemp <= 52 ? 22 : (avgTemp <= 68 ? 15 : 8));
+      }
+
+      // 2. Market Capital Flow (0-25)
+      const cfData = state.cnDailyFlow?.data || null;
+      const mktNet = typeof cfData?.marketNetBn === "number" ? cfData.marketNetBn : null;
+      let flowScore = 14;
+      if (mktNet !== null) {
+        flowScore = mktNet >= 40 ? 23 : (mktNet >= 0 ? 17 : (mktNet >= -80 ? 11 : 6));
+      }
+
+      // 3. Global/CN Manufacturing Vitality (0-20)
+      const mfgGlobal = state.mfgQuarterly?.data?.scores?.global ?? null;
+      let mfgScore = 13;
+      if (typeof mfgGlobal === "number") {
+        mfgScore = mfgGlobal >= 60 ? 18 : (mfgGlobal >= 50 ? 13 : 7);
+      }
+
+      // 4. Watchlist Stage-2 Breadth (0-25)
+      const totalCnt = scannedItems.length;
+      const stage2Cnt = scannedItems.filter(x => x.tech?.stage?.code === 2).length;
+      const stage4Cnt = scannedItems.filter(x => x.tech?.stage?.code === 4).length;
+      const breadthPct = totalCnt ? Math.round((stage2Cnt / totalCnt) * 100) : 50;
+      const breadthScore = Math.max(4, Math.min(25, Math.round(breadthPct * 0.25)));
+
+      const score = Math.max(15, Math.min(98, valScore + flowScore + mfgScore + breadthScore));
+      let tier = "neutral", label = "🟡 结构震荡期 · 精选主线", posCap = "45% – 65%", color = "#B8862D", bg = "rgba(184,134,45,0.11)";
+      let discipline = "市场处于结构分化区间，放弃广撒网：只做「Stage 2 + 筹码套牢轻 + 盈亏比 ≥ 2:1」的回踩或蓄势突破机会。";
+      if (score >= 70) {
+        tier = "offense"; label = "🟢 进攻窗口期 · 顺风布局"; posCap = "70% – 85%"; color = "#2E6B5E"; bg = "rgba(46,107,94,0.11)";
+        discipline = "估值温度、资金与多头宽度共振向好，可围绕 Stage 2 + RS 领跑主线分批建仓，严守单票 25% 上限。";
+      } else if (score < 48 || (totalCnt >= 3 && stage4Cnt >= Math.ceil(totalCnt * 0.55))) {
+        tier = "defense"; label = "🔴 防守收缩期 · 严控回撤"; posCap = "≤ 30%"; color = "#B43B32"; bg = "rgba(180,59,50,0.11)";
+        discipline = "宏观/资金水位偏冷或多数标的跌入空头区间，严禁追高与左侧重仓抄底，留足现金等待放量企稳。";
+      }
+
+      return {
+        score, tier, label, posCap, color, bg, discipline,
+        pillars: [
+          { k: "全市场温度", v: avgTemp !== null ? `${avgTemp}°` : "待同步", hint: avgTemp !== null ? (avgTemp <= 42 ? "低估区" : avgTemp <= 65 ? "中性区" : "偏热区") : "中性默认" },
+          { k: "两市主力流", v: mktNet !== null ? `${mktNet >= 0 ? "+" : ""}${mktNet.toFixed(0)}亿` : "待同步", hint: mktNet !== null ? (mktNet >= 0 ? "资金净流入" : "资金偏谨慎") : "中性默认" },
+          { k: "制造景气度", v: mfgGlobal !== null ? `${mfgGlobal}分` : "待同步", hint: mfgGlobal !== null ? (mfgGlobal >= 55 ? "景气扩张" : "弱复苏") : "中性默认" },
+          { k: "自选多头宽度", v: `${breadthPct}%`, hint: `${stage2Cnt}/${totalCnt || 0} 只在 Stage 2` }
+        ]
+      };
+    }
+
+    function scanMyStocksSignals(list) {
+      const itemsByTicker = {};
+      const items = [];
+      const buckets = { all: [], buy: [], vcp: [], flow: [], risk: [] };
+      (list || []).forEach(h => {
+        const d = getStockDetailFor(h, state.myStockRange);
+        const tech = ensureStockQuantTech(d);
+        const rep = findMatchingCompanyReport(h.ticker, h.zh);
+        const analysis = buildStockInvestmentAnalysis(h, d, rep);
+        const tags = [];
+        const stageCode = tech.stage?.code || 1;
+        const rr2 = analysis.tradePlan?.rr2 || 0;
+        const score = analysis.compass?.totalScore || 60;
+        const vpLabel = tech.volPrice?.label || "";
+        const vpState = tech.volPrice?.state || "neutral";
+        const flow5 = d.capitalFlow?.sum5Main || 0;
+        const rs20 = tech.relStrength?.rs20Pct;
+
+        const isBuy = stageCode === 2 && ((score >= 70 && rr2 >= 1.8) || vpLabel === "缩量回踩支撑");
+        const isVcp = tech.vcpSignal === "squeeze" || vpLabel === "放量强攻";
+        const isFlow = flow5 > 0 && (rs20 == null || rs20 >= 0);
+        const isRisk = stageCode === 4 || vpState === "warn" || vpState === "bear" || (h.stopLoss > 0 && d.price <= h.stopLoss * 1.04);
+
+        if (isBuy) tags.push({ key: "buy", label: "🟢 主升买点", col: "#2E6B5E" });
+        if (isVcp) tags.push({ key: "vcp", label: tech.vcpSignal === "squeeze" ? "🚀 VCP收口" : "🚀 放量强攻", col: "#24486E" });
+        if (isFlow) tags.push({ key: "flow", label: "💰 资金共振", col: "#B8862D" });
+        if (isRisk) tags.push({ key: "risk", label: stageCode === 4 ? "🔴 空头破位" : (h.stopLoss > 0 && d.price <= h.stopLoss * 1.04 ? "🔴 逼近止损" : "🔴 量价警报"), col: "#B43B32" });
+
+        const entry = { holding: h, detail: d, tech, analysis, tags };
+        itemsByTicker[h.ticker] = entry;
+        items.push(entry);
+        if (tags.length) buckets.all.push(entry);
+        if (isBuy) buckets.buy.push(entry);
+        if (isVcp) buckets.vcp.push(entry);
+        if (isFlow) buckets.flow.push(entry);
+        if (isRisk) buckets.risk.push(entry);
+      });
+      buckets.all.sort((a, b) => (b.analysis.compass?.totalScore || 0) - (a.analysis.compass?.totalScore || 0));
+      buckets.buy.sort((a, b) => (b.analysis.compass?.totalScore || 0) - (a.analysis.compass?.totalScore || 0));
+      buckets.risk.sort((a, b) => (a.analysis.compass?.totalScore || 0) - (b.analysis.compass?.totalScore || 0));
+      return { itemsByTicker, items, buckets };
+    }
+
+    async function refreshAllMyStocksLive() {
+      if (state.myStockBatchRefreshing) return;
+      const list = state.myStocks || [];
+      if (!list.length) return;
+      state.myStockBatchRefreshing = true;
+      renderMyStocks();
+      try {
+        for (let i = 0; i < list.length; i += 2) {
+          const batch = list.slice(i, i + 2);
+          await Promise.all(batch.map(h => loadStockDetailLive(h.ticker, state.myStockRange, false).catch(() => null)));
+        }
+        if (typeof showToast === "function") showToast(`已完成全部 ${list.length} 只自选股实时行情与雷达信号扫描`);
+      } finally {
+        state.myStockBatchRefreshing = false;
+        renderMyStocks();
+      }
+    }
+
+    const STOCK_STRATEGY_TAGS = ["趋势突破", "主升回踩", "估值低估", "资金共振", "高息防守"];
+
+    function setMyStockStrategyTag(ticker, tag) {
+      const h = (state.myStocks || []).find(x => x.ticker === ticker);
+      if (!h) return;
+      h.strategyTag = h.strategyTag === tag ? "" : tag;
+      if (typeof saveMyStocks === "function") saveMyStocks();
+      renderMyStocks();
+    }
+
+    function getPreTradeChecks(ticker) {
+      if (!state.preTradeChecks) {
+        try { state.preTradeChecks = JSON.parse(localStorage.getItem("finhub_pretrade_chk_v1") || "{}") || {}; } catch (e) { state.preTradeChecks = {}; }
+      }
+      if (!Array.isArray(state.preTradeChecks[ticker])) {
+        state.preTradeChecks[ticker] = [false, false, false, false, false];
+      }
+      return state.preTradeChecks[ticker];
+    }
+
+    function togglePreTradeCheck(ticker, idx) {
+      const arr = getPreTradeChecks(ticker);
+      arr[idx] = !arr[idx];
+      try { localStorage.setItem("finhub_pretrade_chk_v1", JSON.stringify(state.preTradeChecks)); } catch (e) {}
+      renderMyStocks();
+    }
+
+    function computePortfolioRiskHealth(scanItems) {
+      const prefs = getTraderPlanPrefs();
+      let totalValCny = 0, totalRiskCny = 0, activePosCnt = 0;
+      const byMkt = { cn: 0, us: 0, hk: 0 };
+      const bySector = {};
+      const byStrategy = {};
+      let maxSingle = { zh: "—", ticker: "", valCny: 0, pct: 0 };
+
+      (scanItems || []).forEach(item => {
+        const h = item.holding, d = item.detail;
+        const sh = Number(h.shares || 0);
+        const fxRate = typeof curToCnyRate === "function" ? curToCnyRate(h.cur) : (h.cur === "$" ? 7.24 : (h.cur === "HK$" ? 0.93 : 1));
+        const valCny = sh > 0 ? d.price * sh * fxRate : 0;
+
+        // Strategy performance tracking (for holdings with costPrice > 0)
+        const tag = h.strategyTag || "未分类";
+        if (sh > 0 && Number(h.costPrice || 0) > 0) {
+          const retPct = ((d.price - h.costPrice) / h.costPrice) * 100;
+          if (!byStrategy[tag]) byStrategy[tag] = { tag, count: 0, wins: 0, sumRet: 0 };
+          byStrategy[tag].count++;
+          if (retPct > 0) byStrategy[tag].wins++;
+          byStrategy[tag].sumRet += retPct;
+        }
+
+        if (sh <= 0) return;
+        activePosCnt++;
+        totalValCny += valCny;
+        const mktKey = (h.mkt === "cn" || h.mkt === "us" || h.mkt === "hk") ? h.mkt : "cn";
+        byMkt[mktKey] += valCny;
+        const sec = h.sector || d.sector || "其他";
+        bySector[sec] = (bySector[sec] || 0) + valCny;
+
+        const stopRef = (h.stopLoss > 0 && h.stopLoss < d.price)
+          ? Number(h.stopLoss)
+          : (item.analysis?.tradePlan?.stopPrice || d.price * 0.92);
+        const riskCny = Math.max(0, (d.price - stopRef) * sh * fxRate);
+        totalRiskCny += riskCny;
+
+        if (valCny > maxSingle.valCny) {
+          maxSingle = { zh: h.zh, ticker: h.ticker, valCny, pct: 0 };
+        }
+      });
+
+      const baseCapitalCny = Math.max(prefs.totalCapitalCny || 200000, totalValCny, 1);
+      const heatPct = Number(((totalRiskCny / baseCapitalCny) * 100).toFixed(2));
+      const investedPct = Number(((totalValCny / baseCapitalCny) * 100).toFixed(1));
+      if (totalValCny > 0) maxSingle.pct = Number(((maxSingle.valCny / totalValCny) * 100).toFixed(1));
+
+      let heatStatus = { label: "风控健康", color: "#2E6B5E", bg: "rgba(46,107,94,0.11)" };
+      if (heatPct > 7) heatStatus = { label: "敞口过热·需减仓", color: "#B43B32", bg: "rgba(180,59,50,0.11)" };
+      else if (heatPct > 4) heatStatus = { label: "敞口偏高·控新仓", color: "#B8862D", bg: "rgba(184,134,45,0.12)" };
+
+      const mktPcts = {
+        cn: totalValCny > 0 ? Math.round((byMkt.cn / totalValCny) * 100) : 0,
+        us: totalValCny > 0 ? Math.round((byMkt.us / totalValCny) * 100) : 0,
+        hk: totalValCny > 0 ? Math.round((byMkt.hk / totalValCny) * 100) : 0
+      };
+      const topSectors = Object.entries(bySector)
+        .map(([sec, val]) => ({ sec, pct: totalValCny > 0 ? Number(((val / totalValCny) * 100).toFixed(1)) : 0 }))
+        .sort((a, b) => b.pct - a.pct)
+        .slice(0, 3);
+      const strategies = Object.values(byStrategy)
+        .map(s => ({
+          tag: s.tag,
+          count: s.count,
+          winRate: Math.round((s.wins / Math.max(1, s.count)) * 100),
+          avgRet: Number((s.sumRet / Math.max(1, s.count)).toFixed(1))
+        }))
+        .sort((a, b) => b.avgRet - a.avgRet);
+
+      return {
+        activePosCnt, totalValCny: Math.round(totalValCny), totalRiskCny: Math.round(totalRiskCny),
+        baseCapitalCny: Math.round(baseCapitalCny), heatPct, investedPct, heatStatus,
+        maxSingle, mktPcts, topSectors, strategies
+      };
     }
 
     function renderMyStocks() {
@@ -7625,9 +8157,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const totalPnlCny = totalValCny - totalCostCny;
       const totalRetPct = totalCostCny > 0 ? (totalPnlCny / totalCostCny) * 100 : 0;
 
+      const scan = scanMyStocksSignals(list);
+      const regime = computeMarketRegime(scan.items);
+      const riskHealth = computePortfolioRiskHealth(scan.items);
+      const radarTab = state.myStockRadarTab || "all";
+      const radarList = scan.buckets[radarTab] || scan.buckets.all;
+
       const filteredList = state.myStockFilter === "all" ? list : list.filter(s => s.mkt === state.myStockFilter);
       const selHolding = list.find(s => s.ticker === state.myStockSelected) || list[0] || null;
-      const selDetail = selHolding ? getStockDetailFor(selHolding, state.myStockRange) : null;
+      const selDetail = selHolding ? (scan.itemsByTicker[selHolding.ticker]?.detail || getStockDetailFor(selHolding, state.myStockRange)) : null;
       const selReport = selHolding ? findMatchingCompanyReport(selHolding.ticker, selHolding.zh) : null;
 
       // Render Add/Edit Form Drawer if open
@@ -7690,8 +8228,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const bars = d.bars || [];
         const isLoading = state.myStockLoadingTicker === selHolding.ticker;
 
-        // 1. Multi-timeframe Price + MA5/MA20 + Cost/Target/Stop + Volume SVG
-        const W = 680, H = 248, pL = 56, pR = 16, pT = 16, pB = 64;
+        // 1. Multi-timeframe Price + MA5/MA20/MA60 + Volume Profile + Cost/Target/Stop + Volume SVG
+        const qt = ensureStockQuantTech(d);
+        const W = 680, H = 252, pL = 56, pR = 84, pT = 16, pB = 64;
         const plotW = W - pL - pR, plotH = H - pT - pB;
         const allPrices = bars.flatMap(b => [b.h, b.l]);
         if (selHolding.costPrice > 0) allPrices.push(selHolding.costPrice);
@@ -7712,6 +8251,24 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         }).join(" ");
         const ma5D = bars.length >= 3 ? buildMaPath(5) : "";
         const ma20D = bars.length >= 6 ? buildMaPath(20) : "";
+        const ma60D = bars.length >= 20 ? buildMaPath(Math.min(60, bars.length)) : "";
+
+        // Volume Profile horizontal histogram on right margin
+        const vpObj = qt.volumeProfile || { pocPrice: d.price, profitRatioPct: 50, overheadPct: 30, bins: [] };
+        const vpMaxBarW = 66;
+        const vpBaseX = W - 10;
+        const vpBinH = Math.max(5, Math.min(11, (plotH / Math.max(1, (vpObj.bins || []).length)) * 0.72));
+        const vpBarsSvg = (vpObj.bins || []).map(bin => {
+          if (bin.price < minP || bin.price > maxP) return "";
+          const yy = yOf(bin.price) - vpBinH / 2;
+          const bw = Math.max(3, (bin.pct / 100) * vpMaxBarW);
+          const fill = bin.isPoc ? "#B8862D" : (bin.zone === "overhead" ? "#B43B32" : "#2E6B5E");
+          const op = bin.isPoc ? "0.88" : "0.45";
+          return `<rect x="${(vpBaseX - bw).toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${vpBinH.toFixed(1)}" rx="1.5" fill="${fill}" opacity="${op}"><title>筹码价位 ${d.cur}${fmt(bin.price, 2)} · 相对密度 ${bin.pct}%${bin.isPoc ? " (筹码密集峰 POC)" : ""}</title></rect>`;
+        }).join("");
+        const pocLineSvg = (vpObj.pocPrice >= minP && vpObj.pocPrice <= maxP)
+          ? `<line x1="${pL}" y1="${yOf(vpObj.pocPrice).toFixed(1)}" x2="${vpBaseX}" y2="${yOf(vpObj.pocPrice).toFixed(1)}" stroke="#B8862D" stroke-width="1" stroke-dasharray="3 3" opacity="0.7" />`
+          : "";
 
         const maxVol = Math.max(1, ...bars.map(b => b.v || 0));
         const volBaseY = H - 20, volMaxH = 34;
@@ -7880,14 +8437,21 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div class="stock-sub-box">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
               <div>
-                <strong style="font-size:13.5px;">📈 多周期走势与持仓参考线</strong>
-                <span class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-left:8px;"><span style="color:var(--accent-gold);">━ MA5</span> · <span style="color:#3A6B7C;">━ MA20</span> · 悬停查看每日 OHLCV</span>
+                <strong style="font-size:13.5px;">📈 多周期走势 · 筹码分布峰与攻防参考线</strong>
+                <span class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-left:8px;"><span style="color:var(--accent-gold);">━ MA5</span> · <span style="color:#3A6B7C;">━ MA20</span> · <span style="color:#7C3AED;">╌ MA60</span> · 右侧筹码峰(<span style="color:#B43B32;">■套牢</span>/<span style="color:#B8862D;">■POC</span>/<span style="color:#2E6B5E;">■获利</span>)</span>
               </div>
               <div style="display:flex;gap:4px;">
                 ${[["1mo","近1月"],["3mo","近3月"],["6mo","近6月"],["1y","近1年"]].map(([rk, rl]) => `
                   <button class="btn-mini ${state.myStockRange === rk ? "active" : ""}" style="${state.myStockRange === rk ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="setMyStockRange('${rk}')">${rl}</button>
                 `).join("")}
               </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:11px;">
+              <span class="mono" style="padding:2px 8px;border-radius:3px;font-weight:700;background:${qt.stage?.color || "#3A6B7C"}1a;color:${qt.stage?.color || "#3A6B7C"};border:1px solid ${qt.stage?.color || "#3A6B7C"}44;">${qt.stage?.label || "Stage 1"} · ${qt.stage?.tag || ""}</span>
+              <span class="mono" style="padding:2px 8px;border-radius:3px;background:var(--bg-subtle);border:1px solid var(--border-hairline);color:${(qt.relStrength?.rs20Pct ?? 0) >= 0 ? "var(--up)" : "var(--down)"};font-weight:700;">RS20 vs ${qt.relStrength?.benchName || "大盘"}: ${qt.relStrength?.rs20Pct !== null && qt.relStrength?.rs20Pct !== undefined ? (qt.relStrength.rs20Pct >= 0 ? "+" : "") + qt.relStrength.rs20Pct + "%" : "—"}</span>
+              <span class="mono" style="padding:2px 8px;border-radius:3px;background:var(--bg-subtle);border:1px solid var(--border-hairline);color:${qt.vcpSignal === "squeeze" ? "#2E6B5E" : "var(--ink-secondary)"};font-weight:${qt.vcpSignal === "squeeze" ? "700" : "500"};">${qt.vcpLabel || "波动适中"} (BB ${qt.bbWidthPct ?? "—"}%)</span>
+              <span class="mono" style="padding:2px 8px;border-radius:3px;background:var(--bg-subtle);border:1px solid var(--border-hairline);color:${qt.volPrice?.state === "bull" ? "#2E6B5E" : (qt.volPrice?.state === "warn" || qt.volPrice?.state === "bear" ? "#B43B32" : "var(--ink-secondary)")};font-weight:700;">量价：${qt.volPrice?.label || "量价平稳"}</span>
+              <span class="mono" style="padding:2px 8px;border-radius:3px;background:var(--bg-subtle);border:1px solid var(--border-hairline);color:var(--ink-secondary);">筹码峰 POC ${d.cur}${fmt(vpObj.pocPrice, 2)} · 获利盘 ${vpObj.profitRatioPct}% / 套牢 ${vpObj.overheadPct}% · ATR14 ${qt.atrPct ?? "—"}%</span>
             </div>
             <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:4px;">
               <defs>
@@ -7902,9 +8466,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 return `<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${W - pR}" y2="${yy.toFixed(1)}" stroke="var(--border-hairline)" stroke-dasharray="2 3" />
                         <text x="${pL - 6}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" class="mono" fill="var(--ink-muted)">${fmt(val, 1)}</text>`;
               }).join("")}
+              <line x1="${W - pR + 4}" y1="${pT}" x2="${W - pR + 4}" y2="${pT + plotH}" stroke="var(--border-hairline)" stroke-width="1" />
+              <text x="${W - 10}" y="${pT + 9}" text-anchor="end" font-size="8.5" class="mono" fill="var(--ink-muted)">筹码分布</text>
+              ${pocLineSvg}
+              ${vpBarsSvg}
               <path d="${priceAreaD}" fill="url(#myStockArea)" />
               <path d="${priceLineD}" fill="none" stroke="${d.changePct >= 0 ? "var(--up)" : "var(--down)"}" stroke-width="2.1" />
-              ${ma20D ? `<path d="${ma20D}" fill="none" stroke="#3A6B7C" stroke-width="1.3" opacity="0.85" />` : ""}
+              ${ma60D ? `<path d="${ma60D}" fill="none" stroke="#7C3AED" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.78" />` : ""}
+              ${ma20D ? `<path d="${ma20D}" fill="none" stroke="#3A6B7C" stroke-width="1.35" opacity="0.88" />` : ""}
               ${ma5D ? `<path d="${ma5D}" fill="none" stroke="var(--accent-gold)" stroke-width="1.3" opacity="0.9" />` : ""}
               ${refLine(selHolding.costPrice, "成本", "#24486E")}
               ${refLine(activeTarget, selHolding.targetPrice > 0 ? "目标" : "一致目标", "#2E6B5E")}
@@ -7918,6 +8487,107 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               ${hitTargetsSvg}
             </svg>
           </div>
+
+          ${analysis.compass && analysis.tradePlan ? `
+            <div class="grid-2">
+              <div class="stock-sub-box" style="border-top:3px solid ${analysis.compass.verdict.color};">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                  <div>
+                    <strong style="font-size:13.5px;">🧭 6 维操盘决策罗盘</strong>
+                    <div style="font-size:11px;color:var(--ink-muted);margin-top:2px;">联动大盘温度 · 资金流 · 趋势RS · 筹码 · 基本面 · 赔率</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="mono" style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px;background:${analysis.compass.verdict.bg};color:${analysis.compass.verdict.color};">${analysis.compass.verdict.badge}</span>
+                    <div class="stock-score-ring" style="border-color:${analysis.compass.verdict.color};color:${analysis.compass.verdict.color};">${analysis.compass.totalScore}</div>
+                  </div>
+                </div>
+                <div style="font-size:12px;line-height:1.55;background:${analysis.compass.verdict.bg};border-left:3px solid ${analysis.compass.verdict.color};padding:7px 10px;border-radius:3px;margin-bottom:9px;color:var(--ink-primary);">
+                  ${analysis.compass.verdict.action}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-bottom:9px;">
+                  ${analysis.compass.dims.map(dm => {
+                    const pct = Math.round((dm.score / dm.max) * 100);
+                    const barCol = pct >= 75 ? "#2E6B5E" : (pct >= 50 ? "#B8862D" : "#B43B32");
+                    return `
+                      <div>
+                        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;">
+                          <span style="font-weight:600;color:var(--ink-primary);">${dm.label}</span>
+                          <span class="mono" style="font-weight:700;color:${barCol};">${dm.score}/${dm.max}</span>
+                        </div>
+                        <div style="height:5px;background:var(--bg-subtle);border-radius:3px;overflow:hidden;">
+                          <div style="width:${pct}%;height:100%;background:${barCol};border-radius:3px;"></div>
+                        </div>
+                        <div class="mono" style="font-size:10px;color:var(--ink-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${dm.note}">${dm.note}</div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+                <div style="background:rgba(180,59,50,0.06);border:1px solid rgba(180,59,50,0.22);border-radius:4px;padding:7px 9px;font-size:11px;line-height:1.55;color:var(--ink-secondary);">
+                  <div style="font-weight:700;color:#B43B32;margin-bottom:3px;">🛑 强约束证伪 / 离场条件（触发即认错）</div>
+                  ${analysis.compass.invalidations.map((inv, idx) => `<div style="margin-top:2px;"><strong>0${idx + 1}.</strong> ${inv}</div>`).join("")}
+                </div>
+              </div>
+
+              <div class="stock-sub-box" style="border-top:3px solid #24486E;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                  <div>
+                    <strong style="font-size:13.5px;">📐 「以损定仓」交易计划卡</strong>
+                    <div style="font-size:11px;color:var(--ink-muted);margin-top:2px;">ATR(14) = ${d.cur}${fmt(analysis.tradePlan.atr, 2)} · 先算止损与盈亏比，再定仓位</div>
+                  </div>
+                  <span class="mono" style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px;background:${analysis.tradePlan.rr2 >= 2.0 ? "rgba(46,107,94,0.12)" : (analysis.tradePlan.rr2 >= 1.3 ? "rgba(184,134,45,0.14)" : "rgba(180,59,50,0.12)")};color:${analysis.tradePlan.rr2 >= 2.0 ? "#2E6B5E" : (analysis.tradePlan.rr2 >= 1.3 ? "#B8862D" : "#B43B32")};">R:R ${analysis.tradePlan.rr2}:1 · ${analysis.tradePlan.rrLabel}</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:9px;">
+                  <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:4px;padding:7px 9px;">
+                    <div style="font-size:10.5px;color:var(--ink-muted);">参考入场区间</div>
+                    <div class="mono" style="font-size:13px;font-weight:700;color:#24486E;margin-top:2px;">${d.cur}${fmt(analysis.tradePlan.entryLow, 2)} – ${fmt(analysis.tradePlan.entryHigh, 2)}</div>
+                  </div>
+                  <div style="background:var(--bg-canvas);border:1px solid rgba(180,59,50,0.3);border-radius:4px;padding:7px 9px;">
+                    <div style="font-size:10.5px;color:var(--ink-muted);">科学硬止损 (${analysis.tradePlan.stopSource})</div>
+                    <div class="mono" style="font-size:13px;font-weight:700;color:#B43B32;margin-top:2px;">${d.cur}${fmt(analysis.tradePlan.stopPrice, 2)} <span style="font-size:11px;">(-${analysis.tradePlan.stopPct}%)</span></div>
+                  </div>
+                  <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:4px;padding:7px 9px;">
+                    <div style="font-size:10.5px;color:var(--ink-muted);">第一目标位 (R:R ${analysis.tradePlan.rr1}:1)</div>
+                    <div class="mono" style="font-size:13px;font-weight:700;color:#2E6B5E;margin-top:2px;">${d.cur}${fmt(analysis.tradePlan.target1, 2)}</div>
+                  </div>
+                  <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:4px;padding:7px 9px;">
+                    <div style="font-size:10.5px;color:var(--ink-muted);">第二目标 (${analysis.tradePlan.target2Source})</div>
+                    <div class="mono" style="font-size:13px;font-weight:700;color:#2E6B5E;margin-top:2px;">${d.cur}${fmt(analysis.tradePlan.target2, 2)}</div>
+                  </div>
+                </div>
+                <div style="background:var(--bg-subtle);border:1px solid var(--border-hairline);border-radius:4px;padding:8px 10px;margin-bottom:8px;">
+                  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:7px;">
+                    <label style="font-size:11px;color:var(--ink-secondary);display:flex;align-items:center;gap:5px;">
+                      总投资资金(¥):
+                      <input type="number" min="1000" step="10000" value="${analysis.tradePlan.totalCapitalCny}" onchange="updateTraderPlanPref('totalCapitalCny', this.value)" style="width:94px;padding:2px 6px;font-size:11.5px;border:1px solid var(--border-strong);border-radius:3px;background:var(--bg-card);color:var(--ink-primary);" class="mono" />
+                    </label>
+                    <label style="font-size:11px;color:var(--ink-secondary);display:flex;align-items:center;gap:5px;">
+                      单笔最大亏损(%):
+                      <input type="number" min="0.2" max="10" step="0.5" value="${analysis.tradePlan.riskPct}" onchange="updateTraderPlanPref('riskPct', this.value)" style="width:58px;padding:2px 6px;font-size:11.5px;border:1px solid var(--border-strong);border-radius:3px;background:var(--bg-card);color:var(--ink-primary);" class="mono" />
+                    </label>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px dashed var(--border-hairline);padding-top:7px;">
+                    <div>
+                      <div style="font-size:10px;color:var(--ink-muted);">单笔风控预算</div>
+                      <div class="mono" style="font-size:13px;font-weight:700;color:#B43B32;">≤ ¥${analysis.tradePlan.maxRiskCny.toLocaleString()}</div>
+                    </div>
+                    <div>
+                      <div style="font-size:10px;color:var(--ink-muted);">建议买入股数${d.mkt === "cn" ? "(整手)" : ""}</div>
+                      <div class="mono" style="font-size:13.5px;font-weight:700;color:#24486E;">${analysis.tradePlan.suggestedShares.toLocaleString()} 股</div>
+                    </div>
+                    <div>
+                      <div style="font-size:10px;color:var(--ink-muted);">目标仓位 / 占比</div>
+                      <div class="mono" style="font-size:13px;font-weight:700;color:var(--ink-primary);">¥${analysis.tradePlan.posValCny.toLocaleString()} (${analysis.tradePlan.posPct}%)</div>
+                    </div>
+                  </div>
+                  ${analysis.tradePlan.cappedBySingleLimit ? `<div style="font-size:10.5px;color:#B8862D;margin-top:5px;">⚠ 已自动触发单票 25% 上限保护，避免单一标的过度集中。</div>` : ""}
+                  ${analysis.tradePlan.suggestedShares === 0 && d.mkt === "cn" ? `<div style="font-size:10.5px;color:#B43B32;margin-top:5px;">💡 该标的 1 手（100 股）需约 ¥${Math.round(d.price * 100).toLocaleString()}，超出当前单笔风控预算或 25% 仓位上限，建议改用同赛道 ETF 替代以严守风控。</div>` : ""}
+                </div>
+                <div style="font-size:10.5px;color:var(--ink-muted);line-height:1.5;">
+                  💡 操盘铁律：当盈亏比 <strong>&lt; 2:1</strong> 时宁可等待回踩也不追高；所有测算参数自动本地保存，仅供纪律化风控参考。
+                </div>
+              </div>
+            </div>
+          ` : ""}
 
           <div class="grid-2">
             <div class="stock-sub-box">
@@ -8001,6 +8671,47 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <strong style="color:var(--down);">▼ 风险提示 (Risk Factors)</strong>
                 ${analysis.risks.map(r => `<div style="margin-top:3px;">· ${r}</div>`).join("")}
               </div>
+              <div style="margin-bottom:9px;padding:8px 10px;background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:4px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+                  <strong style="font-size:12px;">🏷️ 持仓/交易策略标签</strong>
+                  <span style="font-size:10.5px;color:var(--ink-muted);">打标后自动计入顶部策略胜率复盘</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+                  ${STOCK_STRATEGY_TAGS.map(tg => {
+                    const activeTag = selHolding.strategyTag === tg;
+                    return `<button class="btn-mini" style="${activeTag ? "background:var(--accent-gold);color:#fff;border-color:var(--accent-gold);font-weight:700;" : ""}" onclick="setMyStockStrategyTag('${selHolding.ticker}','${tg}')">${activeTag ? "✓ " : ""}${tg}</button>`;
+                  }).join("")}
+                </div>
+                ${(() => {
+                  const chks = getPreTradeChecks(selHolding.ticker);
+                  const doneCnt = chks.filter(Boolean).length;
+                  const tp = analysis.tradePlan || {};
+                  const stg = qt.stage || { label: "Stage 1" };
+                  const items5 = [
+                    `大盘水位允许新开仓（当前总控台 ${regime.score}分 · 建议仓位 ${regime.posCap}）`,
+                    `趋势结构合规（当前 ${stg.label}，避免在 Stage 4 左侧重仓抄底）`,
+                    `盈亏比达标 ≥ 2:1（当前 R:R ${tp.rr2 ?? "—"}:1，不达标则等待回踩）`,
+                    `已按「以损定仓」核算股数（建议 ${tp.suggestedShares ?? 0} 股 · 单笔风险 ≤ ¥${(tp.maxRiskCny || 0).toLocaleString()}）`,
+                    `已明确认错线（跌破 ${d.cur}${fmt(tp.stopPrice, 2)} 或触发证伪条件无条件离场）`
+                  ];
+                  return `
+                    <div style="border-top:1px dashed var(--border-hairline);padding-top:7px;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                        <strong style="font-size:12px;">✅ 下单前 5 问纪律清单</strong>
+                        <span class="mono" style="font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:3px;background:${doneCnt === 5 ? "rgba(46,107,94,0.14)" : "rgba(184,134,45,0.14)"};color:${doneCnt === 5 ? "#2E6B5E" : "#B8862D"};">${doneCnt === 5 ? "✓ 5/5 纪律放行" : `${doneCnt}/5 待确认 · 冷静检查`}</span>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:4px;">
+                        ${items5.map((qText, idx) => `
+                          <label style="display:flex;align-items:flex-start;gap:6px;font-size:11px;line-height:1.45;cursor:pointer;color:${chks[idx] ? "var(--ink-muted)" : "var(--ink-primary)"};text-decoration:${chks[idx] ? "line-through" : "none"};">
+                            <input type="checkbox" ${chks[idx] ? "checked" : ""} onchange="togglePreTradeCheck('${selHolding.ticker}',${idx})" style="margin-top:2px;accent-color:#2E6B5E;" />
+                            <span>${qText}</span>
+                          </label>
+                        `).join("")}
+                      </div>
+                    </div>
+                  `;
+                })()}
+              </div>
               <div>
                 <div style="font-size:11px;color:var(--ink-muted);margin-bottom:4px;">📝 我的买入逻辑与复盘笔记（自动保存至本地）</div>
                 <textarea class="inp" rows="2" style="width:100%;box-sizing:border-box;padding:7px 9px;font-size:12px;resize:vertical;" placeholder="记录你的建仓理由、加减仓计划或财报跟踪要点..." oninput="updateMyStockNote('${selHolding.ticker}', this.value)">${escAttr(selHolding.note || "")}</textarea>
@@ -8011,6 +8722,112 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       }
 
       root.innerHTML = `
+        <div style="background:${regime.bg};border:1px solid ${regime.color}55;border-left:4px solid ${regime.color};border-radius:6px;padding:11px 14px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:7px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong style="font-size:14px;color:var(--ink-primary);">🧭 今日操盘总控台</strong>
+              <span class="mono" style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:3px;background:${regime.color};color:#fff;">${regime.label}</span>
+              <span class="mono" style="font-size:12px;font-weight:700;color:${regime.color};">可操作指数 ${regime.score}/100 · 建议总仓位上限 ${regime.posCap}</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              ${regime.pillars.map(pl => `
+                <span class="mono" style="font-size:10.5px;padding:2px 7px;border-radius:3px;background:var(--bg-card);border:1px solid var(--border-hairline);color:var(--ink-secondary);" title="${pl.hint}">${pl.k} <strong style="color:var(--ink-primary);">${pl.v}</strong></span>
+              `).join("")}
+            </div>
+          </div>
+          <div style="font-size:12px;line-height:1.5;color:var(--ink-secondary);">
+            <strong style="color:var(--ink-primary);">今日操盘纪律：</strong>${regime.discipline}
+          </div>
+        </div>
+
+        <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:10px 12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:13px;">🛡️ 组合风控体检 & 策略复盘</strong>
+              <span class="mono" style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px;background:${riskHealth.heatStatus.bg};color:${riskHealth.heatStatus.color};">组合总风险敞口 ${riskHealth.heatPct}% · ${riskHealth.heatStatus.label}</span>
+              <span class="mono" style="font-size:11px;color:var(--ink-muted);">若全员打止损预计回撤 ¥${riskHealth.totalRiskCny.toLocaleString()} · 单票最高 ${riskHealth.maxSingle.zh} (${riskHealth.maxSingle.pct}%)</span>
+            </div>
+            <button class="btn-mini" onclick="state.myStockHealthCollapsed=!state.myStockHealthCollapsed;renderMyStocks()">${state.myStockHealthCollapsed ? "展开详情 ▾" : "收起 ▴"}</button>
+          </div>
+          ${!state.myStockHealthCollapsed ? `
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--border-hairline);">
+              <div>
+                <div style="font-size:11px;color:var(--ink-muted);margin-bottom:4px;">中美港市场敞口配比（已投 ${riskHealth.investedPct}%）</div>
+                <div style="height:8px;border-radius:4px;overflow:hidden;display:flex;background:var(--bg-subtle);margin-bottom:4px;">
+                  <div style="width:${riskHealth.mktPcts.cn}%;background:#B43B32;" title="A股 ${riskHealth.mktPcts.cn}%"></div>
+                  <div style="width:${riskHealth.mktPcts.us}%;background:#24486E;" title="美股 ${riskHealth.mktPcts.us}%"></div>
+                  <div style="width:${riskHealth.mktPcts.hk}%;background:#B8862D;" title="港股 ${riskHealth.mktPcts.hk}%"></div>
+                </div>
+                <div class="mono" style="font-size:10.5px;color:var(--ink-secondary);display:flex;gap:8px;flex-wrap:wrap;">
+                  <span><strong style="color:#B43B32;">■</strong> A股 ${riskHealth.mktPcts.cn}%</span>
+                  <span><strong style="color:#24486E;">■</strong> 美股 ${riskHealth.mktPcts.us}%</span>
+                  <span><strong style="color:#B8862D;">■</strong> 港股 ${riskHealth.mktPcts.hk}%</span>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--ink-muted);margin-bottom:4px;">行业赛道集中度 Top 3${riskHealth.maxSingle.pct > 25 ? ` · <span style="color:#B43B32;font-weight:700;">单票超25%预警</span>` : ""}</div>
+                ${riskHealth.topSectors.length ? riskHealth.topSectors.map(sc => `
+                  <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;margin-top:2px;">
+                    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;">${sc.sec}</span>
+                    <span style="font-weight:700;color:${sc.pct > 45 ? "#B43B32" : "var(--ink-primary)"};">${sc.pct}%</span>
+                  </div>
+                `).join("") : `<div style="font-size:11px;color:var(--ink-muted);">暂无实盘持仓数据</div>`}
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--ink-muted);margin-bottom:4px;">个人策略胜率复盘（按持仓标签统计）</div>
+                ${riskHealth.strategies.length ? riskHealth.strategies.slice(0, 3).map(st => `
+                  <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;margin-top:2px;">
+                    <span>${st.tag} (${st.count}只)</span>
+                    <span style="font-weight:700;color:${st.avgRet >= 0 ? "var(--up)" : "var(--down)"};">胜率 ${st.winRate}% · ${st.avgRet >= 0 ? "+" : ""}${st.avgRet}%</span>
+                  </div>
+                `).join("") : `<div style="font-size:11px;color:var(--ink-muted);">在右侧为持仓打上策略标签即可自动统计</div>`}
+              </div>
+            </div>
+          ` : ""}
+        </div>
+
+        <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:10px 12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:13px;">📡 每日自选异动雷达</strong>
+              ${[
+                ["all", `全部异动 (${scan.buckets.all.length})`],
+                ["buy", `🟢 主升买点 (${scan.buckets.buy.length})`],
+                ["vcp", `🚀 VCP/放量 (${scan.buckets.vcp.length})`],
+                ["flow", `💰 资金共振 (${scan.buckets.flow.length})`],
+                ["risk", `🔴 风控警报 (${scan.buckets.risk.length})`]
+              ].map(([tk, tl]) => `
+                <button class="btn-mini ${radarTab === tk ? "active" : ""}" style="${radarTab === tk ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.myStockRadarTab='${tk}';renderMyStocks()">${tl}</button>
+              `).join("")}
+            </div>
+            <button class="btn-mini" style="font-weight:700;" onclick="refreshAllMyStocksLive()" ${state.myStockBatchRefreshing ? "disabled" : ""}>${state.myStockBatchRefreshing ? "⏳ 批量扫描中..." : `🔄 批量刷新全部 (${list.length})`}</button>
+          </div>
+          ${radarList.length ? `
+            <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;">
+              ${radarList.slice(0, 8).map(item => {
+                const isSel = item.holding.ticker === state.myStockSelected;
+                const sc = item.analysis.compass?.totalScore || 0;
+                const rr = item.analysis.tradePlan?.rr2 || 0;
+                return `
+                  <div onclick="selectMyStock('${item.holding.ticker}')" style="cursor:pointer;flex:0 0 auto;min-width:190px;max-width:230px;padding:7px 9px;border-radius:4px;background:var(--bg-card);border:1px solid ${isSel ? "var(--accent-gold)" : "var(--border-hairline)"};box-shadow:${isSel ? "0 0 0 1px var(--accent-gold)" : "none"};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <strong style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.holding.zh}</strong>
+                      <span class="mono ${cls(item.detail.changePct)}" style="font-size:11px;font-weight:700;">${item.detail.changePct >= 0 ? "+" : ""}${item.detail.changePct.toFixed(2)}%</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
+                      ${item.tags.slice(0, 2).map(tg => `<span class="mono" style="font-size:10px;padding:1px 5px;border-radius:2px;background:${tg.col}18;color:${tg.col};font-weight:700;">${tg.label}</span>`).join("")}
+                    </div>
+                    <div class="mono" style="font-size:10px;color:var(--ink-muted);margin-top:4px;display:flex;justify-content:space-between;">
+                      <span>罗盘 ${sc}分</span>
+                      <span>R:R ${rr}:1</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : `<div style="font-size:11.5px;color:var(--ink-muted);padding:4px 2px;">当前筛选分类下暂无触发异动的自选股，可点击右上角「批量刷新全部」同步最新盘面或切换其他信号标签。</div>`}
+        </div>
+
         <div class="grid-4" style="margin-bottom:12px;">
           <div class="kpi-box">
             <div style="font-size:11px;color:var(--ink-muted);">我的总持仓市值（折合人民币）</div>
@@ -8058,7 +8875,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               `).join("")}
             </div>
             ${filteredList.length ? filteredList.map(h => {
-              const d = getStockDetailFor(h, state.myStockRange);
+              const scItem = scan.itemsByTicker[h.ticker];
+              const d = scItem?.detail || getStockDetailFor(h, state.myStockRange);
+              const qtStage = scItem?.tech?.stage || { code: 1, color: "#B8862D" };
+              const cScore = scItem?.analysis?.compass?.totalScore ?? d.target?.score ?? 60;
+              const rr2 = scItem?.analysis?.tradePlan?.rr2 ?? 0;
               const active = h.ticker === state.myStockSelected;
               const sh = Number(h.shares || 0);
               const ret = sh > 0 && h.costPrice > 0 ? ((d.price - h.costPrice) / h.costPrice) * 100 : null;
@@ -8083,6 +8904,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                   <div class="mono" style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-muted);margin-top:4px;">
                     <span>${sh > 0 ? `${sh}股 · 成本${d.cur}${fmt(h.costPrice, 1)}` : h.sector}</span>
                     <span>目标 ${h.targetPrice > 0 ? `${d.cur}${fmt(h.targetPrice, 1)}` : `${d.cur}${fmt(d.target.mean, 1)}`}</span>
+                  </div>
+                  <div class="mono" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;padding-top:4px;border-top:1px dashed var(--border-hairline);font-size:10px;">
+                    <span style="padding:1px 5px;border-radius:2px;background:${qtStage.color}18;color:${qtStage.color};font-weight:700;">S${qtStage.code}</span>
+                    <span style="padding:1px 5px;border-radius:2px;background:var(--bg-subtle);color:var(--ink-secondary);font-weight:700;">罗盘 ${cScore}分</span>
+                    <span style="padding:1px 5px;border-radius:2px;background:var(--bg-subtle);color:${rr2 >= 2 ? "#2E6B5E" : (rr2 >= 1.3 ? "#B8862D" : "#B43B32")};font-weight:700;">R:R ${rr2}:1</span>
                   </div>
                 </div>
               `;
