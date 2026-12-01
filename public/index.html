@@ -1000,6 +1000,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       position: fixed;
       top: 0; left: 0; bottom: 0;
       width: 264px;
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border-hairline);
       display: flex;
@@ -1008,8 +1011,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       z-index: 100;
       transition: transform 0.25s ease;
     }
+    .sidebar > div:first-child {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
-    .sidebar-top { padding: 16px 18px 12px; border-bottom: 1px solid var(--border-hairline); }
+    .sidebar-top { padding: 14px 16px 10px; border-bottom: 1px solid var(--border-hairline); flex-shrink: 0; }
     .brand-title { font-family: var(--font-serif); font-size: 18px; font-weight: 700; margin: 0; line-height: 1.25; }
     .brand-sub { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: var(--accent-gold-text); margin-top: 2px; }
     .brand-rule { height: 2px; background: var(--border-strong); margin: 10px 0; }
@@ -1045,11 +1055,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     .btn-sync:hover { border-color: var(--border-strong); }
 
     .sidebar-nav {
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 10px 14px;
       scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
     }
+    .sidebar-nav::-webkit-scrollbar { width: 5px; }
+    .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.35); border-radius: 3px; }
+    .sidebar-nav::-webkit-scrollbar-thumb:hover { background: rgba(120, 113, 108, 0.6); }
     .nav-group { margin-bottom: 13px; }
     .nav-group-title {
       font-family: var(--font-mono);
@@ -1101,11 +1118,24 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     .sidebar-bottom {
-      padding: 10px 14px 14px;
+      padding: 8px 14px 10px;
       border-top: 1px solid var(--border-hairline);
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+    }
+    @media (max-height: 860px) {
+      .sidebar-top { padding: 10px 14px 8px; }
+      .brand-title { font-size: 16.5px; }
+      .brand-rule { margin: 7px 0; }
+      .sidebar-nav { padding: 7px 12px; }
+      .nav-group { margin-bottom: 8px; }
+      .nav-group-title { font-size: 10px; padding: 0 5px 3px; margin-bottom: 3px; }
+      .nav-link { font-size: 12.5px; padding: 4px 8px; }
+      .sidebar-bottom { padding: 6px 12px 8px; gap: 5px; }
+      .side-action-btn { padding: 6px 10px; font-size: 12px; }
     }
     .side-action-btn {
       width: 100%;
@@ -6999,6 +7029,294 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       `;
     }
 
+    const FX_DIORAMA_THEMES = {
+      paper:    { id: "paper",    label: "纸雕", bg: "#F6F1E6", rim: "#DDD3C1", top: "#EDE6D6", hill1: "#C7D8B6", hill2: "#E7CFA0", water: "#B6D3D8", route: "#B64336", ink: "#2C2621", sub: "#6E655B", pinBg: "#FFFFFF", pinBorder: "#B64336", cloud: "rgba(255,255,255,0.86)", isDark: false },
+      ink:      { id: "ink",      label: "水墨", bg: "#F2F1EC", rim: "#C9CBC4", top: "#E6E6DF", hill1: "#94A89F", hill2: "#B9C2BA", water: "#A6BCC2", route: "#9E2A2B", ink: "#1F2421", sub: "#525B56", pinBg: "#FAF9F5", pinBorder: "#2E5D55", cloud: "rgba(244,244,238,0.84)", isDark: false },
+      twilight: { id: "twilight", label: "暮色", bg: "#171A26", rim: "#2B3148", top: "#22273B", hill1: "#334756", hill2: "#4B3F5E", water: "#243B55", route: "#E6B566", ink: "#F2EFE9", sub: "#A3ADBF", pinBg: "#1F2437", pinBorder: "#E6B566", cloud: "rgba(230,181,102,0.16)", isDark: true }
+    };
+
+    const FX_DIORAMA_ROUTES = {
+      JPY: [{ day: "第1天", name: "东京羽田抵达", desc: "换汇锁定10%退税额度" }, { day: "第2天", name: "银座·秋叶原", desc: "汇率红利采购药妆数码" }, { day: "第3天", name: "河口湖富士山", desc: "温泉旅馆一泊二食" }, { day: "第4天", name: "京都岚山返程", desc: "古都漫步与机场免税" }],
+      THB: [{ day: "第1天", name: "曼谷素万那普", desc: "互免签证丝滑落地" }, { day: "第2天", name: "湄南河夜市", desc: "高性价比泰式美食" }, { day: "第3天", name: "清迈古城慢游", desc: "精品度假村与咖啡" }, { day: "第4天", name: "普吉岛海湾", desc: "跳岛浮潜与日落航线" }],
+      KRW: [{ day: "第1天", name: "首尔仁川抵达", desc: "快速入关开启潮流线" }, { day: "第2天", name: "圣水洞·明洞", desc: "设计师买手店与退税" }, { day: "第3天", name: "北村韩屋村", desc: "古今交汇美学打卡" }, { day: "第4天", name: "济州岛海岸", desc: "免签海风与免税返程" }],
+      EUR: [{ day: "第1天", name: "巴黎戴高乐", desc: "塞纳河左岸初印象" }, { day: "第2天", name: "卢浮宫·香街", desc: "12%–15%奢侈品退税" }, { day: "第3天", name: "米兰大教堂", desc: "意式艺术与奥莱扫货" }, { day: "第4天", name: "托斯卡纳庄园", desc: "酒庄日落与慢旅收官" }],
+      USD: [{ day: "第1天", name: "旧金山湾抵达", desc: "硅谷科技地标巡礼" }, { day: "第2天", name: "一号公路自驾", desc: "太平洋悬崖海岸线" }, { day: "第3天", name: "优胜美地公园", desc: "花岗岩峡谷自然奇观" }, { day: "第4天", name: "奥莱精选返程", desc: "数码与品牌价差精选" }],
+      HKD: [{ day: "第1天", name: "西九龙高铁站", desc: "周末极速抵达免税港" }, { day: "第2天", name: "中环·维多利亚港", desc: "天星小轮与天际线" }, { day: "第3天", name: "西九文化区", desc: "M+ 与故宫博物馆" }, { day: "第4天", name: "太平山顶返程", desc: "手信采买满载而归" }]
+    };
+
+    function getFxDioramaStops(c) {
+      return FX_DIORAMA_ROUTES[c.code] || [
+        { day: "第1天", name: `${c.country}国际空港`, desc: `${c.visa} · 落地启程` },
+        { day: "第2天", name: "城市地标核心区", desc: "人文漫步与本地风味" },
+        { day: "第3天", name: "自然秘境环线", desc: `${c.season} 精华景观` },
+        { day: "第4天", name: "免税与返程收官", desc: "汇率窗口锁定消费预算" }
+      ];
+    }
+
+    function ensureFxDioramaState() {
+      if (!state.fxDiorama) {
+        state.fxDiorama = { code: "JPY", theme: "paper", season: "冬", playing: true, progress: 0.72, activeStop: 0, rafId: 0 };
+      }
+      return state.fxDiorama;
+    }
+
+    function drawFxDioramaFrame(canvas, c, dState) {
+      if (!canvas || !c) return;
+      const th = FX_DIORAMA_THEMES[dState.theme] || FX_DIORAMA_THEMES.paper;
+      const stops = getFxDioramaStops(c);
+      const W = 720, H = 430, dpr = 2;
+      if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Background
+      ctx.fillStyle = th.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle paper-cut / twilight atmosphere dots
+      ctx.fillStyle = th.isDark ? "rgba(230,181,102,0.08)" : "rgba(120,113,108,0.08)";
+      for (let i = 0; i < 18; i++) {
+        const px = ((i * 137) % (W - 40)) + 20;
+        const py = ((i * 73) % 130) + 16;
+        ctx.fillRect(px, py, 5, 5);
+      }
+
+      // Floating soft clouds
+      const drawCloud = (cx, cy, sc) => {
+        ctx.save();
+        ctx.fillStyle = th.cloud;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18 * sc, 0, Math.PI * 2);
+        ctx.arc(cx + 18 * sc, cy - 5 * sc, 22 * sc, 0, Math.PI * 2);
+        ctx.arc(cx + 38 * sc, cy, 16 * sc, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+      drawCloud(110 + Math.sin(dState.progress * Math.PI * 2) * 8, 66, 0.9);
+      drawCloud(480 - Math.sin(dState.progress * Math.PI * 2) * 10, 56, 1.05);
+
+      // 3D Isometric Circular Diorama Base (layered paper-cut pedestal)
+      const cx = W / 2, cy = 248, rx = 285, ry = 122;
+      // Soft drop shadow
+      ctx.save();
+      ctx.fillStyle = th.isDark ? "rgba(0,0,0,0.45)" : "rgba(70,60,45,0.13)";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 38, rx + 8, ry + 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Side rim of 3D disc
+      ctx.fillStyle = th.rim;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 22, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Top surface of 3D disc
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = th.top;
+      ctx.fill();
+      ctx.clip();
+
+      // Miniature hills & river inside the diorama disc
+      ctx.fillStyle = th.hill1;
+      ctx.beginPath();
+      ctx.ellipse(cx - 125, cy - 22, 130, 62, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = th.hill2;
+      ctx.beginPath();
+      ctx.ellipse(cx + 125, cy - 18, 128, 56, 0.14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Winding miniature river
+      ctx.strokeStyle = th.water;
+      ctx.lineWidth = 22;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 190, cy + 58);
+      ctx.bezierCurveTo(cx - 60, cy + 12, cx + 45, cy + 56, cx + 195, cy + 28);
+      ctx.stroke();
+
+      // Miniature stylized town roofs / landmarks
+      const houses = [
+        [cx - 34, cy - 12], [cx - 8, cy - 22], [cx + 22, cy - 8],
+        [cx + 115, cy - 30], [cx + 148, cy - 20], [cx - 140, cy - 34]
+      ];
+      houses.forEach(([hx, hy], idx) => {
+        ctx.fillStyle = th.isDark ? "#2F3752" : "#FAF6EE";
+        ctx.fillRect(hx - 10, hy, 20, 13);
+        ctx.fillStyle = idx % 2 === 0 ? th.route : th.pinBorder;
+        ctx.beginPath();
+        ctx.moveTo(hx - 13, hy + 1);
+        ctx.lineTo(hx, hy - 9);
+        ctx.lineTo(hx + 13, hy + 1);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Disc top rim highlight
+      ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 4 Route Waypoints on the diorama
+      const pts = [
+        { x: cx + 165, y: cy + 48 },
+        { x: cx + 12,  y: cy + 6 },
+        { x: cx - 128, y: cy - 34 },
+        { x: cx + 120, y: cy - 46 }
+      ];
+
+      // Dotted route path
+      ctx.save();
+      ctx.strokeStyle = th.route;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([4, 7]);
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw waypoint pin cards
+      pts.forEach((pt, idx) => {
+        const st = stops[idx];
+        const isAct = dState.activeStop === idx;
+        ctx.fillStyle = th.route;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isAct ? 7 : 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const cardW = 132, cardH = 38;
+        const bx = Math.max(18, Math.min(W - cardW - 18, pt.x - cardW / 2));
+        const by = pt.y - 52;
+        ctx.save();
+        ctx.fillStyle = th.pinBg;
+        ctx.strokeStyle = isAct ? th.route : th.pinBorder;
+        ctx.lineWidth = isAct ? 2.2 : 1.1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, cardW, cardH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = th.route;
+        ctx.font = "bold 10px monospace";
+        ctx.fillText(st.day, bx + 9, by + 15);
+        ctx.fillStyle = th.ink;
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(fitCanvasText(ctx, st.name, cardW - 18), bx + 9, by + 31);
+        ctx.restore();
+      });
+
+      // Interpolate traveler avatar along the 3 segments
+      const segTotal = pts.length - 1;
+      const rawSeg = Math.max(0, Math.min(segTotal - 0.0001, dState.progress * segTotal));
+      const segIdx = Math.floor(rawSeg);
+      const localT = rawSeg - segIdx;
+      const tx = pts[segIdx].x + (pts[segIdx + 1].x - pts[segIdx].x) * localT;
+      const ty = pts[segIdx].y + (pts[segIdx + 1].y - pts[segIdx].y) * localT;
+      const hop = Math.abs(Math.sin(dState.progress * Math.PI * 16)) * 6;
+
+      // Cute 3D-style Traveler Character
+      ctx.save();
+      ctx.translate(tx, ty - 14 - hop);
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.beginPath(); ctx.ellipse(0, 14 + hop, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+      // Body
+      ctx.fillStyle = "#2E6B5E";
+      ctx.beginPath(); ctx.roundRect(-7, -2, 14, 15, 5); ctx.fill();
+      // Head + sunhat
+      ctx.fillStyle = "#F4C7A1";
+      ctx.beginPath(); ctx.arc(0, -8, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#E6B566";
+      ctx.beginPath(); ctx.ellipse(0, -13, 13, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -15, 7, Math.PI, 0); ctx.fill();
+      // Floating badge above traveler
+      ctx.fillStyle = "#2E6B5E";
+      ctx.beginPath(); ctx.roundRect(-28, -36, 56, 16, 8); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 9.5px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("FinHub旅人", 0, -25);
+      ctx.restore();
+
+      // Top-left stamp
+      ctx.fillStyle = th.ink;
+      ctx.font = "bold 17px Georgia, serif";
+      ctx.fillText(`${c.flag} ${c.country} · ${dState.season}季全景图鉴`, 20, 32);
+      ctx.fillStyle = th.sub;
+      ctx.font = "11px monospace";
+      ctx.fillText(`1年人民币 ${c.yoyRmbPct >= 0 ? "+" : ""}${c.yoyRmbPct.toFixed(2)}% · ${c.tierZh} (${c.score}分)`, 20, 50);
+    }
+
+    function startFxDioramaLoop() {
+      const dState = ensureFxDioramaState();
+      if (dState.rafId) cancelAnimationFrame(dState.rafId);
+      const tick = () => {
+        const canvas = document.getElementById("fx-diorama-canvas");
+        if (!canvas) { dState.rafId = 0; return; }
+        const ds = getFx1YDataset();
+        const c = (ds.currencies || []).find(x => x.code === dState.code) || ds.currencies?.[0];
+        if (dState.playing) {
+          dState.progress = (dState.progress + 0.0028) % 1;
+          dState.activeStop = Math.min(3, Math.floor(dState.progress * 4));
+        }
+        drawFxDioramaFrame(canvas, c, dState);
+        if (dState.playing) dState.rafId = requestAnimationFrame(tick);
+        else dState.rafId = 0;
+      };
+      dState.rafId = requestAnimationFrame(tick);
+    }
+
+    function exportFxDioramaPng() {
+      const canvas = document.getElementById("fx-diorama-canvas");
+      if (!canvas) return;
+      const dState = ensureFxDioramaState();
+      const url = canvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `finhub_travel_diorama_${dState.code}_${dState.theme}.png`;
+      a.click();
+      if (typeof showToast === "function") showToast("已导出高清全景图鉴 (.png)！");
+    }
+
+    function recordFxDioramaVideo() {
+      const canvas = document.getElementById("fx-diorama-canvas");
+      if (!canvas || typeof MediaRecorder === "undefined") {
+        if (typeof showToast === "function") showToast("当前浏览器不支持视频录制，请使用 Chrome / Edge");
+        return;
+      }
+      const dState = ensureFxDioramaState();
+      dState.progress = 0;
+      dState.playing = true;
+      startFxDioramaLoop();
+      const stream = canvas.captureStream(30);
+      const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm" });
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `finhub_travel_diorama_${dState.code}_${dState.theme}.webm`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        if (typeof showToast === "function") showToast("全景路线短片 (.webm) 录制完成！");
+      };
+      if (typeof showToast === "function") showToast("正在录制 6 秒全景路线动画短片...");
+      rec.start();
+      setTimeout(() => { if (rec.state === "recording") rec.stop(); }, 6000);
+    }
+
     function renderFxTravelAdvisorSection() {
       const root = document.getElementById("fx-travel-root");
       if (!root) return;
@@ -7010,8 +7328,73 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const scale = budget / 10000;
       const top3 = list.slice(0, 3);
       const filtered = st.tierFilter === "all" ? list : list.filter(c => c.tier === st.tierFilter);
+      const dState = ensureFxDioramaState();
+      const dCur = list.find(x => x.code === dState.code) || list[0];
+      if (dCur) dState.code = dCur.code;
+      const dStops = dCur ? getFxDioramaStops(dCur) : [];
+      const dSav = dCur ? Math.round(dCur.savePer10k * scale) : 0;
 
       root.innerHTML = `
+        <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:8px;padding:12px 14px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong class="serif" style="font-size:15.5px;">🗺️ 汇率出境游全景微缩交互图鉴 · FinHub Travel Diorama</strong>
+              <span class="mono" style="font-size:11px;color:var(--ink-muted);margin-left:8px;">纸雕 / 水墨 / 暮色一键切风 · 路线动画播放与短片导出</span>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              ${Object.values(FX_DIORAMA_THEMES).map(th => `
+                <button class="btn-mini" style="${dState.theme === th.id ? "background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" : ""}" onclick="ensureFxDioramaState().theme='${th.id}';renderFxTravelAdvisorSection()">${th.label}</button>
+              `).join("")}
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;align-items:stretch;">
+            <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+              <div>
+                <div style="font-size:10.5px;color:var(--ink-muted);margin-bottom:3px;">目的地国家 / 币种</div>
+                <select class="inp" style="width:100%;padding:4px 7px;font-size:12px;" onchange="ensureFxDioramaState().code=this.value;ensureFxDioramaState().progress=0;renderFxTravelAdvisorSection()">
+                  ${list.map(x => `<option value="${x.code}" ${x.code === dState.code ? "selected" : ""}>${x.flag} ${x.country} (${x.code}) · ${x.score}分</option>`).join("")}
+                </select>
+              </div>
+              <div style="display:flex;gap:4px;">
+                ${[["春","🌸春"],["夏","🌿夏"],["秋","🍁秋"],["冬","❄️冬"]].map(([sk, sl]) => `
+                  <button class="btn-mini" style="flex:1;padding:3px 2px;font-size:11px;${dState.season === sk ? "background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" : ""}" onclick="ensureFxDioramaState().season='${sk}';renderFxTravelAdvisorSection()">${sl}</button>
+                `).join("")}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;flex:1;">
+                <div style="font-size:10.5px;color:var(--ink-muted);">行程总览（点击跳转节点）</div>
+                ${dStops.map((sp, i) => `
+                  <div onclick="const ds=ensureFxDioramaState();ds.activeStop=${i};ds.progress=${(i / 3).toFixed(2)};ds.playing=false;renderFxTravelAdvisorSection()" style="cursor:pointer;padding:6px 8px;border-radius:4px;border:1px solid ${dState.activeStop === i ? "#B64336" : "var(--border-hairline)"};background:${dState.activeStop === i ? "rgba(182,67,54,0.08)" : "var(--bg-canvas)"};">
+                    <div style="display:flex;align-items:center;gap:5px;">
+                      <span class="mono" style="font-size:9.5px;padding:1px 5px;border-radius:3px;background:${dState.activeStop === i ? "#B64336" : "var(--bg-subtle)"};color:${dState.activeStop === i ? "#fff" : "var(--ink-secondary)"};font-weight:700;">${sp.day}</span>
+                      <strong style="font-size:11.5px;">${sp.name}</strong>
+                    </div>
+                    <div style="font-size:10px;color:var(--ink-muted);margin-top:2px;">${sp.desc}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="position:relative;border-radius:6px;overflow:hidden;border:1px solid var(--border-hairline);">
+                <canvas id="fx-diorama-canvas" style="width:100%;height:auto;display:block;"></canvas>
+                <div style="position:absolute;right:10px;bottom:10px;display:flex;gap:5px;flex-wrap:wrap;">
+                  <button class="btn-mini" style="background:rgba(255,255,255,0.9);color:#1A1918;" onclick="const ds=ensureFxDioramaState();ds.progress=0;ds.playing=true;startFxDioramaLoop()">▶ 重播</button>
+                  <button class="btn-mini" style="background:rgba(255,255,255,0.9);color:#1A1918;" onclick="const ds=ensureFxDioramaState();ds.playing=!ds.playing;if(ds.playing)startFxDioramaLoop();renderFxTravelAdvisorSection()">${dState.playing ? "⏸ 暂停" : "▶ 继续"}</button>
+                  <button class="btn-mini" style="background:rgba(255,255,255,0.9);color:#1A1918;" onclick="exportFxDioramaPng()">⬇ 导出图鉴</button>
+                  <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" onclick="recordFxDioramaVideo()">🎥 录制短片</button>
+                </div>
+              </div>
+              ${dCur ? `
+                <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:5px;padding:7px 10px;font-size:11px;">
+                  <div><div style="color:var(--ink-muted);font-size:10px;">实时汇率</div><div class="mono" style="font-weight:700;">${dCur.unit}${dCur.code} ≈ ¥${fmt(dCur.latestCny, 2)}</div></div>
+                  <div><div style="color:var(--ink-muted);font-size:10px;">¥${fmt(budget, 0)} 可换</div><div class="mono" style="font-weight:700;">${fmt(dCur.curPer10kFx * scale, 0)} ${dCur.code}</div></div>
+                  <div><div style="color:var(--ink-muted);font-size:10px;">1年汇率红利</div><div class="mono" style="font-weight:700;color:${dSav >= 0 ? "var(--up)" : "var(--down)"};">${dSav >= 0 ? `约省 ¥${dSav}` : `多花 ¥${Math.abs(dSav)}`}</div></div>
+                  <div><div style="color:var(--ink-muted);font-size:10px;">签证与当季</div><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${dCur.visa} · ${dCur.season}">${dCur.visa}</div></div>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        </div>
+
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
             <strong class="serif" style="font-size:16.5px;">🧳 人民币出境游购买力雷达 & 汇率旅行建议（12 大热门目的地）</strong>
@@ -7101,6 +7484,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </table>
         </div>
       `;
+      if (typeof startFxDioramaLoop === "function") startFxDioramaLoop();
     }
 
     function calcFxConv() {
@@ -22211,7 +22595,10 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       { id: "wallstreet_inst",   zh: "③ 华尔街日报·深蓝机构", layout: "split",     desc: "藏蓝投行风+左右研报构图", bg: "#0C1626", card: "#15253E", ink: "#EEF4FB", sub: "#94A8C4", accent: "#5FA8F5", accent2: "#E6B85C", border: "#5FA8F5", isDark: true },
       { id: "swiss_grid",        zh: "④ 瑞士极简·现代网格",   layout: "swiss",     desc: "纯白高对比+大字号视觉冲击", bg: "#FFFFFF", card: "#F2F4F7", ink: "#111315", sub: "#4B5563", accent: "#C92A2A", accent2: "#111315", border: "#111315", isDark: false },
       { id: "emerald_private",   zh: "⑤ 私人银行·翡翠典藏",   layout: "gallery",   desc: "黛绿香槟金+双框留白画报", bg: "#0F241C", card: "#173429", ink: "#EDF6F1", sub: "#9AB6A9", accent: "#D9B25F", accent2: "#52B788", border: "#52B788", isDark: true },
-      { id: "crimson_oriental",  zh: "⑥ 东方特刊·朱砂国潮",   layout: "magazine",  desc: "朱砂宣纸韵+烫金封面刊头", bg: "#261010", card: "#371818", ink: "#FBF1E6", sub: "#D0B8AC", accent: "#E8BA5A", accent2: "#E05252", border: "#C84B4B", isDark: true }
+      { id: "crimson_oriental",  zh: "⑥ 东方特刊·朱砂国潮",   layout: "magazine",  desc: "朱砂宣纸韵+烫金封面刊头", bg: "#261010", card: "#371818", ink: "#FBF1E6", sub: "#D0B8AC", accent: "#E8BA5A", accent2: "#E05252", border: "#C84B4B", isDark: true },
+      { id: "papercraft_warm",   zh: "⑦ 纸雕浅暖·微缩手账",   layout: "editorial", desc: "暖纸浮雕质感+朱红印章点缀", bg: "#F7F3E9", card: "#EFE8DA", ink: "#2C2621", sub: "#6E655B", accent: "#B64336", accent2: "#3B7263", border: "#C9BCA9", isDark: false },
+      { id: "oriental_ink",      zh: "⑧ 东方水墨·宣纸写意",   layout: "gallery",   desc: "宣纸留白+青黛水墨+朱砂落款", bg: "#F4F2EC", card: "#E8E5DC", ink: "#1F2421", sub: "#5B615E", accent: "#2E5D55", accent2: "#A8322D", border: "#3F4642", isDark: false },
+      { id: "twilight_nocturne", zh: "⑨ 暮色暗金·夜曲剧场",   layout: "magazine",  desc: "暮色靛蓝+鎏金高光+知识短片风", bg: "#171923", card: "#222638", ink: "#F2EFE9", sub: "#9EA7BD", accent: "#E6B566", accent2: "#E07A5F", border: "#E6B566", isDark: true }
     ];
 
     function getActiveWxScheme() {
@@ -24289,6 +24676,188 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       showToast(`已导出高清贴图：${fname} (${off.width}×${off.height}px)`);
     }
 
+    function buildShotkitStoryboard() {
+      const wx = state.wxColumn;
+      const sch = getActiveWxScheme();
+      const mods = (wx.modules || []).slice(0, 6);
+      const today = (state.updatedAt || new Date().toISOString().slice(0, 10)).slice(0, 10);
+      const incDs = typeof getInclusiveRadarDataset === "function" ? getInclusiveRadarDataset() : null;
+      const cfDs = typeof getCnDailyFlowDataset === "function" ? getCnDailyFlowDataset() : null;
+      const mfgDs = typeof getMfgQuarterlyDataset === "function" ? getMfgQuarterlyDataset() : null;
+      const avgTemp = incDs?.valuations?.length
+        ? Math.round(incDs.valuations.reduce((a, x) => a + (Number(x.temp) || 50), 0) / incDs.valuations.length)
+        : 38;
+      const cnBias = cfDs?.sentiment?.totalBiasYi ?? 18.5;
+      const cnGdp = mfgDs?.latest?.cnGdp?.yoyPct ?? 4.6;
+      const usGdp = mfgDs?.latest?.usGdp?.qoqAnnPct ?? 4.3;
+
+      const shots = [
+        {
+          shot: 1, durationSec: 6, role: "Hook 开场钩子",
+          framing: "9:16 中心大标题 + 纸纹/渐变微动推进",
+          onScreenText: wx.title || "今天市场最值得盯紧的 3 个硬核信号",
+          voiceover: `别被盘面噪音带偏了！今天（${today}）全市场估值温度 ${avgTemp} 度，沪深主力净偏向 ${cnBias >= 0 ? "+" : ""}${cnBias} 亿，60 秒带你用机构视角看懂主线。`,
+          dataAnchor: { avgTemp, cnBias, cnGdp, usGdp },
+          bgmCue: "0:00 节拍切入 · 低频脉冲 + 纸张翻页音效"
+        }
+      ];
+      mods.forEach((mKey, idx) => {
+        const meta = (typeof WECHAT_COLUMN_MODULES !== "undefined" ? WECHAT_COLUMN_MODULES : []).find(x => x.id === mKey);
+        const label = meta?.zh || mKey;
+        shots.push({
+          shot: idx + 2,
+          durationSec: Math.max(7, Math.min(10, Math.round(44 / Math.max(1, mods.length)))),
+          role: `核心论据 #${idx + 1}`,
+          moduleKey: mKey,
+          framing: idx % 2 === 0 ? "数据卡片自下而上缓动浮现 + 指标数字滚动" : "对比柱状/折线逐帧绘制 + 高亮批注框",
+          onScreenText: label,
+          voiceover: `第 ${idx + 1} 个关键维度看【${label}】：结合实时数据与历史分位，重点关注资金共识方向与安全边际，拒绝情绪化追高。`,
+          bgmCue: `镜头切换点 · 轻脆木鱼/机械刻度音`
+        });
+      });
+      shots.push({
+        shot: shots.length + 1, durationSec: 8, role: "收尾行动清单 & CTA",
+        framing: "3 条纪律清单逐条打勾 + 品牌落款水印",
+        onScreenText: "看水位 · 找主线 · 严守盈亏比 ≥ 2:1",
+        voiceover: `总结今天的操作纪律：先看总控台仓位上限，再看资金与趋势共振，宁可等回踩也不追高。点赞收藏，每天 60 秒用数据跑赢情绪！`,
+        bgmCue: "尾声渐弱 · 标志性收尾和弦"
+      });
+      const totalSec = shots.reduce((a, s) => a + s.durationSec, 0);
+      return {
+        schema: "finhub-shotkit-v1",
+        generatedAt: new Date().toISOString(),
+        aspectRatio: "9:16",
+        resolution: "1080x1920",
+        fps: 30,
+        totalDurationSec: totalSec,
+        visualStyle: { id: sch.id, name: sch.zh, bg: sch.bg, card: sch.card, ink: sch.ink, accent: sch.accent, accent2: sch.accent2, isDark: sch.isDark },
+        title: wx.title,
+        subtitle: wx.subtitle,
+        author: wx.author || "DAVYLAB · FinHub",
+        shots
+      };
+    }
+
+    function exportShotkitStoryboard(fmt = "json") {
+      const sb = buildShotkitStoryboard();
+      const dateStr = (state.updatedAt || new Date().toISOString().slice(0, 10)).slice(0, 10);
+      let content = "", mime = "application/json;charset=utf-8", ext = "json";
+      if (fmt === "md") {
+        ext = "md"; mime = "text/markdown;charset=utf-8";
+        content = [
+          `# 🎬 ${sb.title} — 60秒短视频分镜表 (Shotkit 标准)`,
+          `> 风格：${sb.visualStyle.name} ｜ 画幅：${sb.aspectRatio} (${sb.resolution}) ｜ 总时长：${sb.totalDurationSec}s`,
+          ``,
+          ...sb.shots.map(s => [
+            `## Shot ${s.shot} · ${s.role} (${s.durationSec}s)`,
+            `- **画面景别**：${s.framing}`,
+            `- **屏幕大字**：${s.onScreenText}`,
+            `- **口播文案**：${s.voiceover}`,
+            `- **音效节拍**：${s.bgmCue}`,
+            ``
+          ].join("\n"))
+        ].join("\n");
+      } else {
+        content = JSON.stringify(sb, null, 2);
+      }
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `finhub_shotkit_${dateStr}.${ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      if (typeof showToast === "function") showToast(`已导出 Shotkit 短视频分镜表 (.${ext})，可直接喂给 animate / vibe-knowledge-film`);
+    }
+
+    async function recordWeChatShortVideo() {
+      if (typeof MediaRecorder === "undefined") {
+        if (typeof showToast === "function") showToast("当前浏览器不支持 MediaRecorder 录制，请使用 Chrome / Edge");
+        return;
+      }
+      const sb = buildShotkitStoryboard();
+      const sch = sb.visualStyle;
+      const canvas = document.createElement("canvas");
+      canvas.width = 720; canvas.height = 1280; // Crisp 9:16 vertical HD
+      const ctx = canvas.getContext("2d");
+      const stream = canvas.captureStream(30);
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+      const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4500000 });
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `finhub_short_9x16_${(state.updatedAt || "live").slice(0, 10)}.webm`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        if (typeof showToast === "function") showToast("9:16 动态财经短片 (.webm) 已录制导出完成！");
+      };
+      if (typeof showToast === "function") showToast("正在浏览器端逐帧渲染 9:16 动态短片（约 8 秒）...");
+      rec.start();
+      const slides = sb.shots.slice(0, 5);
+      const framesPerSlide = 48; // 1.6s per slide -> ~8s crisp demo reel
+      const totalFrames = slides.length * framesPerSlide;
+      let f = 0;
+      const renderFrame = () => {
+        const slideIdx = Math.min(slides.length - 1, Math.floor(f / framesPerSlide));
+        const localT = (f % framesPerSlide) / framesPerSlide;
+        const ease = 1 - Math.pow(1 - Math.min(1, localT * 2.2), 3);
+        const shot = slides[slideIdx];
+        const W = canvas.width, H = canvas.height;
+
+        ctx.fillStyle = sch.bg;
+        ctx.fillRect(0, 0, W, H);
+        // Subtle editorial frame + progress bar
+        ctx.strokeStyle = sch.accent;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(28, 28, W - 56, H - 56);
+        ctx.fillStyle = sch.card;
+        ctx.fillRect(54, 150 + (1 - ease) * 40, W - 108, H - 360);
+        ctx.fillStyle = sch.accent;
+        ctx.fillRect(54, 150 + (1 - ease) * 40, W - 108, 8);
+
+        ctx.globalAlpha = ease;
+        ctx.fillStyle = sch.accent;
+        ctx.font = "bold 22px monospace";
+        ctx.fillText(`SHOT 0${shot.shot} / 0${slides.length} · ${shot.role}`, 82, 214);
+
+        ctx.fillStyle = sch.ink;
+        ctx.font = "bold 46px Georgia, serif";
+        wrapCanvasLines(ctx, shot.onScreenText || sb.title, W - 164, 3).forEach((ln, i) => {
+          ctx.fillText(ln, 82, 310 + i * 62);
+        });
+
+        ctx.fillStyle = sch.isDark ? "rgba(255,255,255,0.78)" : "rgba(35,33,30,0.8)";
+        ctx.font = "28px sans-serif";
+        wrapCanvasLines(ctx, shot.voiceover, W - 164, 6).forEach((ln, i) => {
+          ctx.fillText(ln, 82, 560 + i * 48);
+        });
+
+        ctx.fillStyle = sch.accent2;
+        ctx.font = "bold 20px monospace";
+        ctx.fillText(`♪ ${shot.bgmCue}`, 82, H - 255);
+        ctx.globalAlpha = 1;
+
+        // Bottom timeline bar
+        const prog = (f + 1) / totalFrames;
+        ctx.fillStyle = sch.isDark ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.12)";
+        ctx.fillRect(54, H - 120, W - 108, 10);
+        ctx.fillStyle = sch.accent;
+        ctx.fillRect(54, H - 120, (W - 108) * prog, 10);
+        ctx.fillStyle = sch.ink;
+        ctx.font = "bold 20px monospace";
+        ctx.fillText(`${sb.author}  ·  ${sch.name}`, 54, H - 72);
+
+        f++;
+        if (f < totalFrames) requestAnimationFrame(renderFrame);
+        else rec.stop();
+      };
+      requestAnimationFrame(renderFrame);
+    }
+
     function exportWeChatColumnZip() {
       const sch = getActiveWxScheme();
       const wx = state.wxColumn;
@@ -24420,6 +24989,9 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
               <button class="btn" onclick="downloadWeChatSingleSlide()">⬇ 下载当前高清图 (.png)</button>
+              <button class="btn" onclick="exportShotkitStoryboard('json')" title="导出标准 Shotkit 分镜 JSON，供 animate / vibe-knowledge-film 成片">🎬 分镜 JSON</button>
+              <button class="btn" onclick="exportShotkitStoryboard('md')" title="导出 60 秒短视频分镜与口播脚本">📝 分镜脚本</button>
+              <button class="btn" style="border-color:var(--accent-gold);color:var(--accent-gold-text);font-weight:700;" onclick="recordWeChatShortVideo()">🎥 录制9:16短片</button>
               <button class="btn primary" onclick="exportWeChatColumnZip()">📦 一键打包下载全套 (.zip)</button>
             </div>
           </div>
