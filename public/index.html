@@ -7064,7 +7064,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       if (!canvas || !c) return;
       const th = FX_DIORAMA_THEMES[dState.theme] || FX_DIORAMA_THEMES.paper;
       const stops = getFxDioramaStops(c);
-      const W = 720, H = 430, dpr = 2;
+      const season = dState.season || "冬";
+      const t = dState.progress || 0;
+      const W = 760, H = 460, dpr = 2;
       if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
         canvas.width = W * dpr;
         canvas.height = H * dpr;
@@ -7072,189 +7074,471 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const ctx = canvas.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Background
-      ctx.fillStyle = th.bg;
+      // Season-adapted foliage & atmosphere palettes
+      const seasonPal = {
+        "春": { tree1: "#F4A7B9", tree2: "#8FBF7F", particle: "#F9B8C9", pType: "petal", snow: false, warmGlow: "rgba(255,214,224,0.18)" },
+        "夏": { tree1: "#589A68", tree2: "#7AB87C", particle: "#FFE082", pType: "spark", snow: false, warmGlow: "rgba(255,236,179,0.16)" },
+        "秋": { tree1: "#E09F3E", tree2: "#C85A32", particle: "#E9A84C", pType: "leaf",  snow: false, warmGlow: "rgba(233,168,76,0.16)" },
+        "冬": { tree1: "#6B9080", tree2: "#A4B8B0", particle: "#FFFFFF", pType: "snow",  snow: true,  warmGlow: "rgba(186,214,235,0.16)" }
+      }[season] || { tree1: "#6B9080", tree2: "#A4B8B0", particle: "#FFFFFF", pType: "snow", snow: true, warmGlow: "rgba(186,214,235,0.16)" };
+
+      // 1. Rich sky gradient backdrop
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, th.bg);
+      skyGrad.addColorStop(1, th.isDark ? "#10131D" : "#EFE9DC");
+      ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle paper-cut / twilight atmosphere dots
-      ctx.fillStyle = th.isDark ? "rgba(230,181,102,0.08)" : "rgba(120,113,108,0.08)";
-      for (let i = 0; i < 18; i++) {
-        const px = ((i * 137) % (W - 40)) + 20;
-        const py = ((i * 73) % 130) + 16;
-        ctx.fillRect(px, py, 5, 5);
-      }
+      // Subtle radial glow behind island
+      const rad = ctx.createRadialGradient(W / 2, 230, 40, W / 2, 230, 340);
+      rad.addColorStop(0, seasonPal.warmGlow);
+      rad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, W, H);
 
-      // Floating soft clouds
-      const drawCloud = (cx, cy, sc) => {
+      // 2. Sculpted 3D Puffy Clouds with under-shadow
+      const drawCloud = (cx0, cy0, sc) => {
         ctx.save();
+        ctx.translate(cx0, cy0);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = th.isDark ? "rgba(0,0,0,0.22)" : "rgba(140,130,115,0.14)";
+        ctx.beginPath(); ctx.ellipse(18, 13, 34, 9, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = th.cloud;
         ctx.beginPath();
-        ctx.arc(cx, cy, 18 * sc, 0, Math.PI * 2);
-        ctx.arc(cx + 18 * sc, cy - 5 * sc, 22 * sc, 0, Math.PI * 2);
-        ctx.arc(cx + 38 * sc, cy, 16 * sc, 0, Math.PI * 2);
+        ctx.arc(0, 2, 16, 0, Math.PI * 2);
+        ctx.arc(17, -6, 22, 0, Math.PI * 2);
+        ctx.arc(38, 1, 15, 0, Math.PI * 2);
+        ctx.arc(19, 6, 16, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       };
-      drawCloud(110 + Math.sin(dState.progress * Math.PI * 2) * 8, 66, 0.9);
-      drawCloud(480 - Math.sin(dState.progress * Math.PI * 2) * 10, 56, 1.05);
+      drawCloud(130 + Math.sin(t * Math.PI * 2) * 12, 74, 0.85);
+      drawCloud(505 - Math.sin(t * Math.PI * 2) * 14, 62, 1.05);
+      drawCloud(315 + Math.cos(t * Math.PI * 2) * 8, 48, 0.65);
 
-      // 3D Isometric Circular Diorama Base (layered paper-cut pedestal)
-      const cx = W / 2, cy = 248, rx = 285, ry = 122;
-      // Soft drop shadow
+      // 3. 3D Isometric Circular Diorama Island Base (multi-layer paper-cut pedestal)
+      const cx = W / 2, cy = 266, rx = 308, ry = 132;
+      // Ground ambient shadow
       ctx.save();
-      ctx.fillStyle = th.isDark ? "rgba(0,0,0,0.45)" : "rgba(70,60,45,0.13)";
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + 38, rx + 8, ry + 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = th.isDark ? "rgba(0,0,0,0.52)" : "rgba(75,65,50,0.15)";
+      ctx.beginPath(); ctx.ellipse(cx, cy + 44, rx + 10, ry + 7, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      // Side rim of 3D disc
-      ctx.fillStyle = th.rim;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + 22, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
+      // Thick 3D diorama cylinder side with subtle gradient
+      const rimGrad = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy);
+      rimGrad.addColorStop(0, th.isDark ? "#23283D" : "#D4C9B5");
+      rimGrad.addColorStop(0.5, th.rim);
+      rimGrad.addColorStop(1, th.isDark ? "#1C2133" : "#C9BDA6");
+      ctx.fillStyle = rimGrad;
+      ctx.beginPath(); ctx.ellipse(cx, cy + 26, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(cx - rx, cy, rx * 2, 26);
 
-      // Top surface of 3D disc
+      // Top terrain disc (clipped)
       ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
       ctx.fillStyle = th.top;
       ctx.fill();
       ctx.clip();
 
-      // Miniature hills & river inside the diorama disc
-      ctx.fillStyle = th.hill1;
-      ctx.beginPath();
-      ctx.ellipse(cx - 125, cy - 22, 130, 62, -0.15, 0, Math.PI * 2);
-      ctx.fill();
+      // Terraced contour layers (paper-cut topographic rings!)
+      const drawHillLayer = (hx, hy, hrx, hry, col) => {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.ellipse(hx, hy, hrx, hry, -0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      };
+      drawHillLayer(cx - 135, cy - 28, 175, 86, th.hill1);
+      drawHillLayer(cx - 148, cy - 38, 128, 60, th.isDark ? "#3D5566" : "#B8CEA4");
+      drawHillLayer(cx + 135, cy - 24, 170, 82, th.hill2);
+      drawHillLayer(cx + 150, cy - 36, 118, 54, th.isDark ? "#594A6E" : "#DFC38D");
+      // Subtle terraced farm arcs on left slope
+      ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.09)" : "rgba(105,130,85,0.28)";
+      ctx.lineWidth = 1.2;
+      for (let r = 0; r < 4; r++) {
+        ctx.beginPath();
+        ctx.ellipse(cx - 195, cy + 16, 48 + r * 14, 18 + r * 6, -0.22, 0.2, 2.2);
+        ctx.stroke();
+      }
 
-      ctx.fillStyle = th.hill2;
-      ctx.beginPath();
-      ctx.ellipse(cx + 125, cy - 18, 128, 56, 0.14, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Winding miniature river
+      // Winding shimmering river + white water ripples
+      ctx.save();
       ctx.strokeStyle = th.water;
-      ctx.lineWidth = 22;
+      ctx.lineWidth = 28;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(cx - 190, cy + 58);
-      ctx.bezierCurveTo(cx - 60, cy + 12, cx + 45, cy + 56, cx + 195, cy + 28);
+      ctx.moveTo(cx - 265, cy + 72);
+      ctx.bezierCurveTo(cx - 95, cy + 14, cx + 35, cy + 76, cx + 230, cy + 30);
       ctx.stroke();
-
-      // Miniature stylized town roofs / landmarks
-      const houses = [
-        [cx - 34, cy - 12], [cx - 8, cy - 22], [cx + 22, cy - 8],
-        [cx + 115, cy - 30], [cx + 148, cy - 20], [cx - 140, cy - 34]
-      ];
-      houses.forEach(([hx, hy], idx) => {
-        ctx.fillStyle = th.isDark ? "#2F3752" : "#FAF6EE";
-        ctx.fillRect(hx - 10, hy, 20, 13);
-        ctx.fillStyle = idx % 2 === 0 ? th.route : th.pinBorder;
-        ctx.beginPath();
-        ctx.moveTo(hx - 13, hy + 1);
-        ctx.lineTo(hx, hy - 9);
-        ctx.lineTo(hx + 13, hy + 1);
-        ctx.closePath();
-        ctx.fill();
-      });
+      // River highlight ripples
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 14]);
+      ctx.lineDashOffset = -t * 160;
+      ctx.beginPath();
+      ctx.moveTo(cx - 240, cy + 68);
+      ctx.bezierCurveTo(cx - 95, cy + 18, cx + 35, cy + 72, cx + 215, cy + 30);
+      ctx.stroke();
       ctx.restore();
 
-      // Disc top rim highlight
-      ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.75)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      // Cute arched wooden bridge across the river
+      ctx.save();
+      ctx.translate(cx - 52, cy + 36);
+      ctx.fillStyle = th.isDark ? "#6B543E" : "#A67C52";
+      ctx.beginPath(); ctx.ellipse(0, 0, 18, 7, 0.25, Math.PI, 0); ctx.lineWidth = 5; ctx.strokeStyle = th.isDark ? "#C49A6C" : "#8B5E3C"; ctx.stroke();
+      ctx.restore();
 
-      // 4 Route Waypoints on the diorama
+      // Tiny sailing boat gliding on the river
+      const boatX = cx - 135 + Math.sin(t * Math.PI * 2) * 24;
+      const boatY = cy + 48 - Math.sin(t * Math.PI * 2) * 6;
+      ctx.save();
+      ctx.translate(boatX, boatY);
+      ctx.fillStyle = "#8B5E3C";
+      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.lineTo(6, 5); ctx.lineTo(-6, 5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(0, -14); ctx.lineTo(9, -3); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // Miniature Airport Runway on bottom-right (just like Tengchong reference!)
+      ctx.save();
+      ctx.translate(cx + 172, cy + 62);
+      ctx.rotate(-0.18);
+      ctx.fillStyle = th.isDark ? "#333A4F" : "#C9C5BC";
+      ctx.beginPath(); ctx.roundRect(-54, -10, 108, 20, 4); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.moveTo(-44, 0); ctx.lineTo(44, 0); ctx.stroke();
+      ctx.setLineDash([]);
+      // Terminal building
+      ctx.fillStyle = th.isDark ? "#4B5675" : "#F5F2EB";
+      ctx.fillRect(-16, -23, 32, 12);
+      ctx.fillStyle = th.route;
+      ctx.fillRect(-18, -25, 36, 3);
+      ctx.restore();
+
+      // Helper: cute miniature tree (adapts to season!)
+      const drawTree = (tx0, ty0, sc = 1, alt = false) => {
+        ctx.save();
+        ctx.translate(tx0, ty0);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = "rgba(0,0,0,0.12)";
+        ctx.beginPath(); ctx.ellipse(2, 4, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#7D5A44";
+        ctx.fillRect(-1.5, -5, 3, 8);
+        ctx.fillStyle = alt ? seasonPal.tree2 : seasonPal.tree1;
+        ctx.beginPath(); ctx.arc(0, -10, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-4, -7, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(4, -7, 5, 0, Math.PI * 2); ctx.fill();
+        if (seasonPal.snow) {
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.beginPath(); ctx.arc(0, -13, 4.5, Math.PI, 0); ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      // Helper: cozy miniature village house with shadow + optional snow roof
+      const drawHouse = (hx0, hy0, sc = 1, roofCol = null) => {
+        ctx.save();
+        ctx.translate(hx0, hy0);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = "rgba(0,0,0,0.14)";
+        ctx.beginPath(); ctx.ellipse(2, 12, 13, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = th.isDark ? "#2F3752" : "#FAF6EE";
+        ctx.fillRect(-10, -1, 20, 13);
+        ctx.fillStyle = th.isDark ? "#232A40" : "#E6DEC8";
+        ctx.fillRect(3, -1, 7, 13);
+        ctx.fillStyle = roofCol || th.route;
+        ctx.beginPath(); ctx.moveTo(-13, 0); ctx.lineTo(0, -10); ctx.lineTo(13, 0); ctx.closePath(); ctx.fill();
+        if (seasonPal.snow) {
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.beginPath(); ctx.moveTo(-10, -2); ctx.lineTo(0, -10); ctx.lineTo(10, -2); ctx.lineTo(0, -5); ctx.closePath(); ctx.fill();
+        }
+        // Warm glowing window
+        ctx.fillStyle = th.isDark ? "#F5C451" : "#D4A373";
+        ctx.fillRect(-6, 3, 4, 4);
+        ctx.fillRect(1, 3, 4, 4);
+        ctx.restore();
+      };
+
+      // Scatter cozy village cluster & seasonal forest around terrain
+      [
+        [cx - 38, cy + 4, 0.9], [cx - 12, cy - 6, 1.05], [cx + 16, cy + 6, 0.92],
+        [cx - 18, cy + 14, 0.82], [cx + 38, cy - 8, 0.85], [cx + 76, cy + 10, 0.88]
+      ].forEach(([x, y, s], i) => drawHouse(x, y, s, i % 2 === 0 ? th.route : th.pinBorder));
+
+      [
+        [cx - 210, cy - 8, 1.0, false], [cx - 185, cy + 8, 0.9, true], [cx - 158, cy - 42, 0.95, false],
+        [cx - 90, cy - 52, 0.85, true], [cx - 65, cy + 8, 0.8, false], [cx + 58, cy - 48, 0.95, true],
+        [cx + 95, cy - 18, 0.88, false], [cx + 165, cy - 38, 1.05, true], [cx + 215, cy - 10, 0.92, false],
+        [cx + 195, cy + 8, 0.85, true], [cx - 110, cy + 28, 0.82, false]
+      ].forEach(([x, y, s, a]) => drawTree(x, y, s, a));
+
+      ctx.restore(); // End terrain clip so tall iconic landmarks pop above the rim in 3D!
+
+      // Disc top rim crisp highlight
+      ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.82)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+
+      // 4. COUNTRY-SPECIFIC 3D CARTOON ICONIC LANDMARKS (Popping out in 3D above the island!)
+      const code = c.code;
+      // Landmark A (Left Peak): Mountains / Towers / Bridges
+      ctx.save();
+      if (code === "JPY") {
+        // Iconic Mt. Fuji (snow-capped cone)
+        const fx = cx - 148, fy = cy - 44;
+        ctx.fillStyle = th.isDark ? "#4A6080" : "#5D7A96";
+        ctx.beginPath(); ctx.moveTo(fx - 56, fy + 20); ctx.quadraticCurveTo(fx - 18, fy - 12, fx - 10, fy - 42);
+        ctx.lineTo(fx + 10, fy - 42); ctx.quadraticCurveTo(fx + 18, fy - 12, fx + 56, fy + 20); ctx.closePath(); ctx.fill();
+        // Snow cap
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.moveTo(fx - 10, fy - 42); ctx.lineTo(fx + 10, fy - 42); ctx.lineTo(fx + 22, fy - 16);
+        ctx.lineTo(fx + 10, fy - 22); ctx.lineTo(fx, fy - 13); ctx.lineTo(fx - 11, fy - 22); ctx.lineTo(fx - 22, fy - 16); ctx.closePath(); ctx.fill();
+        // Vermilion Torii Gate on right
+        const tx2 = cx + 132, ty2 = cy - 36;
+        ctx.fillStyle = "#C83E2B";
+        ctx.fillRect(tx2 - 14, ty2 - 22, 4, 26); ctx.fillRect(tx2 + 10, ty2 - 22, 4, 26);
+        ctx.fillRect(tx2 - 20, ty2 - 26, 40, 4.5); ctx.fillRect(tx2 - 16, ty2 - 17, 32, 3.2);
+        // Tokyo Tower in center-back
+        const ttX = cx + 18, ttY = cy - 42;
+        ctx.strokeStyle = "#D6453A"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(ttX - 14, ttY + 14); ctx.quadraticCurveTo(ttX - 3, ttY - 12, ttX, ttY - 46);
+        ctx.quadraticCurveTo(ttX + 3, ttY - 12, ttX + 14, ttY + 14); ctx.stroke();
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(ttX - 6, ttY - 16, 12, 4); ctx.fillRect(ttX - 4, ttY - 30, 8, 3);
+      } else if (code === "THB") {
+        // Golden Thai Palace Chedi Spire
+        const gx = cx - 120, gy = cy - 32;
+        ctx.fillStyle = "#D9A441";
+        ctx.beginPath(); ctx.moveTo(gx - 22, gy + 14); ctx.lineTo(gx - 14, gy - 10); ctx.lineTo(gx, gy - 48); ctx.lineTo(gx + 14, gy - 10); ctx.lineTo(gx + 22, gy + 14); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#B64336"; ctx.fillRect(gx - 26, gy + 8, 52, 8);
+        // Palm trees on right beach
+        const px2 = cx + 130, py2 = cy - 28;
+        ctx.strokeStyle = "#8B5E3C"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(px2, py2 + 12); ctx.quadraticCurveTo(px2 + 6, py2 - 8, px2 + 12, py2 - 22); ctx.stroke();
+        ctx.fillStyle = "#3B8C5E";
+        for (let a = 0; a < 5; a++) { ctx.beginPath(); ctx.ellipse(px2 + 12 + Math.cos(a * 1.2) * 10, py2 - 22 + Math.sin(a * 1.2) * 5, 11, 3.5, a * 1.2, 0, Math.PI * 2); ctx.fill(); }
+      } else if (code === "EUR") {
+        // Eiffel Tower
+        const ex = cx - 122, ey = cy - 30;
+        ctx.strokeStyle = "#8C6D4F"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(ex - 18, ey + 14); ctx.quadraticCurveTo(ex - 4, ey - 14, ex, ey - 54);
+        ctx.quadraticCurveTo(ex + 4, ey - 14, ex + 18, ey + 14); ctx.stroke();
+        ctx.beginPath(); ctx.arc(ex, ey + 14, 9, Math.PI, 0); ctx.stroke();
+        ctx.fillStyle = "#8C6D4F"; ctx.fillRect(ex - 10, ey - 8, 20, 3); ctx.fillRect(ex - 6, ey - 24, 12, 3);
+        // Cathedral Dome on right
+        const dx = cx + 125, dy = cy - 30;
+        ctx.fillStyle = "#D4A373"; ctx.fillRect(dx - 20, dy - 6, 40, 20);
+        ctx.fillStyle = "#B64336"; ctx.beginPath(); ctx.arc(dx, dy - 6, 16, Math.PI, 0); ctx.fill();
+      } else if (code === "USD") {
+        // Golden Gate Bridge
+        const bx = cx - 115, by = cy - 22;
+        ctx.strokeStyle = "#C84B31"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(bx - 48, by + 6); ctx.lineTo(bx + 48, by + 6); ctx.stroke();
+        ctx.fillStyle = "#C84B31"; ctx.fillRect(bx - 26, by - 26, 5, 34); ctx.fillRect(bx + 21, by - 26, 5, 34);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(bx - 48, by + 6); ctx.quadraticCurveTo(bx - 24, by - 24, bx - 24, by - 24);
+        ctx.quadraticCurveTo(bx, by + 4, bx + 23, by - 24); ctx.quadraticCurveTo(bx + 48, by + 6, bx + 48, by + 6); ctx.stroke();
+        // Skyline towers on right
+        const sx = cx + 125, sy = cy - 26;
+        ctx.fillStyle = "#3A5A78"; ctx.fillRect(sx - 18, sy - 22, 12, 34); ctx.fillRect(sx - 3, sy - 36, 14, 48); ctx.fillRect(sx + 14, sy - 16, 11, 28);
+      } else if (code === "AUD" || code === "NZD") {
+        // Sydney Opera House Sails
+        const ox = cx + 115, oy = cy - 22;
+        ctx.fillStyle = "#FAF8F3"; ctx.strokeStyle = "#C9C2B6"; ctx.lineWidth = 1.2;
+        [[-22, 26], [-4, 34], [14, 22]].forEach(([dx0, h0]) => {
+          ctx.beginPath(); ctx.moveTo(ox + dx0, oy + 10); ctx.quadraticCurveTo(ox + dx0 + 4, oy - h0, ox + dx0 + 22, oy + 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+      } else if (code === "GBP") {
+        // Big Ben + London Eye
+        const gx = cx - 120, gy = cy - 28;
+        ctx.fillStyle = "#C9A66B"; ctx.fillRect(gx - 8, gy - 32, 16, 44);
+        ctx.beginPath(); ctx.moveTo(gx - 10, gy - 32); ctx.lineTo(gx, gy - 48); ctx.lineTo(gx + 10, gy - 32); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#FFF"; ctx.beginPath(); ctx.arc(gx, gy - 20, 4.5, 0, Math.PI * 2); ctx.fill();
+        const ex = cx + 128, ey = cy - 30;
+        ctx.strokeStyle = "#5B7C99"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(ex, ey - 12, 20, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        // Iconic Alpine/City Peaks + Tower (KRW / HKD / SGD / CAD / CHF)
+        const mx = cx - 135, my = cy - 34;
+        ctx.fillStyle = th.isDark ? "#4A6080" : "#6D8B74";
+        ctx.beginPath(); ctx.moveTo(mx - 42, my + 16); ctx.lineTo(mx - 8, my - 34); ctx.lineTo(mx + 22, my + 16); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(mx - 6, my + 16); ctx.lineTo(mx + 22, my - 24); ctx.lineTo(mx + 48, my + 16); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.moveTo(mx - 8, my - 34); ctx.lineTo(mx - 18, my - 18); ctx.lineTo(mx + 2, my - 18); ctx.closePath(); ctx.fill();
+        // Modern landmark spire on right
+        const spX = cx + 126, spY = cy - 28;
+        ctx.fillStyle = "#3A5A78"; ctx.fillRect(spX - 10, spY - 30, 20, 42);
+        ctx.fillStyle = th.route; ctx.fillRect(spX - 2, spY - 46, 4, 16);
+      }
+      ctx.restore();
+
+      // Animated rising hot-spring steam wisps (adds playful life!)
+      ctx.save();
+      ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.72)";
+      ctx.lineWidth = 2;
+      for (let s = 0; s < 3; s++) {
+        const sy = cy + 6 - ((t * 45 + s * 10) % 24);
+        const sx = cx - 72 + s * 7 + Math.sin(t * 12 + s) * 3;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + 4, sy - 6, sx - 2, sy - 12); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Cute miniature airplane flying along a curved arc near the airport!
+      const planeT = (t * 1.4) % 1;
+      const plX = cx + 225 - planeT * 115;
+      const plY = cy + 36 - Math.sin(planeT * Math.PI) * 58;
+      ctx.save();
+      ctx.translate(plX, plY);
+      ctx.rotate(-0.35 + planeT * 0.45);
+      ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = th.route; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-11, 0); ctx.lineTo(8, -2); ctx.lineTo(12, 0); ctx.lineTo(8, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-2, -1); ctx.lineTo(-7, -9); ctx.lineTo(2, -1); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-2, 1); ctx.lineTo(-7, 9); ctx.lineTo(2, 1); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // 5. 4 Route Waypoints with curved Bezier dotted path & ZERO-OVERLAP floating pill cards
       const pts = [
-        { x: cx + 165, y: cy + 48 },
-        { x: cx + 12,  y: cy + 6 },
-        { x: cx - 128, y: cy - 34 },
-        { x: cx + 120, y: cy - 46 }
+        { x: cx + 150, y: cy + 52, cardX: cx + 195, cardY: cy + 8,  icon: "✈" },
+        { x: cx + 6,   y: cy + 20, cardX: cx - 10,  cardY: cy + 68, icon: "🏛" },
+        { x: cx - 138, y: cy - 12, cardX: cx - 220, cardY: cy - 92, icon: "⛰" },
+        { x: cx + 102, y: cy - 30, cardX: cx + 110, cardY: cy - 110, icon: "🛍" }
       ];
 
-      // Dotted route path
+      // Smooth curved dotted route
       ctx.save();
       ctx.strokeStyle = th.route;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.2;
       ctx.setLineDash([4, 7]);
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.quadraticCurveTo(cx + 85, cy + 44, pts[1].x, pts[1].y);
+      ctx.quadraticCurveTo(cx - 78, cy + 16, pts[2].x, pts[2].y);
+      ctx.quadraticCurveTo(cx - 20, cy - 58, pts[3].x, pts[3].y);
       ctx.stroke();
       ctx.restore();
 
-      // Draw waypoint pin cards
+      // Draw waypoint pin dots + leader stems + crisp non-overlapping cards
       pts.forEach((pt, idx) => {
         const st = stops[idx];
         const isAct = dState.activeStop === idx;
+        // Waypoint dot with white halo
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, isAct ? 8.5 : 6.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = th.route;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, isAct ? 7 : 5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, isAct ? 5.5 : 4, 0, Math.PI * 2); ctx.fill();
 
-        const cardW = 132, cardH = 38;
-        const bx = Math.max(18, Math.min(W - cardW - 18, pt.x - cardW / 2));
-        const by = pt.y - 52;
+        const cardW = 148, cardH = 42;
+        const bx = Math.max(16, Math.min(W - cardW - 16, pt.cardX - cardW / 2));
+        const by = Math.max(66, Math.min(H - cardH - 54, pt.cardY));
+        const anchorX = bx + cardW / 2;
+        const anchorY = by > pt.y ? by : by + cardH;
+
+        // Subtle leader stem connecting pin to card
         ctx.save();
+        ctx.strokeStyle = isAct ? th.route : th.pinBorder;
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(anchorX, anchorY); ctx.stroke();
+        ctx.restore();
+
+        // Card with soft paper drop shadow
+        ctx.save();
+        ctx.shadowColor = th.isDark ? "rgba(0,0,0,0.42)" : "rgba(60,50,35,0.16)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
         ctx.fillStyle = th.pinBg;
         ctx.strokeStyle = isAct ? th.route : th.pinBorder;
         ctx.lineWidth = isAct ? 2.2 : 1.1;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, cardW, cardH, 8);
-        ctx.fill();
+        ctx.beginPath(); ctx.roundRect(bx, by, cardW, cardH, 10); ctx.fill();
+        ctx.shadowColor = "transparent";
         ctx.stroke();
+
+        // Circular icon badge on left of card
+        ctx.fillStyle = isAct ? th.route : th.pinBorder;
+        ctx.beginPath(); ctx.arc(bx + 18, by + 21, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pt.icon, bx + 18, by + 25);
+        ctx.textAlign = "left";
 
         ctx.fillStyle = th.route;
         ctx.font = "bold 10px monospace";
-        ctx.fillText(st.day, bx + 9, by + 15);
+        ctx.fillText(st.day, bx + 35, by + 16);
         ctx.fillStyle = th.ink;
         ctx.font = "bold 12px sans-serif";
-        ctx.fillText(fitCanvasText(ctx, st.name, cardW - 18), bx + 9, by + 31);
+        ctx.fillText(fitCanvasText(ctx, st.name, cardW - 43), bx + 35, by + 33);
         ctx.restore();
       });
 
-      // Interpolate traveler avatar along the 3 segments
+      // 6. Interpolate Cute 3D Traveler Character smoothly along route
       const segTotal = pts.length - 1;
-      const rawSeg = Math.max(0, Math.min(segTotal - 0.0001, dState.progress * segTotal));
+      const rawSeg = Math.max(0, Math.min(segTotal - 0.0001, t * segTotal));
       const segIdx = Math.floor(rawSeg);
       const localT = rawSeg - segIdx;
       const tx = pts[segIdx].x + (pts[segIdx + 1].x - pts[segIdx].x) * localT;
       const ty = pts[segIdx].y + (pts[segIdx + 1].y - pts[segIdx].y) * localT;
-      const hop = Math.abs(Math.sin(dState.progress * Math.PI * 16)) * 6;
+      const hop = Math.abs(Math.sin(t * Math.PI * 18)) * 7;
 
-      // Cute 3D-style Traveler Character
       ctx.save();
       ctx.translate(tx, ty - 14 - hop);
-      ctx.fillStyle = "rgba(0,0,0,0.18)";
-      ctx.beginPath(); ctx.ellipse(0, 14 + hop, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.beginPath(); ctx.ellipse(0, 15 + hop, 10, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      // Backpack
+      ctx.fillStyle = "#C85A32";
+      ctx.beginPath(); ctx.roundRect(4, -2, 6, 12, 3); ctx.fill();
       // Body
       ctx.fillStyle = "#2E6B5E";
       ctx.beginPath(); ctx.roundRect(-7, -2, 14, 15, 5); ctx.fill();
-      // Head + sunhat
-      ctx.fillStyle = "#F4C7A1";
-      ctx.beginPath(); ctx.arc(0, -8, 8, 0, Math.PI * 2); ctx.fill();
+      // Head + rosy cheeks + straw hat
+      ctx.fillStyle = "#F6CCA8";
+      ctx.beginPath(); ctx.arc(0, -9, 8.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#E6B566";
-      ctx.beginPath(); ctx.ellipse(0, -13, 13, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(0, -15, 7, Math.PI, 0); ctx.fill();
-      // Floating badge above traveler
+      ctx.beginPath(); ctx.ellipse(0, -14.5, 14, 4.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -16, 7.5, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = "#B64336"; ctx.fillRect(-7, -16.5, 14, 2.2);
+      // Floating traveler tag
       ctx.fillStyle = "#2E6B5E";
-      ctx.beginPath(); ctx.roundRect(-28, -36, 56, 16, 8); ctx.fill();
-      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.roundRect(-29, -39, 58, 17, 8.5); ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 9.5px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("FinHub旅人", 0, -25);
+      ctx.fillText("FinHub旅人", 0, -27);
       ctx.restore();
 
-      // Top-left stamp
+      // 7. Animated Seasonal Particles (Sakura petals / Snowflakes / Autumn leaves / Summer sparkles)
+      ctx.save();
+      ctx.fillStyle = seasonPal.particle;
+      for (let p = 0; p < 16; p++) {
+        const px = ((p * 97 + t * 220) % (W - 30)) + 15;
+        const py = ((p * 53 + t * 340) % (H - 90)) + 20;
+        ctx.globalAlpha = th.isDark ? 0.55 : 0.72;
+        if (seasonPal.pType === "snow") {
+          ctx.beginPath(); ctx.arc(px, py, 2.2 + (p % 2), 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.ellipse(px, py, 4.5, 2.2, t * 8 + p, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      // 8. Top-left crisp Country Seal Badge (avoids broken Windows flag emoji "JP") + Title
+      ctx.save();
+      ctx.fillStyle = th.route;
+      ctx.beginPath(); ctx.roundRect(18, 16, 40, 24, 6); ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 12px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(c.code, 38, 32);
+      ctx.textAlign = "left";
       ctx.fillStyle = th.ink;
-      ctx.font = "bold 17px Georgia, serif";
-      ctx.fillText(`${c.flag} ${c.country} · ${dState.season}季全景图鉴`, 20, 32);
+      ctx.font = "bold 18px Georgia, serif";
+      ctx.fillText(`${c.country} · ${season}季微缩全景图鉴`, 66, 34);
       ctx.fillStyle = th.sub;
       ctx.font = "11px monospace";
-      ctx.fillText(`1年人民币 ${c.yoyRmbPct >= 0 ? "+" : ""}${c.yoyRmbPct.toFixed(2)}% · ${c.tierZh} (${c.score}分)`, 20, 50);
+      ctx.fillText(`近1年人民币 ${c.yoyRmbPct >= 0 ? "+" : ""}${c.yoyRmbPct.toFixed(2)}% · ${c.tierZh} (${c.score}分) · ${th.label}模式`, 18, 54);
+      ctx.restore();
     }
 
     function startFxDioramaLoop() {
