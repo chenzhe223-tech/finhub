@@ -7800,7 +7800,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       // 6-Dimension 100-Point Decision Compass
       // 1. Macro & Market Regime (15)
       let macroScore = 10, macroNote = "估值中性 · 结构行情";
-      const valList = state.valuationYields?.data?.indices || [];
+      const valList = typeof getInclusiveRadarDataset === "function" ? (getInclusiveRadarDataset()?.valuations || []) : (state.inclusiveRadar?.data?.valuations || []);
       if (valList.length) {
         const avgTemp = valList.reduce((a, x) => a + (Number(x.temp) || 50), 0) / valList.length;
         if (avgTemp <= 38) { macroScore = 14; macroNote = `全市场温度 ${avgTemp.toFixed(0)}° (低估顺风)`; }
@@ -7815,7 +7815,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       else if (flow5 > 0) { flowScore = 10; flowNote = `主力小幅净流入`; }
       else if (flow5 < 0 && t.mfi14 < 42) { flowScore = 4; flowNote = `5日净流出 ${flow5}${cf?.unit || ""}`; }
       else { flowScore = 6; flowNote = `主力分歧 (${flow5}${cf?.unit || ""})`; }
-      if (detail.mkt === "cn" && state.cnDailyFlow?.data?.marketNetBn > 0) {
+      const cnMktBias = typeof getCnDailyFlowDataset === "function" ? getCnDailyFlowDataset()?.sentiment?.totalBiasYi : state.cnDailyFlow?.data?.sentiment?.totalBiasYi;
+      if (detail.mkt === "cn" && typeof cnMktBias === "number" && cnMktBias > 0) {
         flowScore = Math.min(15, flowScore + 2);
         flowNote += " · 两市顺风";
       }
@@ -7911,8 +7912,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     function computeMarketRegime(scannedItems) {
-      // 1. Valuation Thermometer (0-30)
-      const valIndices = state.valuationYields?.data?.indices || [];
+      // 1. Valuation Thermometer (0-30) — read from inclusiveRadar.valuations (live or fallback)
+      const incDs = typeof getInclusiveRadarDataset === "function" ? getInclusiveRadarDataset() : state.inclusiveRadar?.data;
+      const valIndices = incDs?.valuations || [];
       const avgTemp = valIndices.length
         ? Number((valIndices.reduce((a, x) => a + (Number(x.temp) || 50), 0) / valIndices.length).toFixed(0))
         : null;
@@ -7921,16 +7923,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         valScore = avgTemp <= 35 ? 28 : (avgTemp <= 52 ? 22 : (avgTemp <= 68 ? 15 : 8));
       }
 
-      // 2. Market Capital Flow (0-25)
-      const cfData = state.cnDailyFlow?.data || null;
-      const mktNet = typeof cfData?.marketNetBn === "number" ? cfData.marketNetBn : null;
+      // 2. Market Capital Flow (0-25) — read from cnDailyFlow.sentiment.totalBiasYi (live or fallback)
+      const cfDs = typeof getCnDailyFlowDataset === "function" ? getCnDailyFlowDataset() : state.cnDailyFlow?.data;
+      const mktNet = typeof cfDs?.sentiment?.totalBiasYi === "number" ? cfDs.sentiment.totalBiasYi : null;
       let flowScore = 14;
       if (mktNet !== null) {
-        flowScore = mktNet >= 40 ? 23 : (mktNet >= 0 ? 17 : (mktNet >= -80 ? 11 : 6));
+        flowScore = mktNet >= 20 ? 23 : (mktNet >= 0 ? 17 : (mktNet >= -30 ? 11 : 6));
       }
 
-      // 3. Global/CN Manufacturing Vitality (0-20)
-      const mfgGlobal = state.mfgQuarterly?.data?.scores?.global ?? null;
+      // 3. Global/CN Manufacturing Vitality (0-20) — scores.global is { score, label, color }
+      const mfgDs = typeof getMfgQuarterlyDataset === "function" ? getMfgQuarterlyDataset() : state.mfgQuarterly?.data;
+      const mfgRaw = mfgDs?.scores?.global;
+      const mfgGlobal = typeof mfgRaw === "number" ? mfgRaw : (typeof mfgRaw?.score === "number" ? mfgRaw.score : null);
       let mfgScore = 13;
       if (typeof mfgGlobal === "number") {
         mfgScore = mfgGlobal >= 60 ? 18 : (mfgGlobal >= 50 ? 13 : 7);
