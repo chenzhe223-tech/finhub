@@ -7587,6 +7587,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           sourceHeight: 460,
           defaultAspect: "9:16",
           defaultDuration: 15,
+          defaultBgm: "oriental_chill",
+          defaultNarration: `${c.country}${dState.season}季微缩全景图鉴：近一年人民币对${c.zh}变动${c.yoyRmbPct >= 0 ? "升值" : "走弱"}${Math.abs(c.yoyRmbPct).toFixed(1)}%，当前评级为${c.tierZh}，适合趁汇率窗口规划四日精华行程。`,
           bgColor: th.bg,
           isDark: th.isDark,
           renderFrame: (ctx, srcW, srcH, progress) => {
@@ -16653,6 +16655,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
           sourceHeight: H,
           defaultAspect: "9:16",
           defaultDuration: Math.max(5, Math.min(60, Number(cfg.durationSec) || 15)),
+          defaultBgm: "finance_pulse",
+          defaultNarration: `欢迎收看 DAVYLAB 动态财经数据图鉴，本期聚焦${workName}，用真实趋势与资金结构看清周期演进。`,
           bgColor: st.bg || "#141720",
           isDark: !!st.isDark,
           renderFrame: (ctx, srcW, srcH, progress) => {
@@ -24991,6 +24995,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
           sourceHeight: 1920,
           defaultAspect: "9:16",
           defaultDuration: 15,
+          defaultBgm: "nocturne_tech",
+          defaultNarration: slides.slice(0, 2).map(s => s.voiceover).join(" "),
           bgColor: sch.bg,
           isDark: sch.isDark,
           renderNative: (ctx, W, H, progress) => {

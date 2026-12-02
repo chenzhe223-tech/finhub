@@ -216,6 +216,22 @@ async function main() {
     console.log('UI Modal Check:', JSON.stringify(modalCheck));
     if (!modalCheck.ok) throw new Error('Export modal UI check failed');
 
+    // Verify procedural BGM synthesis produces real audible non-silent stereo audio (RMS > 0.01, peak <= 1.0)
+    const audioEval = await cdp.eval(`(async () => {
+      const results = {};
+      for (const preset of ['finance_pulse', 'oriental_chill', 'nocturne_tech']) {
+        const buf = await window.DAVYLABMediaExporter.buildMixedAudioBuffer({ includeAudio: true, format: 'mp4', bgmPreset: preset, bgmVolume: 0.55 }, 3);
+        const ch0 = buf.getChannelData(0);
+        let sumSq = 0, peak = 0;
+        for (let i = 0; i < ch0.length; i++) { const v = Math.abs(ch0[i]); sumSq += v * v; if (v > peak) peak = v; }
+        const rms = Math.sqrt(sumSq / ch0.length);
+        results[preset] = { rms: Number(rms.toFixed(4)), peak: Number(peak.toFixed(4)), audible: rms > 0.01 && peak <= 1.0 };
+      }
+      return results;
+    })()`);
+    console.log('BGM Audio Energy Eval:', JSON.stringify(audioEval));
+    if (!Object.values(audioEval).every(x => x.audible)) throw new Error('BGM synthesis failed audibility check');
+
     // Run real export for all 3 formats
     const runExportInBrowser = async (cfg) => {
       const expr = `(async () => {

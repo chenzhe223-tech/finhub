@@ -2522,6 +2522,77 @@ export default {
         }
       });
     }
+    if (url.pathname === '/api/tts') {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, {
+          headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type'
+          }
+        });
+      }
+      try {
+        let text = url.searchParams.get('text') || '';
+        if (request.method === 'POST') {
+          const body = await request.json().catch(() => ({}));
+          if (body?.text) text = String(body.text);
+        }
+        text = text.trim().replace(/\s+/g, ' ').slice(0, 260);
+        if (!text) {
+          return new Response(JSON.stringify({ ok: false, error: 'Missing narration text' }), {
+            status: 400, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' }
+          });
+        }
+        // Split into <=140-char chunks for clean MP3 concatenation via free Google TTS endpoint
+        const chunks = [];
+        let cur = '';
+        for (const ch of text) {
+          cur += ch;
+          if (cur.length >= 120 && /[，。！？、；,.!?]/.test(ch)) { chunks.push(cur); cur = ''; }
+          else if (cur.length >= 145) { chunks.push(cur); cur = ''; }
+        }
+        if (cur) chunks.push(cur);
+
+        const audioParts = [];
+        for (const part of chunks.slice(0, 3)) {
+          const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(part)}&tl=zh-CN&client=gtx`;
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          try {
+            const r = await fetch(ttsUrl, {
+              signal: ctrl.signal,
+              headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+            });
+            clearTimeout(timer);
+            if (!r.ok) throw new Error(`TTS HTTP ${r.status}`);
+            const ab = await r.arrayBuffer();
+            if (ab.byteLength > 200) audioParts.push(new Uint8Array(ab));
+          } catch (e) {
+            clearTimeout(timer);
+            throw e;
+          }
+        }
+        if (!audioParts.length) throw new Error('TTS returned empty audio');
+        const totalLen = audioParts.reduce((a, b) => a + b.byteLength, 0);
+        const merged = new Uint8Array(totalLen);
+        let off = 0;
+        for (const p of audioParts) { merged.set(p, off); off += p.byteLength; }
+        return new Response(merged, {
+          status: 200,
+          headers: {
+            'Content-Type': 'audio/mpeg',
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': 'public, max-age=3600'
+          }
+        });
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: '当前在线 AI 语音节点繁忙，请使用「🎙 录旁白」或「📁 导入配音」' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+    }
     if (url.pathname === '/api/stock/detail') {
       const ticker = url.searchParams.get('ticker') || '';
       const range = url.searchParams.get('range') || '3mo';

@@ -248,8 +248,7 @@
   }
 
   /**
-   * Generates a silent stereo AudioBuffer of given duration so MP4 contains a valid AAC audio track
-   * (improves compatibility with WeChat Moments, Douyin, and iOS Photos).
+   * Generates a silent stereo AudioBuffer fallback when audio is enabled with BGM=none & no voiceover.
    */
   function createSilentAudioBuffer(durationSec, sampleRate = 44100) {
     if (typeof AudioBuffer === 'undefined' && typeof OfflineAudioContext === 'undefined') return null;
@@ -265,6 +264,251 @@
     } catch (e) {
       return null;
     }
+  }
+
+  /**
+   * Procedural Copyright-Free Stereo BGM Synthesizer (Web Audio OfflineAudioContext)
+   * Produces warm, musical, broadcast-ready stereo tracks matched to exact video duration.
+   */
+  async function synthesizeBgmBuffer(preset, durationSec, sampleRate = 44100) {
+    if (!preset || preset === 'none' || typeof OfflineAudioContext === 'undefined') return null;
+    const dur = Math.max(1, Number(durationSec) || 15);
+    const length = Math.ceil(dur * sampleRate);
+    const oac = new OfflineAudioContext(2, length, sampleRate);
+
+    const master = oac.createGain();
+    master.gain.setValueAtTime(0.001, 0);
+    master.gain.linearRampToValueAtTime(2.6, Math.min(0.6, dur * 0.15));
+    const fadeStart = Math.max(0.5, dur - 1.2);
+    master.gain.setValueAtTime(2.6, fadeStart);
+    master.gain.linearRampToValueAtTime(0.001, dur);
+    master.connect(oac.destination);
+
+    // Helper: warm tone with gentle envelope & stereo pan
+    const playNote = (freq, start, len, vol, type = 'triangle', panVal = 0, lpFreq = 2400) => {
+      if (start >= dur || freq <= 0) return;
+      const osc = oac.createOscillator();
+      const flt = oac.createBiquadFilter();
+      const g = oac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(lpFreq, start);
+      const end = Math.min(dur, start + len);
+      const atk = Math.min(0.04, len * 0.2);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(vol, start + atk);
+      g.gain.exponentialRampToValueAtTime(0.0008, Math.max(start + atk + 0.02, end));
+      osc.connect(flt);
+      flt.connect(g);
+      if (typeof oac.createStereoPanner === 'function') {
+        const pan = oac.createStereoPanner();
+        pan.pan.setValueAtTime(panVal, start);
+        g.connect(pan);
+        pan.connect(master);
+      } else {
+        g.connect(master);
+      }
+      osc.start(start);
+      osc.stop(end + 0.02);
+    };
+
+    // Soft filtered noise burst for subtle shaker/pulse
+    const noiseBuf = oac.createBuffer(1, Math.floor(sampleRate * 0.06), sampleRate);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.012));
+    const playShaker = (start, vol) => {
+      if (start >= dur) return;
+      const src = oac.createBufferSource();
+      src.buffer = noiseBuf;
+      const hp = oac.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(5200, start);
+      const g = oac.createGain();
+      g.gain.setValueAtTime(vol, start);
+      src.connect(hp); hp.connect(g); g.connect(master);
+      src.start(start);
+    };
+
+    if (preset === 'oriental_chill') {
+      // 84 BPM Pentatonic Guzheng/Harp Arpeggio + Warm Pad
+      const beat = 60 / 84;
+      const penta = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
+      const padChords = [
+        [130.81, 196.00, 261.63],
+        [110.00, 164.81, 220.00],
+        [174.61, 220.00, 261.63],
+        [146.83, 196.00, 293.66]
+      ];
+      let bar = 0;
+      for (let t = 0; t < dur; t += beat * 4) {
+        const ch = padChords[bar % padChords.length];
+        ch.forEach((f, idx) => playNote(f, t, beat * 4.1, 0.09, 'sine', (idx - 1) * 0.25, 900));
+        // Plucked pentatonic melody
+        const pattern = [0, 2, 3, 5, 4, 3, 2, 1];
+        for (let s = 0; s < 8; s++) {
+          const noteFreq = penta[(pattern[s] + (bar % 2)) % penta.length];
+          playNote(noteFreq, t + s * (beat * 0.5), beat * 1.1, 0.14, 'triangle', ((s % 2) ? 0.28 : -0.28), 3200);
+        }
+        bar++;
+      }
+    } else if (preset === 'nocturne_tech') {
+      // 92 BPM Atmospheric Minor-9th Synth Pad + Glassy Bell Arps + Sub Pulse
+      const beat = 60 / 92;
+      const chords = [
+        [110.00, 164.81, 196.00, 246.94], // Am9
+        [87.31,  130.81, 164.81, 220.00], // Fmaj7
+        [146.83, 174.61, 220.00, 261.63], // Dm7
+        [82.41,  123.47, 164.81, 196.00]  // Em7
+      ];
+      let bar = 0;
+      for (let t = 0; t < dur; t += beat * 4) {
+        const ch = chords[bar % chords.length];
+        ch.forEach((f, idx) => playNote(f, t, beat * 4.2, 0.11, 'sine', (idx - 1.5) * 0.22, 1100));
+        for (let b = 0; b < 4; b++) {
+          playNote(ch[0] * 0.5, t + b * beat, beat * 0.75, 0.18, 'sine', 0, 260);
+          playNote(ch[(b + 1) % ch.length] * 2, t + b * beat + beat * 0.5, beat * 0.9, 0.075, 'triangle', (b % 2 ? 0.35 : -0.35), 3600);
+          playShaker(t + b * beat + beat * 0.5, 0.04);
+        }
+        bar++;
+      }
+    } else {
+      // Default: 'finance_pulse' (100 BPM Warm Rhodes Chords + Crisp Pulse)
+      const beat = 60 / 100;
+      const chords = [
+        [130.81, 164.81, 196.00, 246.94, 293.66], // Cmaj9
+        [110.00, 164.81, 196.00, 246.94, 261.63], // Am9
+        [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj7
+        [196.00, 246.94, 293.66, 329.63, 392.00]  // G6
+      ];
+      let bar = 0;
+      for (let t = 0; t < dur; t += beat * 4) {
+        const ch = chords[bar % chords.length];
+        // Warm electric piano stab on beat 1 & beat 2.5
+        ch.forEach((f, idx) => {
+          playNote(f, t, beat * 2.3, 0.085, 'triangle', (idx - 2) * 0.15, 1900);
+          playNote(f, t + beat * 2.5, beat * 1.4, 0.065, 'sine', (idx - 2) * 0.15, 1600);
+        });
+        // Clean rhythmic bass + subtle pulse
+        for (let b = 0; b < 4; b++) {
+          playNote(ch[0] * 0.5, t + b * beat, beat * 0.55, 0.17, 'sine', 0, 320);
+          playShaker(t + b * beat + beat * 0.5, 0.055);
+        }
+        bar++;
+      }
+    }
+
+    return await oac.startRendering();
+  }
+
+  /**
+   * Mixes BGM (synthesized or uploaded) + Voiceover (AI TTS / Mic / Uploaded) into one
+   * broadcast-clean 44.1kHz stereo AudioBuffer with automatic vocal ducking & limiter.
+   */
+  async function buildMixedAudioBuffer(config, durationSec) {
+    if (!config.includeAudio || config.format === 'gif') return null;
+    const sampleRate = 44100;
+    const dur = Math.max(1, Number(durationSec) || 15);
+    const length = Math.ceil(dur * sampleRate);
+
+    const bgmPreset = config.bgmPreset || 'finance_pulse';
+    const hasCustomBgm = bgmPreset === 'custom' && config.customBgmBuffer;
+    const hasVoice = !!config.voiceBuffer;
+    if (bgmPreset === 'none' && !hasVoice) {
+      return createSilentAudioBuffer(dur, sampleRate);
+    }
+
+    if (typeof OfflineAudioContext === 'undefined') {
+      return createSilentAudioBuffer(dur, sampleRate);
+    }
+
+    let bgmBuf = null;
+    if (hasCustomBgm) bgmBuf = config.customBgmBuffer;
+    else if (bgmPreset !== 'none') bgmBuf = await synthesizeBgmBuffer(bgmPreset, dur, sampleRate);
+
+    const oac = new OfflineAudioContext(2, length, sampleRate);
+    const comp = oac.createDynamicsCompressor();
+    comp.threshold.setValueAtTime(-10, 0);
+    comp.ratio.setValueAtTime(4, 0);
+    comp.connect(oac.destination);
+
+    const bgmVol = Math.max(0, Math.min(1, Number(config.bgmVolume ?? 0.48)));
+    if (bgmBuf && bgmVol > 0.005) {
+      const src = oac.createBufferSource();
+      src.buffer = bgmBuf;
+      src.loop = true;
+      const g = oac.createGain();
+      const baseG = bgmVol;
+      // Automatic vocal ducking: lower BGM to 28% while voiceover speaks
+      if (hasVoice) {
+        const vStart = 0.35;
+        const vEnd = Math.min(dur, vStart + config.voiceBuffer.duration);
+        g.gain.setValueAtTime(baseG, 0);
+        g.gain.linearRampToValueAtTime(baseG * 0.28, Math.min(dur, vStart + 0.25));
+        g.gain.setValueAtTime(baseG * 0.28, Math.max(vStart + 0.26, vEnd - 0.1));
+        if (vEnd + 0.4 < dur) g.gain.linearRampToValueAtTime(baseG, vEnd + 0.4);
+      } else {
+        g.gain.setValueAtTime(baseG, 0);
+      }
+      // Smooth ending fade-out
+      const fStart = Math.max(0.4, dur - 1.2);
+      g.gain.setValueAtTime(hasVoice ? baseG * 0.28 : baseG, fStart);
+      g.gain.linearRampToValueAtTime(0.001, dur);
+      src.connect(g);
+      g.connect(comp);
+      src.start(0);
+      src.stop(dur);
+    }
+
+    if (hasVoice) {
+      const vSrc = oac.createBufferSource();
+      vSrc.buffer = config.voiceBuffer;
+      const vg = oac.createGain();
+      vg.gain.setValueAtTime(1.0, 0);
+      vSrc.connect(vg);
+      vg.connect(comp);
+      vSrc.start(0.35);
+    }
+
+    return await oac.startRendering();
+  }
+
+  async function decodeAudioFileToBuffer(blobOrArrayBuffer) {
+    const ab = blobOrArrayBuffer instanceof ArrayBuffer ? blobOrArrayBuffer : await blobOrArrayBuffer.arrayBuffer();
+    const AC = global.AudioContext || global.webkitAudioContext;
+    if (!AC) throw new Error('当前浏览器不支持 Web Audio 解码');
+    const ac = new AC();
+    try {
+      return await ac.decodeAudioData(ab.slice(0));
+    } finally {
+      try { await ac.close(); } catch (e) {}
+    }
+  }
+
+  function audioBufferToWavBytes(abuf) {
+    const numCh = Math.min(2, abuf.numberOfChannels || 2);
+    const sr = abuf.sampleRate || 44100;
+    const samples = abuf.length;
+    const dataLen = samples * numCh * 2;
+    const out = new ArrayBuffer(44 + dataLen);
+    const dv = new DataView(out);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF'); dv.setUint32(4, 36 + dataLen, true);
+    writeStr(8, 'WAVE'); writeStr(12, 'fmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, numCh, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * numCh * 2, true);
+    dv.setUint16(32, numCh * 2, true); dv.setUint16(34, 16, true);
+    writeStr(36, 'data'); dv.setUint32(40, dataLen, true);
+    const chs = Array.from({ length: numCh }, (_, c) => abuf.getChannelData(c));
+    let pos = 44;
+    for (let i = 0; i < samples; i++) {
+      for (let c = 0; c < numCh; c++) {
+        const v = Math.max(-1, Math.min(1, chs[c][i]));
+        dv.setInt16(pos, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+        pos += 2;
+      }
+    }
+    return new Uint8Array(out);
   }
 
   /**
@@ -299,13 +543,14 @@
     });
     output.addVideoTrack(videoSource, { frameRate: fps });
 
-    // Optional compliant AAC/Opus silent track for universal social platform ingestion
+    // Optional mixed BGM + Voiceover audio track (AAC for MP4, Opus for WebM)
     let audioSource = null;
-    let silentBuf = null;
+    let mixedAudioBuf = null;
     if (config.includeAudio && typeof mb.AudioBufferSource === 'function') {
       try {
-        silentBuf = createSilentAudioBuffer(durationSec, 44100);
-        if (silentBuf) {
+        if (onProgress) onProgress({ pct: 2, frame: 0, total: totalFrames, stage: '正在合成 BGM 与旁白多轨音频...' });
+        mixedAudioBuf = await buildMixedAudioBuffer(config, durationSec);
+        if (mixedAudioBuf) {
           audioSource = new mb.AudioBufferSource({ codec: isMp4 ? 'aac' : 'opus', bitrate: 128000 });
           output.addAudioTrack(audioSource);
         }
@@ -326,16 +571,16 @@
         await videoSource.add(ts, frameDur);
 
         if (i % 3 === 0 || i === totalFrames - 1) {
-          const pct = Math.round(((i + 1) / totalFrames) * 90);
+          const pct = Math.round(((i + 1) / totalFrames) * 88) + 2;
           if (onProgress) onProgress({ pct, frame: i + 1, total: totalFrames, stage: `正在硬件编码 ${isMp4 ? 'MP4 (H.264)' : 'WebM (VP9)'}...` });
           // Yield to browser paint loop so UI progress stays smooth
           await new Promise(r => setTimeout(r, 0));
         }
       }
 
-      if (audioSource && silentBuf) {
-        if (onProgress) onProgress({ pct: 93, frame: totalFrames, total: totalFrames, stage: '正在写入兼容音轨...' });
-        await audioSource.add(silentBuf);
+      if (audioSource && mixedAudioBuf) {
+        if (onProgress) onProgress({ pct: 93, frame: totalFrames, total: totalFrames, stage: '正在编码 BGM / 旁白立体声音轨...' });
+        await audioSource.add(mixedAudioBuf);
       }
 
       if (onProgress) onProgress({ pct: 96, frame: totalFrames, total: totalFrames, stage: isMp4 ? '正在执行 MP4 Fast-Start 封装...' : '正在封装 WebM 容器...' });
@@ -381,12 +626,22 @@
     }
 
     if (abortSignal?.aborted) throw new Error('ABORTED');
-    if (onProgress) onProgress({ pct: 65, frame: totalFrames, total: totalFrames, stage: 'FFmpeg.wasm 正在编码 H.264 YUV420P + FastStart...' });
+    let hasWavFile = false;
+    if (config.includeAudio) {
+      try {
+        const mixed = await buildMixedAudioBuffer(config, durationSec);
+        if (mixed) {
+          await ffmpeg.writeFile('audio.wav', audioBufferToWavBytes(mixed));
+          hasWavFile = true;
+        }
+      } catch (e) {}
+    }
+    if (onProgress) onProgress({ pct: 65, frame: totalFrames, total: totalFrames, stage: 'FFmpeg.wasm 正在编码 H.264 + AAC + FastStart...' });
     const crf = config.quality === 'ultra' ? '18' : (config.quality === 'high' ? '22' : '26');
     const args = [
       '-framerate', String(fps),
       '-i', 'f_%05d.jpg',
-      ...(config.includeAudio ? ['-f', 'lavfi', '-i', `anullsrc=channel_layout=stereo:sample_rate=44100`, '-t', String(durationSec), '-c:a', 'aac', '-b:a', '128k', '-shortest'] : []),
+      ...(hasWavFile ? ['-i', 'audio.wav', '-c:a', 'aac', '-b:a', '128k', '-shortest'] : []),
       '-c:v', 'libx264',
       '-pix_fmt', 'yuv420p',
       '-crf', crf,
@@ -397,6 +652,7 @@
     const data = await ffmpeg.readFile('out.mp4');
     // Cleanup virtual FS
     for (const fn of frameFiles) { try { await ffmpeg.deleteFile(fn); } catch (e) {} }
+    if (hasWavFile) { try { await ffmpeg.deleteFile('audio.wav'); } catch (e) {} }
     try { await ffmpeg.deleteFile('out.mp4'); } catch (e) {}
     return new Blob([data.buffer], { type: 'video/mp4' });
   }
@@ -692,7 +948,15 @@
       durationSec: job.defaultDuration || 15,
       speed: 1,
       quality: 'high',
-      includeAudio: true
+      includeAudio: true,
+      bgmPreset: job.defaultBgm || 'finance_pulse',
+      bgmVolume: 0.48,
+      customBgmBuffer: null,
+      customBgmName: '',
+      narrationText: job.defaultNarration || `欢迎收看 DAVYLAB 金融与视觉图鉴，本次作品：${job.workName || 'FinHub 精选动态数据'}。`,
+      ttsVoice: 'zh-CN-XiaoxiaoNeural',
+      voiceBuffer: null,
+      voiceLabel: ''
     };
 
     const mState = {
@@ -701,9 +965,23 @@
       abortCtrl: null,
       result: null,
       resultUrl: null,
-      errorMsg: ''
+      errorMsg: '',
+      previewAudioCtx: null,
+      previewPlaying: false,
+      recordingVoice: false,
+      voiceRecorder: null,
+      ttsLoading: false,
+      audioHint: ''
     };
     activeModalState = mState;
+
+    const stopAudioPreview = () => {
+      if (mState.previewAudioCtx) {
+        try { mState.previewAudioCtx.close(); } catch (e) {}
+        mState.previewAudioCtx = null;
+      }
+      mState.previewPlaying = false;
+    };
 
     const backdrop = document.createElement('div');
     backdrop.id = 'davylab-exporter-backdrop';
@@ -787,11 +1065,54 @@
               </div>
 
               <div class="dvy-exp-group">
-                <div class="dvy-exp-label"><span>导出质量</span>${!isGif ? `<label style="font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="dvy-exp-audio" ${c.includeAudio ? 'checked' : ''} ${exporting ? 'disabled' : ''}/> 嵌入 AAC 兼容音轨</label>` : `<span>GIF 体积优化模式</span>`}</div>
+                <div class="dvy-exp-label"><span>导出质量</span>${!isGif ? `<label style="font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="dvy-exp-audio" ${c.includeAudio ? 'checked' : ''} ${exporting ? 'disabled' : ''}/> 启用音轨 (BGM / 旁白)</label>` : `<span>GIF 体积优化模式</span>`}</div>
                 <div class="dvy-exp-pills">
                   ${[['standard','标准'],['high','高清 (推荐)'],['ultra','极致']].map(([k, l]) => `<button class="dvy-exp-pill ${c.quality === k ? 'active' : ''}" data-k="quality" data-v="${k}" ${exporting ? 'disabled' : ''}>${l}</button>`).join('')}
                 </div>
               </div>
+
+              ${!isGif && c.includeAudio ? `
+                <div class="dvy-exp-group" style="background:#F7F4EC;border:1px solid #DFD8C8;border-radius:6px;padding:9px 10px;">
+                  <div class="dvy-exp-label" style="margin-bottom:6px;">
+                    <span>🎵 背景音乐 (BGM)</span>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <label style="font-size:10.5px;font-weight:500;display:inline-flex;align-items:center;gap:4px;">音量
+                        <input type="range" id="dvy-exp-bgm-vol" min="0" max="100" value="${Math.round((c.bgmVolume ?? 0.48) * 100)}" ${exporting ? 'disabled' : ''} style="width:66px;accent-color:#B64336;" />
+                        <span class="dvy-exp-mono">${Math.round((c.bgmVolume ?? 0.48) * 100)}%</span>
+                      </label>
+                      <button class="dvy-exp-pill" id="dvy-exp-preview-audio" style="padding:2px 8px;font-size:11px;" ${exporting ? 'disabled' : ''}>${mState.previewPlaying ? '⏹ 停止试听' : '🔊 试听混音'}</button>
+                    </div>
+                  </div>
+                  <div class="dvy-exp-pills" style="margin-bottom:7px;">
+                    ${[
+                      ['finance_pulse', '🎹 财经理性'],
+                      ['oriental_chill', '🎋 东方治愈'],
+                      ['nocturne_tech', '🌌 夜曲科技'],
+                      ['custom', c.customBgmName ? `📁 ${c.customBgmName.slice(0, 10)}` : '📁 上传音乐'],
+                      ['none', '🔇 无BGM']
+                    ].map(([k, l]) => `<button class="dvy-exp-pill ${c.bgmPreset === k ? 'active' : ''}" data-bgm="${k}" ${exporting ? 'disabled' : ''}>${l}</button>`).join('')}
+                    <input type="file" id="dvy-exp-bgm-file" accept="audio/*" style="display:none;" />
+                  </div>
+
+                  <div class="dvy-exp-label" style="margin-bottom:4px;border-top:1px dashed #DFD8C8;padding-top:6px;">
+                    <span>🎙 旁白配音（自动压低 BGM 闪避混音）</span>
+                    <span class="dvy-exp-mono" style="font-size:10.5px;color:${c.voiceBuffer ? '#2E6B5E' : '#6E655B'};">${c.voiceBuffer ? `已就绪 · ${c.voiceBuffer.duration.toFixed(1)}s (${c.voiceLabel})` : '未添加旁白'}</span>
+                  </div>
+                  <textarea id="dvy-exp-narr-txt" rows="2" ${exporting ? 'disabled' : ''} placeholder="输入口播旁白文案，点击下方「AI 合成」或「麦克风录音」..." style="width:100%;box-sizing:border-box;font-size:11.5px;padding:5px 7px;border:1px solid #D5CEC0;border-radius:4px;background:#FFF;color:#1A1918;resize:vertical;margin-bottom:6px;">${c.narrationText || ''}</textarea>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+                    <select id="dvy-exp-tts-voice" ${exporting || mState.ttsLoading ? 'disabled' : ''} style="padding:4px 6px;font-size:11px;border:1px solid #C8C0B0;border-radius:4px;background:#FFF;">
+                      <option value="zh-CN-XiaoxiaoNeural" ${c.ttsVoice === 'zh-CN-XiaoxiaoNeural' ? 'selected' : ''}>女声 · 晓晓</option>
+                      <option value="zh-CN-YunxiNeural" ${c.ttsVoice === 'zh-CN-YunxiNeural' ? 'selected' : ''}>男声 · 云希</option>
+                    </select>
+                    <button class="dvy-exp-pill" id="dvy-exp-tts-gen" style="padding:4px 8px;font-size:11px;background:#24486E;color:#FFF;border-color:#24486E;" ${exporting || mState.ttsLoading ? 'disabled' : ''}>${mState.ttsLoading ? '⏳ 合成中...' : '🤖 AI 生成旁白'}</button>
+                    <button class="dvy-exp-pill" id="dvy-exp-mic-rec" style="padding:4px 8px;font-size:11px;${mState.recordingVoice ? 'background:#B43B32;color:#FFF;border-color:#B43B32;' : ''}" ${exporting ? 'disabled' : ''}>${mState.recordingVoice ? '⏹ 停止录音' : '🎙 录旁白'}</button>
+                    <button class="dvy-exp-pill" id="dvy-exp-voice-upload" style="padding:4px 8px;font-size:11px;" ${exporting ? 'disabled' : ''}>📁 导入配音</button>
+                    <input type="file" id="dvy-exp-voice-file" accept="audio/*" style="display:none;" />
+                    ${c.voiceBuffer ? `<button class="dvy-exp-pill" id="dvy-exp-voice-clear" style="padding:4px 7px;font-size:11px;color:#B43B32;" ${exporting ? 'disabled' : ''}>✕ 清除</button>` : ''}
+                  </div>
+                  ${mState.audioHint ? `<div style="font-size:10.5px;color:#B8862D;margin-top:4px;">${mState.audioHint}</div>` : ''}
+                </div>
+              ` : ''}
 
               <div style="background:#F3EFE5;border:1px solid #E2DCCE;border-radius:6px;padding:8px 10px;font-size:11px;line-height:1.6;color:#5C5852;">
                 <div><strong>编码内核：</strong><span class="dvy-exp-mono">${engineLabel}</span></div>
@@ -804,7 +1125,7 @@
                 ${result ? (
                   result.format === 'gif'
                     ? `<img src="${mState.resultUrl}" alt="GIF Preview" />`
-                    : `<video src="${mState.resultUrl}" controls playsinline loop autoplay muted></video>`
+                    : `<video src="${mState.resultUrl}" controls playsinline loop autoplay></video>`
                 ) : `<canvas id="dvy-exp-preview-canvas"></canvas>`}
               </div>
 
@@ -860,10 +1181,170 @@
         };
       }
       const audioChk = backdrop.querySelector('#dvy-exp-audio');
-      if (audioChk) audioChk.onchange = () => { mState.cfg.includeAudio = audioChk.checked; renderModal(); };
+      if (audioChk) audioChk.onchange = () => { stopAudioPreview(); mState.cfg.includeAudio = audioChk.checked; renderModal(); };
+
+      // BGM preset & file upload bindings
+      backdrop.querySelectorAll('[data-bgm]').forEach(btn => {
+        btn.onclick = () => {
+          stopAudioPreview();
+          const b = btn.getAttribute('data-bgm');
+          if (b === 'custom') {
+            const inp = backdrop.querySelector('#dvy-exp-bgm-file');
+            if (inp) inp.click();
+          } else {
+            mState.cfg.bgmPreset = b;
+            mState.audioHint = '';
+            renderModal();
+          }
+        };
+      });
+      const bgmFileInp = backdrop.querySelector('#dvy-exp-bgm-file');
+      if (bgmFileInp) {
+        bgmFileInp.onchange = async () => {
+          const file = bgmFileInp.files?.[0];
+          if (!file) return;
+          try {
+            mState.cfg.customBgmBuffer = await decodeAudioFileToBuffer(file);
+            mState.cfg.customBgmName = file.name;
+            mState.cfg.bgmPreset = 'custom';
+            mState.audioHint = `✅ 已加载本地背景音乐：${file.name} (${mState.cfg.customBgmBuffer.duration.toFixed(1)}s)`;
+          } catch (err) {
+            mState.audioHint = `❌ 音频解码失败：${err.message}`;
+          }
+          renderModal();
+        };
+      }
+      const bgmVolInp = backdrop.querySelector('#dvy-exp-bgm-vol');
+      if (bgmVolInp) {
+        bgmVolInp.onchange = () => { mState.cfg.bgmVolume = Number(bgmVolInp.value) / 100; renderModal(); };
+      }
+      const prevAudioBtn = backdrop.querySelector('#dvy-exp-preview-audio');
+      if (prevAudioBtn) {
+        prevAudioBtn.onclick = async () => {
+          if (mState.previewPlaying) { stopAudioPreview(); renderModal(); return; }
+          try {
+            const AC = global.AudioContext || global.webkitAudioContext;
+            const ac = new AC();
+            const previewDur = Math.min(8, Math.max(4, Number(mState.cfg.durationSec) || 6));
+            const buf = await buildMixedAudioBuffer(mState.cfg, previewDur);
+            if (!buf) { ac.close(); return; }
+            const src = ac.createBufferSource();
+            src.buffer = buf;
+            src.connect(ac.destination);
+            src.onended = () => { stopAudioPreview(); renderModal(); };
+            mState.previewAudioCtx = ac;
+            mState.previewPlaying = true;
+            renderModal();
+            src.start(0);
+          } catch (err) {
+            mState.audioHint = `❌ 试听失败：${err.message}`;
+            stopAudioPreview();
+            renderModal();
+          }
+        };
+      }
+
+      // Narration script & Voiceover (AI TTS / Mic / Upload)
+      const narrTxt = backdrop.querySelector('#dvy-exp-narr-txt');
+      if (narrTxt) narrTxt.oninput = () => { mState.cfg.narrationText = narrTxt.value; };
+      const ttsSel = backdrop.querySelector('#dvy-exp-tts-voice');
+      if (ttsSel) ttsSel.onchange = () => { mState.cfg.ttsVoice = ttsSel.value; };
+
+      const ttsBtn = backdrop.querySelector('#dvy-exp-tts-gen');
+      if (ttsBtn) {
+        ttsBtn.onclick = async () => {
+          const text = (mState.cfg.narrationText || '').trim();
+          if (!text) { mState.audioHint = '请先输入口播旁白文案'; renderModal(); return; }
+          mState.ttsLoading = true;
+          mState.audioHint = '正在调用 AI 语音引擎合成中文旁白...';
+          renderModal();
+          try {
+            const res = await fetch('/api/tts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: text.slice(0, 300), voice: mState.cfg.ttsVoice })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const ct = res.headers.get('content-type') || '';
+            if (!ct.includes('audio')) {
+              const errJson = await res.json().catch(() => ({}));
+              throw new Error(errJson.error || '当前免费 TTS 节点繁忙，请改用「🎙 录旁白」或「📁 导入配音」');
+            }
+            const ab = await res.arrayBuffer();
+            mState.cfg.voiceBuffer = await decodeAudioFileToBuffer(ab);
+            mState.cfg.voiceLabel = mState.cfg.ttsVoice.includes('Yunxi') ? 'AI男声' : 'AI女声';
+            mState.audioHint = `✅ AI 旁白合成成功 (${mState.cfg.voiceBuffer.duration.toFixed(1)}s)，导出时将自动压低 BGM 混音！`;
+          } catch (err) {
+            mState.audioHint = `⚠ ${err.message}`;
+          } finally {
+            mState.ttsLoading = false;
+            renderModal();
+          }
+        };
+      }
+
+      const micBtn = backdrop.querySelector('#dvy-exp-mic-rec');
+      if (micBtn) {
+        micBtn.onclick = async () => {
+          if (mState.recordingVoice && mState.voiceRecorder) {
+            try { mState.voiceRecorder.stop(); } catch (e) {}
+            return;
+          }
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const rec = new MediaRecorder(stream);
+            const chunks = [];
+            rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+            rec.onstop = async () => {
+              stream.getTracks().forEach(t => t.stop());
+              mState.recordingVoice = false;
+              mState.voiceRecorder = null;
+              try {
+                const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+                mState.cfg.voiceBuffer = await decodeAudioFileToBuffer(blob);
+                mState.cfg.voiceLabel = '麦克风录音';
+                mState.audioHint = `✅ 旁白录制完成 (${mState.cfg.voiceBuffer.duration.toFixed(1)}s)，点击「🔊 试听混音」即可预览！`;
+              } catch (e) {
+                mState.audioHint = '❌ 录音解码失败，请重试';
+              }
+              renderModal();
+            };
+            mState.voiceRecorder = rec;
+            mState.recordingVoice = true;
+            mState.audioHint = '🔴 正在录音... 请对着麦克风朗读上方文案，完成后点击「停止录音」';
+            renderModal();
+            rec.start();
+          } catch (err) {
+            mState.audioHint = '❌ 无法访问麦克风，请检查浏览器权限或改用「导入配音」';
+            renderModal();
+          }
+        };
+      }
+
+      const vUpBtn = backdrop.querySelector('#dvy-exp-voice-upload');
+      const vFileInp = backdrop.querySelector('#dvy-exp-voice-file');
+      if (vUpBtn && vFileInp) {
+        vUpBtn.onclick = () => vFileInp.click();
+        vFileInp.onchange = async () => {
+          const file = vFileInp.files?.[0];
+          if (!file) return;
+          try {
+            mState.cfg.voiceBuffer = await decodeAudioFileToBuffer(file);
+            mState.cfg.voiceLabel = file.name.slice(0, 12);
+            mState.audioHint = `✅ 已导入配音：${file.name} (${mState.cfg.voiceBuffer.duration.toFixed(1)}s)`;
+          } catch (err) {
+            mState.audioHint = `❌ 配音解码失败：${err.message}`;
+          }
+          renderModal();
+        };
+      }
+      const vClearBtn = backdrop.querySelector('#dvy-exp-voice-clear');
+      if (vClearBtn) {
+        vClearBtn.onclick = () => { mState.cfg.voiceBuffer = null; mState.cfg.voiceLabel = ''; mState.audioHint = ''; renderModal(); };
+      }
 
       const closeBtn = backdrop.querySelector('#dvy-exp-close');
-      if (closeBtn) closeBtn.onclick = closeModal;
+      if (closeBtn) closeBtn.onclick = () => { stopAudioPreview(); closeModal(); };
 
       const startFn = async () => {
         if (mState.exporting) return;
@@ -944,12 +1425,14 @@
   }
 
   global.DAVYLABMediaExporter = {
-    version: '1.0.0',
+    version: '1.1.0',
     openExportModal,
     exportMedia,
     detectCapabilities,
     resolveDimensions,
     estimateFileSizeMB,
-    formatOutputFilename
+    formatOutputFilename,
+    synthesizeBgmBuffer,
+    buildMixedAudioBuffer
   };
 })(window);
