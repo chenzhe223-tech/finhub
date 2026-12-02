@@ -2590,6 +2590,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       .theme-cards-grid { grid-template-columns: 1fr; }
     }
   </style>
+  <script src="/davylab-media-exporter.js"></script>
 </head>
 <body data-theme="paper" data-color="cn" class="mobile-compact">
   <!-- 移动端顶部栏 -->
@@ -7573,32 +7574,30 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     function recordFxDioramaVideo() {
-      const canvas = document.getElementById("fx-diorama-canvas");
-      if (!canvas || typeof MediaRecorder === "undefined") {
-        if (typeof showToast === "function") showToast("当前浏览器不支持视频录制，请使用 Chrome / Edge");
+      const ds = getFx1YDataset();
+      const dState = ensureFxDioramaState();
+      const c = (ds.currencies || []).find(x => x.code === dState.code) || ds.currencies?.[0];
+      if (!c) return;
+      const th = FX_DIORAMA_THEMES[dState.theme] || FX_DIORAMA_THEMES.paper;
+      if (window.DAVYLABMediaExporter) {
+        const scratchCanvas = document.createElement("canvas");
+        window.DAVYLABMediaExporter.openExportModal({
+          workName: `${c.country}_${dState.season}季全景图鉴`,
+          sourceWidth: 760,
+          sourceHeight: 460,
+          defaultAspect: "9:16",
+          defaultDuration: 15,
+          bgColor: th.bg,
+          isDark: th.isDark,
+          renderFrame: (ctx, srcW, srcH, progress) => {
+            const snap = { ...dState, progress: progress % 1, activeStop: Math.min(3, Math.floor((progress % 1) * 4)) };
+            drawFxDioramaFrame(scratchCanvas, c, snap);
+            ctx.drawImage(scratchCanvas, 0, 0, srcW, srcH);
+          }
+        });
         return;
       }
-      const dState = ensureFxDioramaState();
-      dState.progress = 0;
-      dState.playing = true;
-      startFxDioramaLoop();
-      const stream = canvas.captureStream(30);
-      const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm" });
-      const chunks = [];
-      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      rec.onstop = () => {
-        const blob = new Blob(chunks, { type: "video/webm" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `finhub_travel_diorama_${dState.code}_${dState.theme}.webm`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        if (typeof showToast === "function") showToast("全景路线短片 (.webm) 录制完成！");
-      };
-      if (typeof showToast === "function") showToast("正在录制 6 秒全景路线动画短片...");
-      rec.start();
-      setTimeout(() => { if (rec.state === "recording") rec.stop(); }, 6000);
+      if (typeof showToast === "function") showToast("媒体导出引擎未加载，请刷新页面重试");
     }
 
     function renderFxTravelAdvisorSection() {
@@ -7664,7 +7663,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                   <button class="btn-mini" style="background:rgba(255,255,255,0.9);color:#1A1918;" onclick="const ds=ensureFxDioramaState();ds.progress=0;ds.playing=true;startFxDioramaLoop()">▶ 重播</button>
                   <button class="btn-mini" style="background:rgba(255,255,255,0.9);color:#1A1918;" onclick="const ds=ensureFxDioramaState();ds.playing=!ds.playing;if(ds.playing)startFxDioramaLoop();renderFxTravelAdvisorSection()">${dState.playing ? "⏸ 暂停" : "▶ 继续"}</button>
                   <button class="btn-mini" style="background:rgba(255,255,255,0.9);color:#1A1918;" onclick="exportFxDioramaPng()">⬇ 导出图鉴</button>
-                  <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" onclick="recordFxDioramaVideo()">🎥 录制短片</button>
+                  <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" onclick="recordFxDioramaVideo()">🎬 导出动态视频</button>
                 </div>
               </div>
               ${dCur ? `
@@ -16638,104 +16637,31 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
     async function exportAnimatedPosterVideo() {
       if (!isAnimatedPosterMode() || state.animPoster.exporting) return;
-      const canvas = document.getElementById("poster-canvas");
-      if (!canvas || typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
-        showToast("当前浏览器不支持视频录制，请改用「导出 GIF 动图」");
-        return;
-      }
-
       stopPosterAnimation();
-      const ap = state.animPoster;
       const cfg = getActiveAnimConfig();
       const isChina = state.posterMode === "china_anim";
       const st = POSTER_STYLES.find(x => x.id === state.posterStyle) || POSTER_STYLES[0];
       const { W, H } = getAnimPosterDimensions(cfg.aspect);
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
+      const workName = state.posterMode === "stock_anim"
+        ? `个股动态_${(getStockPosterHolding("anim")?.zh || getStockPosterHolding("anim")?.ticker || "STOCK")}`
+        : (isChina ? `中国经济动态_${cfg.metric || "GDP"}` : `世界宏观动态_${cfg.metric || "GDP"}`);
 
-      const mimeCandidates = [
-        { mime: "video/mp4;codecs=avc1.42E01E", ext: "mp4" },
-        { mime: "video/mp4", ext: "mp4" },
-        { mime: "video/webm;codecs=vp9", ext: "webm" },
-        { mime: "video/webm;codecs=vp8", ext: "webm" },
-        { mime: "video/webm", ext: "webm" }
-      ];
-      const chosen = mimeCandidates.find(c => MediaRecorder.isTypeSupported(c.mime)) || { mime: "", ext: "webm" };
-
-      ap.exporting = true;
-      ap.exportPct = 0;
-      ap.exportStatus = `正在录制高清动态海报 (${chosen.ext.toUpperCase()})... 0%`;
-      renderAnimPreviewBar();
-
-      const fps = 30;
-      const animDurMs = Math.max(3000, (cfg.durationSec || 8) * 1000);
-      const holdMs = 1200;
-      const totalMs = animDurMs + holdMs;
-      const stream = canvas.captureStream(fps);
-      const chunks = [];
-      let recorder;
-      try {
-        recorder = new MediaRecorder(stream, chosen.mime ? { mimeType: chosen.mime, videoBitsPerSecond: 5000000 } : { videoBitsPerSecond: 5000000 });
-      } catch (e) {
-        recorder = new MediaRecorder(stream);
-      }
-
-      recorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-      };
-
-      const donePromise = new Promise((resolve) => {
-        recorder.onstop = () => {
-          const blob = new Blob(chunks, { type: chosen.mime || "video/webm" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = state.posterMode === "stock_anim"
-            ? `DAVYLAB-StockAnim-${(getStockPosterHolding("anim")?.ticker || "STOCK").replace(/[^a-zA-Z0-9._-]/g, "")}-1Y-${state.posterStyle}.${chosen.ext}`
-            : (isChina
-              ? `DAVYLAB-ChinaAnim-${cfg.metric}-${cfg.focusCode}-${state.posterStyle}.${chosen.ext}`
-              : `DAVYLAB-MacroAnim-${cfg.metric}-${cfg.focusIso3}-${state.posterStyle}.${chosen.ext}`);
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 5000);
-          resolve();
-        };
-      });
-
-      renderActiveAnimFrame(ctx, st, 0);
-      recorder.start(200);
-      const startTs = performance.now();
-
-      await new Promise((resolve) => {
-        const tick = (now) => {
-          const elapsed = now - startTs;
-          const p = Math.min(1, elapsed / animDurMs);
-          renderActiveAnimFrame(ctx, st, p);
-          const pctDone = Math.min(100, Math.round((elapsed / totalMs) * 100));
-          ap.exportPct = pctDone;
-          const fillEl = document.getElementById("poster-export-bar-fill");
-          if (fillEl) fillEl.style.width = pctDone + "%";
-          if (elapsed < totalMs) {
-            requestAnimationFrame(tick);
-          } else {
-            resolve();
+      if (window.DAVYLABMediaExporter) {
+        window.DAVYLABMediaExporter.openExportModal({
+          workName,
+          sourceWidth: W,
+          sourceHeight: H,
+          defaultAspect: "9:16",
+          defaultDuration: Math.max(5, Math.min(60, Number(cfg.durationSec) || 15)),
+          bgColor: st.bg || "#141720",
+          isDark: !!st.isDark,
+          renderFrame: (ctx, srcW, srcH, progress) => {
+            renderActiveAnimFrame(ctx, st, Math.min(1, Math.max(0, progress)));
           }
-        };
-        requestAnimationFrame(tick);
-      });
-
-      recorder.stop();
-      await donePromise;
-      stream.getTracks().forEach(t => t.stop());
-
-      ap.exporting = false;
-      ap.progress = 1;
-      ap.exportStatus = "";
-      renderAnimPreviewBar();
-      drawPosterCanvas();
-      showToast(`高清动态海报已导出为 ${chosen.ext.toUpperCase()} 视频`);
+        });
+        return;
+      }
+      if (typeof showToast === "function") showToast("媒体导出引擎未加载，请刷新页面重试");
     }
 
     // 零依赖纯前端 GIF89a (LZW) 编码器：6x6x6 均匀色立方体 + 主题精准色表，离线秒出动图
@@ -25055,91 +24981,81 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     }
 
     async function recordWeChatShortVideo() {
-      if (typeof MediaRecorder === "undefined") {
-        if (typeof showToast === "function") showToast("当前浏览器不支持 MediaRecorder 录制，请使用 Chrome / Edge");
-        return;
-      }
       const sb = buildShotkitStoryboard();
       const sch = sb.visualStyle;
-      const canvas = document.createElement("canvas");
-      canvas.width = 720; canvas.height = 1280; // Crisp 9:16 vertical HD
-      const ctx = canvas.getContext("2d");
-      const stream = canvas.captureStream(30);
-      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
-      const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4500000 });
-      const chunks = [];
-      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      rec.onstop = () => {
-        const blob = new Blob(chunks, { type: "video/webm" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `finhub_short_9x16_${(state.updatedAt || "live").slice(0, 10)}.webm`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        if (typeof showToast === "function") showToast("9:16 动态财经短片 (.webm) 已录制导出完成！");
-      };
-      if (typeof showToast === "function") showToast("正在浏览器端逐帧渲染 9:16 动态短片（约 8 秒）...");
-      rec.start();
-      const slides = sb.shots.slice(0, 5);
-      const framesPerSlide = 48; // 1.6s per slide -> ~8s crisp demo reel
-      const totalFrames = slides.length * framesPerSlide;
-      let f = 0;
-      const renderFrame = () => {
-        const slideIdx = Math.min(slides.length - 1, Math.floor(f / framesPerSlide));
-        const localT = (f % framesPerSlide) / framesPerSlide;
-        const ease = 1 - Math.pow(1 - Math.min(1, localT * 2.2), 3);
-        const shot = slides[slideIdx];
-        const W = canvas.width, H = canvas.height;
+      const slides = sb.shots.slice(0, 6);
+      if (window.DAVYLABMediaExporter) {
+        window.DAVYLABMediaExporter.openExportModal({
+          workName: sb.title || "财经专栏短片",
+          sourceWidth: 1080,
+          sourceHeight: 1920,
+          defaultAspect: "9:16",
+          defaultDuration: 15,
+          bgColor: sch.bg,
+          isDark: sch.isDark,
+          renderNative: (ctx, W, H, progress) => {
+            const slideIdx = Math.min(slides.length - 1, Math.floor(progress * slides.length));
+            const localT = (progress * slides.length) - slideIdx;
+            const ease = 1 - Math.pow(1 - Math.min(1, localT * 2.4), 3);
+            const shot = slides[slideIdx];
+            const pad = Math.round(W * 0.055);
+            const cardPad = Math.round(W * 0.08);
+            const scaleF = Math.min(W, H) / 1080;
 
-        ctx.fillStyle = sch.bg;
-        ctx.fillRect(0, 0, W, H);
-        // Subtle editorial frame + progress bar
-        ctx.strokeStyle = sch.accent;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(28, 28, W - 56, H - 56);
-        ctx.fillStyle = sch.card;
-        ctx.fillRect(54, 150 + (1 - ease) * 40, W - 108, H - 360);
-        ctx.fillStyle = sch.accent;
-        ctx.fillRect(54, 150 + (1 - ease) * 40, W - 108, 8);
+            ctx.fillStyle = sch.bg;
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = sch.accent;
+            ctx.lineWidth = Math.max(2, Math.round(4 * scaleF));
+            ctx.strokeRect(pad * 0.55, pad * 0.55, W - pad * 1.1, H - pad * 1.1);
 
-        ctx.globalAlpha = ease;
-        ctx.fillStyle = sch.accent;
-        ctx.font = "bold 22px monospace";
-        ctx.fillText(`SHOT 0${shot.shot} / 0${slides.length} · ${shot.role}`, 82, 214);
+            const cardTop = Math.round(H * 0.11 + (1 - ease) * H * 0.035);
+            const cardH = Math.round(H * 0.72);
+            ctx.fillStyle = sch.card;
+            ctx.fillRect(cardPad, cardTop, W - cardPad * 2, cardH);
+            ctx.fillStyle = sch.accent;
+            ctx.fillRect(cardPad, cardTop, W - cardPad * 2, Math.max(4, Math.round(10 * scaleF)));
 
-        ctx.fillStyle = sch.ink;
-        ctx.font = "bold 46px Georgia, serif";
-        wrapCanvasLines(ctx, shot.onScreenText || sb.title, W - 164, 3).forEach((ln, i) => {
-          ctx.fillText(ln, 82, 310 + i * 62);
+            ctx.save();
+            ctx.globalAlpha = ease;
+            const textX = cardPad + Math.round(W * 0.045);
+            const textW = W - (cardPad + Math.round(W * 0.045)) * 2;
+            ctx.fillStyle = sch.accent;
+            ctx.font = `bold ${Math.round(30 * scaleF)}px monospace`;
+            ctx.fillText(`SHOT 0${shot.shot} / 0${slides.length} · ${shot.role}`, textX, cardTop + Math.round(68 * scaleF));
+
+            ctx.fillStyle = sch.ink;
+            const headFs = Math.round(56 * scaleF);
+            ctx.font = `bold ${headFs}px Georgia, serif`;
+            wrapCanvasLines(ctx, shot.onScreenText || sb.title, textW, 3).forEach((ln, i) => {
+              ctx.fillText(ln, textX, cardTop + Math.round(165 * scaleF) + i * Math.round(headFs * 1.32));
+            });
+
+            ctx.fillStyle = sch.isDark ? "rgba(255,255,255,0.82)" : "rgba(35,33,30,0.82)";
+            const bodyFs = Math.round(34 * scaleF);
+            ctx.font = `${bodyFs}px sans-serif`;
+            wrapCanvasLines(ctx, shot.voiceover, textW, 6).forEach((ln, i) => {
+              ctx.fillText(ln, textX, cardTop + Math.round(cardH * 0.48) + i * Math.round(bodyFs * 1.52));
+            });
+
+            ctx.fillStyle = sch.accent2;
+            ctx.font = `bold ${Math.round(24 * scaleF)}px monospace`;
+            ctx.fillText(`♪ ${shot.bgmCue}`, textX, cardTop + cardH - Math.round(36 * scaleF));
+            ctx.restore();
+
+            // Bottom timeline + DAVYLAB brand
+            const barY = H - Math.round(H * 0.095);
+            ctx.fillStyle = sch.isDark ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.12)";
+            ctx.fillRect(cardPad, barY, W - cardPad * 2, Math.max(5, Math.round(10 * scaleF)));
+            ctx.fillStyle = sch.accent;
+            ctx.fillRect(cardPad, barY, (W - cardPad * 2) * Math.max(0.02, progress), Math.max(5, Math.round(10 * scaleF)));
+            ctx.fillStyle = sch.ink;
+            ctx.font = `bold ${Math.round(24 * scaleF)}px monospace`;
+            ctx.fillText(`DAVYLAB · ${sch.name}`, cardPad, H - Math.round(H * 0.045));
+          }
         });
-
-        ctx.fillStyle = sch.isDark ? "rgba(255,255,255,0.78)" : "rgba(35,33,30,0.8)";
-        ctx.font = "28px sans-serif";
-        wrapCanvasLines(ctx, shot.voiceover, W - 164, 6).forEach((ln, i) => {
-          ctx.fillText(ln, 82, 560 + i * 48);
-        });
-
-        ctx.fillStyle = sch.accent2;
-        ctx.font = "bold 20px monospace";
-        ctx.fillText(`♪ ${shot.bgmCue}`, 82, H - 255);
-        ctx.globalAlpha = 1;
-
-        // Bottom timeline bar
-        const prog = (f + 1) / totalFrames;
-        ctx.fillStyle = sch.isDark ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.12)";
-        ctx.fillRect(54, H - 120, W - 108, 10);
-        ctx.fillStyle = sch.accent;
-        ctx.fillRect(54, H - 120, (W - 108) * prog, 10);
-        ctx.fillStyle = sch.ink;
-        ctx.font = "bold 20px monospace";
-        ctx.fillText(`${sb.author}  ·  ${sch.name}`, 54, H - 72);
-
-        f++;
-        if (f < totalFrames) requestAnimationFrame(renderFrame);
-        else rec.stop();
-      };
-      requestAnimationFrame(renderFrame);
+        return;
+      }
+      if (typeof showToast === "function") showToast("媒体导出引擎未加载，请刷新页面重试");
     }
 
     function exportWeChatColumnZip() {
@@ -25275,7 +25191,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
               <button class="btn" onclick="downloadWeChatSingleSlide()">⬇ 下载当前高清图 (.png)</button>
               <button class="btn" onclick="exportShotkitStoryboard('json')" title="导出标准 Shotkit 分镜 JSON，供 animate / vibe-knowledge-film 成片">🎬 分镜 JSON</button>
               <button class="btn" onclick="exportShotkitStoryboard('md')" title="导出 60 秒短视频分镜与口播脚本">📝 分镜脚本</button>
-              <button class="btn" style="border-color:var(--accent-gold);color:var(--accent-gold-text);font-weight:700;" onclick="recordWeChatShortVideo()">🎥 录制9:16短片</button>
+              <button class="btn" style="border-color:var(--accent-gold);color:var(--accent-gold-text);font-weight:700;" onclick="recordWeChatShortVideo()">🎬 导出动态视频</button>
               <button class="btn primary" onclick="exportWeChatColumnZip()">📦 一键打包下载全套 (.zip)</button>
             </div>
           </div>
