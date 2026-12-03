@@ -22891,24 +22891,30 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       });
     }
 
-    function buildWorldTravelVisaCardsHtml(ds, vf, vqRaw) {
+    function buildWorldTravelVisaCardsHtml(ds, vf, vqRaw, vrRaw = "all") {
       const vg = ds?.visaGuide || {};
       const vq = String(vqRaw || "").trim().toLowerCase();
+      const vr = vrRaw || "all";
       const vList = (vg.countries || []).filter(c => {
         if (vf && vf !== "all") {
           if (vf === "sticker_int") { if (c.type !== "sticker" && c.type !== "interview") return false; }
           else if (c.type !== vf) return false;
         }
-        if (vq && !(`${c.country} ${c.code} ${c.typeZh} ${c.where} ${c.docs} ${c.guide}`).toLowerCase().includes(vq)) return false;
+        if (vr !== "all" && !(c.region || "").includes(vr)) return false;
+        if (vq && !(`${c.country} ${c.code} ${c.region || ""} ${c.typeZh} ${c.where} ${c.docs} ${c.guide}`).toLowerCase().includes(vq)) return false;
         return true;
       });
       if (!vList.length) {
-        return `<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--ink-muted);font-size:12.5px;">未找到匹配「${escAttr(vqRaw)}」的国家/地区签证指南，可清空关键词或切换全部分类查看。</div>`;
+        return `<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--ink-muted);font-size:12.5px;">未找到匹配「${escAttr(vqRaw)}」的国家/地区签证指南，可清空关键词或切换全部分类/大洲查看。</div>`;
       }
       return vList.map(v => `
         <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-top:3px solid ${v.badgeColor || "#24486E"};border-radius:6px;padding:11px 13px;display:flex;flex-direction:column;gap:5px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <div><strong style="font-size:15px;">${v.country}</strong> <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${v.code}</span></div>
+            <div>
+              <strong style="font-size:15px;">${v.country}</strong>
+              <span class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-left:3px;">${v.code}</span>
+              ${v.region ? `<span style="font-size:10px;padding:1px 5px;border-radius:3px;background:var(--bg-subtle);color:var(--ink-secondary);margin-left:4px;">${v.region}</span>` : ""}
+            </div>
             <span class="mono" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;background:${v.badgeColor || "#24486E"};color:#fff;">${v.typeZh}</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:4px;padding:6px 8px;font-size:10.5px;">
@@ -22936,7 +22942,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       state.worldTravel.visaQuery = val;
       const grid = document.getElementById("wt-visa-cards-grid");
       if (grid && state.worldTravel.data) {
-        grid.innerHTML = buildWorldTravelVisaCardsHtml(state.worldTravel.data, state.worldTravel.visaFilter || "all", val);
+        grid.innerHTML = buildWorldTravelVisaCardsHtml(state.worldTravel.data, state.worldTravel.visaFilter || "all", val, state.worldTravel.visaRegion || "all");
       }
     }
 
@@ -22958,7 +22964,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         ["lgbtq", "🏳️‍🌈 同志友好 & 骄傲月"],
         ["hotels", "🏨 世界十大酒店集团"],
         ["china_bi", "🇨🇳 出境 & 入境游双向"],
-        ["visa", "🛂 全球签证实战指南"]
+        ["visa", "🛂 全球签证实战 (32国)"],
+        ["eu_circles", "🇪🇺 欧洲三圈交集 (欧盟×申根×欧元)"]
       ];
 
       let bodyHtml = "";
@@ -23172,21 +23179,105 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
             `).join("")}
           </div>
         `;
+      } else if (wt.tab === "eu_circles") {
+        const ec = ds.europeCircles || {};
+        const zones = ec.zones || [];
+        const selZ = wt.euZoneFilter || "all";
+        const showZones = selZ === "all" ? zones : zones.filter(z => z.id === selZ);
+        bodyHtml = `
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:4px solid #24486E;border-radius:6px;padding:10px 13px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:5px;">
+              <strong style="font-size:14.5px;">🇪🇺 欧洲三大圈层交互交集图谱：欧盟 EU (${ec.summary?.euCount || 27}国) × 申根区 (${ec.summary?.schengenCount || 29}国) × 欧元区 (${ec.summary?.eurozoneCount || 20}国)</strong>
+              <span class="mono" style="font-size:11px;color:#24486E;font-weight:700;">点击韦恩图或标签快速筛选交集国家</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.5;">${ec.summary?.updatedNote || ""}</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:minmax(290px,1fr) 1.35fr;gap:12px;align-items:start;margin-bottom:12px;">
+            <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:12px;text-align:center;">
+              <svg viewBox="0 0 420 310" style="width:100%;max-width:420px;height:auto;">
+                <!-- EU Circle (Top Left) -->
+                <circle cx="168" cy="130" r="96" fill="rgba(36,72,110,0.16)" stroke="#24486E" stroke-width="2.2" />
+                <!-- Schengen Circle (Top Right) -->
+                <circle cx="252" cy="130" r="96" fill="rgba(184,134,45,0.16)" stroke="#B8862D" stroke-width="2.2" />
+                <!-- Eurozone Circle (Bottom Center) -->
+                <circle cx="210" cy="196" r="92" fill="rgba(46,107,94,0.16)" stroke="#2E6B5E" stroke-width="2.2" />
+
+                <!-- Circle Headers -->
+                <text x="86" y="42" font-size="12" font-weight="800" fill="#24486E">欧盟 EU (27国)</text>
+                <text x="242" y="42" font-size="12" font-weight="800" fill="#B8862D">申根区 Schengen (29国)</text>
+                <text x="152" y="302" font-size="12" font-weight="800" fill="#2E6B5E">欧元区 Eurozone (20国)</text>
+
+                <!-- Interactive Intersection Labels -->
+                <g style="cursor:pointer;" onclick="state.worldTravel.euZoneFilter='all3';renderWorldTravel()">
+                  <rect x="166" y="142" width="88" height="36" rx="6" fill="#2E6B5E" opacity="0.92" />
+                  <text x="210" y="158" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">三圈全满</text>
+                  <text x="210" y="172" text-anchor="middle" font-size="10" fill="#E6F4EF">法德意西等19国</text>
+                </g>
+                <g style="cursor:pointer;" onclick="state.worldTravel.euZoneFilter='eu_sch';renderWorldTravel()">
+                  <rect x="172" y="76" width="76" height="32" rx="5" fill="#24486E" opacity="0.9" />
+                  <text x="210" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">EU+申根</text>
+                  <text x="210" y="102" text-anchor="middle" font-size="9.5" fill="#DCE8F5">瑞丹波捷等6国</text>
+                </g>
+                <g style="cursor:pointer;" onclick="state.worldTravel.euZoneFilter='sch_only';renderWorldTravel()">
+                  <rect x="272" y="114" width="72" height="34" rx="5" fill="#B8862D" opacity="0.92" />
+                  <text x="308" y="129" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">仅申根 4国</text>
+                  <text x="308" y="142" text-anchor="middle" font-size="9.5" fill="#FFF7E0">瑞士挪威冰岛</text>
+                </g>
+                <g style="cursor:pointer;" onclick="state.worldTravel.euZoneFilter='eu_eur';renderWorldTravel()">
+                  <rect x="84" y="168" width="74" height="34" rx="5" fill="#D12B20" opacity="0.92" />
+                  <text x="121" y="183" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">非申根 2国</text>
+                  <text x="121" y="196" text-anchor="middle" font-size="9.5" fill="#FFE6E4">爱尔兰/塞浦路斯</text>
+                </g>
+                <g style="cursor:pointer;" onclick="state.worldTravel.euZoneFilter='none';renderWorldTravel()">
+                  <rect x="308" y="246" width="96" height="34" rx="5" fill="#6E655B" opacity="0.92" />
+                  <text x="356" y="261" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">三圈皆非 4国</text>
+                  <text x="356" y="274" text-anchor="middle" font-size="9" fill="#F2EFE9">英国/塞/波黑/土</text>
+                </g>
+              </svg>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
+                <button class="btn-mini" style="${selZ === "all" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.worldTravel.euZoneFilter='all';renderWorldTravel()">显示全部5区</button>
+                ${zones.map(z => `<button class="btn-mini" style="${selZ === z.id ? `background:${z.color};color:#fff;border-color:${z.color};font-weight:700;` : ""}" onclick="state.worldTravel.euZoneFilter='${z.id}';renderWorldTravel()">${z.short}</button>`).join("")}
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${showZones.map(z => `
+                <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:4px solid ${z.color};border-radius:6px;padding:10px 12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                    <strong style="font-size:13.5px;color:${z.color};">${z.title}</strong>
+                    <span class="mono" style="font-size:11px;font-weight:700;padding:1px 7px;border-radius:3px;background:${z.bg};color:${z.color};">${z.count} 国</span>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--ink-secondary);margin-bottom:6px;line-height:1.45;">${z.rule}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                    ${z.countries.map(cn => `<span class="mono" style="font-size:10.5px;padding:2px 7px;border-radius:3px;background:var(--bg-card);border:1px solid var(--border-hairline);color:var(--ink-primary);">${cn}</span>`).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div style="background:var(--accent-gold-soft);border:1px solid var(--accent-gold);border-radius:6px;padding:10px 13px;">
+            <strong style="font-size:13px;color:var(--accent-gold-text);display:block;margin-bottom:5px;">⚠ 赴欧旅客必读：4 大签证 / 退税 / 刷卡避坑铁律</strong>
+            ${(ec.pitfalls || []).map(pf => `<div style="font-size:11.5px;color:var(--ink-primary);line-height:1.6;margin-top:2px;">${pf}</div>`).join("")}
+          </div>
+        `;
       } else if (wt.tab === "visa") {
         const vg = ds.visaGuide || {};
         const sum = vg.cnPassportSummary || {};
         const vf = wt.visaFilter || "all";
+        const vr = wt.visaRegion || "all";
         bodyHtml = `
           <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:4px solid #2E6B5E;border-radius:6px;padding:10px 13px;margin-bottom:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
-              <strong style="font-size:14px;">🛂 中国护照出境签证政策全景 & 全球 14 大热门国实操办理指南</strong>
+              <strong style="font-size:14px;">🛂 中国护照出境签证政策全景 & 全球 ${(vg.countries || []).length} 国实操办理指南</strong>
               <span class="mono" style="font-size:11px;font-weight:700;color:#2E6B5E;">免签/落地签覆及 ${sum.visaFreeCount || "90+"} 国 · 全面互免 ${sum.mutualFreeCount || 25} 国</span>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--ink-secondary);line-height:1.5;">
               ${(sum.tips || []).map((tp, i) => `<span><strong>0${i + 1}.</strong> ${tp}</span>`).join("")}
             </div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:7px;">
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               ${[
                 ["all", `全部 (${(vg.countries || []).length})`],
@@ -23198,10 +23289,16 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
                 <button class="btn-mini" style="${vf === k ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.worldTravel.visaFilter='${k}';renderWorldTravel()">${l}</button>
               `).join("")}
             </div>
-            <input type="text" class="inp" id="wt-visa-search-inp" value="${escAttr(wt.visaQuery || "")}" oninput="filterWorldTravelVisaGrid(this.value)" placeholder="🔍 搜国家/EVUS/VFS/十年签..." style="padding:4px 9px;font-size:12px;width:210px;" />
+            <input type="text" class="inp" id="wt-visa-search-inp" value="${escAttr(wt.visaQuery || "")}" oninput="filterWorldTravelVisaGrid(this.value)" placeholder="🔍 搜印度/伊拉克/中东/EVUS/十年..." style="padding:4px 9px;font-size:12px;width:230px;" />
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:11px;">
+            <span style="color:var(--ink-muted);font-weight:700;">按区域直达：</span>
+            ${["all","中东","南亚","东南亚","东亚","欧洲","美洲","澳新","中亚","非洲"].map(rg => `
+              <button class="btn-mini" style="padding:2px 8px;font-size:11px;${vr === rg ? "background:#24486E;color:#fff;border-color:#24486E;font-weight:700;" : ""}" onclick="state.worldTravel.visaRegion='${rg}';renderWorldTravel()">${rg === "all" ? "全部大洲" : rg}</button>
+            `).join("")}
           </div>
           <div id="wt-visa-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;">
-            ${buildWorldTravelVisaCardsHtml(ds, vf, wt.visaQuery || "")}
+            ${buildWorldTravelVisaCardsHtml(ds, vf, wt.visaQuery || "", vr)}
           </div>
         `;
       } else {
@@ -23316,13 +23413,14 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     ];
 
     const WORLD_TRAVEL_POSTER_TOPICS = [
-      { id: "top10",    zh: "🌍 全球入境游客 Top 10" },
-      { id: "unesco",   zh: "🏛 世界文化遗产 & 世界之最" },
-      { id: "best2026", zh: "✨ 2026 年度最佳旅行目的地" },
-      { id: "lgbtq",    zh: "🏳️‍🌈 全球同志友好 & 骄傲月指南" },
-      { id: "hotels",   zh: "🏨 世界十大酒店集团商业全景" },
-      { id: "china_bi", zh: "🇨🇳 中国出境 & 入境游双向指南" },
-      { id: "visa",     zh: "🛂 中国护照全球签证实战指南" }
+      { id: "top10",      zh: "🌍 全球入境游客 Top 10" },
+      { id: "unesco",     zh: "🏛 世界文化遗产 & 世界之最" },
+      { id: "best2026",   zh: "✨ 2026 年度最佳旅行目的地" },
+      { id: "lgbtq",      zh: "🏳️‍🌈 全球同志友好 & 骄傲月指南" },
+      { id: "hotels",     zh: "🏨 世界十大酒店集团商业全景" },
+      { id: "china_bi",   zh: "🇨🇳 中国出境 & 入境游双向指南" },
+      { id: "visa",       zh: "🛂 中国护照全球签证实战指南" },
+      { id: "eu_circles", zh: "🇪🇺 欧洲三圈交集 (欧盟×申根×欧元)" }
     ];
 
     function getWorldTravelTopicData(ds, topicKey = "top10") {
@@ -23462,6 +23560,44 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
             ["🛍", "双向退税", "来华享受11%即买即退；出境日本享10%、欧洲申根最高享15%退税。"]
           ],
           narration: "中国出入境游双向指南：240小时过境免签与外卡移动支付引爆全球来华热潮，上海、北京、成都、张家界与重庆位居入境前五。"
+        };
+      }
+      if (topicKey === "eu_circles") {
+        return {
+          headLeft: "欧洲三大圈层", headRed: "欧盟×申根×欧元交集",
+          subLine: "欧盟27国 · 申根29国 · 欧元区20国 · 一张图彻底避开退税/签证/汇率三大坑",
+          enWatermark: "EUROPE CIRCLES",
+          geoL1: "欧盟、申根、欧元区，", geoL2: "到底谁和谁重叠？",
+          lead: "瑞士/挪威/冰岛属申根但不属欧盟（退税独立），爱尔兰属欧盟用欧元但不属申根（不能用单次申根签），一图看清全部交集。",
+          noteLine: "口径：欧盟委员会 · 申根协定区 · 欧洲央行最新成员名单",
+          tierNames: ["三圈全满主力", "EU+申根非欧元", "仅申根独立海关", "非申根特别区"],
+          items: [
+            { rank: 1, code: "FR", name: "法德意西等", big: "19国全满", sub: "EU+申根+欧元区" },
+            { rank: 2, code: "DE", name: "瑞典/丹麦", big: "非欧元", sub: "EU+申根 · 克朗结算" },
+            { rank: 3, code: "GB", name: "波兰/捷克/匈", big: "非欧元", sub: "EU+申根 · 拒绝DCC" },
+            { rank: 4, code: "FR", name: "瑞士/列支", big: "仅申根", sub: "非EU · 退税海关独立" },
+            { rank: 5, code: "FR", name: "挪威/冰岛", big: "仅申根", sub: "非EU · 申根签可入" },
+            { rank: 6, code: "GB", name: "爱尔兰", big: "非申根!", sub: "用欧元 · 需独立爱签" },
+            { rank: 7, code: "GR", name: "塞浦路斯", big: "非申根", sub: "EU+欧元 · 多次申根可入" },
+            { rank: 8, code: "GB", name: "英国", big: "三圈皆非", sub: "已脱欧 · 独立英签" },
+            { rank: 9, code: "RU", name: "塞尔维亚", big: "中国互免", sub: "非申根 · 免签30天" },
+            { rank: 10, code: "TR", name: "土耳其", big: "电子签", sub: "3分钟出签 · 欧亚门户" }
+          ],
+          sankeyTitle: "欧洲主要国家在 欧盟 / 申根 / 欧元 三圈的交集分布",
+          sankeyRoot: "欧洲",
+          streams: [
+            { mid: "三圈全满 (19国)", midVal: "最丝滑", col: "#5CB89A", items: [["法/德/意/西/荷", 45], ["奥/葡/希/比/芬", 35], ["东欧新成员9国", 20]] },
+            { mid: "跨界错位区 (12国)", midVal: "易踩坑", col: "#E8A85A", items: [["仅申根: 瑞士/挪威/冰岛", 40], ["非欧元: 瑞/丹/捷/匈/波", 40], ["非申根: 爱尔兰/塞浦路斯", 20]] },
+            { mid: "三圈之外 (4国)", midVal: "独立政策", col: "#5B9BD5", items: [["英国 (独立英签)", 40], ["塞尔维亚/波黑 (互免)", 35], ["土耳其 (3分eVisa)", 25]] }
+          ],
+          cmpTitle: "成员国数量规模对比", cmpArrow: "申根区比欧元区多 9 个国家 →",
+          bar1: ["20国", "欧元区", "统一欧元"], bar2: ["29国", "申根区", "一签通游"],
+          bullets: [
+            ["🛃", "退税大坑", "瑞士/挪威/冰岛非欧盟，离开欧盟进瑞士前务必在边境先盖退税章！"],
+            ["🛂", "签证大坑", "爱尔兰用欧元但非申根，单次申根签不能飞都柏林；英国需独立英签。"],
+            ["💳", "刷卡避坑", "捷克/匈牙利/瑞士/北欧等非欧元国刷卡请选当地本币，拒绝DCC。"]
+          ],
+          narration: "一分钟看懂欧盟、申根与欧元区交集：法德意西等19国三圈全满；瑞士挪威冰岛仅属申根退税独立；爱尔兰用欧元但不属申根，普通申根签不能进。"
         };
       }
       if (topicKey === "visa") {
@@ -23945,7 +24081,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       if (!ds) { fetchWorldTravelData(); return; }
       if (styleKey) state.worldTravel.posterStyle = styleKey;
       if (syncFromActiveTab) {
-        const tabToTopic = { top10: "top10", records: "unesco", best2026: "best2026", lgbtq: "lgbtq", hotels: "hotels", china_bi: "china_bi", visa: "visa" };
+        const tabToTopic = { top10: "top10", records: "unesco", best2026: "best2026", lgbtq: "lgbtq", hotels: "hotels", china_bi: "china_bi", visa: "visa", eu_circles: "eu_circles" };
         state.worldTravel.posterTopic = tabToTopic[state.worldTravel.tab] || "top10";
       }
       const old = document.getElementById("wt-poster-backdrop");
@@ -24017,7 +24153,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         return;
       }
       if (syncFromActiveTab) {
-        const tabToTopic = { top10: "top10", records: "unesco", best2026: "best2026", lgbtq: "lgbtq", hotels: "hotels", china_bi: "china_bi", visa: "visa" };
+        const tabToTopic = { top10: "top10", records: "unesco", best2026: "best2026", lgbtq: "lgbtq", hotels: "hotels", china_bi: "china_bi", visa: "visa", eu_circles: "eu_circles" };
         state.worldTravel.posterTopic = tabToTopic[state.worldTravel.tab] || "top10";
       }
       const stKey = state.worldTravel.posterStyle || "pyramid_rank";
