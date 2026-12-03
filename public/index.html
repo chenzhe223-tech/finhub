@@ -23180,6 +23180,10 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
                 <div style="font-size:11px;background:var(--accent-gold-soft);border-left:3px solid var(--accent-gold);padding:5px 8px;border-radius:3px;color:var(--ink-primary);line-height:1.48;margin-top:2px;">
                   <strong>💡 过签攻略：</strong>${v.guide}
                 </div>
+                <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:4px;padding-top:6px;border-top:1px dashed var(--border-hairline);">
+                  <button class="btn-mini" style="background:${v.badgeColor || "#24486E"};color:#fff;border-color:${v.badgeColor || "#24486E"};font-weight:700;" onclick="openSingleVisaPoster('${v.code}')">🎨 生成单国攻略海报</button>
+                  <button class="btn-mini" style="color:var(--accent-gold-text);border-color:var(--accent-gold);font-weight:700;" onclick="exportSingleVisaVideo('${v.code}')">🎬 单国视频</button>
+                </div>
               </div>
             `).join("")}
           </div>
@@ -24016,6 +24020,254 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         isDark: !!stMeta.isDark,
         renderFrame: (ctx, srcW, srcH, progress) => {
           drawWorldTravelStyledPoster(ctx, ds, stKey, tpKey, srcW, srcH, Math.min(1, progress * 1.15));
+        }
+      });
+    }
+
+    // =========================================================================
+    // 单国 / 地区签证实战攻略 2× 超清一图流海报 & 动态视频引擎 (14国 × 10风格)
+    // =========================================================================
+    function drawSingleVisaPoster(ctx, ds, v, styleKey = "papercraft_atlas", W = 1080, H = 1440, progress = 1) {
+      const st = WORLD_TRAVEL_POSTER_STYLES.find(x => x.id === styleKey) || WORLD_TRAVEL_POSTER_STYLES[6];
+      const padX = styleKey === "swiss_minimal" ? 64 : 54;
+      ctx.save();
+
+      // 1. Style-adapted backdrop & decorative framing
+      if (styleKey === "davylab_geo") {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, "#0A1728"); g.addColorStop(1, "#102540");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      } else {
+        ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H);
+      }
+
+      if (styleKey === "cartoon_comic") {
+        ctx.fillStyle = "rgba(255,77,79,0.10)";
+        for (let y = 30; y < H; y += 36) for (let x = 30; x < W; x += 36) { ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); }
+        ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 6; ctx.strokeRect(20, 20, W - 40, H - 40);
+      } else if (styleKey === "china_guofeng") {
+        ctx.strokeStyle = "#9E2A2B"; ctx.lineWidth = 5; ctx.strokeRect(24, 24, W - 48, H - 48);
+        ctx.strokeStyle = "#C59B43"; ctx.lineWidth = 2; ctx.strokeRect(36, 36, W - 72, H - 72);
+      } else if (styleKey === "ink_jiangnan") {
+        ctx.fillStyle = "rgba(43,76,72,0.08)";
+        ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, 1260); ctx.bezierCurveTo(W * 0.3, 1180, W * 0.7, 1320, W, 1220); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      } else if (styleKey === "cyber_neon") {
+        ctx.strokeStyle = "rgba(0,229,255,0.11)"; ctx.lineWidth = 1;
+        for (let x = 0; x <= W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        ctx.strokeStyle = "#00E5FF"; ctx.lineWidth = 3; ctx.strokeRect(24, 24, W - 48, H - 48);
+      } else if (styleKey === "swiss_minimal") {
+        ctx.fillStyle = "#E11D48"; ctx.fillRect(0, 0, 24, H);
+      } else if (styleKey === "retro_vintage") {
+        for (let x = 24; x < W - 40; x += 48) {
+          ctx.fillStyle = (Math.floor(x / 48) % 2 === 0) ? "#C85A32" : "#3D5A45";
+          ctx.fillRect(x, 22, 32, 10); ctx.fillRect(x, H - 32, 32, 10);
+        }
+      } else if (styleKey === "luxury_magazine") {
+        ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.5; ctx.strokeRect(34, 34, W - 68, H - 68);
+      }
+
+      // 2. Top Brand & Hero Banner (Flag + Country Title + Visa Type Pill)
+      ctx.fillStyle = st.accent; ctx.font = "800 20px monospace";
+      ctx.fillText(`// DAVYLAB · 2026 中国护照出境签证一图流攻略`, padX, 78);
+
+      const flagCode = v.code === "EUR" ? "FR" : (v.code === "SG" || v.code === "MY" || v.code === "AE" || v.code === "EG" || v.code === "AU" || v.code === "NZ" || v.code === "KR" ? v.code : v.code);
+      drawVectorFlag(ctx, flagCode, padX, 104, 152, 100);
+
+      const titleX = padX + 178;
+      ctx.fillStyle = st.ink;
+      ctx.font = "900 56px 'PingFang SC', Georgia, serif";
+      ctx.fillText(fitCanvasText(ctx, `${v.country}签证攻略`, W - titleX - padX), titleX, 158);
+
+      // Visa Type Pill Badge
+      const pillCol = v.badgeColor || st.accent;
+      ctx.font = "800 22px 'PingFang SC', sans-serif";
+      const pillW = Math.min(340, ctx.measureText(v.typeZh).width + 38);
+      ctx.fillStyle = pillCol;
+      ctx.beginPath(); ctx.roundRect(titleX, 174, pillW, 38, 8); ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText(v.typeZh, titleX + 19, 200);
+
+      // 3. 3-Column Core Metrics Bar (Fee / Duration / Validity Snapshot)
+      const kpiY = 236, kpiH = 132, kpiGap = 18;
+      const kpiW = (W - padX * 2 - kpiGap * 2) / 3;
+      const kpis = [
+        { label: "💰 官方参考费用", val: v.fee, col: st.accent },
+        { label: "⏱ 审核办理耗时", val: v.duration, col: st.accent2 },
+        { label: "🛂 护照基本要求", val: "有效期 ≥ 6个月 · 空白页 ≥ 2页", col: st.ink }
+      ];
+      kpis.forEach((kp, idx) => {
+        const kx = padX + idx * (kpiW + kpiGap);
+        const vis = Math.max(0, Math.min(1, progress * 3 - idx * 0.2));
+        ctx.save();
+        ctx.globalAlpha = vis;
+        if (styleKey === "cartoon_comic") {
+          ctx.fillStyle = "#1A1A1A"; ctx.beginPath(); ctx.roundRect(kx + 5, kpiY + 5, kpiW, kpiH, 10); ctx.fill();
+          ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(kx, kpiY, kpiW, kpiH, 10); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillStyle = st.isDark ? "rgba(255,255,255,0.08)" : st.card;
+          ctx.strokeStyle = st.isDark ? "rgba(242,214,148,0.28)" : "rgba(0,0,0,0.12)"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.roundRect(kx, kpiY, kpiW, kpiH, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = kp.col; ctx.fillRect(kx, kpiY, kpiW, 5);
+        }
+        ctx.fillStyle = st.sub; ctx.font = "700 18px 'PingFang SC', sans-serif";
+        ctx.fillText(kp.label, kx + 18, kpiY + 38);
+        ctx.fillStyle = styleKey === "davylab_geo" ? "#FFFFFF" : kp.col;
+        ctx.font = "800 23px 'PingFang SC', monospace";
+        wrapCanvasLines(ctx, kp.val, kpiW - 34, 2).forEach((ln, li) => ctx.fillText(ln, kx + 18, kpiY + 76 + li * 30));
+        ctx.restore();
+      });
+
+      // 4. 4 Detailed Step-by-Step Practical Cards
+      const sections = [
+        { num: "01", title: "📍 办理地点与官方通道", text: v.where, col: "#24486E" },
+        { num: "02", title: "📄 核心必备材料清单",   text: v.docs, col: "#2E6B5E" },
+        { num: "03", title: "🗓 签证有效期与停留细则", text: v.validity, col: "#B8862D" },
+        { num: "04", title: "💡 避坑与高过签实战攻略", text: v.guide, col: "#D12B20", highlight: true }
+      ];
+      let curY = 398;
+      const secCardH = 204, secGap = 22;
+      sections.forEach((sec, idx) => {
+        const vis = Math.max(0, Math.min(1, progress * 3.4 - idx * 0.35));
+        if (vis <= 0.01) return;
+        const cy = curY + idx * (secCardH + secGap) + (1 - vis) * 24;
+        ctx.save();
+        ctx.globalAlpha = vis;
+        const cardFill = styleKey === "davylab_geo" ? "#F7F5EE" : st.card;
+        const textInk = styleKey === "davylab_geo" ? "#1A1A1A" : st.ink;
+        const subInk = styleKey === "davylab_geo" ? "#4A4A4A" : st.sub;
+
+        if (styleKey === "cartoon_comic") {
+          ctx.fillStyle = "#1A1A1A"; ctx.beginPath(); ctx.roundRect(padX + 6, cy + 6, W - padX * 2, secCardH, 12); ctx.fill();
+          ctx.fillStyle = sec.highlight ? "#FFF3CD" : "#FFFFFF"; ctx.strokeStyle = "#1A1A1A"; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.roundRect(padX, cy, W - padX * 2, secCardH, 12); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.shadowColor = st.isDark ? "rgba(0,0,0,0.35)" : "rgba(60,50,35,0.09)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
+          ctx.fillStyle = cardFill;
+          ctx.beginPath(); ctx.roundRect(padX, cy, W - padX * 2, secCardH, 12); ctx.fill();
+          ctx.shadowColor = "transparent";
+          ctx.strokeStyle = sec.highlight ? st.accent : (st.isDark ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.10)");
+          ctx.lineWidth = sec.highlight ? 2.5 : 1.2;
+          ctx.stroke();
+          ctx.fillStyle = sec.col;
+          ctx.beginPath(); ctx.roundRect(padX, cy, 10, secCardH, [12, 0, 0, 12]); ctx.fill();
+        }
+
+        // Section number pill + Title
+        ctx.fillStyle = sec.col;
+        ctx.beginPath(); ctx.roundRect(padX + 28, cy + 24, 48, 34, 7); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "900 20px monospace"; ctx.textAlign = "center";
+        ctx.fillText(sec.num, padX + 52, cy + 48); ctx.textAlign = "left";
+
+        ctx.fillStyle = textInk; ctx.font = "900 28px 'PingFang SC', sans-serif";
+        ctx.fillText(sec.title, padX + 90, cy + 50);
+
+        ctx.fillStyle = subInk; ctx.font = "23px 'PingFang SC', sans-serif";
+        wrapCanvasLines(ctx, sec.text, W - padX * 2 - 58, 3).forEach((ln, li) => {
+          ctx.fillText(ln, padX + 28, cy + 98 + li * 34);
+        });
+        ctx.restore();
+      });
+
+      // 5. Footer & Brand Watermark
+      const footY = H - 88;
+      ctx.strokeStyle = st.isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.14)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(padX, footY); ctx.lineTo(W - padX, footY); ctx.stroke();
+      ctx.fillStyle = st.sub; ctx.font = "18px 'PingFang SC', sans-serif";
+      ctx.fillText("提示：各国领馆政策可能微调，出发前请以官方最新通知为准", padX, footY + 38);
+      ctx.textAlign = "right";
+      ctx.fillStyle = st.accent; ctx.font = "italic 900 24px Georgia, serif";
+      ctx.fillText("// By DAVYLAB", W - padX, footY + 39);
+      ctx.textAlign = "left";
+      ctx.restore();
+    }
+
+    function openSingleVisaPoster(countryCode = "JP") {
+      const ds = state.worldTravel?.data;
+      if (!ds?.visaGuide?.countries?.length) { fetchWorldTravelData(); return; }
+      state.worldTravel.singleVisaCode = countryCode;
+      const old = document.getElementById("wt-single-visa-backdrop");
+      if (old) old.remove();
+
+      const backdrop = document.createElement("div");
+      backdrop.id = "wt-single-visa-backdrop";
+      backdrop.style.cssText = "position:fixed;inset:0;z-index:9992;background:rgba(15,18,26,0.74);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;";
+      backdrop.onclick = (e) => { if (e.target === backdrop) backdrop.remove(); };
+      document.body.appendChild(backdrop);
+
+      const renderModal = () => {
+        const list = ds.visaGuide.countries;
+        const v = list.find(x => x.code === state.worldTravel.singleVisaCode) || list[0];
+        const st = state.worldTravel.posterStyle || "papercraft_atlas";
+        backdrop.innerHTML = `
+          <div style="width:100%;max-width:880px;max-height:92vh;overflow-y:auto;background:var(--bg-card);border:1px solid var(--border-strong);border-radius:10px;padding:14px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <strong style="font-size:15px;">🛂 单国签证攻略 2× 超清一图流海报（${v.country}）</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-mini" style="background:#2E6B5E;color:#fff;border-color:#2E6B5E;font-weight:700;" id="sv-dl-png">⬇ 下载 2× 超清 PNG</button>
+                <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" id="sv-exp-vid">🎬 导出动态视频</button>
+                <button class="btn-mini" id="sv-close">✕ 关闭</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:9px 11px;background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;">
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:700;color:var(--ink-secondary);">
+                <span>🌍 选择签证国家 / 地区（14 国可选）：</span>
+                <select id="sv-country-sel" class="inp" style="padding:5px 8px;font-size:12.5px;font-weight:600;">
+                  ${list.map(c => `<option value="${c.code}" ${c.code === v.code ? "selected" : ""}>${c.country} (${c.typeZh} · ${c.fee.split("（")[0]})</option>`).join("")}
+                </select>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:700;color:var(--ink-secondary);">
+                <span>🎨 选择海报风格（10 套可选）：</span>
+                <select id="sv-style-sel" class="inp" style="padding:5px 8px;font-size:12.5px;font-weight:600;">
+                  ${WORLD_TRAVEL_POSTER_STYLES.map(s => `<option value="${s.id}" ${st === s.id ? "selected" : ""}>${s.zh}</option>`).join("")}
+                </select>
+              </label>
+            </div>
+            <div style="text-align:center;background:#141720;padding:12px;border-radius:6px;">
+              <canvas id="sv-poster-canvas" style="max-width:100%;max-height:66vh;height:auto;border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,0.45);"></canvas>
+            </div>
+          </div>
+        `;
+        const canvas = backdrop.querySelector("#sv-poster-canvas");
+        canvas.width = 1080 * 2;
+        canvas.height = 1440 * 2;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+        drawSingleVisaPoster(ctx, ds, v, st, 1080, 1440, 1);
+
+        backdrop.querySelector("#sv-country-sel").onchange = (e) => { state.worldTravel.singleVisaCode = e.target.value; renderModal(); };
+        backdrop.querySelector("#sv-style-sel").onchange = (e) => { state.worldTravel.posterStyle = e.target.value; renderModal(); };
+        backdrop.querySelector("#sv-close").onclick = () => backdrop.remove();
+        backdrop.querySelector("#sv-dl-png").onclick = () => {
+          const a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = `DAVYLAB_${v.country}签证攻略_${st}_2x.png`;
+          a.click();
+        };
+        backdrop.querySelector("#sv-exp-vid").onclick = () => { backdrop.remove(); exportSingleVisaVideo(v.code); };
+      };
+      renderModal();
+    }
+
+    function exportSingleVisaVideo(countryCode = "JP") {
+      const ds = state.worldTravel?.data;
+      if (!ds?.visaGuide?.countries?.length || !window.DAVYLABMediaExporter) return;
+      const v = ds.visaGuide.countries.find(x => x.code === countryCode) || ds.visaGuide.countries[0];
+      const stKey = state.worldTravel.posterStyle || "papercraft_atlas";
+      const stMeta = WORLD_TRAVEL_POSTER_STYLES.find(x => x.id === stKey) || WORLD_TRAVEL_POSTER_STYLES[6];
+      window.DAVYLABMediaExporter.openExportModal({
+        workName: `${v.country}签证攻略`,
+        sourceWidth: 1080,
+        sourceHeight: 1440,
+        defaultAspect: "3:4",
+        defaultDuration: 15,
+        defaultBgm: stMeta.bgm || "oriental_chill",
+        defaultNarration: `${v.country}签证最新实战攻略：签证类型为${v.typeZh}，费用约${v.fee}，办理时长${v.duration}。${v.guide}`,
+        bgColor: stMeta.bg,
+        isDark: !!stMeta.isDark,
+        renderFrame: (ctx, srcW, srcH, progress) => {
+          drawSingleVisaPoster(ctx, ds, v, stKey, srcW, srcH, Math.min(1, progress * 1.2));
         }
       });
     }
