@@ -5279,7 +5279,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         visaQuery: "",
         hotelSort: "rooms",
         posterStyle: "pyramid_rank",
-        posterTopic: "top10"
+        posterTopic: "top10",
+        stageSkin: "paper",    // "paper" | "ink" | "twilight"
+        stagePlaying: true,
+        stageCollapsed: false,
+        stageT: 0,
+        stageTiltX: 0,
+        stageTiltY: 0,
+        stageRaf: 0,
+        blindBoxPick: null,
+        blindBoxBurst: 0
       },
       inclusivePoster: {
         format: "wechat_34", // "wechat_34" (1080x1440 微信直传极简) | "full_2x" (2200px 全景超清)
@@ -22464,6 +22473,424 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       ctx.strokeRect(x, y, w, h);
     }
 
+    // =========================================================================
+    // 3D 纸雕立体剧场引擎 (7场景自适应 + 鼠标视差景深 + 盲盒抽签 + 有声动态视频直出)
+    // =========================================================================
+    const WT_STAGE_SKINS = {
+      paper:    { id: "paper",    label: "纸雕暖白", bgTop: "#F8F3E8", bgBot: "#EDE4D3", layer1: "#E4D8C3", layer2: "#D5E0C8", layer3: "#EBD5B0", layer4: "#F7F2E7", accent: "#C64132", accent2: "#2E6B5E", ink: "#2A241E", sub: "#6D6358", shadow: "rgba(65,52,36,0.18)", edge: "rgba(255,255,255,0.85)", isDark: false },
+      ink:      { id: "ink",      label: "水墨青黛", bgTop: "#F2F4EF", bgBot: "#E3E8E2", layer1: "#CBD5CE", layer2: "#A5BCB4", layer3: "#82A09A", layer4: "#F6F7F4", accent: "#A8322D", accent2: "#2B4C48", ink: "#1C2421", sub: "#53605B", shadow: "rgba(28,42,38,0.19)", edge: "rgba(255,255,255,0.78)", isDark: false },
+      twilight: { id: "twilight", label: "暮色流金", bgTop: "#131829", bgBot: "#1D243C", layer1: "#252E4A", layer2: "#2F3D5E", layer3: "#3E476B", layer4: "#1A2033", accent: "#F2C572", accent2: "#52B788", ink: "#F5F1E8", sub: "#A7B3CC", shadow: "rgba(0,0,0,0.48)", edge: "rgba(242,197,114,0.45)", isDark: true }
+    };
+
+    function drawWorldTravelPaperCutStage(ctx, ds, tabKey, skinKey, t, tiltX = 0, tiltY = 0, W = 960, H = 310, blindPick = null, burst = 0) {
+      const sk = WT_STAGE_SKINS[skinKey] || WT_STAGE_SKINS.paper;
+      ctx.save();
+
+      // 1. Sky / Paper backdrop
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, sk.bgTop);
+      sky.addColorStop(1, sk.bgBot);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle paper grain dots / twilight stars
+      ctx.fillStyle = sk.isDark ? "rgba(242,197,114,0.35)" : "rgba(120,105,85,0.10)";
+      for (let i = 0; i < 24; i++) {
+        const sx = ((i * 139 + 29) % (W - 24)) + 12;
+        const sy = ((i * 67 + 14) % (H * 0.55)) + 10;
+        const r = sk.isDark ? (1.2 + Math.sin(t * 6 + i) * 0.8) : 1.5;
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(0.5, r), 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Helper: True 3D Paper-Cut Layer with directional drop shadow + top crisp white paper bevel edge
+      const paperShadow = (blur = 14, dy = 7) => {
+        ctx.shadowColor = sk.shadow;
+        ctx.shadowBlur = blur;
+        ctx.shadowOffsetX = -tiltX * 5;
+        ctx.shadowOffsetY = dy - tiltY * 3;
+      };
+      const px = (depth) => tiltX * depth * 18;
+      const py = (depth) => tiltY * depth * 10;
+
+      // 2. Back Paper-Cut Layered Hills (Depth 0.25 & 0.5)
+      ctx.save();
+      ctx.translate(px(0.25), py(0.25));
+      paperShadow(16, 6);
+      ctx.fillStyle = sk.layer1;
+      ctx.beginPath();
+      ctx.moveTo(-40, H + 20); ctx.lineTo(-40, H * 0.58);
+      ctx.bezierCurveTo(W * 0.22, H * 0.34, W * 0.45, H * 0.66, W * 0.72, H * 0.42);
+      ctx.bezierCurveTo(W * 0.86, H * 0.30, W * 0.96, H * 0.52, W + 40, H * 0.46);
+      ctx.lineTo(W + 40, H + 20); ctx.closePath(); ctx.fill();
+      ctx.shadowColor = "transparent"; ctx.strokeStyle = sk.edge; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(px(0.5), py(0.5));
+      paperShadow(18, 8);
+      ctx.fillStyle = sk.layer2;
+      ctx.beginPath();
+      ctx.moveTo(-40, H + 20); ctx.lineTo(-40, H * 0.72);
+      ctx.bezierCurveTo(W * 0.18, H * 0.55, W * 0.38, H * 0.78, W * 0.62, H * 0.62);
+      ctx.bezierCurveTo(W * 0.80, H * 0.50, W * 0.92, H * 0.72, W + 40, H * 0.64);
+      ctx.lineTo(W + 40, H + 20); ctx.closePath(); ctx.fill();
+      ctx.shadowColor = "transparent"; ctx.strokeStyle = sk.edge; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+
+      // 3. Floating 3D Paper-Cut Clouds
+      const drawPaperCloud = (cx0, cy0, sc, depth) => {
+        ctx.save();
+        ctx.translate(cx0 + px(depth) + Math.sin(t * 1.4 + cx0 * 0.01) * 14, cy0 + py(depth));
+        ctx.scale(sc, sc);
+        paperShadow(12, 6);
+        ctx.fillStyle = sk.isDark ? "rgba(242,197,114,0.18)" : "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(0, 6, 16, 0, Math.PI * 2);
+        ctx.arc(18, -3, 22, 0, Math.PI * 2);
+        ctx.arc(38, 4, 15, 0, Math.PI * 2);
+        ctx.arc(20, 10, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+      drawPaperCloud(110, 48, 0.9, 0.35);
+      drawPaperCloud(760, 42, 1.05, 0.45);
+      drawPaperCloud(440, 34, 0.7, 0.25);
+
+      // 4. Center Hero 3D Paper-Cut Scene (Adapts to ALL 7 Tabs!)
+      const cx = W * 0.52 + px(0.85);
+      const baseY = H * 0.82 + py(0.85);
+
+      // Paper-cut Hot-Air Balloon helper
+      const drawBalloon = (bx, by, col, label) => {
+        const bob = Math.sin(t * 2.4 + bx * 0.02) * 7;
+        ctx.save();
+        ctx.translate(bx + px(0.9), by + bob + py(0.9));
+        paperShadow(10, 5);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(0, -16, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.28)";
+        ctx.beginPath(); ctx.ellipse(0, -16, 7, 17, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = sk.ink; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(-5, 1); ctx.lineTo(-3, 9); ctx.moveTo(5, 1); ctx.lineTo(3, 9); ctx.stroke();
+        ctx.fillStyle = "#8B5E3C"; ctx.fillRect(-5, 9, 10, 7);
+        if (label) {
+          ctx.fillStyle = sk.isDark ? "#131829" : "#FFFFFF";
+          ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.roundRect(-42, -52, 84, 20, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = sk.ink; ctx.font = "bold 10.5px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(label, 0, -38.5); ctx.textAlign = "left";
+        }
+        ctx.restore();
+      };
+
+      if (tabKey === "lgbtq") {
+        // 6-Layer 3D Paper-Cut Rainbow Arch + Floating Pride Balloons!
+        const rainbowCols = ["#E40303", "#FF8C00", "#FFED00", "#008026", "#24408E", "#732982"];
+        ctx.save();
+        ctx.translate(cx, baseY + 12);
+        rainbowCols.forEach((rc, i) => {
+          const rad = 162 - i * 16;
+          paperShadow(10, 5);
+          ctx.strokeStyle = rc;
+          ctx.lineWidth = 14;
+          ctx.beginPath(); ctx.arc(0, 0, rad, Math.PI, 0); ctx.stroke();
+        });
+        ctx.restore();
+        drawBalloon(cx - 210, 118, "#E40303", "纽约 200万");
+        drawBalloon(cx + 215, 106, "#732982", "台北 10月");
+        drawBalloon(cx, 82, "#FF8C00", "曼谷 6月");
+      } else if (tabKey === "hotels") {
+        // 3D Paper-Cut Hotel Skyline (Scaled to Real Top-6 Hotel Group Rooms!)
+        const hotels = (ds?.top10Hotels || []).slice(0, 6);
+        const startX = cx - 250;
+        hotels.forEach((h, i) => {
+          const bw = 66, gap = 18;
+          const bh = Math.round(78 + (h.rooms10k / 171) * 112);
+          const bx = startX + i * (bw + gap);
+          const by = baseY - bh;
+          ctx.save();
+          paperShadow(14, 7);
+          ctx.fillStyle = i % 2 === 0 ? sk.layer4 : sk.layer3;
+          ctx.strokeStyle = sk.edge; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh + 18, [6, 6, 0, 0]); ctx.fill(); ctx.stroke();
+          ctx.shadowColor = "transparent";
+          // Roof crown strip
+          ctx.fillStyle = i < 2 ? sk.accent : sk.accent2;
+          ctx.fillRect(bx, by, bw, 7);
+          // Warm twinkling hotel windows
+          for (let r = 0; r < Math.floor((bh - 28) / 16); r++) {
+            for (let c0 = 0; c0 < 4; c0++) {
+              const lit = ((r * 5 + c0 * 3 + i + Math.floor(t * 2)) % 3) !== 0;
+              ctx.fillStyle = lit ? (sk.isDark ? "#F2C572" : "#E6B566") : (sk.isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)");
+              ctx.fillRect(bx + 9 + c0 * 13, by + 16 + r * 15, 8, 9);
+            }
+          }
+          // Floating top tag
+          ctx.fillStyle = sk.ink; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(h.zh.slice(0, 4), bx + bw / 2, by - 16);
+          ctx.fillStyle = sk.accent; ctx.font = "bold 10.5px monospace";
+          ctx.fillText(`${h.rooms10k}万`, bx + bw / 2, by - 4);
+          ctx.textAlign = "left";
+          ctx.restore();
+        });
+      } else if (tabKey === "visa") {
+        // 3D Paper-Cut China Passport + Orbiting Colorful Visa Stamps!
+        ctx.save();
+        ctx.translate(cx, baseY - 82);
+        ctx.rotate(Math.sin(t * 1.8) * 0.04);
+        paperShadow(20, 10);
+        // Back page fanned
+        ctx.fillStyle = "#F7F3E9";
+        ctx.beginPath(); ctx.roundRect(-42, -74, 106, 146, 10); ctx.fill();
+        // Front Crimson Passport Cover
+        ctx.fillStyle = "#8C1D18";
+        ctx.beginPath(); ctx.roundRect(-56, -70, 106, 146, 10); ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = "#E6C27A"; ctx.lineWidth = 1.6;
+        ctx.strokeRect(-48, -62, 90, 130);
+        ctx.fillStyle = "#E6C27A"; ctx.textAlign = "center";
+        ctx.font = "bold 11px serif"; ctx.fillText("中华人民共和国", -3, -34);
+        ctx.beginPath(); ctx.arc(-3, -6, 15, 0, Math.PI * 2); ctx.stroke();
+        ctx.font = "bold 15px serif"; ctx.fillText("护 照", -3, 34);
+        ctx.font = "bold 10px monospace"; ctx.fillText("PASSPORT", -3, 50);
+        ctx.textAlign = "left";
+        ctx.restore();
+
+        // Orbiting Visa Stamps
+        const stamps = [
+          { x: cx - 190, y: 112, rot: -0.14, col: "#2E6B5E", t1: "免签 30D", t2: "泰 · 新 · 马" },
+          { x: cx + 185, y: 108, rot: 0.12,  col: "#B8862D", t1: "eVisa 3分", t2: "土 · 澳 · 日" },
+          { x: cx - 165, y: 205, rot: 0.08,  col: "#B43B32", t1: "10Y US",   t2: "面签 + EVUS" },
+          { x: cx + 175, y: 202, rot: -0.10, col: "#24486E", t1: "申根 29国", t2: "VFS 录指纹" }
+        ];
+        stamps.forEach((st, i) => {
+          const dy = Math.sin(t * 2.2 + i) * 5;
+          ctx.save();
+          ctx.translate(st.x + px(0.95), st.y + dy + py(0.95));
+          ctx.rotate(st.rot);
+          paperShadow(10, 5);
+          ctx.fillStyle = sk.isDark ? "#1C2338" : "#FFFFFF";
+          ctx.strokeStyle = st.col; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.roundRect(-54, -22, 108, 44, 8); ctx.fill(); ctx.stroke();
+          ctx.shadowColor = "transparent";
+          ctx.fillStyle = st.col; ctx.textAlign = "center";
+          ctx.font = "900 13px monospace"; ctx.fillText(st.t1, 0, -2);
+          ctx.fillStyle = sk.sub; ctx.font = "10.5px sans-serif"; ctx.fillText(st.t2, 0, 15);
+          ctx.textAlign = "left";
+          ctx.restore();
+        });
+      } else if (tabKey === "records") {
+        // 3D Paper-Cut World Superlatives: Everest + Burj Khalifa + Giza Pyramid + China High-Speed Train!
+        ctx.save();
+        paperShadow(16, 7);
+        // Everest
+        ctx.fillStyle = sk.accent2;
+        ctx.beginPath(); ctx.moveTo(cx - 260, baseY + 12); ctx.lineTo(cx - 175, baseY - 125); ctx.lineTo(cx - 88, baseY + 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.moveTo(cx - 175, baseY - 125); ctx.lineTo(cx - 202, baseY - 82); ctx.lineTo(cx - 175, baseY - 94); ctx.lineTo(cx - 148, baseY - 82); ctx.closePath(); ctx.fill();
+        // Burj Khalifa spire
+        ctx.fillStyle = sk.layer4;
+        ctx.beginPath(); ctx.moveTo(cx - 18, baseY + 12); ctx.lineTo(cx - 4, baseY - 148); ctx.lineTo(cx, baseY - 168); ctx.lineTo(cx + 4, baseY - 148); ctx.lineTo(cx + 18, baseY + 12); ctx.closePath(); ctx.fill();
+        // Giza Pyramid
+        ctx.fillStyle = "#D9A441";
+        ctx.beginPath(); ctx.moveTo(cx + 95, baseY + 12); ctx.lineTo(cx + 165, baseY - 88); ctx.lineTo(cx + 235, baseY + 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(0,0,0,0.12)";
+        ctx.beginPath(); ctx.moveTo(cx + 165, baseY - 88); ctx.lineTo(cx + 182, baseY + 12); ctx.lineTo(cx + 235, baseY + 12); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        // Animated China High-Speed Bullet Train zipping across the foreground bridge!
+        const trainX = ((t * 170) % (W + 220)) - 140;
+        ctx.save();
+        ctx.fillStyle = sk.isDark ? "#2C3654" : "#D6CEBF";
+        ctx.fillRect(0, baseY + 4, W, 8);
+        ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = sk.accent; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(trainX, baseY - 10, 128, 14, [8, 12, 2, 2]); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = sk.accent; ctx.fillRect(trainX + 6, baseY - 4, 114, 3);
+        ctx.restore();
+        drawBalloon(cx - 175, 96, sk.accent, "珠峰 8848m");
+        drawBalloon(cx + 165, 112, "#B8862D", "中国 59项遗产");
+      } else {
+        // 'top10', 'best2026', 'china_bi': 3D Paper-Cut Iconic Globe Pedestal + Eiffel / Fuji / Pagoda + Flying Paper Airplane!
+        ctx.save();
+        paperShadow(20, 10);
+        ctx.fillStyle = sk.layer3;
+        ctx.beginPath(); ctx.ellipse(cx, baseY + 14, 235, 58, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = sk.layer4;
+        ctx.beginPath(); ctx.ellipse(cx, baseY + 2, 235, 56, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowColor = "transparent"; ctx.strokeStyle = sk.edge; ctx.lineWidth = 2; ctx.stroke();
+
+        // Iconic landmarks popping up in 3D paper-cut layers
+        paperShadow(10, 5);
+        // Left: Mt. Fuji
+        ctx.fillStyle = sk.accent2;
+        ctx.beginPath(); ctx.moveTo(cx - 185, baseY + 2); ctx.lineTo(cx - 135, baseY - 68); ctx.lineTo(cx - 85, baseY + 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.moveTo(cx - 135, baseY - 68); ctx.lineTo(cx - 152, baseY - 44); ctx.lineTo(cx - 135, baseY - 50); ctx.lineTo(cx - 118, baseY - 44); ctx.closePath(); ctx.fill();
+        // Center: Eiffel Tower / Oriental Pearl
+        ctx.strokeStyle = sk.accent; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(cx - 22, baseY + 2); ctx.quadraticCurveTo(cx - 5, baseY - 44, cx, baseY - 108);
+        ctx.quadraticCurveTo(cx + 5, baseY - 44, cx + 22, baseY + 2); ctx.stroke();
+        ctx.fillStyle = sk.accent; ctx.fillRect(cx - 13, baseY - 34, 26, 4); ctx.fillRect(cx - 8, baseY - 62, 16, 4);
+        // Right: Chinese Pagoda Eaves
+        const pgX = cx + 132, pgY = baseY + 2;
+        ctx.fillStyle = sk.accent;
+        for (let lv = 0; lv < 3; lv++) {
+          const w0 = 56 - lv * 12, y0 = pgY - lv * 24;
+          ctx.fillStyle = sk.isDark ? "#2A334E" : "#FAF6EE"; ctx.fillRect(pgX - w0 * 0.35, y0 - 18, w0 * 0.7, 18);
+          ctx.fillStyle = sk.accent;
+          ctx.beginPath(); ctx.moveTo(pgX - w0 * 0.65, y0 - 16); ctx.lineTo(pgX, y0 - 28); ctx.lineTo(pgX + w0 * 0.65, y0 - 16); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+
+        // Dotted curved flight arc + Animated Paper Airplane!
+        ctx.save();
+        ctx.strokeStyle = sk.accent; ctx.lineWidth = 2; ctx.setLineDash([4, 6]);
+        ctx.beginPath(); ctx.moveTo(cx - 190, baseY - 22); ctx.quadraticCurveTo(cx, baseY - 155, cx + 190, baseY - 22); ctx.stroke();
+        ctx.setLineDash([]);
+        const u = (t * 0.32) % 1;
+        const ax = (1 - u) * (1 - u) * (cx - 190) + 2 * (1 - u) * u * cx + u * u * (cx + 190);
+        const ay = (1 - u) * (1 - u) * (baseY - 22) + 2 * (1 - u) * u * (baseY - 155) + u * u * (baseY - 22);
+        const ang = Math.atan2(2 * (1 - u) * (-133) + 2 * u * 133, 380);
+        ctx.translate(ax, ay); ctx.rotate(ang);
+        paperShadow(8, 4);
+        ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = sk.accent; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-12, -8); ctx.lineTo(-6, 0); ctx.lineTo(-12, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        const b1 = tabKey === "china_bi" ? "240h 过境免签" : (tabKey === "best2026" ? "日本金泽 ¥8.5k" : "法国 1.02亿");
+        const b2 = tabKey === "china_bi" ? "退税11%即买即退" : (tabKey === "best2026" ? "云南腾冲 ¥4k" : "美国 $215B");
+        drawBalloon(cx - 215, 118, sk.accent, b1);
+        drawBalloon(cx + 215, 114, sk.accent2, b2);
+      }
+
+      // 5. Foreground Paper-Cut Shadowbox Frame Vignette
+      ctx.save();
+      ctx.strokeStyle = sk.edge; ctx.lineWidth = 2;
+      ctx.strokeRect(10, 10, W - 20, H - 20);
+      ctx.restore();
+
+      // 6. Blind-Box Confetti Celebration Burst!
+      if (burst > 0) {
+        const cols = ["#E40303", "#FF8C00", "#FFD166", "#2E6B5E", "#3B82F6", "#A855F7"];
+        for (let k = 0; k < 28; k++) {
+          const ang = (k / 28) * Math.PI * 2;
+          const dist = (1 - burst) * 240 + 20;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, burst);
+          ctx.fillStyle = cols[k % cols.length];
+          ctx.translate(W / 2 + Math.cos(ang) * dist, H / 2 + Math.sin(ang) * dist * 0.65);
+          ctx.rotate(t * 10 + k);
+          ctx.fillRect(-5, -3, 10, 6);
+          ctx.restore();
+        }
+      }
+
+      // 7. Top-Left Title Stamp + Optional Blind-Box Result Boarding Pass
+      ctx.save();
+      const tabTitles = {
+        top10: "全球入境 Top 10 · 3D纸雕地标沙盘",
+        records: "世界之最与文化遗产 · 3D纸雕奇观",
+        best2026: "2026 最佳旅行目的地 · 3D纸雕盲盒",
+        lgbtq: "同志友好与骄傲月 · 3D彩虹纸雕拱门",
+        hotels: "世界十大酒店集团 · 3D纸雕天际线",
+        china_bi: "中国出入境双向游 · 3D东方门户沙盘",
+        visa: "中国护照全球签证 · 3D立体护照印章"
+      };
+      ctx.fillStyle = sk.accent;
+      ctx.beginPath(); ctx.roundRect(22, 18, 84, 22, 11); ctx.fill();
+      ctx.fillStyle = sk.isDark ? "#131829" : "#FFFFFF";
+      ctx.font = "800 11px monospace"; ctx.textAlign = "center";
+      ctx.fillText("3D PAPER-CUT", 64, 33);
+      ctx.textAlign = "left";
+      ctx.fillStyle = sk.ink; ctx.font = "800 17px Georgia, 'Noto Serif SC', serif";
+      ctx.fillText(tabTitles[tabKey] || "世界旅游 3D 纸雕剧场", 114, 35);
+      ctx.fillStyle = sk.sub; ctx.font = "11px monospace";
+      ctx.fillText("移动鼠标体验 3D 纸雕视差景深 · 切换下方 7 大 Tab 实时变幻立体场景", 22, 54);
+
+      if (blindPick) {
+        const bx = 22, by = H - 78, bw = 370, bh = 58;
+        paperShadow(14, 6);
+        ctx.fillStyle = sk.isDark ? "#1D243C" : "#FFFFFF";
+        ctx.strokeStyle = sk.accent; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = sk.accent; ctx.font = "800 11px monospace";
+        ctx.fillText("🎫 盲盒抽签 · 你的下一站目的地", bx + 12, by + 18);
+        ctx.fillStyle = sk.ink; ctx.font = "800 14px sans-serif";
+        ctx.fillText(fitCanvasText(ctx, `${blindPick.name} · ${blindPick.budget} · ${blindPick.months}`, bw - 24), bx + 12, by + 37);
+        ctx.fillStyle = sk.sub; ctx.font = "10.5px sans-serif";
+        ctx.fillText(fitCanvasText(ctx, blindPick.reason, bw - 24), bx + 12, by + 52);
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function startWorldTravelStageLoop() {
+      const wt = state.worldTravel;
+      if (wt.stageRaf) cancelAnimationFrame(wt.stageRaf);
+      const tick = () => {
+        const canvas = document.getElementById("wt-papercut-canvas");
+        if (!canvas || wt.stageCollapsed) { wt.stageRaf = 0; return; }
+        const W = 960, H = 310, dpr = 2;
+        if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+          canvas.width = W * dpr; canvas.height = H * dpr;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (wt.stagePlaying) wt.stageT += 0.018;
+        if (wt.blindBoxBurst > 0) wt.blindBoxBurst = Math.max(0, wt.blindBoxBurst - 0.025);
+        drawWorldTravelPaperCutStage(ctx, wt.data, wt.tab, wt.stageSkin, wt.stageT, wt.stageTiltX, wt.stageTiltY, W, H, wt.blindBoxPick, wt.blindBoxBurst);
+        if (wt.stagePlaying || wt.blindBoxBurst > 0) wt.stageRaf = requestAnimationFrame(tick);
+        else wt.stageRaf = 0;
+      };
+      wt.stageRaf = requestAnimationFrame(tick);
+    }
+
+    function spinWorldTravelBlindBox() {
+      const wt = state.worldTravel;
+      const pool = wt.data?.bestDestinations2026 || [];
+      if (!pool.length) return;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      wt.blindBoxPick = pick;
+      wt.blindBoxBurst = 1.0;
+      wt.stagePlaying = true;
+      startWorldTravelStageLoop();
+      if (typeof showToast === "function") showToast(`🎲 抽中下一站：${pick.name}（${pick.months} · 参考 ${pick.budget}）`);
+    }
+
+    function exportWorldTravelStagePng() {
+      const canvas = document.getElementById("wt-papercut-canvas");
+      if (!canvas) return;
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `DAVYLAB_3D纸雕_${state.worldTravel.tab}_${state.worldTravel.stageSkin}.png`;
+      a.click();
+      if (typeof showToast === "function") showToast("已导出 2× 高清 3D 纸雕立体图！");
+    }
+
+    function exportWorldTravelStageVideo() {
+      const wt = state.worldTravel;
+      if (!wt.data || !window.DAVYLABMediaExporter) return;
+      const sk = WT_STAGE_SKINS[wt.stageSkin] || WT_STAGE_SKINS.paper;
+      const td = getWorldTravelTopicData(wt.data, wt.tab === "records" ? "unesco" : wt.tab);
+      window.DAVYLABMediaExporter.openExportModal({
+        workName: `3D纸雕_${td.headLeft}${td.headRed}`,
+        sourceWidth: 960,
+        sourceHeight: 540,
+        defaultAspect: "16:9",
+        defaultDuration: 15,
+        defaultBgm: sk.isDark ? "nocturne_tech" : "oriental_chill",
+        defaultNarration: td.narration,
+        bgColor: sk.bgTop,
+        isDark: sk.isDark,
+        renderFrame: (ctx, srcW, srcH, progress) => {
+          const fakeTiltX = Math.sin(progress * Math.PI * 2) * 0.65;
+          const fakeTiltY = Math.cos(progress * Math.PI * 2) * 0.35;
+          drawWorldTravelPaperCutStage(ctx, wt.data, wt.tab, wt.stageSkin, progress * 12, fakeTiltX, fakeTiltY, srcW, srcH, wt.blindBoxPick, progress < 0.15 ? 1 - progress * 6 : 0);
+        }
+      });
+    }
+
     function renderWorldTravel() {
       const root = document.getElementById("world-travel-root");
       if (!root) return;
@@ -22813,6 +23240,31 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       }
 
       root.innerHTML = `
+        <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:8px;padding:10px 12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:${wt.stageCollapsed ? "0" : "8px"};">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:13px;">🎭 3D 纸雕立体交互剧场</strong>
+              ${Object.values(WT_STAGE_SKINS).map(s => `
+                <button class="btn-mini" style="padding:2px 8px;font-size:11px;${wt.stageSkin === s.id ? "background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" : ""}" onclick="state.worldTravel.stageSkin='${s.id}';renderWorldTravel()">${s.label}</button>
+              `).join("")}
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn-mini" style="background:#D97706;color:#fff;border-color:#D97706;font-weight:700;" onclick="spinWorldTravelBlindBox()">🎲 盲盒抽下一站</button>
+              <button class="btn-mini" onclick="state.worldTravel.stagePlaying=!state.worldTravel.stagePlaying;if(state.worldTravel.stagePlaying)startWorldTravelStageLoop();renderWorldTravel()">${wt.stagePlaying ? "⏸ 暂停" : "▶ 播放"}</button>
+              <button class="btn-mini" onclick="exportWorldTravelStagePng()">⬇ 存纸雕图</button>
+              <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" onclick="exportWorldTravelStageVideo()">🎬 导出3D纸雕视频</button>
+              <button class="btn-mini" onclick="state.worldTravel.stageCollapsed=!state.worldTravel.stageCollapsed;renderWorldTravel()">${wt.stageCollapsed ? "展开剧场 ▾" : "收起 ▴"}</button>
+            </div>
+          </div>
+          ${!wt.stageCollapsed ? `
+            <div style="position:relative;border-radius:6px;overflow:hidden;border:1px solid var(--border-hairline);cursor:grab;">
+              <canvas id="wt-papercut-canvas" style="width:100%;height:auto;display:block;"
+                onmousemove="const r=this.getBoundingClientRect();state.worldTravel.stageTiltX=((event.clientX-r.left)/r.width-0.5)*2;state.worldTravel.stageTiltY=((event.clientY-r.top)/r.height-0.5)*2;if(!state.worldTravel.stagePlaying)startWorldTravelStageLoop();"
+                onmouseleave="state.worldTravel.stageTiltX=0;state.worldTravel.stageTiltY=0;if(!state.worldTravel.stagePlaying)startWorldTravelStageLoop();"></canvas>
+            </div>
+          ` : ""}
+        </div>
+
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border-hairline);">
           ${tabs.map(([tk, tl]) => `
             <button class="btn-mini" style="padding:5px 11px;font-size:12px;${wt.tab === tk ? "background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" : ""}" onclick="state.worldTravel.tab='${tk}';renderWorldTravel()">${tl}</button>
@@ -22824,6 +23276,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
           <span>DAVYLAB · 世界旅游信息中枢</span>
         </div>
       `;
+      if (!wt.stageCollapsed) startWorldTravelStageLoop();
     }
 
     // =========================================================================
