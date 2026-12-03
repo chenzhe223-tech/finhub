@@ -22891,6 +22891,55 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       });
     }
 
+    function buildWorldTravelVisaCardsHtml(ds, vf, vqRaw) {
+      const vg = ds?.visaGuide || {};
+      const vq = String(vqRaw || "").trim().toLowerCase();
+      const vList = (vg.countries || []).filter(c => {
+        if (vf && vf !== "all") {
+          if (vf === "sticker_int") { if (c.type !== "sticker" && c.type !== "interview") return false; }
+          else if (c.type !== vf) return false;
+        }
+        if (vq && !(`${c.country} ${c.code} ${c.typeZh} ${c.where} ${c.docs} ${c.guide}`).toLowerCase().includes(vq)) return false;
+        return true;
+      });
+      if (!vList.length) {
+        return `<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--ink-muted);font-size:12.5px;">未找到匹配「${escAttr(vqRaw)}」的国家/地区签证指南，可清空关键词或切换全部分类查看。</div>`;
+      }
+      return vList.map(v => `
+        <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-top:3px solid ${v.badgeColor || "#24486E"};border-radius:6px;padding:11px 13px;display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div><strong style="font-size:15px;">${v.country}</strong> <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${v.code}</span></div>
+            <span class="mono" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;background:${v.badgeColor || "#24486E"};color:#fff;">${v.typeZh}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:4px;padding:6px 8px;font-size:10.5px;">
+            <div><div style="color:var(--ink-muted);">签证费用</div><div class="mono" style="font-weight:700;color:#B64336;margin-top:1px;">${v.fee}</div></div>
+            <div><div style="color:var(--ink-muted);">办理时长</div><div style="font-weight:700;margin-top:1px;">${v.duration}</div></div>
+            <div><div style="color:var(--ink-muted);">有效/停留</div><div style="font-weight:700;color:#2E6B5E;margin-top:1px;">${v.validity.slice(0, 18)}${v.validity.length > 18 ? "…" : ""}</div></div>
+          </div>
+          <div style="font-size:11.5px;line-height:1.5;color:var(--ink-secondary);">
+            <div><strong>📍 办理地点：</strong>${v.where}</div>
+            <div style="margin-top:2px;"><strong>📄 核心材料：</strong>${v.docs}</div>
+            <div style="margin-top:2px;"><strong>🗓 有效细则：</strong>${v.validity}</div>
+          </div>
+          <div style="font-size:11px;background:var(--accent-gold-soft);border-left:3px solid var(--accent-gold);padding:5px 8px;border-radius:3px;color:var(--ink-primary);line-height:1.48;margin-top:2px;">
+            <strong>💡 过签攻略：</strong>${v.guide}
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:4px;padding-top:6px;border-top:1px dashed var(--border-hairline);">
+            <button class="btn-mini" style="background:${v.badgeColor || "#24486E"};color:#fff;border-color:${v.badgeColor || "#24486E"};font-weight:700;" onclick="openSingleVisaPoster('${v.code}')">🎨 生成单国攻略海报</button>
+            <button class="btn-mini" style="color:var(--accent-gold-text);border-color:var(--accent-gold);font-weight:700;" onclick="exportSingleVisaVideo('${v.code}')">🎬 单国视频</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function filterWorldTravelVisaGrid(val) {
+      state.worldTravel.visaQuery = val;
+      const grid = document.getElementById("wt-visa-cards-grid");
+      if (grid && state.worldTravel.data) {
+        grid.innerHTML = buildWorldTravelVisaCardsHtml(state.worldTravel.data, state.worldTravel.visaFilter || "all", val);
+      }
+    }
+
     function renderWorldTravel() {
       const root = document.getElementById("world-travel-root");
       if (!root) return;
@@ -23127,15 +23176,6 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         const vg = ds.visaGuide || {};
         const sum = vg.cnPassportSummary || {};
         const vf = wt.visaFilter || "all";
-        const vq = (wt.visaQuery || "").trim().toLowerCase();
-        const vList = (vg.countries || []).filter(c => {
-          if (vf !== "all") {
-            if (vf === "sticker_int") { if (c.type !== "sticker" && c.type !== "interview") return false; }
-            else if (c.type !== vf) return false;
-          }
-          if (vq && !(`${c.country} ${c.code} ${c.typeZh} ${c.where} ${c.docs} ${c.guide}`).toLowerCase().includes(vq)) return false;
-          return true;
-        });
         bodyHtml = `
           <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:4px solid #2E6B5E;border-radius:6px;padding:10px 13px;margin-bottom:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
@@ -23158,34 +23198,10 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
                 <button class="btn-mini" style="${vf === k ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.worldTravel.visaFilter='${k}';renderWorldTravel()">${l}</button>
               `).join("")}
             </div>
-            <input type="text" class="inp" value="${escAttr(wt.visaQuery || "")}" oninput="state.worldTravel.visaQuery=this.value;renderWorldTravel()" placeholder="🔍 搜国家/EVUS/VFS/十年签..." style="padding:4px 9px;font-size:12px;width:210px;" />
+            <input type="text" class="inp" id="wt-visa-search-inp" value="${escAttr(wt.visaQuery || "")}" oninput="filterWorldTravelVisaGrid(this.value)" placeholder="🔍 搜国家/EVUS/VFS/十年签..." style="padding:4px 9px;font-size:12px;width:210px;" />
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;">
-            ${vList.map(v => `
-              <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-top:3px solid ${v.badgeColor || "#24486E"};border-radius:6px;padding:11px 13px;display:flex;flex-direction:column;gap:5px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                  <div><strong style="font-size:15px;">${v.country}</strong> <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${v.code}</span></div>
-                  <span class="mono" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;background:${v.badgeColor || "#24486E"};color:#fff;">${v.typeZh}</span>
-                </div>
-                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:4px;padding:6px 8px;font-size:10.5px;">
-                  <div><div style="color:var(--ink-muted);">签证费用</div><div class="mono" style="font-weight:700;color:#B64336;margin-top:1px;">${v.fee}</div></div>
-                  <div><div style="color:var(--ink-muted);">办理时长</div><div style="font-weight:700;margin-top:1px;">${v.duration}</div></div>
-                  <div><div style="color:var(--ink-muted);">有效/停留</div><div style="font-weight:700;color:#2E6B5E;margin-top:1px;">${v.validity.slice(0, 18)}${v.validity.length > 18 ? "…" : ""}</div></div>
-                </div>
-                <div style="font-size:11.5px;line-height:1.5;color:var(--ink-secondary);">
-                  <div><strong>📍 办理地点：</strong>${v.where}</div>
-                  <div style="margin-top:2px;"><strong>📄 核心材料：</strong>${v.docs}</div>
-                  <div style="margin-top:2px;"><strong>🗓 有效细则：</strong>${v.validity}</div>
-                </div>
-                <div style="font-size:11px;background:var(--accent-gold-soft);border-left:3px solid var(--accent-gold);padding:5px 8px;border-radius:3px;color:var(--ink-primary);line-height:1.48;margin-top:2px;">
-                  <strong>💡 过签攻略：</strong>${v.guide}
-                </div>
-                <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:4px;padding-top:6px;border-top:1px dashed var(--border-hairline);">
-                  <button class="btn-mini" style="background:${v.badgeColor || "#24486E"};color:#fff;border-color:${v.badgeColor || "#24486E"};font-weight:700;" onclick="openSingleVisaPoster('${v.code}')">🎨 生成单国攻略海报</button>
-                  <button class="btn-mini" style="color:var(--accent-gold-text);border-color:var(--accent-gold);font-weight:700;" onclick="exportSingleVisaVideo('${v.code}')">🎬 单国视频</button>
-                </div>
-              </div>
-            `).join("")}
+          <div id="wt-visa-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;">
+            ${buildWorldTravelVisaCardsHtml(ds, vf, wt.visaQuery || "")}
           </div>
         `;
       } else {
