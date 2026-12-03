@@ -1,0 +1,131 @@
+{
+  "meta": {
+    "updatedAt": "2026-12",
+    "globalArrivalsBn": 1.47,
+    "globalReceiptsTn": 1.68,
+    "sources": "UN Tourism (联合国旅游组织) · UNESCO 世界遗产中心 · STR / HOTELS 325 · Spartacus / Equaldex · 中国国家移民管理局"
+  },
+  "top10Inbound": [
+    { "rank": 1,  "code": "FR", "zh": "法国",   "en": "France",  "arrivalsM": 102.0, "arrivalsLabel": "1.02亿", "receiptsBn": 77.1,  "perCapitaUsd": 756,  "yoyPct": 2.0,  "tier": "亿级独一档",     "note": "比第2多820万",   "icon": "埃菲尔铁塔 · 卢浮宫 · 普罗旺斯" },
+    { "rank": 2,  "code": "ES", "zh": "西班牙", "en": "Spain",   "arrivalsM": 93.8,  "arrivalsLabel": "9380万", "receiptsBn": 106.5, "perCapitaUsd": 1135, "yoyPct": 10.1, "tier": "九千万与七千万", "note": "去年增约10%",    "icon": "圣家堂 · 阿尔罕布拉宫 · 马略卡" },
+    { "rank": 3,  "code": "US", "zh": "美国",   "en": "USA",     "arrivalsM": 72.4,  "arrivalsLabel": "7240万", "receiptsBn": 215.0, "perCapitaUsd": 2970, "yoyPct": 9.1,  "tier": "九千万与七千万", "note": "旅游收入全球第一", "icon": "国家公园 · 纽约 · 一号公路" },
+    { "rank": 4,  "code": "TR", "zh": "土耳其", "en": "Turkey",  "arrivalsM": 60.6,  "arrivalsLabel": "6060万", "receiptsBn": 56.3,  "perCapitaUsd": 929,  "yoyPct": 9.8,  "tier": "六千万到四千五", "note": "首次超过意大利", "icon": "伊斯坦布尔 · 卡帕多奇亚热气球" },
+    { "rank": 5,  "code": "IT", "zh": "意大利", "en": "Italy",   "arrivalsM": 57.7,  "arrivalsLabel": "5770万", "receiptsBn": 58.7,  "perCapitaUsd": 1017, "yoyPct": 0.9,  "tier": "六千万到四千五", "note": "被土耳其反超",   "icon": "罗马斗兽场 · 威尼斯 · 托斯卡纳" },
+    { "rank": 6,  "code": "MX", "zh": "墨西哥", "en": "Mexico",  "arrivalsM": 45.0,  "arrivalsLabel": "4500万", "receiptsBn": 33.0,  "perCapitaUsd": 733,  "yoyPct": 7.4,  "tier": "六千万到四千五", "note": "美洲第二",       "icon": "奇琴伊察 · 坎昆海湾 · 亡灵节" },
+    { "rank": 7,  "code": "GB", "zh": "英国",   "en": "UK",      "arrivalsM": 41.8,  "arrivalsLabel": "4180万", "receiptsBn": 82.6,  "perCapitaUsd": 1976, "yoyPct": 10.0, "tier": "四千万四国贴身", "note": "人均1976美元",   "icon": "伦敦大本钟 · 苏格兰高地 · 爱丁堡" },
+    { "rank": 8,  "code": "DE", "zh": "德国",   "en": "Germany", "arrivalsM": 37.5,  "arrivalsLabel": "3750万", "receiptsBn": 40.2,  "perCapitaUsd": 1072, "yoyPct": 7.8,  "tier": "四千万四国贴身", "note": "只比日本多60万", "icon": "新天鹅堡 · 柏林博物馆岛 · 慕尼黑" },
+    { "rank": 9,  "code": "JP", "zh": "日本",   "en": "Japan",   "arrivalsM": 36.9,  "arrivalsLabel": "3690万", "receiptsBn": 54.7,  "perCapitaUsd": 1482, "yoyPct": 47.1, "tier": "四千万四国贴身", "note": "亚洲唯一入围",   "icon": "富士山 · 京都古社 · 北海道粉雪" },
+    { "rank": 10, "code": "GR", "zh": "希腊",   "en": "Greece",  "arrivalsM": 36.0,  "arrivalsLabel": "3600万", "receiptsBn": 23.4,  "perCapitaUsd": 650,  "yoyPct": 9.8,  "tier": "四千万四国贴身", "note": "只差日本90万",   "icon": "雅典卫城 · 圣托里尼蓝白悬崖" }
+  ],
+  "worldRecords": [
+    { "title": "世界最高峰",       "name": "珠穆朗玛峰",           "loc": "中国西藏 / 尼泊尔", "metric": "8,848.86 米", "cat": "自然奇观", "tip": "珠峰大本营 4–5月 / 9–10月能见度最佳" },
+    { "title": "世界最高建筑",     "name": "迪拜哈利法塔",         "loc": "阿联酋 · 迪拜",     "metric": "828 米 / 163层", "cat": "人文地标", "tip": "148 层观景台日落黄金时段提前一周预订" },
+    { "title": "世界最深淡水湖",   "name": "贝加尔湖",             "loc": "俄罗斯 · 西伯利亚", "metric": "最深 1,642 米", "cat": "自然奇观", "tip": "2–3月蓝冰季看气泡冰与冰裂奇观" },
+    { "title": "世界最宽瀑布群",   "name": "伊瓜苏大瀑布",         "loc": "阿根廷 / 巴西",     "metric": "宽 2,700 米 · 275股", "cat": "自然奇观", "tip": "魔鬼咽喉栈道近距震撼，巴西侧看全景" },
+    { "title": "世界最大珊瑚礁",   "name": "大堡礁",               "loc": "澳大利亚 · 昆士兰", "metric": "绵延 2,300 公里", "cat": "自然奇观", "tip": "圣灵群岛心形礁水上飞机俯瞰最经典" },
+    { "title": "世界最长高铁网络", "name": "中国高速铁路网",       "loc": "中国",              "metric": "超 4.8 万公里", "cat": "超级工程", "tip": "占全球高铁总里程超 70%，入境游最受欢迎体验" },
+    { "title": "国际客流第一机场", "name": "迪拜国际机场 (DXB)",   "loc": "阿联酋 · 迪拜",     "metric": "年国际旅客 9,230万", "cat": "交通枢纽", "tip": "连接欧亚非中转心脏，24小时免税购物天堂" },
+    { "title": "现存最古老奇迹",   "name": "吉萨大金字塔",         "loc": "埃及 · 开罗",       "metric": "距今约 4,580 年", "cat": "人文地标", "tip": "搭配大埃及博物馆（GEM）一日深度游" },
+    { "title": "世界最慢观景快车", "name": "冰川快车 Glacier Express", "loc": "瑞士 · 策马特-圣莫里茨", "metric": "8小时 · 291座桥", "cat": "超级工程", "tip": "全景落地玻璃车厢穿越阿尔卑斯雪峰" },
+    { "title": "世界最长人工运河", "name": "京杭大运河",           "loc": "中国 · 北京-杭州",  "metric": "全长 1,794 公里", "cat": "人文地标", "tip": "扬州瘦西湖与杭州拱宸桥段夜游最有韵味" }
+  ],
+  "unescoTop10": [
+    { "rank": 1,  "code": "IT", "zh": "意大利", "total": 60, "cultural": 54, "natural": 6,  "mixed": 0, "landmarks": "罗马历史中心 · 威尼斯潟湖 · 庞贝古城 · 多洛米蒂山脉", "season": "4–6月 / 9–10月" },
+    { "rank": 2,  "code": "CN", "zh": "中国",   "total": 59, "cultural": 40, "natural": 15, "mixed": 4, "landmarks": "长城 · 故宫 · 莫高窟 · 北京中轴线 · 九寨沟 · 黄山", "season": "春秋两季最佳" },
+    { "rank": 3,  "code": "DE", "zh": "德国",   "total": 54, "cultural": 51, "natural": 3,  "mixed": 0, "landmarks": "科隆大教堂 · 柏林博物馆岛 · 莱茵河中上游河谷", "season": "5–9月 / 12月圣诞集市" },
+    { "rank": 4,  "code": "FR", "zh": "法国",   "total": 53, "cultural": 44, "natural": 7,  "mixed": 2, "landmarks": "圣米歇尔山 · 凡尔赛宫 · 塞纳河畔 · 卢瓦尔河谷城堡", "season": "5–10月" },
+    { "rank": 5,  "code": "ES", "zh": "西班牙", "total": 50, "cultural": 44, "natural": 4,  "mixed": 2, "landmarks": "安东尼·高迪建筑群 · 阿尔罕布拉宫 · 塞维利亚王宫", "season": "4–6月 / 9–11月" },
+    { "rank": 6,  "code": "IN", "zh": "印度",   "total": 43, "cultural": 35, "natural": 7,  "mixed": 1, "landmarks": "泰姬陵 · 斋浦尔粉红之城 · 阿旃陀石窟", "season": "11–2月凉季" },
+    { "rank": 7,  "code": "MX", "zh": "墨西哥", "total": 35, "cultural": 27, "natural": 6,  "mixed": 2, "landmarks": "奇琴伊察玛雅古城 · 特奥蒂瓦坎 · 瓜纳华托", "season": "11–4月旱季" },
+    { "rank": 8,  "code": "GB", "zh": "英国",   "total": 35, "cultural": 29, "natural": 5,  "mixed": 1, "landmarks": "巨石阵 · 爱丁堡老城 · 威斯敏斯特宫 · 巨人之路", "season": "5–9月" },
+    { "rank": 9,  "code": "RU", "zh": "俄罗斯", "total": 32, "cultural": 21, "natural": 11, "mixed": 0, "landmarks": "克里姆林宫与红场 · 圣彼得堡历史中心 · 贝加尔湖", "season": "6–8月白夜 / 2月蓝冰" },
+    { "rank": 10, "code": "JP", "zh": "日本",   "total": 26, "cultural": 21, "natural": 5,  "mixed": 0, "landmarks": "古京都遗址 · 富士山 · 白川乡合掌造 · 姬路城", "season": "3–4月樱花 / 11月红叶" }
+  ],
+  "bestDestinations2026": [
+    { "name": "日本 · 金泽与北陆",   "country": "日本",     "tag": "fx",      "tagZh": "💰 汇率红利", "months": "3–5月 / 11月", "days": "5–7天", "budget": "¥8,500", "reason": "避开京都拥挤人潮，兼六园+东茶屋街+金箔美食，叠加日元汇率红利性价比极高" },
+    { "name": "中国 · 云南腾冲与大理","country": "中国",     "tag": "nature",  "tagZh": "🏔 自然奇观", "months": "11–3月",       "days": "4–6天", "budget": "¥4,000", "reason": "冬日暖阳银杏村 + 火山地热温泉 + 和顺古镇慢生活，国内避寒天花板" },
+    { "name": "西班牙 · 安达卢西亚", "country": "西班牙",   "tag": "culture", "tagZh": "🏛 历史人文", "months": "4–6月 / 10月", "days": "7–9天", "budget": "¥16,000","reason": "塞维利亚、格拉纳达摩尔建筑与弗拉明戈发源地，欧洲文化密度最高环线" },
+    { "name": "泰国 · 清迈与甲米",   "country": "泰国",     "tag": "island",  "tagZh": "🏝 海岛躺平", "months": "11–2月",       "days": "5–7天", "budget": "¥5,500", "reason": "永久互免签证说走就走，咖啡古城+莱利海滩石灰岩悬崖，松弛感拉满" },
+    { "name": "冰岛 · 南部冰川环线", "country": "冰岛",     "tag": "nature",  "tagZh": "🏔 自然奇观", "months": "2–3月 / 9–10月","days": "7–9天", "budget": "¥24,000","reason": "2026太阳活动极大期尾声极光爆发，黑沙滩、蓝冰洞与火山地热同框" },
+    { "name": "葡萄牙 · 里斯本与波尔图","country": "葡萄牙", "tag": "food",    "tagZh": "🍜 美食微醺", "months": "5–10月",       "days": "6–8天", "budget": "¥14,500","reason": "西欧物价最友好国度，百年电车、波特酒庄、大西洋海鲜与蛋挞原乡" },
+    { "name": "新西兰 · 南岛自驾",   "country": "新西兰",   "tag": "nature",  "tagZh": "🏔 自然奇观", "months": "11–4月",       "days": "9–12天","budget": "¥22,000","reason": "反季避寒终极选择，皇后镇、米尔福德峡湾与蒂卡波暗夜星空保护区" },
+    { "name": "意大利 · 西西里岛",   "country": "意大利",   "tag": "food",    "tagZh": "🍜 美食微醺", "months": "4–6月 / 9–10月","days": "6–8天", "budget": "¥16,500","reason": "陶尔米纳古希腊剧场望埃特纳火山，地中海海鲜、开心果甜品与海岛阳光" },
+    { "name": "新加坡 · 滨海花园城", "country": "新加坡",   "tag": "culture", "tagZh": "🏛 历史人文", "months": "全年皆宜",     "days": "4–5天", "budget": "¥9,500", "reason": "30天互免签证直飞，未来感生态建筑+米其林小贩中心，亲子与短假首选" },
+    { "name": "中国 · 川西与成都",   "country": "中国",     "tag": "food",    "tagZh": "🍜 美食微醺", "months": "5–6月 / 10月", "days": "6–8天", "budget": "¥4,800", "reason": "雪山彩林与烟火美食无缝切换，海外入境游『China Travel』热度前三" },
+    { "name": "希腊 · 米洛斯与圣岛", "country": "希腊",     "tag": "island",  "tagZh": "🏝 海岛躺平", "months": "5–6月 / 9月",  "days": "6–8天", "budget": "¥17,000","reason": "爱琴海月球白色岩石海滩（Sarakiniko）+ 悬崖日落，避开盛夏酷暑最美" },
+    { "name": "马来西亚 · 槟城与仙本那","country": "马来西亚","tag": "fx",     "tagZh": "💰 汇率红利", "months": "3–9月",        "days": "5–7天", "budget": "¥5,200", "reason": "免签友好、中文无障碍，南洋壁画娘惹菜搭配玻璃海潜水高性价比" }
+  ],
+  "lgbtqFriendly": [
+    { "rank": 1,  "code": "CA", "zh": "加拿大",     "score": 96, "legal": "同性婚姻合法 (2005) · 全面反歧视法", "safety": "极高", "hub": "多伦多 Church-Wellesley / 蒙特利尔 Village", "note": "全球平权立法最完善，多元包容氛围深入日常" },
+    { "rank": 2,  "code": "ES", "zh": "西班牙",     "score": 95, "legal": "同性婚姻合法 (2005) · 欧盟友好标杆", "safety": "极高", "hub": "马德里 Chueca / 巴塞罗那 Sitges / 大加那利岛", "note": "欧洲最具活力的酷儿海滩与艺术社交圣地" },
+    { "rank": 3,  "code": "PT", "zh": "葡萄牙",     "score": 94, "legal": "同性婚姻合法 (2010) · 宪法反歧视",   "safety": "极高", "hub": "里斯本 Príncipe Real / 波尔图", "note": "温和松弛的南欧氛围，安全感与性价比兼得" },
+    { "rank": 4,  "code": "DE", "zh": "德国",       "score": 93, "legal": "同性婚姻合法 (2017) · 性别自决法",   "safety": "极高", "hub": "柏林 Schöneberg / 科隆", "note": "柏林拥有百年酷儿历史与世界级先锋夜文化" },
+    { "rank": 5,  "code": "NL", "zh": "荷兰",       "score": 93, "legal": "全球首个同性婚姻合法国 (2001)",      "safety": "极高", "hub": "阿姆斯特丹 Reguliersdwarsstraat", "note": "全球平权先驱，8月运河大游行独一无二" },
+    { "rank": 6,  "code": "IS", "zh": "冰岛",       "score": 94, "legal": "同性婚姻合法 (2010) · 极高社会接纳", "safety": "极高", "hub": "雷克雅未克彩虹街 Skólavörðustígur", "note": "城市主干道永久涂刷彩虹路面，全球最安全国度之一" },
+    { "rank": 7,  "code": "AU", "zh": "澳大利亚",   "score": 92, "legal": "同性婚姻合法 (2017) · 全面平权保护", "safety": "极高", "hub": "悉尼 Oxford Street / 墨尔本 Fitzroy", "note": "南半球最具影响力的悉尼 Mardi Gras 嘉年华" },
+    { "rank": 8,  "code": "NZ", "zh": "新西兰",     "score": 92, "legal": "同性婚姻合法 (2013) · 亚太先驱",     "safety": "极高", "hub": "奥克兰 K Road / 皇后镇冬季骄傲周", "note": "自然户外与友善社区结合，皇后镇冬季 Pride 特色十足" },
+    { "rank": 9,  "code": "TW", "zh": "中国台湾",   "score": 91, "legal": "亚洲首个婚姻平权地区 (2019)",        "safety": "极高", "hub": "台北西门红楼 · 东区 · 凯达格兰大道", "note": "每年10月举办亚洲规模最大同志大游行，中文无障碍" },
+    { "rank": 10, "code": "TH", "zh": "泰国",       "score": 89, "legal": "东南亚首个婚姻平权国 (2025正式生效)", "safety": "高",   "hub": "曼谷 Silom 是隆路 / 普吉芭东 / 芭提雅", "note": "免签直飞+极高包容度，亚洲多元友好旅行性价比之王" },
+    { "rank": 11, "code": "SE", "zh": "瑞典",       "score": 93, "legal": "同性婚姻合法 (2009) · 北欧典范",     "safety": "极高", "hub": "斯德哥尔摩 Södermalm", "note": "北欧设计与平权文化典范，夏季斯德哥尔摩骄傲周极美" },
+    { "rank": 12, "code": "JP", "zh": "日本",       "score": 82, "legal": "多地推行同性伴侣制度 · 治安极佳",    "safety": "极高", "hub": "东京新宿二丁目 / 大阪堂山町", "note": "新宿二丁目汇聚数百家主题小酒馆，安全有序礼貌克制" }
+  ],
+  "prideCalendar": [
+    { "month": "2–3月", "city": "悉尼",       "event": "Sydney Gay & Lesbian Mardi Gras", "scale": "约 30 万人", "highlight": "南半球盛夏夜间花车大游行，视觉华丽度全球前三" },
+    { "month": "6月初", "city": "曼谷",       "event": "Bangkok Pride Festival",          "scale": "约 20 万人", "highlight": "拉玛一世路巨幅彩虹旗巡游，东南亚最热烈的平权庆典" },
+    { "month": "6月中", "city": "旧金山",     "event": "San Francisco Pride",             "scale": "超 100 万人", "highlight": "彩虹旗诞生地与卡斯特罗街区，历史底蕴最深厚" },
+    { "month": "6月底", "city": "纽约",       "event": "NYC Pride March (石墙纪念)",      "scale": "超 200 万人", "highlight": "现代骄傲月发源地，第五大道至石墙酒吧盛大巡游" },
+    { "month": "6月底", "city": "马德里",     "event": "MADO Madrid Orgullo",             "scale": "超 150 万人", "highlight": "欧洲规模最大骄傲周，高跟鞋赛跑与全城露天音乐会" },
+    { "month": "6月底", "city": "伦敦",       "event": "Pride in London",                 "scale": "约 150 万人", "highlight": "海德公园至特拉法加广场，Soho 区全天街头嘉年华" },
+    { "month": "7月底", "city": "柏林",       "event": "Berlin CSD (Christopher Street Day)", "scale": "约 50 万人", "highlight": "电音花车穿过勃兰登堡门与胜利纪念柱，极具先锋感" },
+    { "month": "8月初", "city": "阿姆斯特丹", "event": "Amsterdam Canal Parade (运河游行)", "scale": "约 50 万人", "highlight": "全球唯一水上船队大游行，80 艘主题游船穿行百年运河" },
+    { "month": "10月底","city": "台北",       "event": "台湾同志大游行 (Taiwan Pride)",   "scale": "约 18 万人", "highlight": "亚洲最大规模平权游行，秋高气爽、美食夜市一站体验" }
+  ],
+  "top10Hotels": [
+    { "rank": 1,  "zh": "万豪国际",   "en": "Marriott Intl",  "hq": "美国", "ticker": "MAR",   "rooms10k": 170.6, "hotels": 9361,  "revBn": 25.1, "mcapBn": 76.5, "reg": { "na": 64, "eu": 12, "cn": 12, "apac": 12 }, "luxury": "丽思卡尔顿 · 瑞吉 · JW万豪 · 艾迪逊 · W酒店", "upscale": "万豪 · 喜来登 · 威斯汀 · 艾美 · 万丽", "mid": "万枫 · 福朋喜来登 · 源宿", "loyalty": "Marriott Bonvoy 旅享家：全球覆盖最广，积分兑换奢华度假村天花板" },
+    { "rank": 2,  "zh": "锦江国际",   "en": "Jin Jiang",      "hq": "中国", "ticker": "600754.SS", "rooms10k": 135.0, "hotels": 13416, "revBn": 2.1,  "mcapBn": 4.2,  "reg": { "na": 1,  "eu": 10, "cn": 86, "apac": 3  }, "luxury": "J酒店 · 丽笙精选", "upscale": "丽笙 · 丽亭 · 锦江都城", "mid": "维也纳 · 麗枫 · 希岸 · 7天 · 卢浮", "loyalty": "锦江荟：中国门店数全球第一，下沉市场与商旅性价比极强" },
+    { "rank": 3,  "zh": "希尔顿集团", "en": "Hilton",         "hq": "美国", "ticker": "HLT",   "rooms10k": 126.8, "hotels": 8447,  "revBn": 11.2, "mcapBn": 62.8, "reg": { "na": 70, "eu": 11, "cn": 10, "apac": 9  }, "luxury": "华尔道夫 · 康莱德 · LXR · 萨沃伊", "upscale": "希尔顿 · 希尔顿逸林 · 格芮精选", "mid": "希尔顿欢朋 · 希尔顿花园", "loyalty": "Hilton Honors：金卡即送双早，积分住四送一（5th Night Free）极友好" },
+    { "rank": 4,  "zh": "洲际酒店",   "en": "IHG",            "hq": "英国", "ticker": "IHG",   "rooms10k": 98.7,  "hotels": 6629,  "revBn": 4.9,  "mcapBn": 20.4, "reg": { "na": 55, "eu": 17, "cn": 19, "apac": 9  }, "luxury": "六善 · 丽晶 · 洲际 · 金普顿", "upscale": "皇冠假日 · 英迪格 · 华邑 · voco", "mid": "假日 · 智选假日 · 逸衡", "loyalty": "IHG One Rewards：大中华区深耕 40 年，智选假日+里程碑酒廊券实用" },
+    { "rank": 5,  "zh": "温德姆集团", "en": "Wyndham",        "hq": "美国", "ticker": "WH",    "rooms10k": 90.3,  "hotels": 9250,  "revBn": 1.4,  "mcapBn": 7.6,  "reg": { "na": 58, "eu": 10, "cn": 22, "apac": 10 }, "luxury": "温德姆至尊 · Registry", "upscale": "温德姆 · 温德姆花园 · 华美达广场", "mid": "华美达 · 戴斯 · 速8 · 麦客达", "loyalty": "Wyndham Rewards：固定 7.5k/15k/30k 三档积分兑换，北美公路自驾神器" },
+    { "rank": 6,  "zh": "华住集团",   "en": "H World",        "hq": "中国", "ticker": "HTHT",  "rooms10k": 108.8, "hotels": 11147, "revBn": 3.3,  "mcapBn": 11.5, "reg": { "na": 0,  "eu": 4,  "cn": 94, "apac": 2  }, "luxury": "施柏阁大观 · 宋品", "upscale": "花间堂 · 禧玥 · 城际 Intercity", "mid": "全季 · 桔子水晶 · 亚朵竞品 · 汉庭", "loyalty": "华住会：数字化效率全球领先，全季/桔子中端品控与RevPAR标杆" },
+    { "rank": 7,  "zh": "雅高集团",   "en": "Accor",          "hq": "法国", "ticker": "AC.PA", "rooms10k": 85.0,  "hotels": 5682,  "revBn": 6.1,  "mcapBn": 12.1, "reg": { "na": 6,  "eu": 45, "cn": 17, "apac": 32 }, "luxury": "莱佛士 · 费尔蒙 · 悦榕庄 · 索菲特传奇", "upscale": "索菲特 · 铂尔曼 · 美憬阁 · 瑞士酒店", "mid": "诺富特 · 美居 · 宜必思", "loyalty": "ALL 雅高心悦界：欧洲与东南亚王者，2000积分直抵40欧元透明保值" },
+    { "rank": 8,  "zh": "精选国际",   "en": "Choice Hotels",  "hq": "美国", "ticker": "CHH",   "rooms10k": 65.4,  "hotels": 7500,  "revBn": 1.6,  "mcapBn": 6.8,  "reg": { "na": 79, "eu": 11, "cn": 1,  "apac": 9  }, "luxury": "Ascend 精选", "upscale": "丽笙美洲 · Cambria", "mid": "Comfort · Quality Inn · Clarion", "loyalty": "Choice Privileges：北欧草莓酒店与日本 Comfort 系列积分兑换超值" },
+    { "rank": 9,  "zh": "首旅如家",   "en": "BTG Homeinns",   "hq": "中国", "ticker": "600258.SS", "rooms10k": 51.0,  "hotels": 7002,  "revBn": 1.1,  "mcapBn": 2.3,  "reg": { "na": 0,  "eu": 0,  "cn": 99, "apac": 1  }, "luxury": "安麓 · 诺金", "upscale": "建国饭店 · 扉缦 · 璞隐", "mid": "如家商旅 · 和颐 · 如家精选 · 莫泰", "loyalty": "首享会：国民老牌商旅网络，京津冀与核心城市存量物业优势明显" },
+    { "rank": 10, "zh": "凯悦集团",   "en": "Hyatt",          "hq": "美国", "ticker": "H",     "rooms10k": 34.5,  "hotels": 1400,  "revBn": 6.7,  "mcapBn": 14.8, "reg": { "na": 63, "eu": 13, "cn": 14, "apac": 10 }, "luxury": "柏悦 · 阿丽拉 · 安达仕 · 君悦 · 奇迹", "upscale": "凯悦 · 凯悦尚萃 · 逸扉 UrCove", "mid": "凯悦嘉轩 · 凯悦嘉寓", "loyalty": "World of Hyatt 凯悦天地：公认全球积分价值最高、环球客待遇最厚道" }
+  ],
+  "chinaBidirectional": {
+    "inboundPolicy": {
+      "transitHours": 240,
+      "transitCountries": 54,
+      "unilateralCountries": 38,
+      "taxRefundPct": 11,
+      "highlights": [
+        "240小时（10天）过境免签：适用54国旅客，全国60个口岸跨省联动漫游",
+        "单方面免签30天：覆盖法/德/意/西/荷/瑞士/日/韩/澳/新等38+国，说走就走",
+        "丝滑移动支付：海外Visa/Mastercard直绑支付宝/微信，单笔 ≤ ¥200 免3%手续费",
+        "离境退税11%『即买即退』：北上广深成渝等核心商圈购物现场拿退税现金"
+      ]
+    },
+    "inboundTopCities": [
+      { "rank": 1,  "city": "上海",   "tag": "摩登都会首站", "spots": "外滩 · 陆家嘴 · 武康路 · 迪士尼", "appeal": "国际航线最密，外卡与多语种友好度全国第一" },
+      { "rank": 2,  "city": "北京",   "tag": "千年帝国古都", "spots": "故宫 · 慕田峪长城 · 环球影城 · 胡同", "appeal": "中轴线申遗成功，欧美游客必访文化地标" },
+      { "rank": 3,  "city": "成都",   "tag": "熊猫与慢生活", "spots": "大熊猫基地 · 宽窄巷子 · 都江堰 · 火锅", "appeal": "大熊猫IP全球顶流，东南亚与欧美长留客最爱" },
+      { "rank": 4,  "city": "张家界", "tag": "阿凡达悬浮山", "spots": "天门山 · 武陵源 · 玻璃桥", "appeal": "韩国游客心中『孝亲第一圣地』，奇峰云海震撼世界" },
+      { "rank": 5,  "city": "重庆",   "tag": "8D赛博朋克城", "spots": "洪崖洞 · 李子坝穿楼轻轨 · 长江索道", "appeal": "TikTok / YouTube 全球现象级爆红魔幻立体都市" },
+      { "rank": 6,  "city": "西安",   "tag": "丝路起点长安", "spots": "兵马俑 · 大唐不夜城 · 明城墙", "appeal": "世界第八大奇迹+汉服沉浸夜游体验极强" },
+      { "rank": 7,  "city": "广州",   "tag": "广府美食商都", "spots": "广州塔 · 永庆坊 · 早茶 · 广交会", "appeal": "商贸客流庞大，240小时过境免签大湾区枢纽" },
+      { "rank": 8,  "city": "桂林",   "tag": "山水甲天下",   "spots": "漓江竹筏 · 阳朔喀斯特 · 龙脊梯田", "appeal": "欧洲背包客与摄影师最钟爱的中国田园画卷" },
+      { "rank": 9,  "city": "杭州",   "tag": "江南数字名城", "spots": "西湖 · 灵隐寺 · 良渚博物院 · 龙井茶园", "appeal": "高铁1小时联动上海，古典园林与科技体验兼具" },
+      { "rank": 10, "city": "三亚",   "tag": "热带免税海岛", "spots": "亚龙湾 · 海棠湾免税城 · 蜈支洲岛", "appeal": "59国海南入境免签30天，俄语区与亚太避寒胜地" }
+    ],
+    "outboundTaxVisa": [
+      { "country": "日本",     "code": "JPY", "visa": "电子签/三年五年多次", "taxRefund": "10% (满5,000日元)", "bestSeason": "3–4月樱花 · 11月红叶", "budget5d": "¥8,000–12,000" },
+      { "country": "泰国",     "code": "THB", "visa": "永久互免签证 (30天)", "taxRefund": "约 6%–7% (满2,000泰铢)", "bestSeason": "11–2月凉季", "budget5d": "¥4,500–7,000" },
+      { "country": "新加坡",   "code": "SGD", "visa": "30天互免签证",       "taxRefund": "9% GST (满100新币)", "bestSeason": "全年皆宜", "budget5d": "¥8,500–13,000" },
+      { "country": "马来西亚", "code": "MYR", "visa": "30天免签",           "taxRefund": "免税区+低消费税", "bestSeason": "3–9月海岛季", "budget5d": "¥4,200–6,800" },
+      { "country": "韩国",     "code": "KRW", "visa": "济州免签 / 首尔单多次", "taxRefund": "7%–10% (满1.5万韩元)", "bestSeason": "4–5月 · 10月", "budget5d": "¥5,500–8,500" },
+      { "country": "申根欧洲", "code": "EUR", "visa": "申根签证 (提前3–6周)", "taxRefund": "12%–15% (法/意/西)", "bestSeason": "5–6月 · 9–10月", "budget5d": "¥14,000–22,000" },
+      { "country": "澳大利亚", "code": "AUD", "visa": "电子签 (600)",       "taxRefund": "约 9% TRS (满300澳元)", "bestSeason": "11–3月反季暖冬", "budget5d": "¥13,000–19,000" },
+      { "country": "美国",     "code": "USD", "visa": "十年B1/B2签 (EVUS)", "taxRefund": "无全国退税 (俄勒冈等免税州)", "bestSeason": "5–10月国家公园", "budget5d": "¥16,000–26,000" }
+    ]
+  }
+}

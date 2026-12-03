@@ -4551,6 +4551,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       { id: "sec-chart",         group: "macro",   zh: "深度走势与对比",       en: "Deep Charts",          visible: true },
       { id: "sec-mfg-quarterly", group: "macro",   zh: "全球与中国制造业景气", en: "Global & China Mfg",       visible: true },
       { id: "sec-gdp-quarterly", group: "macro",   zh: "中美季报与全球GDP增速",en: "US-CN Quarterly & Top GDP",visible: true },
+      { id: "sec-world-travel",  group: "macro",   zh: "世界旅游全景与酒店榜", en: "World Travel & Hotels",    visible: true },
       { id: "sec-sandbox",    group: "macro",   zh: "情绪与组合沙盒",     en: "Portfolio Sandbox", visible: true },
       { id: "sec-macro-econ",  group: "macro",   zh: "世界经济宏观全景",   en: "World Economy",      visible: true },
       { id: "sec-macro-china", group: "macro",   zh: "中国区域经济全景",   en: "China Regional Econ",visible: true },
@@ -5266,6 +5267,17 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         loaded: false,
         calcWan: 10,         // 10 | 30 | 50 | 100 (万元闲钱测算)
         regionFilter: "all"  // "all" | "CN" | "HK" | "US"
+      },
+      worldTravel: {
+        data: null,
+        loading: false,
+        loaded: false,
+        tab: "top10",          // "top10" | "records" | "best2026" | "lgbtq" | "hotels" | "china_bi"
+        destFilter: "all",
+        unescoFilter: "all",
+        hotelSort: "rooms",
+        posterStyle: "pyramid_rank",
+        posterTopic: "top10"
       },
       inclusivePoster: {
         format: "wechat_34", // "wechat_34" (1080x1440 微信直传极简) | "full_2x" (2200px 全景超清)
@@ -6057,6 +6069,21 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               </div>
             </div>
             <div class="card" id="gdp-quarterly-root"></div>
+          </section>`,
+        "sec-world-travel": `
+          <section class="section" id="sec-world-travel">
+            <div class="section-head" style="border-top-color:#B64336;">
+              <div class="sec-title-box">
+                <span class="sec-tag" style="background:#B64336;color:#fff;">WORLD TRAVEL &amp; HOSPITALITY</span>
+                <h2 class="sec-title">${isZh ? "世界旅游全景 · 世界之最 · 酒店商业与出入境指南" : "World Travel Intelligence & Hospitality"}</h2>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <button class="btn-mini" style="background:#D12B20;color:#fff;border-color:#D12B20;font-weight:700;" onclick="openWorldTravelPoster('pyramid_rank')">🏆 金字塔榜单海报</button>
+                <button class="btn-mini" style="background:#0F233D;color:#F2D694;border-color:#0F233D;font-weight:700;" onclick="openWorldTravelPoster('davylab_geo')">🌌 深海鎏金研报海报</button>
+                <button class="btn-mini" style="color:var(--accent-gold-text);border-color:var(--accent-gold);font-weight:700;" onclick="exportWorldTravelVideo()">🎬 导出动态视频</button>
+              </div>
+            </div>
+            <div class="card" id="world-travel-root"></div>
           </section>`,
         "sec-macro-econ": `
           <section class="section" id="sec-macro-econ">
@@ -22337,6 +22364,824 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       `;
     }
 
+    /* =========================================================================
+       世界旅游全景中枢 (#sec-world-travel) + 双王牌海报引擎 (金字塔梯队风 & DAVYLAB 深海鎏金风)
+       ========================================================================= */
+    async function fetchWorldTravelData() {
+      const wt = state.worldTravel;
+      if (wt.loading || wt.loaded) return;
+      wt.loading = true;
+      try {
+        const res = await fetch("/data/world_travel.json", { cache: "no-store" });
+        if (res.ok) {
+          wt.data = await res.json();
+          wt.loaded = true;
+        }
+      } catch (e) {}
+      wt.loading = false;
+      renderWorldTravel();
+    }
+
+    function jumpHotelTickerToMyStocks(ticker, zhName) {
+      if (!ticker) return;
+      const sec = document.getElementById("sec-my-stocks");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (typeof onMyStockSearchInput === "function") {
+        onMyStockSearchInput(ticker);
+        if (typeof showToast === "function") showToast(`已定位 ${zhName} (${ticker}) 至个股深度投研搜索栏`);
+      }
+    }
+
+    // Pure Canvas crisp vector flags (22 countries/regions, 0 broken Windows flag emojis)
+    function drawVectorFlag(ctx, code, x, y, w, h) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      const fill = (c, rx, ry, rw, rh) => { ctx.fillStyle = c; ctx.fillRect(x + rx * w, y + ry * h, rw * w, rh * h); };
+      if (code === "FR") {
+        fill("#002395", 0, 0, 1 / 3, 1); fill("#FFFFFF", 1 / 3, 0, 1 / 3, 1); fill("#ED2939", 2 / 3, 0, 1 / 3, 1);
+      } else if (code === "ES") {
+        fill("#AA151B", 0, 0, 1, 0.25); fill("#F1BF00", 0, 0.25, 1, 0.5); fill("#AA151B", 0, 0.75, 1, 0.25);
+        fill("#B43B32", 0.22, 0.36, 0.14, 0.28);
+      } else if (code === "US") {
+        for (let i = 0; i < 13; i++) fill(i % 2 === 0 ? "#B22234" : "#FFFFFF", 0, i / 13, 1, 1 / 13 + 0.005);
+        fill("#3C3B6E", 0, 0, 0.44, 7 / 13);
+        ctx.fillStyle = "#FFFFFF";
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) {
+          ctx.beginPath(); ctx.arc(x + (0.04 + c * 0.068) * w, y + (0.06 + r * 0.095) * h, Math.max(1.1, w * 0.012), 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (code === "TR") {
+        fill("#E30A17", 0, 0, 1, 1);
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(x + 0.42 * w, y + 0.5 * h, 0.24 * h, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#E30A17"; ctx.beginPath(); ctx.arc(x + 0.47 * w, y + 0.5 * h, 0.19 * h, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(x + 0.61 * w, y + 0.5 * h, 0.075 * h, 0, Math.PI * 2); ctx.fill();
+      } else if (code === "IT") {
+        fill("#009246", 0, 0, 1 / 3, 1); fill("#FFFFFF", 1 / 3, 0, 1 / 3, 1); fill("#CE2B37", 2 / 3, 0, 1 / 3, 1);
+      } else if (code === "MX") {
+        fill("#006847", 0, 0, 1 / 3, 1); fill("#FFFFFF", 1 / 3, 0, 1 / 3, 1); fill("#CE1126", 2 / 3, 0, 1 / 3, 1);
+        ctx.fillStyle = "#8B5E3C"; ctx.beginPath(); ctx.arc(x + 0.5 * w, y + 0.5 * h, 0.12 * h, 0, Math.PI * 2); ctx.fill();
+      } else if (code === "GB") {
+        fill("#012169", 0, 0, 1, 1);
+        ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = h * 0.18;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y + h); ctx.moveTo(x + w, y); ctx.lineTo(x, y + h); ctx.stroke();
+        ctx.strokeStyle = "#C8102E"; ctx.lineWidth = h * 0.08;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y + h); ctx.moveTo(x + w, y); ctx.lineTo(x, y + h); ctx.stroke();
+        fill("#FFFFFF", 0, 0.36, 1, 0.28); fill("#FFFFFF", 0.41, 0, 0.18, 1);
+        fill("#C8102E", 0, 0.42, 1, 0.16); fill("#C8102E", 0.445, 0, 0.11, 1);
+      } else if (code === "DE") {
+        fill("#000000", 0, 0, 1, 1 / 3); fill("#DD0000", 0, 1 / 3, 1, 1 / 3); fill("#FFCE00", 0, 2 / 3, 1, 1 / 3);
+      } else if (code === "JP") {
+        fill("#FFFFFF", 0, 0, 1, 1);
+        ctx.fillStyle = "#BC002D"; ctx.beginPath(); ctx.arc(x + 0.5 * w, y + 0.5 * h, 0.28 * h, 0, Math.PI * 2); ctx.fill();
+      } else if (code === "GR") {
+        for (let i = 0; i < 9; i++) fill(i % 2 === 0 ? "#0D5EAF" : "#FFFFFF", 0, i / 9, 1, 1 / 9 + 0.01);
+        fill("#0D5EAF", 0, 0, 0.42, 5 / 9);
+        fill("#FFFFFF", 0.17, 0, 0.08, 5 / 9); fill("#FFFFFF", 0, 2 / 9, 0.42, 1 / 9);
+      } else if (code === "CN") {
+        fill("#DE2910", 0, 0, 1, 1);
+        ctx.fillStyle = "#FFDE00"; ctx.beginPath(); ctx.arc(x + 0.2 * w, y + 0.32 * h, 0.13 * h, 0, Math.PI * 2); ctx.fill();
+      } else if (code === "IN") {
+        fill("#FF9933", 0, 0, 1, 1 / 3); fill("#FFFFFF", 0, 1 / 3, 1, 1 / 3); fill("#138808", 0, 2 / 3, 1, 1 / 3);
+        ctx.strokeStyle = "#000080"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x + 0.5 * w, y + 0.5 * h, 0.12 * h, 0, Math.PI * 2); ctx.stroke();
+      } else if (code === "RU") {
+        fill("#FFFFFF", 0, 0, 1, 1 / 3); fill("#0039A6", 0, 1 / 3, 1, 1 / 3); fill("#D52B1E", 0, 2 / 3, 1, 1 / 3);
+      } else if (code === "CA") {
+        fill("#FF0000", 0, 0, 0.25, 1); fill("#FFFFFF", 0.25, 0, 0.5, 1); fill("#FF0000", 0.75, 0, 0.25, 1);
+        ctx.fillStyle = "#FF0000"; ctx.beginPath(); ctx.arc(x + 0.5 * w, y + 0.5 * h, 0.18 * h, 0, Math.PI * 2); ctx.fill();
+      } else if (code === "TH") {
+        fill("#A51931", 0, 0, 1, 1 / 6); fill("#FFFFFF", 0, 1 / 6, 1, 1 / 6); fill("#2D2A4A", 0, 2 / 6, 1, 2 / 6);
+        fill("#FFFFFF", 0, 4 / 6, 1, 1 / 6); fill("#A51931", 0, 5 / 6, 1, 1 / 6);
+      } else {
+        fill("#24486E", 0, 0, 1, 1);
+        ctx.fillStyle = "#FFFFFF"; ctx.font = `bold ${Math.round(h * 0.42)}px monospace`;
+        ctx.textAlign = "center"; ctx.fillText(code || "GLB", x + w / 2, y + h * 0.65); ctx.textAlign = "left";
+      }
+      ctx.restore();
+      ctx.strokeStyle = "rgba(0,0,0,0.12)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, w, h);
+    }
+
+    function renderWorldTravel() {
+      const root = document.getElementById("world-travel-root");
+      if (!root) return;
+      const wt = state.worldTravel;
+      const ds = wt.data;
+      if (!ds) {
+        if (!wt.loading && !wt.loaded) fetchWorldTravelData();
+        root.innerHTML = `<div style="padding:26px;text-align:center;color:var(--ink-muted);">正在加载世界旅游全景与酒店商业数据...</div>`;
+        return;
+      }
+
+      const tabs = [
+        ["top10", "🌍 全球入境 Top 10"],
+        ["records", "🏆 世界之最 & 遗产"],
+        ["best2026", "✨ 2026 最佳目的地"],
+        ["lgbtq", "🏳️‍🌈 同志友好 & 骄傲月"],
+        ["hotels", "🏨 世界十大酒店集团"],
+        ["china_bi", "🇨🇳 出境 & 入境游双向"]
+      ];
+
+      let bodyHtml = "";
+
+      if (wt.tab === "top10") {
+        const list = ds.top10Inbound || [];
+        const tiers = [
+          { name: "亿级独一档", items: list.slice(0, 1) },
+          { name: "九千万与七千万", items: list.slice(1, 3) },
+          { name: "六千万到四千五", items: list.slice(3, 6) },
+          { name: "四千万四国贴身", items: list.slice(6, 10) }
+        ];
+        bodyHtml = `
+          <div style="text-align:center;margin-bottom:14px;">
+            <div class="serif" style="font-size:22px;font-weight:800;letter-spacing:0.02em;">接待国际游客<span style="color:#D12B20;">最多的十国</span></div>
+            <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:3px;">法国一年 1.02 亿人次（日本的 2.8 倍）· 美国以 2,150 亿美元稳居旅游收入全球第一</div>
+            <div class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-top:2px;">口径：UN Tourism 国际入境过夜旅客人次（全球合计 ${ds.meta.globalArrivalsBn} 亿人次）</div>
+          </div>
+          ${tiers.map(tr => `
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
+                <span style="background:#D12B20;color:#fff;font-size:11px;font-weight:700;padding:2px 10px;border-radius:2px;transform:skewX(-10deg);display:inline-block;"><span style="display:inline-block;transform:skewX(10deg);">${tr.name}</span></span>
+                <div style="flex:1;height:1px;background:var(--border-hairline);"></div>
+              </div>
+              <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+                ${tr.items.map(it => `
+                  <div style="flex:0 1 ${tr.items.length === 1 ? "260px" : (tr.items.length === 2 ? "230px" : "205px")};background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:10px 12px;text-align:center;box-shadow:var(--shadow-card);position:relative;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                      <span class="mono" style="background:#D12B20;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:3px;">#${it.rank}${it.rank === 1 ? " 👑" : ""}</span>
+                      <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${it.code} · +${it.yoyPct}%</span>
+                    </div>
+                    <div style="font-size:16px;font-weight:800;margin-bottom:2px;">${it.zh} <span class="mono" style="color:#D12B20;">${it.arrivalsLabel}</span></div>
+                    <div style="font-size:11.5px;color:var(--ink-secondary);margin-bottom:5px;">${it.note}</div>
+                    <div class="mono" style="font-size:10.5px;color:var(--ink-muted);border-top:1px dashed var(--border-hairline);padding-top:5px;">收入 $${it.receiptsBn}B · 人均 $${it.perCapitaUsd}</div>
+                    <div style="font-size:10px;color:var(--ink-muted);margin-top:2px;">${it.icon}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+        `;
+      } else if (wt.tab === "records") {
+        const uf = wt.unescoFilter || "all";
+        const uList = (ds.unescoTop10 || []).slice().sort((a, b) => {
+          if (uf === "cultural") return b.cultural - a.cultural;
+          if (uf === "natural") return b.natural - a.natural;
+          if (uf === "mixed") return b.mixed - a.mixed;
+          return b.total - a.total;
+        });
+        bodyHtml = `
+          <div style="margin-bottom:14px;">
+            <strong style="font-size:13.5px;display:block;margin-bottom:8px;">🏆 世界旅游之最 · 10 大极致奇观</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px;">
+              ${(ds.worldRecords || []).map(r => `
+                <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-top:3px solid #B8862D;border-radius:5px;padding:9px 11px;">
+                  <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-muted);"><span>${r.title}</span><span style="color:#B64336;font-weight:700;">${r.cat}</span></div>
+                  <div style="font-size:14px;font-weight:700;margin-top:3px;">${r.name}</div>
+                  <div class="mono" style="font-size:12px;font-weight:700;color:#24486E;margin-top:2px;">${r.metric} · ${r.loc}</div>
+                  <div style="font-size:11px;color:var(--ink-secondary);margin-top:4px;line-height:1.45;">💡 ${r.tip}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <strong style="font-size:13.5px;">🏛 UNESCO 全球世界文化遗产 Top 10 强国</strong>
+              <div style="display:flex;gap:4px;">
+                ${[["all","按总数"],["cultural","文化遗产"],["natural","自然遗产"],["mixed","双遗产"]].map(([k, l]) => `
+                  <button class="btn-mini" style="${uf === k ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.worldTravel.unescoFilter='${k}';renderWorldTravel()">${l}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr><th>排名</th><th>国家</th><th style="text-align:right;">总计</th><th style="text-align:right;">文化</th><th style="text-align:right;">自然</th><th style="text-align:right;">双遗产</th><th>代表性世界遗产地标</th><th>最佳季</th></tr></thead>
+                <tbody>
+                  ${uList.map((u, idx) => `
+                    <tr>
+                      <td class="mono" style="font-weight:700;">#${idx + 1}</td>
+                      <td><strong>${u.zh}</strong> <span class="mono" style="font-size:10px;color:var(--ink-muted);">${u.code}</span></td>
+                      <td class="mono" style="text-align:right;font-weight:800;color:#D12B20;">${u.total} 项</td>
+                      <td class="mono" style="text-align:right;">${u.cultural}</td>
+                      <td class="mono" style="text-align:right;color:#2E6B5E;font-weight:700;">${u.natural}</td>
+                      <td class="mono" style="text-align:right;">${u.mixed}</td>
+                      <td style="font-size:11.5px;color:var(--ink-secondary);">${u.landmarks}</td>
+                      <td class="mono" style="font-size:11px;color:var(--ink-muted);">${u.season}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (wt.tab === "best2026") {
+        const df = wt.destFilter || "all";
+        const dList = df === "all" ? (ds.bestDestinations2026 || []) : (ds.bestDestinations2026 || []).filter(x => x.tag === df);
+        bodyHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <strong style="font-size:13.5px;">✨ 2026 年度全球最佳旅行目的地（12 大精选）</strong>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              ${[["all","全部12城"],["nature","🏔 自然奇观"],["culture","🏛 历史人文"],["food","🍜 美食微醺"],["island","🏝 海岛躺平"],["fx","💰 汇率红利"]].map(([k, l]) => `
+                <button class="btn-mini" style="${df === k ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.worldTravel.destFilter='${k}';renderWorldTravel()">${l}</button>
+              `).join("")}
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;">
+            ${dList.map(d => `
+              <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:11px 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+                  <strong style="font-size:14px;">${d.name}</strong>
+                  <span style="font-size:10.5px;padding:2px 6px;border-radius:3px;background:var(--bg-subtle);font-weight:700;">${d.tagZh}</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.55;margin-bottom:7px;">${d.reason}</div>
+                <div class="mono" style="font-size:10.5px;color:var(--ink-muted);display:flex;justify-content:space-between;border-top:1px dashed var(--border-hairline);padding-top:5px;">
+                  <span>🗓 ${d.months} · ${d.days}</span>
+                  <strong style="color:#B64336;">参考 ${d.budget}</strong>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (wt.tab === "lgbtq") {
+        bodyHtml = `
+          <div style="background:linear-gradient(90deg,rgba(228,3,3,0.08),rgba(255,140,0,0.08),rgba(255,237,0,0.08),rgba(0,128,38,0.08),rgba(36,64,142,0.08),rgba(115,41,130,0.08));border:1px solid var(--border-hairline);border-radius:6px;padding:10px 13px;margin-bottom:12px;font-size:12px;line-height:1.55;">
+            <strong>🏳️‍🌈 全球同志友好旅行与骄傲月指南：</strong>基于 Spartacus Gay Travel Index 与 Equaldex 公开平权/安全指标整理，覆盖全球 Top 12 高安全包容目的地及全年 9 大标志性 Pride 大游行时间表。
+          </div>
+          <div style="margin-bottom:14px;">
+            <strong style="font-size:13.5px;display:block;margin-bottom:8px;">🌍 全球 LGBTQ+ 友好国家 / 地区 Top 12</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">
+              ${(ds.lgbtqFriendly || []).map(g => `
+                <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid #6D28D9;border-radius:5px;padding:9px 11px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="font-size:14px;">#${g.rank} ${g.zh}</strong>
+                    <span class="mono" style="font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;background:rgba(46,107,94,0.12);color:#2E6B5E;">友好 ${g.score}分 · 安全:${g.safety}</span>
+                  </div>
+                  <div style="font-size:11px;color:#24486E;font-weight:600;margin-top:4px;">⚖ ${g.legal}</div>
+                  <div style="font-size:11px;color:var(--ink-secondary);margin-top:3px;">📍 地标街区：${g.hub}</div>
+                  <div style="font-size:11px;color:var(--ink-muted);margin-top:3px;">${g.note}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <div>
+            <strong style="font-size:13.5px;display:block;margin-bottom:8px;">🎉 全年全球骄傲月（Pride Month）大游行日历</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;">
+              ${(ds.prideCalendar || []).map(p => `
+                <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:5px;padding:9px 11px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                    <span class="mono" style="background:#B64336;color:#fff;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:3px;">${p.month} · ${p.city}</span>
+                    <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${p.scale}</span>
+                  </div>
+                  <strong style="font-size:12.5px;">${p.event}</strong>
+                  <div style="font-size:11px;color:var(--ink-secondary);margin-top:3px;line-height:1.45;">${p.highlight}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (wt.tab === "hotels") {
+        const hs = wt.hotelSort || "rooms";
+        const hList = (ds.top10Hotels || []).slice().sort((a, b) => hs === "rev" ? b.revBn - a.revBn : (hs === "hotels" ? b.hotels - a.hotels : b.rooms10k - a.rooms10k));
+        bodyHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:13.5px;">🏨 世界十大酒店集团商业全景（客房 · 营收 · 区域分布 · 品牌矩阵）</strong>
+              <div style="font-size:11px;color:var(--ink-muted);">点击上市代码可直接跳转 FinHub「我的持仓与个股投研」查看实时行情与 6 维罗盘</div>
+            </div>
+            <div style="display:flex;gap:4px;">
+              ${[["rooms","按客房规模"],["rev","按年营收"],["hotels","按门店总数"]].map(([k, l]) => `
+                <button class="btn-mini" style="${hs === k ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.worldTravel.hotelSort='${k}';renderWorldTravel()">${l}</button>
+              `).join("")}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${hList.map((h, i) => `
+              <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:10px 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="mono" style="background:${i < 3 ? "#B64336" : "#24486E"};color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px;">#${i + 1}</span>
+                    <strong style="font-size:15px;">${h.zh}</strong>
+                    <span class="mono" style="font-size:11px;color:var(--ink-muted);">${h.en} · ${h.hq}</span>
+                    <button class="btn-mini mono" style="font-size:10.5px;color:#24486E;border-color:#24486E;font-weight:700;" onclick="jumpHotelTickerToMyStocks('${h.ticker}','${h.zh}')">📈 ${h.ticker}</button>
+                  </div>
+                  <div class="mono" style="display:flex;gap:12px;font-size:12px;flex-wrap:wrap;">
+                    <span>客房 <strong style="color:#D12B20;">${h.rooms10k}万间</strong></span>
+                    <span>门店 <strong>${h.hotels.toLocaleString()}家</strong></span>
+                    <span>年营收 <strong style="color:#2E6B5E;">$${h.revBn}B</strong></span>
+                    <span>市值 <strong>$${h.mcapBn}B</strong></span>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:10px;align-items:center;">
+                  <div>
+                    <div style="font-size:10.5px;color:var(--ink-muted);margin-bottom:3px;">全球客房区域分布（北美/欧洲/大中华/亚太其他）</div>
+                    <div style="height:8px;border-radius:4px;overflow:hidden;display:flex;background:var(--bg-subtle);margin-bottom:3px;">
+                      <div style="width:${h.reg.na}%;background:#24486E;" title="北美 ${h.reg.na}%"></div>
+                      <div style="width:${h.reg.eu}%;background:#B8862D;" title="欧洲 ${h.reg.eu}%"></div>
+                      <div style="width:${h.reg.cn}%;background:#B64336;" title="大中华 ${h.reg.cn}%"></div>
+                      <div style="width:${h.reg.apac}%;background:#2E6B5E;" title="亚太其他 ${h.reg.apac}%"></div>
+                    </div>
+                    <div class="mono" style="font-size:10px;color:var(--ink-muted);display:flex;gap:8px;flex-wrap:wrap;">
+                      <span>■北美${h.reg.na}%</span><span>■欧洲${h.reg.eu}%</span><span>■大中华${h.reg.cn}%</span><span>■亚太${h.reg.apac}%</span>
+                    </div>
+                  </div>
+                  <div style="font-size:11px;line-height:1.55;color:var(--ink-secondary);">
+                    <div><strong>奢华：</strong>${h.luxury} ｜ <strong>高端：</strong>${h.upscale}</div>
+                    <div><strong>中端：</strong>${h.mid}</div>
+                    <div style="color:var(--accent-gold-text);margin-top:2px;">💳 ${h.loyalty}</div>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        // Tab 6: China Outbound & Inbound (China Travel) Bidirectional Hub
+        const cb = ds.chinaBidirectional || {};
+        const inPol = cb.inboundPolicy || {};
+        bodyHtml = `
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-top:3px solid #D12B20;border-radius:6px;padding:11px 13px;">
+              <strong style="font-size:14px;">🇨🇳 入境游「China Travel」政策红利全景</strong>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0;">
+                <div class="kpi-box"><div style="font-size:10px;color:var(--ink-muted);">过境免签</div><div class="mono" style="font-size:16px;font-weight:800;color:#D12B20;">${inPol.transitHours}小时</div><div style="font-size:10px;color:var(--ink-muted);">${inPol.transitCountries}国跨省漫游</div></div>
+                <div class="kpi-box"><div style="font-size:10px;color:var(--ink-muted);">单方面免签</div><div class="mono" style="font-size:16px;font-weight:800;color:#2E6B5E;">${inPol.unilateralCountries}+国</div><div style="font-size:10px;color:var(--ink-muted);">免签停留30天</div></div>
+                <div class="kpi-box"><div style="font-size:10px;color:var(--ink-muted);">离境退税</div><div class="mono" style="font-size:16px;font-weight:800;color:#24486E;">${inPol.taxRefundPct}%</div><div style="font-size:10px;color:var(--ink-muted);">核心商圈即买即退</div></div>
+              </div>
+              ${(inPol.highlights || []).map((hl, i) => `<div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.55;margin-top:3px;"><strong>0${i + 1}.</strong> ${hl}</div>`).join("")}
+            </div>
+            <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-top:3px solid #24486E;border-radius:6px;padding:11px 13px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="font-size:14px;">✈️ 出境游：签证 · 退税 · 5日预算速查</strong>
+                <a href="#sec-fx" class="btn-mini" style="text-decoration:none;">联动实时汇率 3D 图鉴 →</a>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="data-table" style="font-size:11px;">
+                  <thead><tr><th>目的地</th><th>签证政策</th><th>退税率</th><th>5日参考预算</th></tr></thead>
+                  <tbody>
+                    ${(cb.outboundTaxVisa || []).map(o => `
+                      <tr>
+                        <td><strong>${o.country}</strong></td>
+                        <td>${o.visa}</td>
+                        <td class="mono" style="color:#2E6B5E;font-weight:700;">${o.taxRefund}</td>
+                        <td class="mono">${o.budget5d}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;padding:11px 13px;">
+            <strong style="font-size:13.5px;display:block;margin-bottom:8px;">🏙️ 海外游客来华「China Travel」Top 10 热门入境城市</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px;">
+              ${(cb.inboundTopCities || []).map(ct => `
+                <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:5px;padding:8px 10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="font-size:13.5px;">#${ct.rank} ${ct.city}</strong>
+                    <span style="font-size:10px;padding:1px 6px;border-radius:3px;background:rgba(182,67,54,0.12);color:#B64336;font-weight:700;">${ct.tag}</span>
+                  </div>
+                  <div style="font-size:11px;color:#24486E;margin-top:4px;">📍 ${ct.spots}</div>
+                  <div style="font-size:10.5px;color:var(--ink-muted);margin-top:3px;line-height:1.45;">${ct.appeal}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border-hairline);">
+          ${tabs.map(([tk, tl]) => `
+            <button class="btn-mini" style="padding:5px 11px;font-size:12px;${wt.tab === tk ? "background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" : ""}" onclick="state.worldTravel.tab='${tk}';renderWorldTravel()">${tl}</button>
+          `).join("")}
+        </div>
+        ${bodyHtml}
+        <div class="mono" style="font-size:10.5px;color:var(--ink-muted);margin-top:12px;padding-top:8px;border-top:1px dashed var(--border-hairline);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <span>数据来源：${ds.meta.sources}</span>
+          <span>DAVYLAB · 世界旅游信息中枢</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 双王牌海报渲染内核：风格A「金字塔梯队爆款风」 & 风格B「DAVYLAB 深海鎏金研报风」
+    // =========================================================================
+    function drawWorldTravelPyramidPoster(ctx, ds, topicKey = "top10", W = 1080, H = 1440, progress = 1) {
+      ctx.save();
+      ctx.fillStyle = "#F8F8F7";
+      ctx.fillRect(0, 0, W, H);
+
+      let items = [], headLeft = "接待国际游客", headRed = "最多的十国", subLine = "法国一年1.02亿人次，是日本的2.8倍", noteLine = "口径：2024年国际入境过夜旅客人次（UN Tourism），按接待量降序", tierNames = ["亿级独一档", "九千万与七千万", "六千万到四千五", "四千万四国贴身"];
+      if (topicKey === "unesco") {
+        headLeft = "全球世界文化遗产"; headRed = "最多的十国"; subLine = "意大利 60 项蝉联第一，中国 59 项仅差 1 项紧追"; noteLine = "口径：UNESCO 世界遗产中心名录（含文化/自然/双遗产）";
+        tierNames = ["六十项领跑", "五十项梯队", "四十项梯队", "三十项四国"];
+        items = (ds.unescoTop10 || []).map(u => ({ rank: u.rank, code: u.code, name: u.zh, big: `${u.total}项`, sub: `文化${u.cultural} · 自然${u.natural}` }));
+      } else if (topicKey === "hotels") {
+        headLeft = "全球客房规模"; headRed = "十大酒店集团"; subLine = "万豪 170.6 万间稳居第一，中国三大集团强势入围前十"; noteLine = "口径：全球酒店集团客房规模与财报统计（STR / HOTELS）";
+        tierNames = ["170万间领跑", "百万间双雄", "近百万三强", "全球四强阵营"];
+        items = (ds.top10Hotels || []).map((h, i) => ({ rank: i + 1, code: h.hq === "美国" ? "US" : (h.hq === "中国" ? "CN" : (h.hq === "英国" ? "GB" : "FR")), name: h.zh, big: `${h.rooms10k}万间`, sub: `年营收 $${h.revBn}B · ${h.ticker}` }));
+      } else {
+        items = (ds.top10Inbound || []).map(x => ({ rank: x.rank, code: x.code, name: x.zh, big: x.arrivalsLabel, sub: x.note }));
+      }
+
+      // Header
+      ctx.textAlign = "center";
+      ctx.font = "900 66px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      const wL = ctx.measureText(headLeft).width;
+      const wR = ctx.measureText(headRed).width;
+      const startX = (W - (wL + wR)) / 2;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#1B1B1B"; ctx.fillText(headLeft, startX, 108);
+      ctx.fillStyle = "#D12B20"; ctx.fillText(headRed, startX + wL, 108);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#4A4A4A"; ctx.font = "700 28px 'PingFang SC', sans-serif";
+      ctx.fillText(subLine, W / 2, 156);
+      ctx.fillStyle = "#8C8C8C"; ctx.font = "20px 'PingFang SC', sans-serif";
+      ctx.fillText(noteLine, W / 2, 190);
+      ctx.textAlign = "left";
+
+      // 1 -> 2 -> 3 -> 4 Pyramid Tiers
+      const rows = [items.slice(0, 1), items.slice(1, 3), items.slice(3, 6), items.slice(6, 10)];
+      const rowYs = [222, 540, 822, 1094];
+      const rowSpecs = [
+        { cw: 330, ch: 280, flagH: 175, gap: 0 },
+        { cw: 266, ch: 236, flagH: 138, gap: 36 },
+        { cw: 242, ch: 222, flagH: 126, gap: 28 },
+        { cw: 226, ch: 214, flagH: 118, gap: 20 }
+      ];
+
+      rows.forEach((row, rIdx) => {
+        const tierVis = Math.max(0, Math.min(1, (progress * 4.2) - rIdx * 0.72));
+        if (tierVis <= 0.01) return;
+        const ry = rowYs[rIdx];
+        const sp = rowSpecs[rIdx];
+
+        ctx.save();
+        ctx.globalAlpha = tierVis;
+        // Skewed red tier badge on left
+        ctx.fillStyle = "#D12B20";
+        ctx.beginPath();
+        ctx.moveTo(42, ry); ctx.lineTo(222, ry); ctx.lineTo(208, ry + 30); ctx.lineTo(42, ry + 30); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "700 18px 'PingFang SC', sans-serif";
+        ctx.fillText(tierNames[rIdx], 54, ry + 21);
+        ctx.strokeStyle = "#E6E4DF"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(226, ry + 15); ctx.lineTo(W - 42, ry + 15); ctx.stroke();
+
+        const totalW = row.length * sp.cw + (row.length - 1) * sp.gap;
+        const rx0 = (W - totalW) / 2;
+        row.forEach((it, cIdx) => {
+          const cx = rx0 + cIdx * (sp.cw + sp.gap);
+          const cy = ry + 34 + (1 - tierVis) * 26;
+          // Card with soft shadow
+          ctx.save();
+          ctx.shadowColor = "rgba(0,0,0,0.08)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath(); ctx.roundRect(cx, cy, sp.cw, sp.ch, 10); ctx.fill();
+          ctx.restore();
+
+          // Crisp vector flag
+          const fx = cx + 10, fy = cy + 10, fw = sp.cw - 20, fh = sp.flagH;
+          drawVectorFlag(ctx, it.code, fx, fy, fw, fh);
+
+          // Red rank badge + Champion crown
+          ctx.fillStyle = "#D12B20";
+          ctx.beginPath(); ctx.roundRect(fx + 6, fy + 6, 34, 30, 5); ctx.fill();
+          ctx.fillStyle = "#FFFFFF"; ctx.font = "800 19px monospace"; ctx.textAlign = "center";
+          ctx.fillText(String(it.rank), fx + 23, fy + 28);
+          if (it.rank === 1) {
+            ctx.fillStyle = "#D12B20";
+            ctx.beginPath(); ctx.roundRect(fx + 46, fy + 6, 38, 30, 5); ctx.fill();
+            ctx.fillStyle = "#FFD166"; ctx.font = "18px sans-serif";
+            ctx.fillText("👑", fx + 65, fy + 27);
+          }
+
+          // Country name (black) + Big figure (red)
+          ctx.textAlign = "center";
+          const nameFs = rIdx === 0 ? 34 : (rIdx === 1 ? 27 : 23);
+          ctx.font = `900 ${nameFs}px 'PingFang SC', sans-serif`;
+          const nW = ctx.measureText(it.name + " ").width;
+          const bW = ctx.measureText(it.big).width;
+          const tx = cx + (sp.cw - (nW + bW)) / 2;
+          const ty = fy + fh + (rIdx === 0 ? 48 : 38);
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#1A1A1A"; ctx.fillText(it.name, tx, ty);
+          ctx.fillStyle = "#D12B20"; ctx.fillText(it.big, tx + nW, ty);
+
+          // Witty 1-liner
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#666666"; ctx.font = `${rIdx === 0 ? 22 : 17}px 'PingFang SC', sans-serif`;
+          ctx.fillText(fitCanvasText(ctx, it.sub, sp.cw - 16), cx + sp.cw / 2, ty + (rIdx === 0 ? 34 : 28));
+          ctx.textAlign = "left";
+        });
+        ctx.restore();
+      });
+
+      // Footer
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#8C8C8C"; ctx.font = "17px 'PingFang SC', sans-serif";
+      ctx.fillText(`数据来源：${ds.meta.sources}  ｜  // By DAVYLAB`, W / 2, H - 36);
+      ctx.textAlign = "left";
+      ctx.restore();
+    }
+
+    function drawWorldTravelGeoPoster(ctx, ds, topicKey = "top10", W = 1080, H = 1440, progress = 1) {
+      ctx.save();
+      // Deep ocean navy gradient background (exact Image 2 aesthetic!)
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#0A1728");
+      bg.addColorStop(0.55, "#10243E");
+      bg.addColorStop(1, "#091524");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle golden topographic arcs on top-right
+      ctx.save();
+      ctx.strokeStyle = "rgba(242,214,148,0.12)";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath(); ctx.arc(W - 90, 120, 90 + i * 52, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Top DAVYLAB brand bar
+      ctx.fillStyle = "#3B82F6"; ctx.fillRect(46, 40, 10, 22);
+      ctx.fillStyle = "#60A5FA"; ctx.fillRect(60, 40, 10, 22);
+      ctx.fillStyle = "#FFFFFF"; ctx.font = "900 26px monospace";
+      ctx.fillText("DAVYLAB", 82, 60);
+      ctx.fillStyle = "rgba(255,255,255,0.65)"; ctx.font = "20px 'PingFang SC', sans-serif";
+      ctx.fillText("|  把想法，做成能用的工具", 216, 60);
+
+      // Translucent English watermark
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.font = "900 54px Georgia, serif";
+      ctx.fillText(topicKey === "hotels" ? "GLOBAL HOTELS" : "WORLD TOURISM", 460, 152);
+      ctx.fillText("INTELLIGENCE", 490, 206);
+
+      // 2-line Cinematic Title (White + Gold)
+      const isHotels = topicKey === "hotels";
+      const line1 = isHotels ? "世界十大酒店集团，" : "全球 14.7 亿游客，";
+      const line2 = isHotels ? "谁在统治全球客房？" : "都流向了哪里？";
+      const lead = isHotels
+        ? "从万豪的 170 万间奢华帝国，到中国锦江、华住的万店扩张，一张跨国品牌网络正在重塑全球商旅与消费资产格局。"
+        : "从巴黎铁塔到京都古社，再到中国 240 小时过境免签热潮，国际旅游人次与外汇收入背后是全球消费力与汇率的共振。";
+
+      ctx.fillStyle = "#FFFFFF"; ctx.font = "900 66px 'PingFang SC', Georgia, serif";
+      ctx.fillText(line1, 46, 168);
+      ctx.fillStyle = "#F2D694";
+      ctx.fillText(line2, 46, 246);
+
+      ctx.fillStyle = "rgba(235,241,248,0.84)"; ctx.font = "22px 'PingFang SC', sans-serif";
+      wrapCanvasLines(ctx, lead, W - 110, 3).forEach((ln, i) => ctx.fillText(ln, 46, 298 + i * 33));
+
+      // Middle Floating Cream Card (#F7F5EE) with Pale Gold Header (#EFE1BE) — Multi-Ribbon Sankey Flow!
+      const cardX = 42, cardY = 408, cardW = W - 84, cardH = 518;
+      ctx.fillStyle = "#F7F5EE";
+      ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 18); ctx.fill();
+      ctx.fillStyle = "#EFE1BE";
+      ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, 56, [18, 18, 0, 0]); ctx.fill();
+      ctx.fillStyle = "#1B1B1B"; ctx.font = "800 26px 'PingFang SC', sans-serif";
+      ctx.fillText(isHotels ? "全球 Top 10 酒店集团客房结构与区域分布（单位：万间）" : "全球国际入境游流向结构（UN Tourism · 单位：百万人次）", cardX + 24, cardY + 38);
+
+      // Draw crisp Sankey ribbons inside cream card
+      const sLeftX = cardX + 70, sMidX = cardX + 340, sRightX = cardX + 670;
+      const sTop = cardY + 86, sBot = cardY + cardH - 34;
+      const sH = sBot - sTop;
+      const streams = isHotels
+        ? [
+            { mid: "北美系巨头", midVal: "487万间", col: "#5B9BD5", items: [["万豪国际", 170.6], ["希尔顿", 126.8], ["温德姆", 90.3], ["精选/凯悦", 99.9]] },
+            { mid: "中国三大集团", midVal: "295万间", col: "#5CB89A", items: [["锦江国际", 135.0], ["华住集团", 108.8], ["首旅如家", 51.0]] },
+            { mid: "欧洲老牌双雄", midVal: "184万间", col: "#E8A85A", items: [["洲际 IHG", 98.7], ["雅高 Accor", 85.0]] }
+          ]
+        : [
+            { mid: "欧洲核心目的地", midVal: "3.69亿", col: "#5CB89A", items: [["法国", 102.0], ["西班牙", 93.8], ["土耳其", 60.6], ["意大利", 57.7], ["英/德/希", 115.3]] },
+            { mid: "美洲高客单市场", midVal: "1.17亿", col: "#5B9BD5", items: [["美国", 72.4], ["墨西哥", 45.0]] },
+            { mid: "亚太复苏高增区", midVal: "0.75亿+", col: "#E8A85A", items: [["日本 (亚洲#1)", 36.9], ["中国免签热潮", 38.0]] }
+          ];
+
+      // Left trunk bar
+      ctx.fillStyle = "#162A45";
+      ctx.fillRect(sLeftX, sTop, 18, sH);
+      ctx.fillStyle = "#1A1A1A"; ctx.font = "800 22px monospace"; ctx.textAlign = "center";
+      ctx.fillText(isHotels ? "Top10" : "14.7亿", sLeftX + 9, sTop - 10);
+      ctx.textAlign = "left";
+
+      const totalWeight = streams.reduce((a, s) => a + s.items.reduce((x, y) => x + y[1], 0), 0);
+      let curY = sTop;
+      streams.forEach((st) => {
+        const stSum = st.items.reduce((x, y) => x + y[1], 0);
+        const hSeg = (stSum / totalWeight) * (sH - 20);
+        // Ribbon Left -> Mid
+        ctx.save();
+        ctx.globalAlpha = 0.72 * Math.min(1, progress * 1.6);
+        ctx.fillStyle = st.col;
+        ctx.beginPath();
+        ctx.moveTo(sLeftX + 18, curY);
+        ctx.bezierCurveTo(sLeftX + 150, curY, sMidX - 110, curY, sMidX, curY);
+        ctx.lineTo(sMidX, curY + hSeg);
+        ctx.bezierCurveTo(sMidX - 110, curY + hSeg, sLeftX + 150, curY + hSeg, sLeftX + 18, curY + hSeg);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        // Mid badge box
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.roundRect(sMidX - 8, curY + hSeg / 2 - 26, 152, 52, 8); ctx.fill();
+        ctx.fillStyle = "#1A1A1A"; ctx.font = "700 18px 'PingFang SC', sans-serif";
+        ctx.fillText(st.mid, sMidX + 4, curY + hSeg / 2 - 4);
+        ctx.fillStyle = "#24486E"; ctx.font = "800 19px monospace";
+        ctx.fillText(st.midVal, sMidX + 4, curY + hSeg / 2 + 19);
+
+        // Sub-ribbons Mid -> Right items
+        let subY = curY;
+        st.items.forEach(([nm, val]) => {
+          const sh = Math.max(18, (val / stSum) * hSeg - 4);
+          ctx.save();
+          ctx.globalAlpha = 0.65 * Math.min(1, Math.max(0.1, progress * 1.8 - 0.25));
+          ctx.fillStyle = st.col;
+          ctx.beginPath();
+          ctx.moveTo(sMidX + 144, subY);
+          ctx.bezierCurveTo(sMidX + 220, subY, sRightX - 70, subY, sRightX, subY);
+          ctx.lineTo(sRightX, subY + sh);
+          ctx.bezierCurveTo(sRightX - 70, subY + sh, sMidX + 220, subY + sh, sMidX + 144, subY + sh);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = "#1A1A1A"; ctx.font = "700 18px 'PingFang SC', sans-serif";
+          ctx.fillText(`${nm}  ${val}`, sRightX + 12, subY + sh / 2 + 6);
+          subY += sh + 4;
+        });
+        curY += hSeg + 10;
+      });
+
+      // Bottom 2-Column Split: Left Comparison Bar Card + Right Key Takeaways Card
+      const bY = 956, bH = 372, leftW = 472, rightX = 42 + leftW + 24, rightW = W - 84 - leftW - 24;
+      // Left Dark Comparison Card
+      ctx.fillStyle = "#0F223B";
+      ctx.strokeStyle = "rgba(242,214,148,0.28)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(42, bY, leftW, bH, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#EFE1BE";
+      ctx.beginPath(); ctx.roundRect(42, bY, leftW, 50, [16, 16, 0, 0]); ctx.fill();
+      ctx.fillStyle = "#1B1B1B"; ctx.font = "800 23px 'PingFang SC', sans-serif";
+      ctx.fillText(isHotels ? "中美龙头客房规模对比" : "高客单 vs 高流量对比（人均消费）", 62, bY + 34);
+
+      const bar1H = Math.round(125 * Math.min(1, progress * 1.4));
+      const bar2H = Math.round(215 * Math.min(1, progress * 1.4));
+      const baseB = bY + bH - 56;
+      // Bar 1 (Gold)
+      ctx.fillStyle = "#E8C688";
+      ctx.beginPath(); ctx.roundRect(88, baseB - bar1H, 150, bar1H, [12, 12, 0, 0]); ctx.fill();
+      // Bar 2 (Ocean Blue)
+      ctx.fillStyle = "#1D70A2";
+      ctx.beginPath(); ctx.roundRect(280, baseB - bar2H, 150, bar2H, [12, 12, 0, 0]); ctx.fill();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#1A1A1A"; ctx.font = "900 32px monospace";
+      ctx.fillText(isHotels ? "135万" : "$756", 163, baseB - bar1H + 54);
+      ctx.font = "600 18px sans-serif"; ctx.fillText(isHotels ? "锦江国际" : "法国人均", 163, baseB - bar1H + 84);
+      ctx.fillStyle = "#FFFFFF"; ctx.font = "900 34px monospace";
+      ctx.fillText(isHotels ? "170.6万" : "$2,970", 355, baseB - bar2H + 66);
+      ctx.font = "600 18px sans-serif"; ctx.fillText(isHotels ? "万豪国际" : "美国人均", 355, baseB - bar2H + 98);
+      ctx.fillStyle = "#F2D694"; ctx.font = "800 22px monospace";
+      ctx.fillText(isHotels ? "全球第一领先 +26.4%" : "单客消费差距 3.9 倍 →", 260, bY + 90);
+      ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "18px sans-serif";
+      ctx.fillText(isHotels ? "中国领军" : "人次全球#1", 163, baseB + 32);
+      ctx.fillText(isHotels ? "全球领军" : "收入全球#1", 355, baseB + 32);
+      ctx.textAlign = "left";
+
+      // Right Cream "关键看点" Card
+      ctx.fillStyle = "#F7F5EE";
+      ctx.beginPath(); ctx.roundRect(rightX, bY, rightW, bH, 16); ctx.fill();
+      ctx.fillStyle = "#EFE1BE";
+      ctx.beginPath(); ctx.roundRect(rightX, bY, rightW, 50, [16, 16, 0, 0]); ctx.fill();
+      ctx.fillStyle = "#1B1B1B"; ctx.font = "800 23px 'PingFang SC', sans-serif";
+      ctx.fillText("关键看点", rightX + 22, bY + 34);
+
+      const bullets = isHotels
+        ? [
+            ["🌍", "全球格局", "万豪(170.6万间)与希尔顿(126.8万间)靠奢华高溢价稳居市值前列。"],
+            ["🇨🇳", "中国崛起", "锦江(1.34万店)、华住(1.11万店)、首旅如家包揽全球门店增速前排。"],
+            ["💳", "商旅逻辑", "轻资产特许经营+常旅客积分生态，决定酒店集团长期现金流估值。"]
+          ]
+        : [
+            ["🏆", "流量之王", "法国(1.02亿)与西班牙(9380万)凭借申根区与遗产密度领跑全球。"],
+            ["💰", "吸金之王", "美国以 2,150 亿美元旅游外汇居首，长途高停留客单价近 3,000 美元。"],
+            ["🇨🇳", "亚洲新局", "日本(3690万)成亚洲唯一前十；中国 240h 过境免签引爆入境游红利。"]
+          ];
+      bullets.forEach(([ic, title, desc], idx) => {
+        const y0 = bY + 86 + idx * 92;
+        ctx.font = "28px sans-serif"; ctx.fillText(ic, rightX + 20, y0 + 22);
+        ctx.fillStyle = "#1A1A1A"; ctx.font = "800 21px 'PingFang SC', sans-serif";
+        ctx.fillText(title, rightX + 64, y0 + 18);
+        ctx.fillStyle = "#4A4A4A"; ctx.font = "17px 'PingFang SC', sans-serif";
+        wrapCanvasLines(ctx, desc, rightW - 84, 2).forEach((ln, li) => ctx.fillText(ln, rightX + 64, y0 + 44 + li * 23));
+      });
+
+      // Bottom mountain silhouette & brand signature
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 72); ctx.lineTo(220, H - 96); ctx.lineTo(520, H - 68); ctx.lineTo(820, H - 98); ctx.lineTo(W, H - 72); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.72)"; ctx.font = "16px 'PingFang SC', sans-serif";
+      ctx.fillText(`数据来源：${ds.meta.sources}`, 42, H - 30);
+      ctx.fillStyle = "#E8C688"; ctx.fillRect(W - 266, H - 52, 8, 24);
+      ctx.fillStyle = "#60A5FA"; ctx.fillRect(W - 254, H - 52, 8, 24);
+      ctx.fillStyle = "#FFFFFF"; ctx.font = "italic 800 26px Georgia, serif";
+      ctx.fillText("By DAVYLAB", W - 234, H - 31);
+      ctx.restore();
+    }
+
+    function openWorldTravelPoster(styleKey = "pyramid_rank") {
+      const ds = state.worldTravel?.data;
+      if (!ds) { fetchWorldTravelData(); return; }
+      state.worldTravel.posterStyle = styleKey;
+      const old = document.getElementById("wt-poster-backdrop");
+      if (old) old.remove();
+
+      const backdrop = document.createElement("div");
+      backdrop.id = "wt-poster-backdrop";
+      backdrop.style.cssText = "position:fixed;inset:0;z-index:9990;background:rgba(15,18,26,0.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;";
+      backdrop.onclick = (e) => { if (e.target === backdrop) backdrop.remove(); };
+      document.body.appendChild(backdrop);
+
+      const renderPosterModal = () => {
+        const st = state.worldTravel.posterStyle;
+        const tp = state.worldTravel.posterTopic;
+        backdrop.innerHTML = `
+          <div style="width:100%;max-width:860px;max-height:92vh;overflow-y:auto;background:var(--bg-card);border:1px solid var(--border-strong);border-radius:10px;padding:14px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <strong style="font-size:15px;">🎨 世界旅游 2× 超清海报工坊（金字塔榜单风 / DAVYLAB 深海鎏金风）</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-mini" style="background:#2E6B5E;color:#fff;border-color:#2E6B5E;font-weight:700;" id="wt-dl-png">⬇ 下载 2× 超清 PNG</button>
+                <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" id="wt-exp-vid">🎬 导出动态视频</button>
+                <button class="btn-mini" id="wt-close">✕ 关闭</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding:8px 10px;background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:6px;">
+              <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--ink-muted);">海报风格：</span>
+                <button class="btn-mini" style="${st === "pyramid_rank" ? "background:#D12B20;color:#fff;border-color:#D12B20;font-weight:700;" : ""}" data-wt-st="pyramid_rank">🏆 金字塔梯队风 (图1)</button>
+                <button class="btn-mini" style="${st === "davylab_geo" ? "background:#0F233D;color:#F2D694;border-color:#0F233D;font-weight:700;" : ""}" data-wt-st="davylab_geo">🌌 DAVYLAB 深海鎏金风 (图2)</button>
+              </div>
+              <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--ink-muted);">榜单主题：</span>
+                <button class="btn-mini" style="${tp === "top10" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" data-wt-tp="top10">🌍 全球入境 Top 10</button>
+                <button class="btn-mini" style="${tp === "hotels" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" data-wt-tp="hotels">🏨 十大酒店集团</button>
+                ${st === "pyramid_rank" ? `<button class="btn-mini" style="${tp === "unesco" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" data-wt-tp="unesco">🏛 世界遗产 Top 10</button>` : ""}
+              </div>
+            </div>
+            <div style="text-align:center;background:#141720;padding:12px;border-radius:6px;">
+              <canvas id="wt-poster-canvas" style="max-width:100%;max-height:66vh;height:auto;border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,0.45);"></canvas>
+            </div>
+          </div>
+        `;
+        const canvas = backdrop.querySelector("#wt-poster-canvas");
+        canvas.width = 1080 * 2;
+        canvas.height = 1440 * 2;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+        if (st === "davylab_geo") drawWorldTravelGeoPoster(ctx, ds, tp, 1080, 1440, 1);
+        else drawWorldTravelPyramidPoster(ctx, ds, tp, 1080, 1440, 1);
+
+        backdrop.querySelectorAll("[data-wt-st]").forEach(b => { b.onclick = () => { state.worldTravel.posterStyle = b.getAttribute("data-wt-st"); renderPosterModal(); }; });
+        backdrop.querySelectorAll("[data-wt-tp]").forEach(b => { b.onclick = () => { state.worldTravel.posterTopic = b.getAttribute("data-wt-tp"); renderPosterModal(); }; });
+        backdrop.querySelector("#wt-close").onclick = () => backdrop.remove();
+        backdrop.querySelector("#wt-dl-png").onclick = () => {
+          const a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = `DAVYLAB_世界旅游_${st}_${tp}_2x.png`;
+          a.click();
+        };
+        backdrop.querySelector("#wt-exp-vid").onclick = () => { backdrop.remove(); exportWorldTravelVideo(); };
+      };
+      renderPosterModal();
+    }
+
+    function exportWorldTravelVideo() {
+      const ds = state.worldTravel?.data;
+      if (!ds || !window.DAVYLABMediaExporter) {
+        if (typeof showToast === "function") showToast("数据或导出引擎正在加载，请稍候重试");
+        return;
+      }
+      const st = state.worldTravel.posterStyle || "pyramid_rank";
+      const tp = state.worldTravel.posterTopic || "top10";
+      const titleMap = { top10: "全球入境游客Top10", hotels: "世界十大酒店集团", unesco: "世界文化遗产Top10" };
+      window.DAVYLABMediaExporter.openExportModal({
+        workName: `世界旅游_${titleMap[tp] || "全景榜单"}`,
+        sourceWidth: 1080,
+        sourceHeight: 1440,
+        defaultAspect: "3:4",
+        defaultDuration: 15,
+        defaultBgm: st === "davylab_geo" ? "nocturne_tech" : "finance_pulse",
+        defaultNarration: tp === "hotels"
+          ? "世界十大酒店集团商业全景：万豪以 170.6 万间客房稳居全球第一，中国锦江、华住与首旅如家强势入围全球前十。"
+          : "全球接待国际游客最多的十个国家：法国以 1.02 亿人次稳居全球第一，西班牙与美国紧随其后，美国更以 2150 亿美元蝉联全球旅游收入冠军。",
+        bgColor: st === "davylab_geo" ? "#0A1728" : "#F8F8F7",
+        isDark: st === "davylab_geo",
+        renderFrame: (ctx, srcW, srcH, progress) => {
+          if (st === "davylab_geo") drawWorldTravelGeoPoster(ctx, ds, tp, srcW, srcH, Math.min(1, progress * 1.15));
+          else drawWorldTravelPyramidPoster(ctx, ds, tp, srcW, srcH, Math.min(1, progress * 1.15));
+        }
+      });
+    }
+
     function renderDynamicSections() {
       renderMetals();
       renderEquities();
@@ -22344,6 +23189,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       renderInclusiveRadar();
       renderInclusiveP2();
       renderMfgQuarterly();
+      renderWorldTravel();
       renderFx();
       renderMyStocks();
       renderAiLeaders();
@@ -26661,6 +27507,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       fetchCnDailyFlowLive(false);
       fetchInclusiveRadarLive(false);
       fetchMfgQuarterlyLive(false);
+      fetchWorldTravelData();
       fetchMagazinesLive(false);
       if (state.myStockSelected) loadStockDetailLive(state.myStockSelected, state.myStockRange, false);
       syncAllData(false);
