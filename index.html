@@ -3663,14 +3663,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       archives: JSON.parse(localStorage.getItem('gfi_archives') || '[]'),
       excerpts: JSON.parse(localStorage.getItem('gfi_excerpts') || '[]'),
       updatedAt: '2026-11-24 15:00 (GMT+8)',
-      source: '基准快照'
+      source: '演示数据（非真实行情，不可作为投资依据）'
     };
 
     // 工具函数
     const t = k => I18N[state.lang][k] || k;
     const nm = o => state.lang === 'en' ? (o.enName || o.name) : o.name;
-    const pct = (c, p) => p ? ((c - p) / p) * 100 : 0;
-    const fmt = (n, d = 2) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const pct = (c, p) => Number.isFinite(p) && p > 0 ? ((c - p) / p) * 100 : NaN;
+    const fmt = (n, d = 2) => n == null || !Number.isFinite(Number(n)) ? '—' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const quoteStatus = q => q.status === 'cached' ? '缓存行情' : q.status === 'reference_rate' ? '参考汇率' : q.status === 'provider_quote' ? '供应商行情（可能延迟）' : '演示或来源未核验';
     const cls = v => v >= 0 ? 'up' : 'down';
     const bCls = v => v >= 0 ? 'badge-up' : 'badge-down';
     const usdCny = () => fxMap.USD ? fxMap.USD.rate : 7.2400;
@@ -3788,8 +3789,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div class="metal-card" onclick="selectChartAsset('${a.id}')">
             <div>
               <div class="card-top">
-                <div><h3 class="card-title">${nm(a)}</h3><div class="card-sub mono">${a.code}</div></div>
-                <span class="pill ${bCls(p)}">${p >= 0 ? '+' : ''}${p.toFixed(2)}%</span>
+                <div><h3 class="card-title">${nm(a)}</h3><div class="card-sub mono">${a.code} · ${quoteStatus(a)}</div></div>
+                <span class="pill ${bCls(p)}">${Number.isFinite(p) ? (p >= 0 ? '+' : '') + p.toFixed(2) + '%' : '—'}</span>
               </div>
               <div class="price-row">
                 <div><span class="price-lg">${mainVal}</span><span class="price-unit">${mainUnit}</span></div>
@@ -3846,9 +3847,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const a = assets[k], diff = a.price - a.prevClose, p = pct(a.price, a.prevClose);
         return `
           <div class="idx-row" onclick="selectChartAsset('${k}')">
-            <div><div style="font-weight:600;">${nm(a)}</div><div class="mono" style="font-size:11px;color:var(--ink-muted);">${a.code}</div></div>
+            <div><div style="font-weight:600;">${nm(a)}</div><div class="mono" style="font-size:11px;color:var(--ink-muted);">${a.code} · ${quoteStatus(a)}</div></div>
             <div class="mono" style="text-align:right;font-weight:600;font-size:15px;">${fmt(a.price, 2)}</div>
-            <div class="mono ${cls(p)}" style="text-align:right;font-size:12px;">${p >= 0 ? '+' : ''}${p.toFixed(2)}%<br/><span style="font-size:11px;">${diff >= 0 ? '+' : ''}${fmt(diff, 2)}</span></div>
+            <div class="mono ${cls(p)}" style="text-align:right;font-size:12px;">${Number.isFinite(p) ? (p >= 0 ? '+' : '') + p.toFixed(2) + '%' : '—'}<br/><span style="font-size:11px;">${diff >= 0 ? '+' : ''}${fmt(diff, 2)}</span></div>
             <div class="idx-spark">${sparkSvg(a.series, p >= 0, 68, 24)}</div>
           </div>
         `;
@@ -3870,11 +3871,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <strong class="serif" style="font-size:15px;">${nm(f)} (${code})</strong>
                 <span class="mono" style="font-size:11px;color:var(--ink-muted);">${f.unit} ${code}</span>
               </div>
-              <div class="mono" style="font-size:18px;font-weight:700;margin-top:6px;">${f.unit} ${code} = ¥${fmt(f.rate, 4)}</div>
+              <div class="mono" style="font-size:18px;font-weight:700;margin-top:6px;">${f.unit} ${code} = ¥${fmt(f.rate, 4)}</div><div class="fx-inv">${quoteStatus(f)}</div>
               <div class="fx-inv">¥100 CNY ≈ ${fmt(inv, code === 'JPY' ? 0 : 2)} ${code}</div>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
-              <span class="mono ${cls(p)}">${diff >= 0 ? '+' : ''}${fmt(diff, 4)} (${p >= 0 ? '+' : ''}${p.toFixed(2)}%)</span>
+              <span class="mono ${cls(p)}">${diff >= 0 ? '+' : ''}${fmt(diff, 4)} (${Number.isFinite(p) ? (p >= 0 ? '+' : '') + p.toFixed(2) + '%' : '—'})</span>
               ${sparkSvg(f.series, p >= 0, 56, 18)}
             </div>
           </div>
@@ -4211,7 +4212,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       document.getElementById('chart-title').textContent = state.chartMode === 'single' ? nm(a) : (state.lang === 'zh' ? '跨市场归一化走势对比 (%)' : 'Normalized Multi-Asset Comparison (%)');
       document.getElementById('chart-code').textContent = state.chartMode === 'single' ? a.code : 'BASE = 0%';
       document.getElementById('chart-price').textContent = state.chartMode === 'single' ? fmt(a.price, 2) : '';
-      document.getElementById('chart-chg').textContent = state.chartMode === 'single' ? `${diff >= 0 ? '+' : ''}${fmt(diff, 2)} (${p >= 0 ? '+' : ''}${p.toFixed(2)}%)` : '';
+      document.getElementById('chart-chg').textContent = state.chartMode === 'single' ? `${diff >= 0 ? '+' : ''}${fmt(diff, 2)} (${Number.isFinite(p) ? (p >= 0 ? '+' : '') + p.toFixed(2) + '%' : '—'})` : '';
       document.getElementById('chart-chg').className = `mono ${cls(p)}`;
 
       // 右侧摘要
@@ -4394,7 +4395,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         return `
           <div class="slider-row">
             <div class="slider-head">
-              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${it.col};margin-right:5px;"></i>${nm(a)} <span class="mono ${cls(p)}">${p >= 0 ? '+' : ''}${p.toFixed(2)}%</span></span>
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${it.col};margin-right:5px;"></i>${nm(a)} <span class="mono ${cls(p)}">${Number.isFinite(p) ? (p >= 0 ? '+' : '') + p.toFixed(2) + '%' : '—'}</span></span>
               <span class="mono" style="font-weight:700;">${w}%</span>
             </div>
             <input type="range" min="0" max="100" value="${w}" oninput="state.pf['${it.k}']=Number(this.value);renderSandbox()"/>
@@ -4830,21 +4831,24 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           const map = { gold:'xau', silver:'xag', sh:'sh', csi300:'csi300', hsi:'hsi', spx:'spx', ixic:'ixic', dji:'dji' };
           Object.entries(map).forEach(([rk, lk]) => {
             if (remote.assets[rk] && remote.assets[rk].price) {
-              assets[lk] = { ...assets[lk], ...remote.assets[rk] };
+              assets[lk] = { ...assets[lk], ...remote.assets[rk], prevClose: remote.assets[rk].previousCloseVerified === true ? remote.assets[rk].prevClose : NaN, note: '行情来源：' + quoteStatus(remote.assets[rk]), enNote: 'Quote status: ' + quoteStatus(remote.assets[rk]) };
+              if (rk === 'gold' || rk === 'silver') { assets[lk].name = rk === 'gold' ? '黄金期货参考价' : '白银期货参考价'; assets[lk].enName = rk === 'gold' ? 'Gold futures reference' : 'Silver futures reference'; assets[lk].code = rk === 'gold' ? 'GC=F' : 'SI=F'; }
             }
           });
         }
         if (remote && remote.fx) {
           Object.keys(remote.fx).forEach(c => {
-            if (fxMap[c] && remote.fx[c].rate) fxMap[c] = { ...fxMap[c], ...remote.fx[c] };
+            if (fxMap[c] && remote.fx[c].rate) fxMap[c] = { ...fxMap[c], ...remote.fx[c], prevClose: remote.fx[c].previousCloseVerified === true ? remote.fx[c].prevClose : NaN };
           });
         }
         if (remote.updatedAt) state.updatedAt = remote.updatedAt;
-        if (remote.source) state.source = remote.source;
+        state.source = '混合数据：供应商行情、缓存、参考汇率及未同步演示数据；非保证实时';
         renderAll();
-        if (force) showToast('已同步最新实时行情');
+        if (force) showToast('同步完成；请核对数据状态');
       } catch (e) {
-        if (force) showToast('当前为本地基准快照模式');
+        state.source = '同步失败：当前显示缓存或演示数据，不可作为实时行情';
+        renderSidebarAndLayout();
+        if (force) showToast(state.source);
       } finally {
         btn.textContent = t('btnRefresh');
       }

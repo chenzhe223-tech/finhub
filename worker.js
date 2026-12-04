@@ -76,17 +76,25 @@ async function fetchYahooChart(ticker) {
   const meta = result.meta || {};
   const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => typeof v === 'number' && !isNaN(v) && v > 0);
   const price = meta.regularMarketPrice ?? closes[closes.length - 1];
-  const prevClose = meta.previousClose ?? meta.chartPreviousClose ?? closes[0] ?? price;
+  // chartPreviousClose refers to the start of the requested range, not necessarily yesterday.
+  const prevClose = meta.previousClose;
+  if (!Number.isFinite(price) || price <= 0) throw new Error('Invalid quote: ' + ticker);
+  const hasPreviousClose = Number.isFinite(prevClose) && prevClose > 0;
   const high = meta.regularMarketDayHigh ?? (closes.length ? Math.max(...closes.slice(-26), price) : price);
   const low = meta.regularMarketDayLow ?? (closes.length ? Math.min(...closes.slice(-26), price) : price);
-  const series = closes.length >= 4 ? closes.slice(-26) : [prevClose, price];
+  const series = closes.length ? closes.slice(-26) : [price];
 
   return {
     price: Number(price),
-    prevClose: Number(prevClose),
+    prevClose: hasPreviousClose ? Number(prevClose) : null,
     high: Number(high),
     low: Number(low),
-    series: series.map(n => Number(n.toFixed(4)))
+    series: series.map(n => Number(n.toFixed(4))),
+    source: 'Yahoo Finance', instrument: ticker,
+    asOf: Number.isFinite(meta.regularMarketTime) ? new Date(meta.regularMarketTime * 1000).toISOString() : null,
+    fetchedAt: new Date().toISOString(),
+    status: 'provider_quote', previousCloseVerified: hasPreviousClose,
+    currency: meta.currency || null, exchange: meta.exchangeName || null
   };
 }
 
@@ -176,23 +184,29 @@ async function refreshAllMarketData(env) {
       series = existingSeries.slice();
       series[series.length - 1] = tq.price;
     } else {
-      series = [tq.prevClose, tq.open, tq.price];
+      series = [tq.price];
     }
     assets[id] = {
       price: tq.price,
       prevClose: tq.prevClose,
       high: tq.high,
       low: tq.low,
-      series
+      series,
+      source: 'Tencent Finance', instrument: TENCENT_CN_HK_QUOTES.find(x => x.id === id)?.qt || id,
+      asOf: null, fetchedAt: new Date().toISOString(),
+      status: 'provider_quote', previousCloseVerified: true,
+      seriesSource: existingSeries?.length >= 2 ? 'Yahoo Finance + Tencent Finance' : 'single_quote'
     };
   }
 
   let frankfurterRates = null;
+  let frankfurterDate = null;
   try {
     const fRes = await fetch('https://api.frankfurter.app/latest?from=CNY&to=USD,EUR,JPY,HKD,GBP,AUD,CAD,SGD');
     if (fRes.ok) {
       const fJson = await fRes.json();
       frankfurterRates = fJson?.rates || null;
+      frankfurterDate = fJson?.date || null;
     }
   } catch (e) {}
 
@@ -202,10 +216,12 @@ async function refreshAllMarketData(env) {
         const q = await fetchYahooChart(item.ticker);
         fx[item.code] = {
           rate: Number((q.price * item.unit).toFixed(4)),
-          prevClose: Number((q.prevClose * item.unit).toFixed(4)),
+          prevClose: q.previousCloseVerified ? Number((q.prevClose * item.unit).toFixed(4)) : null,
           high: Number((q.high * item.unit).toFixed(4)),
           low: Number((q.low * item.unit).toFixed(4)),
-          series: q.series.map(v => Number((v * item.unit).toFixed(4)))
+          series: q.series.map(v => Number((v * item.unit).toFixed(4))),
+          source: q.source, instrument: item.ticker, asOf: q.asOf, fetchedAt: q.fetchedAt,
+          status: q.status, previousCloseVerified: q.previousCloseVerified, unit: item.unit
         };
       } catch (err) {
         if (frankfurterRates && frankfurterRates[item.code]) {
@@ -215,7 +231,9 @@ async function refreshAllMarketData(env) {
             prevClose: Number(r.toFixed(4)),
             high: Number(r.toFixed(4)),
             low: Number(r.toFixed(4)),
-            series: [Number(r.toFixed(4)), Number(r.toFixed(4))]
+            series: [Number(r.toFixed(4))],
+            source: 'Frankfurter reference rate', asOf: frankfurterDate,
+            fetchedAt: new Date().toISOString(), status: 'reference_rate', previousCloseVerified: false, unit: item.unit
           };
         }
       }
@@ -234,14 +252,18 @@ async function refreshAllMarketData(env) {
   const pad = n => String(n).padStart(2, '0');
   const updatedAt = `${nowBjt.getUTCFullYear()}-${pad(nowBjt.getUTCMonth() + 1)}-${pad(nowBjt.getUTCDate())} ${pad(nowBjt.getUTCHours())}:${pad(nowBjt.getUTCMinutes())} (GMT+8)`;
 
-  const mergedAssets = { ...(existing.assets || {}), ...assets };
+  const markCached = entries => Object.fromEntries(Object.entries(entries || {}).map(([id, quote]) =>
+    [id, { ...quote, status: 'cached', source: quote.source || 'unknown', asOf: quote.asOf || null }]));
+  const mergedAssets = { ...markCached(existing.assets), ...assets };
   delete mergedAssets.csi300;
 
   const payload = {
     updatedAt,
-    source: 'Cloudflare Cron (08:30 / 15:00 BJT)',
+    source: 'Provider quotes / cached / reference rates (not guaranteed real-time)',
+    schemaVersion: 2,
+    coverage: { assets: Object.keys(assets).length, expectedAssets: SYMBOLS.length, fx: Object.keys(fx).length, expectedFx: FX_TICKERS.length },
     assets: mergedAssets,
-    fx: { ...(existing.fx || {}), ...fx }
+    fx: { ...markCached(existing.fx), ...fx }
   };
 
   if (env.MARKET_KV && (Object.keys(assets).length > 0 || Object.keys(fx).length > 0)) {
