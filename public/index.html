@@ -4541,7 +4541,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     const DEFAULT_LAYOUT = [
       { id: "sec-metals",     group: "markets", zh: "贵金属市场",         en: "Precious Metals",   visible: true },
       { id: "sec-equities",      group: "markets", zh: "中美核心股指",       en: "CN & US Indices",      visible: true },
-      { id: "sec-cn-daily-flow",   group: "markets", zh: "沪深每日资金与复盘",   en: "CN Daily Flow Report", visible: true },
+      { id: "sec-cn-daily-flow",   group: "markets", zh: "中国股市资金风向标",   en: "CN Market Capital Compass", visible: true },
       { id: "sec-inclusive-radar", group: "markets", zh: "估值温度计与红利比价", en: "Valuation & Yield Hub",  visible: true },
       { id: "sec-inclusive-p2",    group: "markets", zh: "大事日历与家庭资产体检", en: "Events & Health Check", visible: true },
       { id: "sec-fx",         group: "markets", zh: "人民币汇率兑换",     en: "CNY FX Exchange",   visible: true },
@@ -5239,12 +5239,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         loading: false,
         loaded: false,
         selectedDate: "",
-        viewTab: "both"      // "both" | "sh" | "sz"
+        viewTab: "both",     // "both" | "sh" | "sz" | "foreign"
+        autoRefresh: false
       },
       cnDailyFlowPoster: {
-        title: "A股沪深主力资金每日复盘报告",
-        subtitle: "上证指数 × 深证成指 主力资金净流入/流出 Top 10 抓取、行业聚类与次日策略",
-        footerNote: "DAVYLAB · A股沪深主力资金每日复盘专栏（仅供投研参考，不构成投资建议）",
+        title: "中国股市资金风向标 · 每日复盘报告",
+        subtitle: "上证 × 深证纯A股主力 Top 10 · 北向/南向外资流向 · 行业聚类与次日策略",
+        footerNote: "DAVYLAB · 中国股市资金风向标专栏（仅供投研参考，不构成投资建议）",
         mktFocus: "both",    // "both" | "sh" | "sz"
         secSummary: true,
         secBoards: true,
@@ -5254,9 +5255,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       cnFlowMinimalPoster: {
         ratio: "1080x1440",  // "1080x1440" (3:4 竖版贴图) | "1080x1080" (1:1 方图) | "900x383" (2.35:1 头条封面)
         topN: 5,             // 3 | 5
-        title: "A股主力资金极简日报",
+        title: "中国股市资金风向标极简日报",
         tagline: "",         // empty = auto-generate crisp 1-line insight
-        footerNote: "DAVYLAB · 每日资金极简情报（仅供参考，不构成投资建议）",
+        footerNote: "DAVYLAB · 中国股市资金风向标（仅供参考，不构成投资建议）",
         showSector: true,
         showTakeaway: true,
         showWatermark: true
@@ -5835,15 +5836,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <section class="section" id="sec-cn-daily-flow">
             <div class="section-head">
               <div class="sec-title-box">
-                <span class="sec-tag" style="background:var(--accent-cn);color:#fff;">A-SHARE CAPITAL FLOW</span>
-                <h2 class="sec-title">${isZh ? "上证 / 深证主力资金 Top 10 每日抓取与股市复盘报告" : "SSE / SZSE Daily Top-10 Capital Flow & Market Report"}</h2>
+                <span class="sec-tag" style="background:var(--accent-cn);color:#fff;">CN CAPITAL COMPASS</span>
+                <h2 class="sec-title">${isZh ? "中国股市资金风向标 · 沪深主力 × 外资南北向复盘" : "CN Market Capital Compass · Domestic & Foreign Flows"}</h2>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <span class="sec-sub mobile-hide">${isZh ? "沪深进出 Top 10 · 行业聚类雷达 · 每日自动归档复盘" : "SSE & SZSE Top 10 In/Out · Sector Radar · Daily Report"}</span>
+                <span class="sec-sub mobile-hide">${isZh ? "纯A股主力 Top10 · 北向/南向外资 · 离岸中国ETF · 每日归档" : "Pure A-Share Top10 · North/Southbound · Offshore ETFs"}</span>
                 <button class="btn-mini" onclick="fetchCnDailyFlowLive(true)">🔄 立即抓取刷新</button>
                 <button class="btn-mini" onclick="copyCnDailyFlowReport()">📋 复制每日报告</button>
                 <button class="btn" onclick="openCnFlowMinimalPoster()">✨ 极简微信贴图</button>
-                <button class="btn primary" onclick="openCnDailyFlowPoster()">🖼 每日资金复盘海报 (2×超清)</button>
+                <button class="btn primary" onclick="openCnDailyFlowPoster()">🖼 资金风向标海报 (2×超清)</button>
               </div>
             </div>
             <div class="card" id="cn-daily-flow-root"></div>
@@ -8296,6 +8297,44 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const ticker = normalizeClientTicker(l.ticker);
       openAddStockForm({ ticker, zh: l.name, en: l.enName, mkt: l.mkt, cur: l.cur, sector: "行业龙头" });
       document.getElementById("sec-my-stocks")?.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function quickAddToMyStocks(rawTicker, zh, en, mkt, cur, sector, refPrice) {
+      const ticker = normalizeClientTicker(rawTicker);
+      if (!ticker) { showToast("无效股票代码，无法加入持仓"); return; }
+      const existing = (state.myStocks || []).find(s => s.ticker === ticker);
+      if (existing) {
+        state.myStockSelected = ticker;
+        renderMyStocks();
+        showToast(`${existing.zh} (${ticker}) 已在我的持仓中，已为您定位查看`);
+        document.getElementById("sec-my-stocks")?.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      const mktVal = mkt || (ticker.endsWith(".SS") || ticker.endsWith(".SZ") ? "cn" : (ticker.endsWith(".HK") ? "hk" : "us"));
+      const curVal = cur || (mktVal === "cn" ? "¥" : (mktVal === "hk" ? "HK$" : "$"));
+      const priceNum = Number.isFinite(Number(refPrice)) && Number(refPrice) > 0 ? Number(Number(refPrice).toFixed(2)) : 0;
+      const record = {
+        ticker,
+        zh: zh || ticker,
+        en: en || zh || ticker,
+        mkt: mktVal,
+        cur: curVal,
+        sector: sector || (mktVal === "cn" ? "A股上市公司" : (mktVal === "hk" ? "港股通标的" : "美股ETF/股票")),
+        shares: 0,
+        costPrice: priceNum,
+        targetPrice: 0,
+        stopLoss: 0,
+        buyDate: new Date().toISOString().slice(0, 10),
+        note: "源自中国股市资金风向标一键加入",
+        isDemo: false
+      };
+      state.myStocks.unshift(record);
+      state.myStockSelected = ticker;
+      saveMyStocks();
+      renderMyStocks();
+      if (typeof renderCnDailyFlow === "function") renderCnDailyFlow();
+      if (typeof loadStockDetailLive === "function") loadStockDetailLive(ticker, state.myStockRange, false);
+      showToast(`✅ 已将 ${record.zh} (${ticker}) 加入我的持仓${priceNum ? `（参考价 ${curVal}${priceNum}）` : ""}`);
     }
 
     function submitMyStockForm() {
@@ -14279,8 +14318,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         { id: "mfg_quarterly_full",    zh: "🏭 制造业景气与中美季报",   en: "🏭 Mfg & US-CN Quarterly" },
         { id: "p2_inclusive_card",     zh: "🗓 大事前瞻 & 体检卡(微信)", en: "🗓 Events & Health (WeChat)" },
         { id: "inclusive_radar_full",  zh: "🌡 估值温度与红利比价",     en: "🌡 Valuation & Yield" },
-        { id: "cn_daily_flow_minimal", zh: "✨ 沪深资金极简贴图 (微信)", en: "✨ CN Flow Minimal (WeChat)" },
-        { id: "cn_daily_flow_full",   zh: "💰 沪深每日资金复盘 (2×)",   en: "💰 CN Daily Flow (2x)" },
+        { id: "cn_daily_flow_minimal", zh: "✨ 中国股市资金风向标极简贴图", en: "✨ CN Capital Compass Minimal" },
+        { id: "cn_daily_flow_full",   zh: "💰 中国股市资金风向标 (2×)",   en: "💰 CN Capital Compass (2x)" },
         { id: "ai_chain_full",        zh: "🤖 中美 AI 产业链海报 (2×)", en: "🤖 US-CN AI Chain (2x)" },
         { id: "fx_travel_full",       zh: "💱 汇率与出境游海报 (2×)",   en: "💱 FX & Travel Power (2x)" },
         { id: "metals_full",          zh: "🥇 贵金属全景海报 (2×)",     en: "🥇 Precious Metals Full (2x)" },
@@ -19402,6 +19441,26 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         y += sumH + 14;
       }
 
+      // 2.5 Foreign / Cross-border Flow Strip (Northbound + Southbound + Offshore ETFs)
+      if (cfg.secSummary && ds.foreign) {
+        const fH = 54;
+        if (draw) {
+          const nb = ds.foreign.northbound || {};
+          const sb = ds.foreign.southbound || {};
+          const etfs = (ds.foreign.offshoreEtfs || []).map(e => `${e.ticker} ${e.chgPct >= 0 ? "+" : ""}${e.chgPct}%`).join(" · ");
+          ctx.fillStyle = subtleBg; ctx.fillRect(padX, y, innerW, fH);
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.strokeRect(padX, y, innerW, fH);
+          ctx.fillStyle = st.accent; ctx.fillRect(padX, y, 4, fH);
+          ctx.fillStyle = st.ink; ctx.font = "bold 12px sans-serif";
+          const line1 = `🌐 外资与南北向资金（截至 ${ds.foreign.asOfDate || ds.tradeDate}）：北向成交 ${Number.isFinite(nb.totalDealYi) ? nb.totalDealYi + "亿" : "--"}（沪${nb.shDealYi ?? "--"} / 深${nb.szDealYi ?? "--"}） ｜ 南向港股通净${(sb.netYi || 0) >= 0 ? "流入" : "流出"} ${Number.isFinite(sb.netYi) ? (sb.netYi >= 0 ? "+" : "") + sb.netYi + "亿港元" : "--"}`;
+          ctx.fillText(fitCanvasText(ctx, line1, innerW - 24), padX + 14, y + 23);
+          ctx.fillStyle = st.sub; ctx.font = "11px monospace";
+          const line2 = `离岸外资风向标：${etfs || "ASHR / FXI / KWEB"} ｜ 注：依交易所新规北向披露成交总额，南向披露完整净流入/流出`;
+          ctx.fillText(fitCanvasText(ctx, line2, innerW - 24), padX + 14, y + 42);
+        }
+        y += fH + 12;
+      }
+
       // 3. Top 10 Inflow & Outflow Boards (SH &/or SZ)
       if (cfg.secBoards) {
         const mkts = cfg.mktFocus === "sh" ? [["sh", "上证指数（沪市主板 + 科创板）主力资金进出 Top 10", ds.sh]]
@@ -21372,6 +21431,23 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       showToast(`已复制 ${ds.tradeDate} A股沪深主力资金每日股市报告（Markdown）`);
     }
 
+    let cnDailyFlowTimer = null;
+    function toggleCnDailyFlowAutoRefresh() {
+      state.cnDailyFlow.autoRefresh = !state.cnDailyFlow.autoRefresh;
+      if (cnDailyFlowTimer) { clearInterval(cnDailyFlowTimer); cnDailyFlowTimer = null; }
+      if (state.cnDailyFlow.autoRefresh) {
+        cnDailyFlowTimer = setInterval(() => {
+          if (!state.cnDailyFlow.selectedDate || state.cnDailyFlow.selectedDate === state.cnDailyFlow.data?.tradeDate) {
+            fetchCnDailyFlowLive(true);
+          }
+        }, 60 * 1000);
+        showToast("已开启盘中 60 秒自动刷新（中国股市资金风向标）");
+      } else {
+        showToast("已关闭自动刷新");
+      }
+      renderCnDailyFlow();
+    }
+
     function renderCnDailyFlow() {
       const root = document.getElementById("cn-daily-flow-root");
       if (!root) return;
@@ -21381,6 +21457,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const szIdx = ds.indices?.sz || { price: 0, chgPct: 0 };
       const sent = ds.sentiment || { badge: "结构轮动", tone: "neutral", styleTag: "均衡", totalBiasYi: 0 };
       const dates = ds.availableDates || [ds.tradeDate];
+      const heldSet = new Set((state.myStocks || []).map(x => x.ticker));
 
       const renderTable = (title, list, isIn, accentCol) => {
         const maxAbs = Math.max(0.1, ...list.map(x => Math.abs(x.netYi || 0)));
@@ -21394,8 +21471,11 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
               ${list.map(s => {
                 const barW = Math.max(8, Math.round((Math.abs(s.netYi || 0) / maxAbs) * 100));
                 const chgCls = cls(s.chgPct || 0);
+                const isHeld = heldSet.has(s.ticker);
+                const safeName = String(s.name || "").replace(/'/g, "");
+                const safeInd = String(s.industry || "综合行业").replace(/'/g, "");
                 return `
-                  <div style="display:grid;grid-template-columns:22px 1.25fr 76px 86px 56px;align-items:center;gap:6px;padding:5px 6px;background:var(--bg-card);border-radius:4px;font-size:11.5px;">
+                  <div style="display:grid;grid-template-columns:22px 1.25fr 76px 86px 58px;align-items:center;gap:6px;padding:5px 6px;background:var(--bg-card);border-radius:4px;font-size:11.5px;">
                     <span class="mono" style="font-size:10.5px;color:var(--ink-muted);font-weight:700;">${String(s.rank).padStart(2, "0")}</span>
                     <div style="min-width:0;">
                       <div style="display:flex;align-items:center;gap:5px;">
@@ -21417,7 +21497,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
                       <div style="font-weight:700;color:${accentCol};">${s.netYi >= 0 ? "+" : ""}${fmt(s.netYi, 2)}亿</div>
                       <div style="font-size:10px;color:var(--ink-muted);">占比 ${s.netRatioPct >= 0 ? "+" : ""}${fmt(s.netRatioPct, 1)}%</div>
                     </div>
-                    <button class="btn-mini" style="padding:2px 5px;font-size:10px;" onclick="quickAddToMyStocks('${s.ticker}','${s.name}','${s.name}','cn','¥','${s.industry}',${s.price})">+持仓</button>
+                    <button class="btn-mini" style="padding:2px 5px;font-size:10px;${isHeld ? "background:rgba(46,107,94,0.12);color:#2E6B5E;border-color:#2E6B5E;font-weight:700;" : ""}" onclick="quickAddToMyStocks('${s.ticker}','${safeName}','${safeName}','cn','¥','${safeInd}',${s.price || 0})">${isHeld ? "✓已加" : "+持仓"}</button>
                   </div>
                 `;
               }).join("")}
@@ -21426,25 +21506,158 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         `;
       };
 
+      const renderForeignPanel = () => {
+        const fg = ds.foreign;
+        if (!fg) {
+          return `<div style="background:var(--bg-canvas);border:1px dashed var(--border-hairline);border-radius:6px;padding:12px;margin-bottom:14px;font-size:12px;color:var(--ink-muted);">🌐 外资（北向/南向）与离岸中国 ETF 数据加载中，点击右上角「🔄 立即抓取刷新」同步最新跨境资金流向。</div>`;
+        }
+        const nb = fg.northbound || {};
+        const sb = fg.southbound || {};
+        const trend = fg.trend10d || [];
+        const maxNb = Math.max(1, ...trend.map(t => Number(t.nbTotalYi || 0)));
+        const maxSb = Math.max(1, ...trend.map(t => Math.abs(Number(t.sbNetYi || 0))));
+        const sbToneCol = (sb.netYi || 0) >= 0 ? inCol : outCol;
+        return `
+          <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-top:3px solid #24486E;border-radius:6px;padding:12px 14px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--border-hairline);">
+              <strong style="font-size:13.5px;color:#24486E;">🌐 外资流入流出与南北向跨境资金全景</strong>
+              <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">官方陆港通归档：${fg.asOfDate || "--"} · 离岸ETF实时行情</span>
+            </div>
+
+            <div class="grid-3" style="gap:10px;margin-bottom:12px;">
+              <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-left:3px solid #24486E;border-radius:5px;padding:10px 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:11px;color:var(--ink-muted);font-weight:700;">北向资金 · 外资买A股成交总额</span>
+                  ${Number.isFinite(nb.vsAvg5Pct) ? `<span class="mono" style="font-size:10.5px;font-weight:700;color:${nb.vsAvg5Pct >= 0 ? inCol : outCol};">较5日均 ${nb.vsAvg5Pct >= 0 ? "+" : ""}${nb.vsAvg5Pct}%</span>` : ""}
+                </div>
+                <div class="mono" style="font-size:19px;font-weight:700;margin-top:4px;color:var(--ink-primary);">${Number.isFinite(nb.totalDealYi) ? `${fmt(nb.totalDealYi, 2)} 亿元` : "--"}</div>
+                <div class="mono" style="font-size:10.5px;color:var(--ink-secondary);margin-top:3px;">沪股通 ${Number.isFinite(nb.shDealYi) ? fmt(nb.shDealYi, 1) + "亿" : "--"} · 深股通 ${Number.isFinite(nb.szDealYi) ? fmt(nb.szDealYi, 1) + "亿" : "--"}</div>
+                ${trend.length ? `
+                  <div style="display:flex;align-items:flex-end;gap:3px;height:28px;margin-top:7px;" title="近10日北向成交额趋势">
+                    ${trend.map(t => {
+                      const h = Math.max(4, Math.round((Number(t.nbTotalYi || 0) / maxNb) * 26));
+                      return `<div style="flex:1;background:#24486E;opacity:0.75;height:${h}px;border-radius:2px 2px 0 0;" title="${t.date}: ${t.nbTotalYi ?? '--'}亿"></div>`;
+                    }).join("")}
+                  </div>
+                ` : ""}
+              </div>
+
+              <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-left:3px solid ${sbToneCol};border-radius:5px;padding:10px 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:11px;color:var(--ink-muted);font-weight:700;">南向资金 · 港股通净流入/流出</span>
+                  <span class="mono" style="font-size:10px;color:var(--ink-muted);">完整净额披露</span>
+                </div>
+                <div class="mono" style="font-size:19px;font-weight:700;margin-top:4px;color:${sbToneCol};">${Number.isFinite(sb.netYi) ? `${sb.netYi >= 0 ? "+" : ""}${fmt(sb.netYi, 2)} 亿港元` : "--"}</div>
+                <div class="mono" style="font-size:10.5px;color:var(--ink-secondary);margin-top:3px;">买入 ${Number.isFinite(sb.buyYi) ? fmt(sb.buyYi, 1) + "亿" : "--"} / 卖出 ${Number.isFinite(sb.sellYi) ? fmt(sb.sellYi, 1) + "亿" : "--"}（沪${sb.shNetYi ?? "--"} / 深${sb.szNetYi ?? "--"}）</div>
+                ${trend.length ? `
+                  <div style="display:flex;align-items:flex-end;gap:3px;height:28px;margin-top:7px;" title="近10日南向净流入/流出趋势">
+                    ${trend.map(t => {
+                      const v = Number(t.sbNetYi || 0);
+                      const h = Math.max(4, Math.round((Math.abs(v) / maxSb) * 26));
+                      return `<div style="flex:1;background:${v >= 0 ? inCol : outCol};opacity:0.82;height:${h}px;border-radius:2px 2px 0 0;" title="${t.date}: ${v >= 0 ? '+' : ''}${v}亿港元"></div>`;
+                    }).join("")}
+                  </div>
+                ` : ""}
+              </div>
+
+              <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-left:3px solid var(--accent-gold);border-radius:5px;padding:10px 12px;">
+                <div style="font-size:11px;color:var(--ink-muted);font-weight:700;margin-bottom:5px;">🌎 离岸外资实时风向标 (美股中国ETF)</div>
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  ${(fg.offshoreEtfs || []).map(e => {
+                    const isHeld = heldSet.has(e.ticker);
+                    return `
+                      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:2px 0;border-bottom:1px dashed var(--border-hairline);">
+                        <span><strong>${e.ticker}</strong> <span style="font-size:10px;color:var(--ink-muted);">${e.name.replace(/ \(.*\)/, "")}</span></span>
+                        <span class="mono" style="display:flex;align-items:center;gap:6px;">
+                          <span>$${fmt(e.price, 2)}</span>
+                          <span class="${cls(e.chgPct)}" style="font-weight:700;">${e.chgPct >= 0 ? "+" : ""}${fmt(e.chgPct, 2)}%</span>
+                          <button class="btn-mini" style="padding:1px 4px;font-size:9.5px;${isHeld ? "color:#2E6B5E;border-color:#2E6B5E;font-weight:700;" : ""}" onclick="quickAddToMyStocks('${e.ticker}','${e.name}','${e.ticker}','us','$','中国海外ETF',${e.price || 0})">${isHeld ? "✓" : "+"}</button>
+                        </span>
+                      </div>
+                    `;
+                  }).join("") || `<div style="font-size:11px;color:var(--ink-muted);">暂无离岸ETF行情</div>`}
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap:10px;">
+              <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:5px;padding:9px 11px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--border-hairline);">
+                  <strong style="font-size:12px;">🔥 北向资金（外资）十大活跃成交股</strong>
+                  <span class="mono" style="font-size:10px;color:var(--ink-muted);">沪/深股通合并 · ${fg.top10Date || fg.asOfDate || ""}</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  ${(nb.activeTop10 || []).slice(0, tab === "foreign" ? 10 : 6).map(s => {
+                    const isHeld = heldSet.has(s.ticker);
+                    const safeName = String(s.name || "").replace(/'/g, "");
+                    return `
+                      <div style="display:grid;grid-template-columns:20px 1.2fr 68px 72px 54px;align-items:center;gap:5px;font-size:11px;padding:3px 4px;background:var(--bg-canvas);border-radius:3px;">
+                        <span class="mono" style="color:var(--ink-muted);font-weight:700;">${String(s.rank).padStart(2, "0")}</span>
+                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>${s.name}</strong> <span class="mono" style="font-size:9.5px;color:var(--ink-muted);">${s.channel}</span></span>
+                        <span class="mono ${cls(s.chgPct)}" style="text-align:right;font-weight:700;">${s.chgPct >= 0 ? "+" : ""}${fmt(s.chgPct, 2)}%</span>
+                        <span class="mono" style="text-align:right;font-weight:700;color:#24486E;">${fmt(s.dealYi, 2)}亿</span>
+                        <button class="btn-mini" style="padding:1px 4px;font-size:9.5px;${isHeld ? "background:rgba(46,107,94,0.12);color:#2E6B5E;border-color:#2E6B5E;font-weight:700;" : ""}" onclick="quickAddToMyStocks('${s.ticker}','${safeName}','${safeName}','cn','¥','北向核心资产',${s.price || 0})">${isHeld ? "✓已加" : "+持仓"}</button>
+                      </div>
+                    `;
+                  }).join("") || `<div style="font-size:11px;color:var(--ink-muted);">暂无活跃股记录</div>`}
+                </div>
+              </div>
+
+              <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:5px;padding:9px 11px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--border-hairline);">
+                  <strong style="font-size:12px;">🇭🇰 南向资金（港股通）净买入/卖出焦点股</strong>
+                  <span class="mono" style="font-size:10px;color:var(--ink-muted);">真实单股净额 · 亿港元</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  ${(sb.activeTop10 || []).slice(0, tab === "foreign" ? 10 : 6).map(s => {
+                    const isHeld = heldSet.has(s.ticker);
+                    const safeName = String(s.name || "").replace(/'/g, "");
+                    const nCol = s.netBuyYi >= 0 ? inCol : outCol;
+                    return `
+                      <div style="display:grid;grid-template-columns:20px 1.2fr 64px 78px 54px;align-items:center;gap:5px;font-size:11px;padding:3px 4px;background:var(--bg-canvas);border-radius:3px;">
+                        <span class="mono" style="color:var(--ink-muted);font-weight:700;">${String(s.rank).padStart(2, "0")}</span>
+                        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>${s.name}</strong> <span class="mono" style="font-size:9.5px;color:var(--ink-muted);">${s.ticker}</span></span>
+                        <span class="mono ${cls(s.chgPct)}" style="text-align:right;font-weight:700;">${s.chgPct >= 0 ? "+" : ""}${fmt(s.chgPct, 2)}%</span>
+                        <span class="mono" style="text-align:right;font-weight:700;color:${nCol};">${s.netBuyYi >= 0 ? "+" : ""}${fmt(s.netBuyYi, 2)}亿</span>
+                        <button class="btn-mini" style="padding:1px 4px;font-size:9.5px;${isHeld ? "background:rgba(46,107,94,0.12);color:#2E6B5E;border-color:#2E6B5E;font-weight:700;" : ""}" onclick="quickAddToMyStocks('${s.ticker}','${safeName}','${safeName}','hk','HK$','港股通焦点',${s.price || 0})">${isHeld ? "✓已加" : "+持仓"}</button>
+                      </div>
+                    `;
+                  }).join("") || `<div style="font-size:11px;color:var(--ink-muted);">暂无港股通活跃股记录</div>`}
+                </div>
+              </div>
+            </div>
+
+            <div style="font-size:10.5px;color:var(--ink-muted);margin-top:8px;line-height:1.5;">ℹ️ ${fg.policyNote || ""}</div>
+          </div>
+        `;
+      };
+
       const inCol = "#B43B32";
       const outCol = "#2E6B5E";
+      const isLiveSrc = !ds.isFallback;
+      const srcBadge = isLiveSrc
+        ? `<span class="mono" style="font-size:10.5px;padding:2px 6px;border-radius:4px;background:rgba(46,107,94,0.12);color:#2E6B5E;font-weight:700;">● 实时直连（纯A股·已去ETF）</span>`
+        : `<span class="mono" style="font-size:10.5px;padding:2px 6px;border-radius:4px;background:var(--accent-gold-soft);color:var(--accent-gold-text);font-weight:700;">○ 基准模型</span>`;
 
       root.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border-hairline);">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <span class="mono" style="font-size:11.5px;padding:3px 8px;border-radius:4px;background:${sent.tone === "bull" ? "rgba(180,59,50,0.12)" : (sent.tone === "bear" ? "rgba(46,107,94,0.12)" : "var(--accent-gold-soft)")};color:${sent.tone === "bull" ? "#B43B32" : (sent.tone === "bear" ? "#2E6B5E" : "var(--accent-gold-text)")};font-weight:700;">🧭 ${sent.badge}</span>
+            ${srcBadge}
             <span class="mono" style="font-size:11px;color:var(--ink-muted);">${ds.isPostClose ? "收盘定格归档" : "盘中实时追踪"} · 更新：${ds.updatedAt}</span>
-            ${state.cnDailyFlow.loading ? `<span class="mono" style="font-size:11px;color:var(--accent-gold-text);">⏳ 正在抓取沪深主力资金...</span>` : ""}
+            ${state.cnDailyFlow.loading ? `<span class="mono" style="font-size:11px;color:var(--accent-gold-text);">⏳ 正在抓取资金风向...</span>` : ""}
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <button class="btn-mini" style="${state.cnDailyFlow.autoRefresh ? "background:rgba(46,107,94,0.14);color:#2E6B5E;border-color:#2E6B5E;font-weight:700;" : ""}" onclick="toggleCnDailyFlowAutoRefresh()">${state.cnDailyFlow.autoRefresh ? "⏱ 自动刷新中(60s)" : "⏱ 开启自动刷新"}</button>
             <label class="mono" style="font-size:11px;color:var(--ink-muted);">历史日报：
               <select class="inp" style="padding:3px 7px;font-size:11.5px;" onchange="fetchCnDailyFlowLive(false, this.value)">
                 ${dates.map(d => `<option value="${d}" ${d === ds.tradeDate ? "selected" : ""}>${d}${d === dates[0] ? " (最新)" : ""}</option>`).join("")}
               </select>
             </label>
-            <button class="btn-mini ${tab === "both" ? "primary" : ""}" style="${tab === "both" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.cnDailyFlow.viewTab='both';renderCnDailyFlow()">沪深全景对照</button>
-            <button class="btn-mini ${tab === "sh" ? "primary" : ""}" style="${tab === "sh" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.cnDailyFlow.viewTab='sh';renderCnDailyFlow()">仅看上证 Top10</button>
-            <button class="btn-mini ${tab === "sz" ? "primary" : ""}" style="${tab === "sz" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.cnDailyFlow.viewTab='sz';renderCnDailyFlow()">仅看深证 Top10</button>
+            <button class="btn-mini ${tab === "both" ? "primary" : ""}" style="${tab === "both" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.cnDailyFlow.viewTab='both';renderCnDailyFlow()">全景对照</button>
+            <button class="btn-mini ${tab === "foreign" ? "primary" : ""}" style="${tab === "foreign" ? "background:#24486E;color:#fff;border-color:#24486E;font-weight:700;" : ""}" onclick="state.cnDailyFlow.viewTab='foreign';renderCnDailyFlow()">🌐 外资/南北向</button>
+            <button class="btn-mini ${tab === "sh" ? "primary" : ""}" style="${tab === "sh" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.cnDailyFlow.viewTab='sh';renderCnDailyFlow()">上证 Top10</button>
+            <button class="btn-mini ${tab === "sz" ? "primary" : ""}" style="${tab === "sz" ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.cnDailyFlow.viewTab='sz';renderCnDailyFlow()">深证 Top10</button>
           </div>
         </div>
 
@@ -21452,12 +21665,12 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
           <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid var(--accent-cn);border-radius:5px;padding:10px 12px;">
             <div style="font-size:11px;color:var(--ink-muted);">上证指数 (000001.SH)</div>
             <div class="mono" style="font-size:19px;font-weight:700;margin-top:3px;">${fmt(shIdx.price, 2)} <span class="${cls(shIdx.chgPct)}" style="font-size:13px;">${shIdx.chgPct >= 0 ? "+" : ""}${fmt(shIdx.chgPct, 2)}%</span></div>
-            <div class="mono" style="font-size:10.5px;color:var(--ink-secondary);margin-top:3px;">Top10进 +${ds.sh.sumInYi}亿 / 出 ${ds.sh.sumOutYi}亿</div>
+            <div class="mono" style="font-size:10.5px;color:var(--ink-secondary);margin-top:3px;">纯A股Top10 进+${ds.sh.sumInYi}亿 / 出${ds.sh.sumOutYi}亿</div>
           </div>
           <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid var(--accent-us);border-radius:5px;padding:10px 12px;">
             <div style="font-size:11px;color:var(--ink-muted);">深证成指 (399001.SZ)</div>
             <div class="mono" style="font-size:19px;font-weight:700;margin-top:3px;">${fmt(szIdx.price, 2)} <span class="${cls(szIdx.chgPct)}" style="font-size:13px;">${szIdx.chgPct >= 0 ? "+" : ""}${fmt(szIdx.chgPct, 2)}%</span></div>
-            <div class="mono" style="font-size:10.5px;color:var(--ink-secondary);margin-top:3px;">Top10进 +${ds.sz.sumInYi}亿 / 出 ${ds.sz.sumOutYi}亿</div>
+            <div class="mono" style="font-size:10.5px;color:var(--ink-secondary);margin-top:3px;">纯A股Top10 进+${ds.sz.sumInYi}亿 / 出${ds.sz.sumOutYi}亿</div>
           </div>
           <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid ${inCol};border-radius:5px;padding:10px 12px;">
             <div style="font-size:11px;color:var(--ink-muted);">🔥 主力最集中扫货行业 Top 3</div>
@@ -21473,10 +21686,12 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
           </div>
         </div>
 
+        ${tab === "both" || tab === "foreign" ? renderForeignPanel() : ""}
+
         <div style="background:var(--bg-canvas);border:1px solid var(--accent-gold);border-radius:6px;padding:12px 14px;margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-            <strong class="serif" style="font-size:15px;">📑 ${ds.report?.title || "每日股市资金复盘报告"}</strong>
-            <span class="mono" style="font-size:10.5px;color:var(--accent-gold-text);">风格：${sent.styleTag} · 沪深Top10净差 ${sent.totalBiasYi >= 0 ? "+" : ""}${sent.totalBiasYi}亿</span>
+            <strong class="serif" style="font-size:15px;">📑 ${ds.report?.title || "中国股市资金风向标 · 每日复盘报告"}</strong>
+            <span class="mono" style="font-size:10.5px;color:var(--accent-gold-text);">风格：${sent.styleTag} · 沪深纯A股Top10净差 ${sent.totalBiasYi >= 0 ? "+" : ""}${sent.totalBiasYi}亿</span>
           </div>
           <div style="font-size:12.5px;color:var(--ink-primary);line-height:1.7;margin-bottom:8px;">${ds.report?.summary || ""}</div>
           <div class="grid-2" style="gap:10px;">
@@ -21493,7 +21708,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
         ${tab === "both" || tab === "sh" ? `
           <div style="margin-bottom:14px;">
-            <div style="font-size:13.5px;font-weight:700;margin-bottom:8px;color:var(--accent-cn);">🇨🇳 上证指数（沪市主板 + 科创板）主力资金进出前十</div>
+            <div style="font-size:13.5px;font-weight:700;margin-bottom:8px;color:var(--accent-cn);">🇨🇳 上证指数（沪市纯A股：主板 + 科创板）主力资金进出前十</div>
             <div class="grid-2">
               ${renderTable("▲ 上证主力净流入 Top 10", ds.sh.inTop10, true, inCol)}
               ${renderTable("▼ 上证主力净流出 Top 10", ds.sh.outTop10, false, outCol)}
@@ -21503,7 +21718,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
         ${tab === "both" || tab === "sz" ? `
           <div>
-            <div style="font-size:13.5px;font-weight:700;margin-bottom:8px;color:var(--accent-us);">🇨🇳 深证成指（深市主板 + 创业板）主力资金进出前十</div>
+            <div style="font-size:13.5px;font-weight:700;margin-bottom:8px;color:var(--accent-us);">🇨🇳 深证成指（深市纯A股：主板 + 创业板）主力资金进出前十</div>
             <div class="grid-2">
               ${renderTable("▲ 深证主力净流入 Top 10", ds.sz.inTop10, true, inCol)}
               ${renderTable("▼ 深证主力净流出 Top 10", ds.sz.outTop10, false, outCol)}
@@ -25357,7 +25572,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
     const WX_STUDIO_MODULES = [
       { id: "markets",         icon: "📈", zh: "中美港核心股指与全球市场", tag: "MARKETS",   desc: "上证/深证/恒生 + 标普/纳指/道指实时涨跌" },
-      { id: "cn_daily_flow",   icon: "💰", zh: "沪深主力资金Top10与每日复盘", tag: "CN FLOW", desc: "上证/深证进出前10股票、行业聚类与每日股市报告" },
+      { id: "cn_daily_flow",   icon: "💰", zh: "中国股市资金风向标", tag: "CN FLOW", desc: "沪深纯A股主力Top10、北向/南向外资流向与每日复盘" },
       { id: "inclusive_radar", icon: "🌡", zh: "全球宽基估值温度与红利比价", tag: "VALUATION", desc: "7大宽基定投温度计(0-100°) + 存款/国债/红利比价" },
       { id: "events_health",   icon: "🗓", zh: "全球财经大事日历与家庭体检", tag: "CALENDAR",  desc: "下周影响钱袋子的重磅事件倒计时 + 家庭资产配置体检" },
       { id: "mfg_quarterly",   icon: "🏭", zh: "全球与中国制造业及中美季报", tag: "MFG MACRO", desc: "中国统计局季报/PMI × 美国FRED季报/产能利用率" },
@@ -27479,7 +27694,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
        ========================================================================= */
     const POSTER_HUB_BLOCKS_META = {
       global_markets:    { icon: "🌍", zh: "全球市场行情与贵金属",       tag: "MARKETS",   desc: "黄金/白银 + 中美港核心股指 + 汇率快照" },
-      cn_daily_flow:     { icon: "💰", zh: "沪深主力资金Top10与每日复盘", tag: "CN FLOW",  desc: "上证/深证主力净流入/出前10 + 行业聚类与每日股市报告" },
+      cn_daily_flow:     { icon: "💰", zh: "中国股市资金风向标", tag: "CN FLOW",  desc: "沪深纯A股主力进出Top10 + 外资南北向流向与每日复盘" },
       ai_industry_chain: { icon: "🤖", zh: "中美 AI 全产业链与龙头对照", tag: "AI CHAIN",  desc: "算力基建/供应链/原材料电力/大模型/终端 5环节29家龙头" },
       metals_panorama:   { icon: "🥇", zh: "贵金属5年走势与金店挂牌价",   tag: "METALS",    desc: "国际/中国克价 + 黄金5年走势 + 周大福/周生生/中国黄金/水贝" },
       fx_travel_guide:   { icon: "💱", zh: "人民币汇率与出境游购买力榜", tag: "FX/TRAVEL", desc: "12国近1年汇率走势 + 人民币升贬购买力排行 + 出游建议" },
@@ -27549,8 +27764,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       { id: "mfg_quarterly_full",   kind: "static", badge: "微信3:4 / 2×全景", icon: "🏭", zh: "全球与中国制造业及中美季报图",desc: "国家统计局季报/PMI × 美联储FRED季度GDP与产能利用率，四维制造业兴旺度全景", action: "launchHubSingle('mfg_quarterly_full')" },
       { id: "p2_inclusive_card",    kind: "static", badge: "微信3:4 直传",    icon: "🗓", zh: "全球财经大事前瞻 / 家庭体检卡",desc: "一键生成1080×1440周日大事前瞻图或脱敏版普通家庭资产健康体检卡，直传公众号", action: "launchHubSingle('p2_inclusive_card')" },
       { id: "inclusive_radar_full", kind: "static", badge: "微信3:4 / 2×全景", icon: "🌡", zh: "全球宽基定投温度与红利比价图",desc: "7大宽基估值温度计(0–100°防追高) + 存款/国债/高股息红利/LPR闲钱比价与家庭配置建议", action: "launchHubSingle('inclusive_radar_full')" },
-      { id: "cn_daily_flow_minimal",kind: "static", badge: "微信直传 · 3:4/1:1/封面", icon: "✨", zh: "沪深主力资金极简微信贴图",desc: "极简瑞士报刊美学，一键输出1080×1440/1080×1080/900×383微信标准尺寸，3秒看懂今日资金主线", action: "launchHubSingle('cn_daily_flow_minimal')" },
-      { id: "cn_daily_flow_full",   kind: "static", badge: "2× 超清 · 2200px", icon: "💰", zh: "沪深主力资金Top10每日复盘海报",desc: "上证与深证主力资金净流入/出前十、行业聚类雷达与每日股市分析报告全景", action: "launchHubSingle('cn_daily_flow_full')" },
+      { id: "cn_daily_flow_minimal",kind: "static", badge: "微信直传 · 3:4/1:1/封面", icon: "✨", zh: "中国股市资金风向标极简贴图",desc: "极简瑞士报刊美学，一键输出1080×1440/1080×1080/900×383微信标准尺寸，3秒看懂今日资金主线", action: "launchHubSingle('cn_daily_flow_minimal')" },
+      { id: "cn_daily_flow_full",   kind: "static", badge: "2× 超清 · 2200px", icon: "💰", zh: "中国股市资金风向标复盘海报",desc: "纯A股主力净流入/出前十、北向/南向外资流向、行业聚类雷达与每日股市分析报告全景", action: "launchHubSingle('cn_daily_flow_full')" },
       { id: "ai_chain_full",        kind: "static", badge: "2× 超清 · 2200px", icon: "🤖", zh: "中美 AI 全产业链股市全景海报",desc: "覆盖算力基建、核心供应链、原材料/设备/电力、大模型与终端应用5大环节29家龙头", action: "launchHubSingle('ai_chain_full')" },
       { id: "fx_travel_full",       kind: "static", badge: "2× 超清 · 2200px", icon: "💱", zh: "人民币汇率与出境游购买力海报",desc: "12国近1年汇率走势、人民币升贬购买力评级、¥1万预算省钱测算与出境游攻略", action: "launchHubSingle('fx_travel_full')" },
       { id: "metals_full",          kind: "static", badge: "2× 超清 · 2200px", icon: "🥇", zh: "贵金属5年走势与金店全景海报",desc: "国际/中国实时克价、金银比、金银近5年走势双图及10大黄金珠宝商挂牌价与工费", action: "launchHubSingle('metals_full')" },
