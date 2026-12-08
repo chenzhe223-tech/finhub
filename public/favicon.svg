@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="FinHub 财智中枢">
+  <defs>
+    <linearGradient id="fh-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#122640"/>
+    </linearGradient>
+    <linearGradient id="fh-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E5BE67"/>
+      <stop offset="100%" stop-color="#C2933C"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded terminal icon base -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#fh-bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="rgba(229,190,103,0.32)" stroke-width="1.5"/>
+  <!-- Minimalist FH Geometric Slash-Bars (DAVYLAB // DNA) -->
+  <!-- Left F/H stem with subtle upward slant -->
+  <polygon points="15,49 21.5,16 28.5,16 22,49" fill="#F7F4ED"/>
+  <!-- Top F arm -->
+  <polygon points="21.5,16 40.5,16 39.2,22.2 20.3,22.2" fill="#F7F4ED"/>
+  <!-- Middle F/H crossbar (Gold capital flow bridge) -->
+  <polygon points="18.8,30.2 43.2,30.2 41.9,36.2 17.6,36.2" fill="url(#fh-gold)"/>
+  <!-- Right H stem -->
+  <polygon points="36.5,49 41.4,24.5 48.4,24.5 43.5,49" fill="#F7F4ED"/>
+  <!-- Hub signal dot (top-right focal point) -->
+  <circle cx="47.5" cy="17.8" r="4.2" fill="url(#fh-gold)"/>
+</svg>

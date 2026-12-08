@@ -817,7 +817,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 })();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>DAVYLAB · 全球金融信息与内容制片中枢</title>
+  <title>FinHub · 财智中枢 | DAVYLAB</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/favicon.svg">
   <style>
     /* =========================================================================
        1. 商业财经杂志视觉系统 & 6套可自定义主题
@@ -2596,7 +2598,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <!-- 移动端顶部栏 -->
   <header class="mobile-header">
     <button class="btn" onclick="toggleDrawer(true)">☰ 导航</button>
-    <strong class="serif" style="font-size:15.5px;" id="mob-brand">全球金融信息与制片中枢</strong>
+    <div style="display:flex;align-items:center;gap:7px;">
+      <img src="/favicon.svg" alt="FinHub" width="24" height="24" style="border-radius:6px;display:block;flex-shrink:0;" />
+      <strong class="serif" style="font-size:15.5px;" id="mob-brand">FinHub · 财智中枢</strong>
+    </div>
     <button class="btn" onclick="openSettingsModal('appearance')">⚙ 设置</button>
   </header>
   <div class="drawer-backdrop open" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
@@ -2606,8 +2611,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <aside class="sidebar open" id="sidebar">
       <div>
         <div class="sidebar-top">
-          <h2 class="brand-title" id="side-brand">全球金融信息与制片中枢</h2>
-          <div class="brand-sub">DAVYLAB · INTELLIGENCE &amp; STUDIO</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="/favicon.svg" alt="FinHub 财智中枢" width="36" height="36" style="border-radius:9px;display:block;flex-shrink:0;box-shadow:0 2px 6px rgba(18,38,64,0.22);" />
+            <div style="min-width:0;">
+              <h2 class="brand-title" id="side-brand" style="margin:0;line-height:1.2;">FinHub · 财智中枢</h2>
+              <div class="brand-sub" style="margin-top:2px;">DAVYLAB · INTELLIGENCE &amp; STUDIO</div>
+            </div>
+          </div>
           <div class="brand-rule"></div>
           <div class="sync-pill">
             <div class="sync-left" style="align-items:center;gap:8px;">
@@ -4390,7 +4400,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </section></div>
 
         <footer class="footer">
-          <span id="foot-left">DAVYLAB · 全球金融信息与内容制片中枢（中英双语零依赖版）</span>
+          <span id="foot-left">FinHub · 财智中枢 | DAVYLAB（中英双语零依赖版）</span>
           <span class="mono" id="foot-right">数据源：/api/market &amp; /api/macro &amp; /api/news 自动同步</span>
         </footer>
       </div>
@@ -4479,7 +4489,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     const I18N = {
       zh: {
-        brand: "全球金融信息与制片中枢",
+        brand: "FinHub · 财智中枢",
         syncText: "08:30 / 15:00 同步",
         btnRefresh: "刷新",
         archiveBtn: "★ 我的归档夹",
@@ -4499,7 +4509,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         prevClose: "昨收"
       },
       en: {
-        brand: "Global Finance & Studio",
+        brand: "FinHub · Intelligence",
         syncText: "08:30/15:00 Sync",
         btnRefresh: "Sync",
         archiveBtn: "★ My Archives",
@@ -19381,6 +19391,37 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       `;
     }
 
+    function drawFinHubLogoMark(ctx, x, y, size = 24) {
+      ctx.save();
+      ctx.translate(x, y);
+      const s = size / 64;
+      ctx.scale(s, s);
+      // Rounded dark navy badge
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(0, 0, 64, 64, 15);
+      else ctx.rect(0, 0, 64, 64);
+      ctx.fillStyle = "#1E3A5F";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(229,190,103,0.45)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // Left stem
+      ctx.fillStyle = "#F7F4ED";
+      ctx.beginPath(); ctx.moveTo(14, 50); ctx.lineTo(20.8, 15); ctx.lineTo(28, 15); ctx.lineTo(21.2, 50); ctx.closePath(); ctx.fill();
+      // Top arm
+      ctx.beginPath(); ctx.moveTo(20.8, 15); ctx.lineTo(40.5, 15); ctx.lineTo(39.2, 21.5); ctx.lineTo(19.6, 21.5); ctx.closePath(); ctx.fill();
+      // Gold crossbar
+      ctx.fillStyle = "#D4A54A";
+      ctx.beginPath(); ctx.moveTo(18, 29.8); ctx.lineTo(43.5, 29.8); ctx.lineTo(42.2, 36); ctx.lineTo(16.8, 36); ctx.closePath(); ctx.fill();
+      // Right stem
+      ctx.fillStyle = "#F7F4ED";
+      ctx.beginPath(); ctx.moveTo(36.5, 50); ctx.lineTo(41.6, 24.2); ctx.lineTo(48.8, 24.2); ctx.lineTo(43.7, 50); ctx.closePath(); ctx.fill();
+      // Gold hub dot
+      ctx.fillStyle = "#E5BE67";
+      ctx.beginPath(); ctx.arc(48, 17.2, 4.4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function renderCnDailyFlowPosterContent(ctx, st, W, dryRun = false) {
       const cfg = state.cnDailyFlowPoster;
       const ds = getCnDailyFlowDataset();
@@ -19400,8 +19441,9 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         const rightMeta = `刷新时点 ${tsBadge} · ${ds.isPostClose ? "收盘定格" : "盘中追踪"}`;
         ctx.font = "11px monospace";
         const rw = Math.min(480, ctx.measureText(rightMeta).width + 18);
+        drawFinHubLogoMark(ctx, padX, 32, 22);
         ctx.fillStyle = st.accent; ctx.font = "bold 12px monospace";
-        ctx.fillText(fitCanvasText(ctx, "DAVYLAB · A-SHARE DAILY CAPITAL FLOW REPORT", innerW - rw), padX, 48);
+        ctx.fillText(fitCanvasText(ctx, "FINHUB · 财智中枢 · CN CAPITAL COMPASS", innerW - rw - 30), padX + 28, 48);
         ctx.textAlign = "right"; ctx.fillStyle = st.sub; ctx.font = "11px monospace";
         ctx.fillText(fitCanvasText(ctx, rightMeta, rw), W - padX, 48);
         ctx.textAlign = "left";
