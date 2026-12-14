@@ -1,4 +1,8 @@
 // Cloudflare Worker: 北京时间 08:30 (UTC 00:30) 与 15:00 (UTC 07:00) 自动抓取全市场数据
+import { handleBillingRequest } from './billing-api.js';
+import { handleTradeQuarterlyRequest } from './trade-api.js';
+import { archiveDailySnapshot, ensureTodayArchived, handleHistoryRequest } from './history-api.js';
+import { handleUserRequest } from './user-api.js';
 const SYMBOLS = [
   // 贵金属
   { id: 'gold',      ticker: 'GC=F' },
@@ -1893,24 +1897,104 @@ async function enrichStockIndustries(stockLists) {
   } catch (e) {}
 }
 
-async function fetchForeignCapitalFlow() {
+function fmtBjTimeFromSec(epochSec) {
+  const n = Number(epochSec);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  const d = new Date(n * 1000 + 8 * 3600 * 1000);
+  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+}
+
+function parseTencentQuoteLine(line) {
+  const m = String(line || '').match(/^v_([a-zA-Z0-9]+)="([^"]+)"/);
+  if (!m) return null;
+  const parts = m[2].split('~');
+  const price = Number(parts[3]);
+  const prev = Number(parts[4]);
+  if (!Number.isFinite(price) || price <= 0) return null;
+  const chgPct = prev > 0 ? Number((((price - prev) / prev) * 100).toFixed(2)) : 0;
+  const rawTime = String(parts[30] || '').trim();
+  let date = '';
+  let hm = '';
+  if (/^\d{14}$/.test(rawTime)) {
+    date = `${rawTime.slice(0, 4)}-${rawTime.slice(4, 6)}-${rawTime.slice(6, 8)}`;
+    hm = `${rawTime.slice(8, 10)}:${rawTime.slice(10, 12)}`;
+  } else {
+    const tm = rawTime.match(/(\d{4})[\/-](\d{2})[\/-](\d{2})\s+(\d{2}:\d{2})/);
+    if (tm) {
+      date = `${tm[1]}-${tm[2]}-${tm[3]}`;
+      hm = tm[4];
+    }
+  }
+  return {
+    key: m[1],
+    price: Number(price.toFixed(price >= 100 ? 2 : (price >= 10 ? 2 : 3))),
+    prevClose: Number(prev.toFixed(prev >= 100 ? 2 : (prev >= 10 ? 2 : 3))),
+    chgPct,
+    date,
+    hm,
+    rawTime
+  };
+}
+
+function downsampleSeries(list, maxPoints = 30) {
+  if (!Array.isArray(list) || list.length <= maxPoints) return list || [];
+  const step = (list.length - 1) / (maxPoints - 1);
+  const out = [];
+  for (let i = 0; i < maxPoints; i++) {
+    out.push(list[Math.round(i * step)]);
+  }
+  return out;
+}
+
+async function fetchForeignCapitalFlow(env, { force = false } = {}) {
+  const bj = getBeijingDateParts();
   const headers = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
     'Referer': 'https://data.eastmoney.com/'
   };
   const histUrl = 'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_MUTUAL_DEAL_HISTORY&columns=MUTUAL_TYPE,TRADE_DATE,DEAL_AMT,NET_DEAL_AMT,BUY_AMT,SELL_AMT&pageSize=72&sortColumns=TRADE_DATE&sortTypes=-1&filter=(MUTUAL_TYPE+in+(%22001%22,%22002%22,%22003%22,%22004%22,%22005%22,%22006%22))';
   const top10Url = 'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_MUTUAL_TOP10DEAL&columns=MUTUAL_TYPE,TRADE_DATE,RANK,SECURITY_CODE,SECURITY_NAME,DEAL_AMT,NET_BUY_AMT,CHANGE_RATE,CLOSE_PRICE&pageSize=40&sortColumns=TRADE_DATE,RANK&sortTypes=-1,1';
-  const etfUrl = 'https://qt.gtimg.cn/q=usASHR,usFXI,usKWEB';
+  const kamtUrl = 'https://push2.eastmoney.com/api/qt/kamt/get?fields1=f1,f2,f3,f4&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63,f64,f65,f66';
+  const kamtMinUrl = 'https://push2.eastmoney.com/api/qt/kamtbs.rtmin/get?fields1=f1,f2,f3,f4&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63';
+  const sinaProxyUrl = 'https://hq.sinajs.cn/list=fx_susdcnh,hf_CHA50CFD';
+  const emProxyUrl = 'https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f12,f14,f2,f3,f18,f124&secids=133.USDCNH,104.CN00Y';
 
-  const [histRes, top10Res, etfRes] = await Promise.all([
-    fetch(histUrl, { headers }).then(r => r.ok ? r.json() : null).catch(() => null),
-    fetch(top10Url, { headers }).then(r => r.ok ? r.json() : null).catch(() => null),
-    fetch(etfUrl, { headers: { 'User-Agent': headers['User-Agent'] } }).then(r => r.ok ? r.text() : '').catch(() => '')
+  // Cold cache for official EOD archive (RPT_MUTUAL_* only updates after market close ~17:30-18:30)
+  let cachedArchive = null;
+  if (!force && env?.MARKET_KV) {
+    try {
+      const raw = await env.MARKET_KV.get('foreign_eod_archive_v1', { type: 'json' });
+      const isPublishWindow = bj.isTradingDay && bj.hour >= 17 && bj.hour <= 20;
+      const archiveTtlMs = isPublishWindow ? (3 * 60 * 1000) : (20 * 60 * 1000);
+      if (raw?.fetchedAtMs && (Date.now() - raw.fetchedAtMs) < archiveTtlMs && Array.isArray(raw.histRows) && raw.histRows.length) {
+        cachedArchive = raw;
+      }
+    } catch (e) {}
+  }
+
+  // Hot live feeds always run fresh in parallel; cold archive only fetched on cache miss/force
+  const [histRes, top10Res, kamtRes, kamtMinRes, sinaProxyText] = await Promise.all([
+    cachedArchive ? Promise.resolve({ result: { data: cachedArchive.histRows } }) : fetch(histUrl, { headers }).then(r => r.ok ? r.json() : null).catch(() => null),
+    cachedArchive ? Promise.resolve({ result: { data: cachedArchive.topRows } }) : fetch(top10Url, { headers }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(kamtUrl, { headers }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(kamtMinUrl, { headers }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(sinaProxyUrl, { headers: { 'User-Agent': headers['User-Agent'], 'Referer': 'https://finance.sina.com.cn/' } }).then(r => r.ok ? r.text() : '').catch(() => '')
   ]);
 
-  // 1. Parse Northbound (001/003/005) & Southbound (002/004/006) daily history
-  const byDate = {};
   const histRows = histRes?.result?.data || [];
+  const topRows = top10Res?.result?.data || [];
+  if (!cachedArchive && env?.MARKET_KV && histRows.length) {
+    try {
+      await env.MARKET_KV.put('foreign_eod_archive_v1', JSON.stringify({
+        fetchedAtMs: Date.now(),
+        histRows,
+        topRows
+      }), { expirationTtl: 3600 });
+    } catch (e) {}
+  }
+
+  // 1. Parse Northbound (001/003/005) & Southbound (002/004/006) official EOD daily history
+  const byDate = {};
   for (const r of histRows) {
     const d = String(r.TRADE_DATE || '').slice(0, 10);
     if (!d) continue;
@@ -1932,15 +2016,88 @@ async function fetchForeignCapitalFlow() {
   const sortedDates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
   const latestDate = sortedDates[0] || '';
   const latest = byDate[latestDate] || {};
-  const trend10d = sortedDates.slice(0, 10).reverse().map(d => byDate[d]);
+  const trend10d = sortedDates.slice(0, 10).reverse().map(d => ({ ...byDate[d] }));
   const prev5Nb = sortedDates.slice(1, 6).map(d => byDate[d]?.nbTotalYi).filter(v => Number.isFinite(v));
   const avg5Nb = prev5Nb.length ? Number((prev5Nb.reduce((s, v) => s + v, 0) / prev5Nb.length).toFixed(2)) : null;
   const nbVsAvg5Pct = (Number.isFinite(latest.nbTotalYi) && avg5Nb > 0)
     ? Number((((latest.nbTotalYi - avg5Nb) / avg5Nb) * 100).toFixed(1))
     : null;
 
-  // 2. Parse Northbound & Southbound Top 10 Active Stocks for latest available date
-  const topRows = top10Res?.result?.data || [];
+  // 2. Parse Southbound real-time intraday flow (kamt/get + kamtbs.rtmin/get, unit: 万元 -> /10000 = 亿港元)
+  const kamtData = kamtRes?.data || {};
+  const sh2hk = kamtData.sh2hk || {};
+  const sz2hk = kamtData.sz2hk || {};
+  const wanToYi = (v) => (v !== null && v !== undefined && Number.isFinite(Number(v))) ? Number((Number(v) / 10000).toFixed(2)) : null;
+
+  const n2sRaw = Array.isArray(kamtMinRes?.data?.n2s) ? kamtMinRes.data.n2s : [];
+  const n2sDate = String(kamtMinRes?.data?.n2sDate || '').slice(0, 10);
+  const sbIntradayAll = [];
+  let lastMinPoint = null;
+  for (const row of n2sRaw) {
+    const cols = String(row || '').split(',');
+    if (cols.length < 13 || cols[11] === '-' || cols[12] === '-') continue;
+    const tStr = String(cols[0] || '').trim().padStart(5, '0');
+    const totalDeal = Number(cols[12]);
+    const totalNet = Number(cols[11]);
+    if (!Number.isFinite(totalNet)) continue;
+    // Skip pre-open flat zeros before 09:30 unless deal > 0
+    if (tStr < '09:30' && (!Number.isFinite(totalDeal) || totalDeal <= 0)) continue;
+    const pt = {
+      time: tStr,
+      shNetYi: wanToYi(cols[3]),
+      szNetYi: wanToYi(cols[7]),
+      buyYi: wanToYi(cols[9]),
+      sellYi: wanToYi(cols[10]),
+      netYi: wanToYi(cols[11]),
+      dealYi: wanToYi(cols[12])
+    };
+    sbIntradayAll.push(pt);
+    lastMinPoint = pt;
+  }
+  const sbIntradaySeries = downsampleSeries(sbIntradayAll, 28).map(p => ({ time: p.time, netYi: p.netYi }));
+
+  const kamtDate = String(sh2hk.date2 || sz2hk.date2 || n2sDate || '').slice(0, 10);
+  const kamtDeal = (Number(sh2hk.buySellAmt) || 0) + (Number(sz2hk.buySellAmt) || 0);
+  const hasKamtLive = Boolean(kamtDate && (kamtDeal > 0 || (lastMinPoint && Number(lastMinPoint.dealYi) > 0)));
+  const useLiveSb = Boolean(hasKamtLive && (!latestDate || kamtDate > latestDate));
+
+  let sbEffectiveDate = latestDate;
+  let sbSessionState = 'official';
+  let sbUpdateTime = '';
+  let sbNetYi = latest.sbNetYi ?? null;
+  let sbShNetYi = latest.sbShNetYi ?? null;
+  let sbSzNetYi = latest.sbSzNetYi ?? null;
+  let sbBuyYi = latest.sbBuyYi ?? null;
+  let sbSellYi = latest.sbSellYi ?? null;
+  let sbDealYi = latest.sbDealYi ?? null;
+
+  if (useLiveSb) {
+    sbEffectiveDate = kamtDate;
+    const isHkLiveWindow = bj.isTradingDay && kamtDate === bj.dateStr && bj.hour >= 9 && bj.hour < 16;
+    sbSessionState = isHkLiveWindow ? 'live' : 'intraday_close';
+    const maxEpoch = Math.max(Number(sh2hk.updateTime) || 0, Number(sz2hk.updateTime) || 0);
+    sbUpdateTime = fmtBjTimeFromSec(maxEpoch) || lastMinPoint?.time || bj.timeStr;
+    if (kamtDeal > 0) {
+      sbShNetYi = wanToYi(sh2hk.netBuyAmt);
+      sbSzNetYi = wanToYi(sz2hk.netBuyAmt);
+      sbNetYi = Number(((sbShNetYi || 0) + (sbSzNetYi || 0)).toFixed(2));
+      sbBuyYi = wanToYi((Number(sh2hk.buyAmt) || 0) + (Number(sz2hk.buyAmt) || 0));
+      sbSellYi = wanToYi((Number(sh2hk.sellAmt) || 0) + (Number(sz2hk.sellAmt) || 0));
+      sbDealYi = wanToYi(kamtDeal);
+    } else if (lastMinPoint) {
+      sbShNetYi = lastMinPoint.shNetYi;
+      sbSzNetYi = lastMinPoint.szNetYi;
+      sbNetYi = lastMinPoint.netYi;
+      sbBuyYi = lastMinPoint.buyYi;
+      sbSellYi = lastMinPoint.sellYi;
+      sbDealYi = lastMinPoint.dealYi;
+    }
+    // Append today's live Southbound bar to trend10d so the 10-day chart reflects today too
+    trend10d.push({ date: kamtDate, nbTotalYi: null, sbNetYi, isLive: true });
+    if (trend10d.length > 10) trend10d.shift();
+  }
+
+  // 3. Parse Northbound & Southbound Top 10 Active Stocks for latest available official date
   const topLatestDate = topRows[0] ? String(topRows[0].TRADE_DATE || '').slice(0, 10) : latestDate;
   const sameDayRows = topRows.filter(r => String(r.TRADE_DATE || '').slice(0, 10) === topLatestDate);
 
@@ -1988,45 +2145,233 @@ async function fetchForeignCapitalFlow() {
     .slice(0, 10)
     .map((x, i) => ({ rank: i + 1, ...x }));
 
-  // 3. Parse Offshore China ETFs (ASHR / FXI / KWEB) real-time proxy
+  // 4. Single batched Tencent quote request for US ETFs + Asian HK ETFs + NB/SB Top10 live intraday quotes
+  const qtCodes = [
+    'usASHR', 'usFXI', 'usKWEB',
+    'hk02823', 'hk03188', 'hk03033',
+    ...nbActive.map(s => `${s.mkt}${s.code}`),
+    ...sbActive.map(s => `hk${String(s.code || '').replace(/^0+/, '').padStart(5, '0')}`)
+  ];
+  const qtText = await fetch(`https://qt.gtimg.cn/q=${[...new Set(qtCodes)].join(',')}`, {
+    headers: { 'User-Agent': headers['User-Agent'] }
+  }).then(r => r.ok ? r.text() : '').catch(() => '');
+
+  const qtMap = {};
+  for (const line of String(qtText || '').split('\n')) {
+    const parsed = parseTencentQuoteLine(line);
+    if (parsed) qtMap[parsed.key] = parsed;
+  }
+
+  // Overlay live intraday quotes on Northbound & Southbound Top 10 active stocks
+  let nbLiveSum = 0;
+  let nbLiveCnt = 0;
+  let nbLiveUp = 0;
+  let nbLiveTime = '';
+  for (const s of nbActive) {
+    const q = qtMap[`${s.mkt}${s.code}`];
+    if (q && q.date && (!topLatestDate || q.date > topLatestDate)) {
+      s.livePrice = q.price;
+      s.liveChgPct = q.chgPct;
+      s.liveTime = q.hm;
+      nbLiveSum += q.chgPct;
+      nbLiveCnt += 1;
+      if (q.chgPct > 0) nbLiveUp += 1;
+      if (q.hm && q.hm > nbLiveTime) nbLiveTime = q.hm;
+    }
+  }
+  for (const s of sbActive) {
+    const q = qtMap[`hk${String(s.code || '').replace(/^0+/, '').padStart(5, '0')}`];
+    if (q && q.date && (!topLatestDate || q.date > topLatestDate)) {
+      s.livePrice = q.price;
+      s.liveChgPct = q.chgPct;
+      s.liveTime = q.hm;
+    }
+  }
+
+  // 5. Parse Real-time Asian Offshore Proxies (FTSE A50 Futures + USD/CNH via Sina primary / Eastmoney fallback + HK China ETFs)
+  const asiaProxies = [];
+  let a50Proxy = null;
+  let cnhProxy = null;
+
+  for (const line of String(sinaProxyText || '').split('\n')) {
+    const mA50 = line.match(/hq_str_hf_CHA50CFD="([^"]+)"/);
+    if (mA50) {
+      const p = mA50[1].split(',');
+      const price = Number(p[0]);
+      const prev = Number(p[7]);
+      if (Number.isFinite(price) && price > 0) {
+        const chgPct = prev > 0 ? Number((((price - prev) / prev) * 100).toFixed(2)) : 0;
+        const hm = String(p[6] || '').slice(0, 5) || bj.timeStr;
+        a50Proxy = {
+          ticker: 'A50期指',
+          code: 'CN00Y',
+          name: '富时中国A50期指',
+          unit: '',
+          price: Number(price.toFixed(1)),
+          prevClose: Number.isFinite(prev) ? Number(prev.toFixed(1)) : price,
+          chgPct,
+          quoteTime: hm,
+          sessionTag: '实时期货',
+          isLive: true,
+          invertTone: false
+        };
+      }
+    }
+    const mCnh = line.match(/hq_str_fx_susdcnh="([^"]+)"/);
+    if (mCnh) {
+      const p = mCnh[1].split(',');
+      const price = Number(p[8] || p[1]);
+      const prev = Number(p[3]);
+      if (Number.isFinite(price) && price > 0) {
+        const chgPct = prev > 0 ? Number((((price - prev) / prev) * 100).toFixed(2)) : (Number.isFinite(Number(p[10])) ? Number(Number(p[10]).toFixed(2)) : 0);
+        const hm = String(p[0] || '').slice(0, 5) || bj.timeStr;
+        cnhProxy = {
+          ticker: 'USD/CNH',
+          code: 'USDCNH',
+          name: '离岸人民币汇率',
+          unit: '',
+          price: Number(price.toFixed(4)),
+          prevClose: Number.isFinite(prev) ? Number(prev.toFixed(4)) : price,
+          chgPct,
+          quoteTime: hm,
+          sessionTag: '24h实时',
+          isLive: true,
+          invertTone: true
+        };
+      }
+    }
+  }
+
+  if (!a50Proxy || !cnhProxy) {
+    const emProxyRes = await fetch(emProxyUrl, { headers }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const emDiff = Array.isArray(emProxyRes?.data?.diff) ? emProxyRes.data.diff : [];
+    for (const it of emDiff) {
+      const code = String(it.f12 || '').trim();
+      const price = Number(it.f2);
+      const chgPct = Number(it.f3);
+      const prev = Number(it.f18);
+      if (!Number.isFinite(price) || price <= 0) continue;
+      const hm = fmtBjTimeFromSec(it.f124) || bj.timeStr;
+      if (code === 'CN00Y' && !a50Proxy) {
+        a50Proxy = {
+          ticker: 'A50期指',
+          code: 'CN00Y',
+          name: '富时中国A50期指',
+          unit: '',
+          price: Number(price.toFixed(1)),
+          prevClose: Number.isFinite(prev) ? Number(prev.toFixed(1)) : price,
+          chgPct: Number.isFinite(chgPct) ? Number(chgPct.toFixed(2)) : 0,
+          quoteTime: hm,
+          sessionTag: '实时期货',
+          isLive: true,
+          invertTone: false
+        };
+      } else if (code === 'USDCNH' && !cnhProxy) {
+        cnhProxy = {
+          ticker: 'USD/CNH',
+          code: 'USDCNH',
+          name: '离岸人民币汇率',
+          unit: '',
+          price: Number(price.toFixed(4)),
+          prevClose: Number.isFinite(prev) ? Number(prev.toFixed(4)) : price,
+          chgPct: Number.isFinite(chgPct) ? Number(chgPct.toFixed(2)) : 0,
+          quoteTime: hm,
+          sessionTag: '24h实时',
+          isLive: true,
+          invertTone: true
+        };
+      }
+    }
+  }
+  if (a50Proxy) asiaProxies.push(a50Proxy);
+  if (cnhProxy) asiaProxies.push(cnhProxy);
+  const hkProxyMeta = [
+    { key: 'hk02823', ticker: '2823.HK', name: '安硕A50 ETF', desc: '港股外资A50蓝筹代理' },
+    { key: 'hk03188', ticker: '3188.HK', name: '华夏沪深300 ETF', desc: '港股追踪沪深300主力' },
+    { key: 'hk03033', ticker: '3033.HK', name: '南方恒生科技 ETF', desc: '亚洲盘中国科技风偏' }
+  ];
+  for (const meta of hkProxyMeta) {
+    const q = qtMap[meta.key];
+    if (!q) continue;
+    asiaProxies.push({
+      ticker: meta.ticker,
+      code: meta.ticker,
+      name: meta.name,
+      desc: meta.desc,
+      unit: 'HK$',
+      price: q.price,
+      prevClose: q.prevClose,
+      chgPct: q.chgPct,
+      quoteTime: q.hm ? `${q.date ? q.date.slice(5) + ' ' : ''}${q.hm}` : '',
+      sessionTag: q.date === bj.dateStr ? '港股盘中' : '港股收盘',
+      isLive: q.date === bj.dateStr,
+      invertTone: false
+    });
+  }
+
+  // 6. Parse US Offshore China ETFs (ASHR / FXI / KWEB) with explicit session tag
   const etfMeta = {
     usASHR: { ticker: 'ASHR', name: '沪深300 ETF (ASHR)', desc: '美股直接追踪A股沪深300' },
     usFXI:  { ticker: 'FXI',  name: '中国大盘 ETF (FXI)',  desc: '海外机构配置中国蓝筹主力' },
     usKWEB: { ticker: 'KWEB', name: '中概互联 ETF (KWEB)', desc: '外资对中国科技/消费风偏' }
   };
+  const isUsOpenBj = (bj.hour >= 21 || bj.hour < 5) && (bj.dow >= 1 && bj.dow <= 6);
   const offshoreEtfs = [];
-  for (const line of String(etfRes || '').split('\n')) {
-    const m = line.match(/^v_(us[A-Z]+)="([^"]+)"/);
-    if (!m || !etfMeta[m[1]]) continue;
-    const parts = m[2].split('~');
-    const price = Number(parts[3]);
-    const prev = Number(parts[4]);
-    if (!Number.isFinite(price) || price <= 0) continue;
-    const chgPct = prev > 0 ? Number((((price - prev) / prev) * 100).toFixed(2)) : 0;
-    offshoreEtfs.push({ ...etfMeta[m[1]], price: Number(price.toFixed(2)), prevClose: Number(prev.toFixed(2)), chgPct });
+  for (const key of Object.keys(etfMeta)) {
+    const q = qtMap[key];
+    if (!q) continue;
+    const isUsLive = Boolean(isUsOpenBj && q.hm && q.hm >= '09:30' && q.hm < '16:00');
+    offshoreEtfs.push({
+      ...etfMeta[key],
+      price: q.price,
+      prevClose: q.prevClose,
+      chgPct: q.chgPct,
+      quoteDate: q.date,
+      quoteTime: q.hm,
+      isLive: isUsLive,
+      sessionTag: isUsLive ? `美股盘中 ${q.hm} ET` : `美股昨收 ${q.date ? q.date.slice(5) : ''}`.trim()
+    });
   }
 
+  const isArchiveLagged = Boolean(bj.isTradingDay && latestDate && latestDate < bj.dateStr);
   return {
     asOfDate: latestDate,
     top10Date: topLatestDate,
-    policyNote: '依交易所 2024 年 8 月信息披露新规，北向资金每日盘后披露成交总额与十大活跃股（不再公布单日净买入额）；南向港股通保留完整净流入/净流出披露。',
+    liveUpdatedAt: bj.timeStr,
+    isArchiveLagged,
+    policyNote: '依沪深港交易所 2024 年新规，北向资金停止盘中净流入披露，官方仅于每日盘后（约 17:30–18:30）公布成交总额与十大活跃股；本面板已接入南向港股通盘中实时净流入、富时A50/离岸人民币秒级行情及北向重仓活跃股盘中实时涨跌作为实时追踪层。',
     northbound: {
+      asOfDate: latestDate,
       totalDealYi: latest.nbTotalYi ?? null,
       shDealYi: latest.nbShYi ?? null,
       szDealYi: latest.nbSzYi ?? null,
       avg5DealYi: avg5Nb,
       vsAvg5Pct: nbVsAvg5Pct,
+      liveProxy: {
+        a50: a50Proxy,
+        top10LiveAvgChgPct: nbLiveCnt > 0 ? Number((nbLiveSum / nbLiveCnt).toFixed(2)) : null,
+        top10LiveUpCount: nbLiveUp,
+        top10LiveTotal: nbLiveCnt,
+        updateTime: nbLiveTime || a50Proxy?.quoteTime || ''
+      },
       activeTop10: nbActive
     },
     southbound: {
-      netYi: latest.sbNetYi ?? null,
-      shNetYi: latest.sbShNetYi ?? null,
-      szNetYi: latest.sbSzNetYi ?? null,
-      buyYi: latest.sbBuyYi ?? null,
-      sellYi: latest.sbSellYi ?? null,
-      dealYi: latest.sbDealYi ?? null,
+      asOfDate: sbEffectiveDate,
+      archiveDate: latestDate,
+      isRealtime: useLiveSb,
+      sessionState: sbSessionState,
+      updateTime: sbUpdateTime,
+      netYi: sbNetYi,
+      shNetYi: sbShNetYi,
+      szNetYi: sbSzNetYi,
+      buyYi: sbBuyYi,
+      sellYi: sbSellYi,
+      dealYi: sbDealYi,
+      intradaySeries: sbIntradaySeries,
       activeTop10: sbActive
     },
+    asiaProxies,
     offshoreEtfs,
     trend10d
   };
@@ -2125,8 +2470,10 @@ function buildCnDailyFlowAnalysis({ dateStr, fullStr, isPostClose, indices, sh, 
   const title = `${dateStr} 中国股市资金风向标 · 每日复盘报告（${phaseLabel}）`;
   const nb = foreign?.northbound || {};
   const sb = foreign?.southbound || {};
+  const sbTag = sb.isRealtime ? `盘中实时(${sb.updateTime || dateStr})` : `截至 ${sb.asOfDate || foreign?.asOfDate || dateStr}`;
+  const a50Txt = nb.liveProxy?.a50 ? `，富时A50期指实时 ${nb.liveProxy.a50.chgPct >= 0 ? '+' : ''}${nb.liveProxy.a50.chgPct}%` : '';
   const foreignSummaryPart = (Number.isFinite(nb.totalDealYi) || Number.isFinite(sb.netYi))
-    ? ` 跨境资金方面（截至 ${foreign?.asOfDate || dateStr}），北向资金全天成交 ${Number.isFinite(nb.totalDealYi) ? nb.totalDealYi + ' 亿元' : '--'}${Number.isFinite(nb.vsAvg5Pct) ? `（较5日均额 ${nb.vsAvg5Pct >= 0 ? '+' : ''}${nb.vsAvg5Pct}%）` : ''}，南向港股通净${(sb.netYi || 0) >= 0 ? '流入' : '流出'} ${Number.isFinite(sb.netYi) ? (sb.netYi >= 0 ? '+' : '') + sb.netYi + ' 亿港元' : '--'}。`
+    ? ` 跨境资金方面，北向官方归档(${foreign?.asOfDate || dateStr})全天成交 ${Number.isFinite(nb.totalDealYi) ? nb.totalDealYi + ' 亿元' : '--'}${Number.isFinite(nb.vsAvg5Pct) ? `（较5日均额 ${nb.vsAvg5Pct >= 0 ? '+' : ''}${nb.vsAvg5Pct}%）` : ''}${a50Txt}；南向港股通[${sbTag}]净${(sb.netYi || 0) >= 0 ? '流入' : '流出'} ${Number.isFinite(sb.netYi) ? (sb.netYi >= 0 ? '+' : '') + sb.netYi + ' 亿港元' : '--'}。`
     : '';
   const summary = `今日上证指数报 ${shIdx.price.toFixed(2)}（${shIdx.chgPct >= 0 ? '+' : ''}${shIdx.chgPct.toFixed(2)}%），深证成指报 ${szIdx.price.toFixed(2)}（${szIdx.chgPct >= 0 ? '+' : ''}${szIdx.chgPct.toFixed(2)}%），整体呈现「${badge}」格局。沪市纯A股主力 Top10 净流入合计 +${sh.sumInYi} 亿元、净流出合计 ${sh.sumOutYi} 亿元；深市 Top10 净流入合计 +${sz.sumInYi} 亿元、净流出合计 ${sz.sumOutYi} 亿元。资金主攻方向集中于 ${topInSecNames}，而 ${topOutSecNames} 遭遇较明显获利兑现。${foreignSummaryPart}`;
 
@@ -2183,13 +2530,13 @@ function buildCnDailyFlowAnalysis({ dateStr, fullStr, isPostClose, indices, sh, 
   };
 }
 
-async function refreshCnDailyFlowData(env) {
+async function refreshCnDailyFlowData(env, { force = false } = {}) {
   const bj = getBeijingDateParts();
   const [shFlow, szFlow, tencentQuotes, foreignFlow] = await Promise.all([
     fetchMarketFlowPair('sh'),
     fetchMarketFlowPair('sz'),
     fetchTencentCnHkBatch().catch(() => ({})),
-    fetchForeignCapitalFlow().catch(() => null)
+    fetchForeignCapitalFlow(env, { force }).catch(() => null)
   ]);
 
   await enrichStockIndustries([shFlow.inTop10, shFlow.outTop10, szFlow.inTop10, szFlow.outTop10]);
@@ -2645,12 +2992,52 @@ async function refreshMfgQuarterlyData(env) {
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
-      await refreshAllMarketData(env);
+      let marketData = null;
+      let cnFlowData = null;
+      let valData = null;
+      let magData = null;
+      try {
+        marketData = await refreshAllMarketData(env);
+      } catch (e) {
+        console.error('Market cron failed:', e.message);
+      }
       // 每日自动抓取上证/深证主力资金进出 Top 10 并按交易日归档复盘报告
       try {
-        await refreshCnDailyFlowData(env);
+        cnFlowData = await refreshCnDailyFlowData(env);
       } catch (e) {
         console.error('CN daily flow cron failed:', e.message);
+      }
+      // 估值与杂志资讯缓存超过 60 分钟时在定时任务中自动刷新，保证每日历史归档完整
+      if (env.MARKET_KV) {
+        try {
+          const cachedVal = await env.MARKET_KV.get('latest_valuation_yields_v1', { type: 'json' });
+          const valAge = cachedVal?.fetchedAtMs ? (Date.now() - cachedVal.fetchedAtMs) : Infinity;
+          valData = (valAge < 60 * 60 * 1000 && cachedVal?.valuations?.length)
+            ? cachedVal
+            : await refreshValuationYieldsData(env);
+        } catch (e) {
+          console.error('Valuation cron failed:', e.message);
+        }
+        try {
+          const cachedMag = await env.MARKET_KV.get('latest_magazines_v2', { type: 'json' });
+          const magAge = cachedMag?.fetchedAtMs ? (Date.now() - cachedMag.fetchedAtMs) : Infinity;
+          magData = (magAge < 60 * 60 * 1000 && cachedMag?.items?.length)
+            ? cachedMag
+            : await refreshMagazinesFeed(env);
+        } catch (e) {
+          console.error('Magazines cron failed:', e.message);
+        }
+      }
+      // 按北京时间（GMT+8）自动沉淀全站每日历史快照
+      try {
+        await archiveDailySnapshot(env, {
+          market: marketData || undefined,
+          valuation: valData || undefined,
+          magazines: magData || undefined,
+          cnFlow: cnFlowData || undefined
+        });
+      } catch (e) {
+        console.error('Daily history archive cron failed:', e.message);
       }
       // 宏观数据每日最多自动刷新一次，避免高频请求世界银行接口
       if (env.MARKET_KV) {
@@ -2668,6 +3055,14 @@ export default {
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const billingResp = await handleBillingRequest(request, env, url);
+    if (billingResp) return billingResp;
+    const tradeResp = await handleTradeQuarterlyRequest(request, env, url);
+    if (tradeResp) return tradeResp;
+    const historyResp = await handleHistoryRequest(request, env, url);
+    if (historyResp) return historyResp;
+    const userResp = await handleUserRequest(request, env, url);
+    if (userResp) return userResp;
     if (url.pathname === '/api/market') {
       const force = url.searchParams.get('force') === '1';
       let data = null;
@@ -2676,6 +3071,9 @@ export default {
       }
       if (!data) {
         data = await refreshAllMarketData(env);
+      }
+      if (data && ctx?.waitUntil) {
+        ctx.waitUntil(ensureTodayArchived(env, { market: data }));
       }
       return new Response(JSON.stringify(data), {
         headers: {
@@ -2980,6 +3378,9 @@ export default {
           });
         }
       }
+      if (data && ctx?.waitUntil) {
+        ctx.waitUntil(ensureTodayArchived(env, { valuation: data }));
+      }
       return new Response(JSON.stringify(data), {
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
@@ -3002,9 +3403,9 @@ export default {
           } else if (!force) {
             const cached = await env.MARKET_KV.get('latest_cn_daily_flow_v1', { type: 'json' });
             const bjNow = getBeijingDateParts();
-            const isSession = bjNow.isTradingDay && bjNow.hour >= 9 && bjNow.hour < 16;
-            const ttlMs = isSession ? (2 * 60 * 1000) : (10 * 60 * 1000);
-            if (cached && cached.fetchedAtMs && (Date.now() - cached.fetchedAtMs) < ttlMs && cached.sh?.inTop10?.length && cached.foreign) {
+            const isSession = bjNow.isTradingDay && bjNow.hour >= 9 && bjNow.hour <= 16;
+            const ttlMs = isSession ? (30 * 1000) : (5 * 60 * 1000);
+            if (cached && cached.fetchedAtMs && (Date.now() - cached.fetchedAtMs) < ttlMs && cached.sh?.inTop10?.length && cached.foreign?.asiaProxies) {
               data = cached;
             }
           }
@@ -3012,7 +3413,7 @@ export default {
       }
       if (!data) {
         try {
-          data = await refreshCnDailyFlowData(env);
+          data = await refreshCnDailyFlowData(env, { force });
         } catch (err) {
           return new Response(JSON.stringify({ ok: false, error: err.message || 'CN daily flow fetch failed' }), {
             status: 200,
@@ -3026,7 +3427,7 @@ export default {
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
           'Access-Control-Allow-Origin': '*',
-          'Cache-Control': 'public, max-age=30'
+          'Cache-Control': 'public, max-age=15'
         }
       });
     }
@@ -3043,6 +3444,9 @@ export default {
       }
       if (!data) {
         data = await refreshMagazinesFeed(env);
+      }
+      if (data && ctx?.waitUntil) {
+        ctx.waitUntil(ensureTodayArchived(env, { magazines: data }));
       }
       return new Response(JSON.stringify(data), {
         headers: {

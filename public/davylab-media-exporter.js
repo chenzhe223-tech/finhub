@@ -211,10 +211,16 @@
       ctx.textAlign = 'center';
       ctx.fillText(job.workName || 'DAVYLAB · FinHub', W / 2, Math.max(titleFs + 12, offY * 0.58));
 
-      const footFs = Math.max(12, Math.round(W * 0.016));
-      ctx.fillStyle = isDark ? 'rgba(230,181,102,0.85)' : 'rgba(182,67,54,0.85)';
-      ctx.font = `700 ${footFs}px monospace`;
-      ctx.fillText('DAVYLAB · finhub.chenzhe223.workers.dev', W / 2, H - Math.max(16, offY * 0.42));
+      const wmCfg = global.FinHubBilling?.getWatermarkConfig?.();
+      const footText = wmCfg
+        ? (wmCfg.showWatermark ? (wmCfg.brandName || 'FinHub · DAVYLAB') : '')
+        : 'DAVYLAB · FinHub';
+      if (footText) {
+        const footFs = Math.max(12, Math.round(W * 0.016));
+        ctx.fillStyle = isDark ? 'rgba(230,181,102,0.85)' : 'rgba(182,67,54,0.85)';
+        ctx.font = `700 ${footFs}px monospace`;
+        ctx.fillText(footText, W / 2, H - Math.max(16, offY * 0.42));
+      }
       ctx.textAlign = 'left';
     }
 
@@ -228,11 +234,15 @@
     job.renderFrame(ctx, srcW, srcH, progress, timeSec, config);
     ctx.restore();
 
-    // Always ensure DAVYLAB subtle corner watermark if no letterbox margin
-    if (!hasMarginY && job.ensureBrandWatermark !== false) {
+    // Respect FinHubBilling watermark & Brand Kit rules (Free always shows clean platform badge; Pro can customize or remove)
+    const wmCfgCorner = global.FinHubBilling?.getWatermarkConfig?.();
+    const shouldShowCornerWm = wmCfgCorner
+      ? (wmCfgCorner.showWatermark && Boolean(wmCfgCorner.watermarkText))
+      : (job.ensureBrandWatermark !== false);
+    if (!hasMarginY && shouldShowCornerWm) {
       const wmFs = Math.max(11, Math.round(W * 0.015));
       ctx.fillStyle = 'rgba(0,0,0,0.34)';
-      const tag = 'DAVYLAB';
+      const tag = wmCfgCorner ? wmCfgCorner.watermarkText : 'DAVYLAB';
       ctx.font = `700 ${wmFs}px monospace`;
       const tw = ctx.measureText(tag).width + 16;
       const th = wmFs + 10;
@@ -789,6 +799,26 @@
       forceFFmpeg: false,
       ...userConfig
     };
+
+    // Enforce FinHubBilling entitlement when loaded in production web app
+    const billing = global.FinHubBilling;
+    if (billing) {
+      const fmtUpper = String(config.format || 'mp4').toUpperCase();
+      const resUpper = String(config.resolution || '1080P').toUpperCase();
+      if (!billing.canExportFormat(fmtUpper)) {
+        const err = new Error(`升级 FinHub Pro 后即可导出 ${fmtUpper} 动态内容`);
+        err.code = 'PRO_REQUIRED';
+        err.featureKey = fmtUpper === 'GIF' ? 'gifExport' : 'videoExport';
+        throw err;
+      }
+      if (!billing.canExportQuality(resUpper)) {
+        const err = new Error(`升级 FinHub Pro 后即可导出 ${resUpper} 超清画质`);
+        err.code = 'PRO_REQUIRED';
+        err.featureKey = 'hdExport';
+        throw err;
+      }
+    }
+
     const { width, height } = resolveDimensions(config.resolution, config.aspect, job.sourceWidth, job.sourceHeight);
     const filename = formatOutputFilename(job.workName, config.resolution, config.format);
     const caps = await detectCapabilities();
@@ -983,14 +1013,29 @@
       mState.previewPlaying = false;
     };
 
+    let unsubBilling = null;
+    const cleanupModal = () => {
+      if (typeof unsubBilling === 'function') {
+        try { unsubBilling(); } catch (e) {}
+        unsubBilling = null;
+      }
+      stopAudioPreview();
+      closeModal();
+    };
+
     const backdrop = document.createElement('div');
     backdrop.id = 'davylab-exporter-backdrop';
     backdrop.className = 'dvy-exp-backdrop';
-    backdrop.onclick = (e) => { if (e.target === backdrop && !mState.exporting) closeModal(); };
+    backdrop.onclick = (e) => { if (e.target === backdrop && !mState.exporting) cleanupModal(); };
     document.body.appendChild(backdrop);
 
     function renderModal() {
       const { cfg: c, caps: cp, exporting, result, errorMsg } = mState;
+      const billing = global.FinHubBilling;
+      const hasFormatAccess = !billing || billing.canExportFormat(c.format);
+      const hasQualityAccess = !billing || billing.canExportQuality(c.resolution);
+      const isExportLocked = Boolean(billing && (!hasFormatAccess || !hasQualityAccess));
+      const proTagHtml = '<span class="fhb-pro-tag" style="font-size:9px;padding:1px 4px;margin-left:4px;">PRO</span>';
       const isGif = c.format === 'gif';
       const dims = resolveDimensions(c.resolution, c.aspect, job.sourceWidth, job.sourceHeight);
       const estMB = estimateFileSizeMB(c, job.sourceWidth, job.sourceHeight);
@@ -1013,6 +1058,12 @@
             </div>
             <button class="dvy-exp-btn" style="padding:4px 10px;" id="dvy-exp-close" ${exporting ? 'disabled' : ''}>✕ 关闭</button>
           </div>
+          ${billing && !billing.isPro() ? `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:#F6EFE0;border-bottom:1px solid #D8C7A0;font-size:12px;color:#5C4312;flex-wrap:wrap;">
+              <span>✨ 免费版支持自由预览参数与音频试听；升级 <strong>FinHub Pro</strong> 立即解锁 MP4 / WebM / GIF 与 1080P–4K 无水印导出。</span>
+              <button type="button" class="dvy-exp-btn primary" id="dvy-exp-upgrade-banner" style="padding:4px 10px;font-size:11.5px;">升级 Pro 解锁导出</button>
+            </div>
+          ` : ''}
           <div class="dvy-exp-body">
             <div>
               <div class="dvy-exp-group">
@@ -1022,14 +1073,20 @@
                     ['mp4', 'MP4 (推荐 · H.264)'],
                     ['webm', 'WebM (VP9/VP8)'],
                     ['gif', 'GIF (优化动图)']
-                  ].map(([k, l]) => `<button class="dvy-exp-pill ${k === 'mp4' ? 'rec' : ''} ${c.format === k ? 'active' : ''}" data-k="format" data-v="${k}" ${exporting ? 'disabled' : ''}>${l}</button>`).join('')}
+                  ].map(([k, l]) => {
+                    const locked = billing && !billing.canExportFormat(k);
+                    return `<button class="dvy-exp-pill ${k === 'mp4' ? 'rec' : ''} ${c.format === k ? 'active' : ''}" data-k="format" data-v="${k}" ${exporting ? 'disabled' : ''}>${l}${locked ? proTagHtml : ''}</button>`;
+                  }).join('')}
                 </div>
               </div>
 
               <div class="dvy-exp-group">
                 <div class="dvy-exp-label"><span>视频画质</span><span class="dvy-exp-mono">${dims.width} × ${dims.height} px</span></div>
                 <div class="dvy-exp-pills">
-                  ${['720P', '1080P', '2K', '4K'].map(k => `<button class="dvy-exp-pill ${c.resolution === k ? 'active' : ''}" data-k="resolution" data-v="${k}" ${exporting ? 'disabled' : ''}>${k}</button>`).join('')}
+                  ${['720P', '1080P', '2K', '4K'].map(k => {
+                    const locked = billing && !billing.canExportQuality(k);
+                    return `<button class="dvy-exp-pill ${c.resolution === k ? 'active' : ''}" data-k="resolution" data-v="${k}" ${exporting ? 'disabled' : ''}>${k}${locked ? proTagHtml : ''}</button>`;
+                  }).join('')}
                 </div>
                 ${isGif && (c.resolution === '2K' || c.resolution === '4K') ? `<div style="font-size:11px;color:#B8862D;margin-top:4px;">⚠ GIF 导出 ${c.resolution} 体积较大且耗时较长，微信动图推荐 720P + 12 FPS（系统不会静默降画质）。</div>` : ''}
               </div>
@@ -1142,7 +1199,7 @@
                   <button class="dvy-exp-btn" id="dvy-exp-cancel" style="color:#B43B32;border-color:#B43B32;">⏹ 取消导出</button>
                 ` : `
                   ${errorMsg ? `<button class="dvy-exp-btn primary" id="dvy-exp-retry">🔄 重试导出</button>` : ''}
-                  ${!result ? `<button class="dvy-exp-btn primary" id="dvy-exp-start">🚀 开始导出 (${c.format.toUpperCase()} · ${c.resolution})</button>` : `
+                  ${!result ? `<button class="dvy-exp-btn primary" id="dvy-exp-start">${isExportLocked ? `🔒 解锁 Pro 并导出 (${c.format.toUpperCase()} · ${c.resolution})` : `🚀 开始导出 (${c.format.toUpperCase()} · ${c.resolution})`}</button>` : `
                     <button class="dvy-exp-btn" id="dvy-exp-reconfig">⚙ 重新配置导出</button>
                     <button class="dvy-exp-btn secondary" id="dvy-exp-save">⬇ 保存到本地</button>
                     ${cp.hasShare ? `<button class="dvy-exp-btn primary" id="dvy-exp-share">📤 系统分享 / 存相册</button>` : ''}
@@ -1344,10 +1401,31 @@
       }
 
       const closeBtn = backdrop.querySelector('#dvy-exp-close');
-      if (closeBtn) closeBtn.onclick = () => { stopAudioPreview(); closeModal(); };
+      if (closeBtn) closeBtn.onclick = cleanupModal;
+
+      const upBannerBtn = backdrop.querySelector('#dvy-exp-upgrade-banner');
+      if (upBannerBtn && global.FinHubBilling) {
+        upBannerBtn.onclick = () => {
+          global.FinHubBilling.requirePro('videoExport', 'MP4 / WebM / GIF 与 1080P–4K 无水印动态导出');
+        };
+      }
 
       const startFn = async () => {
         if (mState.exporting) return;
+        const billing = global.FinHubBilling;
+        if (billing) {
+          const fmtUpper = String(mState.cfg.format || 'mp4').toUpperCase();
+          const resUpper = String(mState.cfg.resolution || '1080P').toUpperCase();
+          if (!billing.canExportFormat(fmtUpper)) {
+            const featureKey = fmtUpper === 'GIF' ? 'gifExport' : 'videoExport';
+            billing.requirePro(featureKey, `${fmtUpper} 动态媒体导出（${resUpper}）`);
+            return;
+          }
+          if (!billing.canExportQuality(resUpper)) {
+            billing.requirePro('hdExport', `${resUpper} 超清画质导出`);
+            return;
+          }
+        }
         mState.exporting = true;
         mState.errorMsg = '';
         mState.result = null;
@@ -1419,6 +1497,14 @@
         prevCanvas.height = evenInt(dims.height * previewScale);
         renderComposedFrame(prevCanvas, mState.job, 0.45, 2, mState.cfg);
       }
+    }
+
+    if (global.FinHubBilling && typeof global.FinHubBilling.onChange === 'function') {
+      unsubBilling = global.FinHubBilling.onChange(() => {
+        if (activeModalState === mState && !mState.exporting) {
+          renderModal();
+        }
+      });
     }
 
     renderModal();
