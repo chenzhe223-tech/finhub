@@ -1507,6 +1507,30 @@
     const pro = ent.active;
     const adminMode = Boolean(pro && ent.isAdmin);
 
+    if (el.id === 'fhb-sidebar-slot' || el.dataset.compact === '1') {
+      const badgeText = adminMode
+        ? 'ADMIN'
+        : (pro ? escapeHtml((ent.tier || 'PRO').toUpperCase()) : (isEn ? 'Pro' : '升级'));
+      const tip = adminMode
+        ? (isEn ? 'Admin Master · Brand Kit & License' : '管理员全量版 · 点击管理品牌套件与授权')
+        : (pro
+          ? (isEn ? `Valid until ${formatDate(ent.expiresAt, 'en')} · Brand Kit & License` : `有效期 ${formatDate(ent.expiresAt, 'zh')} · 点击管理品牌套件与授权`)
+          : (isEn ? 'Upgrade Pro or enter license key' : '升级 Pro 或输入激活码'));
+      el.innerHTML = `
+        <button type="button" class="fhb-compact-pill ${pro ? 'is-pro' : ''}" data-fhb-compact-trigger title="${escapeHtml(tip)}">
+          ${badgeText}
+        </button>
+      `;
+      const trig = el.querySelector('[data-fhb-compact-trigger]');
+      if (trig) {
+        trig.addEventListener('click', () => {
+          if (pro) openPricingModal({ tab: 'brand' });
+          else openPricingModal({ tab: 'pricing' });
+        });
+      }
+      return;
+    }
+
     el.innerHTML = `
       <div class="fhb-nav-card ${pro ? 'is-pro' : ''}">
         <div class="fhb-nav-card-head">

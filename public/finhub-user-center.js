@@ -1223,31 +1223,34 @@
 
   function renderSidebarSlot() {
     const slot = document.getElementById('fh-user-sidebar-slot');
-    if (!slot) return;
     const trashCount = ucState.trashItems.length;
     const u = ucState.user;
-    const initial = u ? (u.nickname || u.email || 'U').slice(0, 1).toUpperCase() : '👤';
+    const initial = u ? (u.nickname || u.email || 'U').slice(0, 1).toUpperCase() : 'U';
+    const zh = !(document.documentElement.lang || 'zh').toLowerCase().startsWith('en');
 
-    slot.innerHTML = `
-      <div class="fhuc-side-group">
-        <button class="fhuc-side-card" id="fhuc-open-account">
-          <span style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <span class="fhuc-avatar" style="background:${u ? escapeHtml(u.avatarColor || '#b45309') : '#64748b'};">${escapeHtml(initial)}</span>
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-              <strong style="display:block;font-size:12.5px;">${u ? escapeHtml(u.nickname) : '用户中心 · 登录同步'}</strong>
-              <span style="font-size:10.5px;color:var(--ink-muted);">${u ? '☁ 已开启跨设备云同步' : '本地数据可一键上云'}</span>
-            </span>
-          </span>
-          <span style="color:var(--ink-muted);">→</span>
+    if (slot) {
+      const label = u ? u.nickname : (zh ? '用户中心' : 'Account');
+      const tip = u
+        ? (zh ? `${u.nickname} · 已开启跨设备云同步` : `${u.nickname} · Cloud sync active`)
+        : (zh ? '登录同步 · 本地数据可一键上云' : 'Sign in to sync data across devices');
+      slot.innerHTML = `
+        <button type="button" class="fhuc-compact-btn" id="fhuc-open-account" title="${escapeHtml(tip)}">
+          <span class="fhuc-avatar" style="background:${u ? escapeHtml(u.avatarColor || '#9A6B21') : '#6B655E'};">${escapeHtml(initial)}</span>
+          <span class="fhuc-compact-name">${escapeHtml(label)}</span>
         </button>
-        <button class="side-action-btn" id="fhuc-open-trash">
-          <span>🗑 回收站</span>
-          <span class="nav-badge" id="fhuc-trash-badge">${trashCount}</span>
-        </button>
-      </div>
-    `;
-    slot.querySelector('#fhuc-open-account').onclick = () => openModal('account');
-    slot.querySelector('#fhuc-open-trash').onclick = () => openModal('trash');
+      `;
+      const accBtn = slot.querySelector('#fhuc-open-account');
+      if (accBtn) accBtn.onclick = () => openModal('account');
+    }
+
+    const trashBadge = document.getElementById('fhuc-trash-badge');
+    if (trashBadge) {
+      trashBadge.textContent = trashCount > 0 ? String(trashCount) : '';
+      trashBadge.setAttribute('data-zero', trashCount <= 0 ? 'true' : 'false');
+    }
+    if (window.FinHubEditorial && typeof window.FinHubEditorial.syncDockCounts === 'function') {
+      window.FinHubEditorial.syncDockCounts();
+    }
   }
 
   function init() {
@@ -1276,6 +1279,7 @@
     syncWorkspace,
     scheduleCloudSync,
     exportPersonalBackup,
+    renderSidebarSlot,
     getTrashCount: () => ucState.trashItems.length
   };
 });

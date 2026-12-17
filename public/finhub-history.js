@@ -661,8 +661,11 @@
     const isHist = state.mode === 'history';
     bar.className = `fh-tm-bar ${isHist ? 'is-history' : ''}`;
 
+    const snapCountHint = state.dates.length
+      ? (zh ? `实时 (${state.dates.length}天快照)` : `Live (${state.dates.length}d)`)
+      : (zh ? '实时行情' : 'Live Market');
     const options = [
-      `<option value="live" ${!isHist ? 'selected' : ''}>${zh ? '⚡ 实时行情 (Live)' : '⚡ Live Market'}</option>`
+      `<option value="live" ${!isHist ? 'selected' : ''}>${escapeHtml(snapCountHint)}</option>`
     ];
     state.dates.forEach((d) => {
       const s = d.summary || {};
@@ -678,29 +681,24 @@
 
     const prevDate = state.previousDate;
     const dayBeforeDate = state.dates.find((x) => x.date < (prevDate || state.today))?.date || '';
-    const snapModules = isHist && state.activeSnapshot?.modules
-      ? state.activeSnapshot.modules.join(' / ')
-      : '';
 
     bar.innerHTML = `
       <div class="fh-tm-left">
-        <span class="fh-tm-pill">
-          ${isHist ? `🕰 历史回放 · ${escapeHtml(state.activeDate)}` : '● 实时模式 · 时光机就绪'}
-        </span>
-        <button class="fh-tm-btn ${!isHist ? 'active' : ''}" data-fh-act="live">${zh ? '今天实时' : 'Live'}</button>
-        ${prevDate ? `<button class="fh-tm-btn ${isHist && state.activeDate === prevDate ? 'active' : ''}" data-fh-act="date" data-date="${escapeHtml(prevDate)}">${zh ? `昨天 (${prevDate.slice(5)})` : prevDate}</button>` : ''}
-        ${dayBeforeDate ? `<button class="fh-tm-btn ${isHist && state.activeDate === dayBeforeDate ? 'active' : ''}" data-fh-act="date" data-date="${escapeHtml(dayBeforeDate)}">${escapeHtml(dayBeforeDate.slice(5))}</button>` : ''}
-        <select class="fh-tm-select" id="fh-tm-date-select" title="选择已沉淀的历史日期">${options.join('')}</select>
-        ${state.loadingSnap ? '<span class="fh-tm-meta">加载历史快照中...</span>' : ''}
+        ${isHist ? `<span class="fh-tm-hist-tag">${zh ? `历史回放 · ${escapeHtml(state.activeDate)}` : `Replay · ${escapeHtml(state.activeDate)}`}</span>` : ''}
+        <div class="fh-tm-seg" role="group" aria-label="${zh ? '行情时点切换' : 'Market snapshot switch'}">
+          <button type="button" class="fh-tm-btn ${!isHist ? 'active' : ''}" data-fh-act="live">${zh ? '实时' : 'Live'}</button>
+          ${prevDate ? `<button type="button" class="fh-tm-btn ${isHist && state.activeDate === prevDate ? 'active' : ''}" data-fh-act="date" data-date="${escapeHtml(prevDate)}">${zh ? `昨日 ${prevDate.slice(5)}` : prevDate.slice(5)}</button>` : ''}
+          ${dayBeforeDate ? `<button type="button" class="fh-tm-btn ${isHist && state.activeDate === dayBeforeDate ? 'active' : ''}" data-fh-act="date" data-date="${escapeHtml(dayBeforeDate)}">${escapeHtml(dayBeforeDate.slice(5))}</button>` : ''}
+        </div>
+        <select class="fh-tm-select" id="fh-tm-date-select" title="${zh ? `切换历史日期（已沉淀 ${state.dates.length} 天快照）` : `Select snapshot date (${state.dates.length} archived)`}">${options.join('')}</select>
+        ${state.loadingSnap ? `<span class="fh-tm-meta">${zh ? '加载中...' : 'Loading...'}</span>` : ''}
       </div>
       <div class="fh-tm-right">
         ${isHist
-          ? `<span class="fh-tm-meta">模块: ${escapeHtml(snapModules)}</span>
-             <button class="fh-tm-btn accent" data-fh-act="compare">${zh ? '⚖️ 与今日对比' : 'Compare'}</button>
-             <button class="fh-tm-btn active" data-fh-act="live">${zh ? '返回实时' : 'Exit'}</button>`
-          : `<span class="fh-tm-meta">${state.dates.length ? `已沉淀 ${state.dates.length} 天历史快照` : '自动按日沉淀中'}</span>
-             ${state.dates.length ? `<button class="fh-tm-btn" data-fh-act="compare">${zh ? '⚖️ 跨日对比' : 'Compare'}</button>` : ''}
-             <button class="fh-tm-btn" data-fh-act="capture" title="立即将当前全站行情与资讯保存为今日历史快照">${zh ? '📸 归档今日' : 'Archive Today'}</button>`
+          ? `<button type="button" class="fh-tm-btn accent" data-fh-act="compare">${zh ? '与今日对比' : 'Compare'}</button>
+             <button type="button" class="fh-tm-btn active" data-fh-act="live">${zh ? '返回实时' : 'Live'}</button>`
+          : `${state.dates.length ? `<button type="button" class="fh-tm-btn" data-fh-act="compare">${zh ? '跨日对比' : 'Compare'}</button>` : ''}
+             <button type="button" class="fh-tm-btn" data-fh-act="capture" title="${zh ? '立即保存今日历史快照' : 'Archive today snapshot'}">${zh ? '归档今日' : 'Archive'}</button>`
         }
       </div>
     `;

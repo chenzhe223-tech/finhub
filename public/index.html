@@ -2639,11 +2639,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <link rel="stylesheet" href="/finhub-billing.css" />
   <link rel="stylesheet" href="/finhub-user-center.css" />
   <link rel="stylesheet" href="/finhub-realestate.css" />
+  <link rel="stylesheet" href="/finhub-editorial.css" />
   <script src="/finhub-billing.js"></script>
   <script src="/finhub-history.js"></script>
   <script src="/finhub-user-center.js"></script>
   <script src="/finhub-realestate.js"></script>
   <script src="/davylab-media-exporter.js"></script>
+  <script src="/finhub-editorial.js"></script>
 </head>
 <body data-theme="paper" data-color="cn" class="mobile-compact">
   <!-- 移动端顶部栏 -->
@@ -2653,33 +2655,53 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <img src="/favicon.svg" alt="FinHub" width="24" height="24" style="border-radius:6px;display:block;flex-shrink:0;" />
       <strong class="serif" style="font-size:15.5px;" id="mob-brand">FinHub · 财智中枢</strong>
     </div>
-    <button class="btn" onclick="openSettingsModal('appearance')">⚙ 设置</button>
+    <button class="btn" onclick="openSettingsModal('appearance')">设置</button>
   </header>
-  <div class="drawer-backdrop open" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
 
   <div class="app-shell">
-    <!-- 左侧固定导航栏 (264px) -->
-    <aside class="sidebar open" id="sidebar">
+    <!-- 左侧固定导航栏（支持桌面端一键折叠为 52px 窄轨） -->
+    <aside class="sidebar" id="sidebar">
       <div>
         <div class="sidebar-top">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <img src="/favicon.svg" alt="FinHub 财智中枢" width="36" height="36" style="border-radius:9px;display:block;flex-shrink:0;box-shadow:0 2px 6px rgba(18,38,64,0.22);" />
-            <div style="min-width:0;">
-              <h2 class="brand-title" id="side-brand" style="margin:0;line-height:1.2;">FinHub · 财智中枢</h2>
-              <div class="brand-sub" style="margin-top:2px;">DAVYLAB · INTELLIGENCE &amp; STUDIO</div>
-            </div>
+          <div class="fh-brand-row">
+            <a class="fh-brand-link" href="#sec-metals" onclick="state.activeNav='sec-metals';toggleDrawer(false)">
+              <img class="fh-brand-mark" src="/favicon.svg" alt="FinHub 财智中枢" width="28" height="28" />
+              <div class="fh-brand-text">
+                <h2 class="brand-title" id="side-brand" style="margin:0;">FinHub · 财智中枢</h2>
+                <div class="brand-sub">DAVYLAB EDITION</div>
+              </div>
+            </a>
+            <button type="button" class="fh-collapse-btn" id="fh-sidebar-collapse-btn" onclick="window.FinHubEditorial && window.FinHubEditorial.toggleSidebarCollapse()" title="收起侧栏 ([)" aria-label="收起侧栏" aria-expanded="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
           </div>
-          <div class="brand-rule"></div>
           <div class="sync-pill">
-            <div class="sync-left" style="align-items:center;gap:8px;">
+            <div class="sync-left">
               <span class="pulse-dot"></span>
-              <div style="display:flex;flex-direction:column;line-height:1.25;">
-                <span class="mono" id="sync-label" style="font-size:10.5px;color:var(--ink-muted);">08:30 / 15:00 自动同步</span>
-                <span class="mono" id="sync-time-val" style="font-size:11px;font-weight:700;color:var(--ink-primary);" title="最近一次数据刷新时点">刷新：等待同步...</span>
+              <div class="fh-sync-meta">
+                <span class="mono" id="sync-label">08:30 / 15:00 同步</span>
+                <span class="mono" id="sync-time-val" title="最近一次数据刷新时点">刷新：等待同步...</span>
               </div>
             </div>
             <button class="btn-sync" id="btn-refresh" onclick="syncAllData(true)">刷新</button>
           </div>
+        </div>
+
+        <!-- 侧栏收起态快捷分组图标轨 -->
+        <div class="fh-rail-nav" aria-label="快捷板块导航">
+          <button type="button" class="fh-rail-btn active" data-rail-group="markets" onclick="window.FinHubEditorial && window.FinHubEditorial.jumpToGroup('markets')" title="市场行情">
+            <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          </button>
+          <button type="button" class="fh-rail-btn" data-rail-group="corp" onclick="window.FinHubEditorial && window.FinHubEditorial.jumpToGroup('corp')" title="企业与研报">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18"></rect><rect x="14" y="8" width="7" height="13"></rect></svg>
+          </button>
+          <button type="button" class="fh-rail-btn" data-rail-group="macro" onclick="window.FinHubEditorial && window.FinHubEditorial.jumpToGroup('macro')" title="量化与宏观">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="3" y1="12" x2="21" y2="12"></line><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+          </button>
+          <button type="button" class="fh-rail-btn" data-rail-group="studio" onclick="window.FinHubEditorial && window.FinHubEditorial.jumpToGroup('studio')" title="资讯与制片">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="7" y1="9" x2="17" y2="9"></line><line x1="7" y1="13" x2="13" y2="13"></line></svg>
+          </button>
         </div>
 
         <nav class="sidebar-nav" id="sidebar-nav">
@@ -2791,20 +2813,30 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       </div>
 
       <div class="sidebar-bottom">
-        <div id="fh-user-sidebar-slot"></div>
-        <div id="fhb-sidebar-slot"></div>
-        <a class="side-action-btn" href="#sec-poster-hub" style="text-decoration:none;border-color:var(--accent-gold);color:var(--accent-gold-text);font-weight:700;" onclick="state.activeNav='sec-poster-hub';toggleDrawer(false)">
-          <span>🎛 海报管控中心</span>
-          <span class="nav-badge">15积木</span>
-        </a>
-        <button class="side-action-btn" onclick="openArchiveModal()">
-          <span id="btn-archive-label">★ 我的归档夹</span>
-          <span class="nav-badge" id="archive-count">0</span>
-        </button>
-        <button class="side-action-btn primary" onclick="openSettingsModal('appearance')">
-          <span id="btn-settings-label">⚙ 页面设置管理</span>
-          <span>→</span>
-        </button>
+        <div class="fh-account-strip">
+          <div id="fh-user-sidebar-slot"></div>
+          <div id="fhb-sidebar-slot" data-compact="1"></div>
+        </div>
+        <div class="fh-utility-dock" role="toolbar" aria-label="侧栏工具坞">
+          <button type="button" class="fh-dock-btn" onclick="openArchiveModal()" title="我的归档夹">
+            <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+            <span id="btn-archive-label">归档</span>
+            <span class="fh-dock-count" id="archive-count" data-zero="true">0</span>
+          </button>
+          <button type="button" class="fh-dock-btn" id="fhuc-open-trash" onclick="window.FinHubUserCenter && window.FinHubUserCenter.openModal('trash')" title="回收站（保留30天）">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>
+            <span id="btn-trash-label">回收站</span>
+            <span class="fh-dock-count" id="fhuc-trash-badge" data-zero="true"></span>
+          </button>
+          <button type="button" class="fh-dock-btn" onclick="openSettingsModal('appearance')" title="页面设置与主题管理">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span id="btn-settings-label">设置</span>
+          </button>
+          <button type="button" class="fh-dock-btn" onclick="window.FinHubEditorial && window.FinHubEditorial.openGuideModal()" title="平台说明与快捷键 (?)">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <span id="btn-guide-label">说明</span>
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -2813,20 +2845,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <div class="container">
         <header class="masthead">
           <div class="masthead-meta">
-            <span id="mast-kicker">GLOBAL MARKET DIGEST · 金融咨询集采、整合分析与全媒体制片分发平台</span>
-            <span class="mono" id="mast-time">2026-11-25 14:02 (GMT+8) · 权威基准快照</span>
+            <span id="mast-kicker">FINHUB · GLOBAL MARKET DIGEST</span>
+            <div class="fh-meta-right">
+              <span class="mono" id="mast-time">2026-11-25 14:02 (GMT+8)</span>
+              <button type="button" class="fh-guide-trigger" id="btn-guide-masthead" onclick="window.FinHubEditorial && window.FinHubEditorial.openGuideModal()">平台说明</button>
+            </div>
           </div>
           <div class="masthead-body">
             <div>
-              <h1 id="mast-title">全球核心资产、宏观研判与多 AI 财经制片中枢</h1>
-              <p class="masthead-desc mobile-hide" id="mast-desc">集全球实时行情、汇率、上市公司年报与世界宏观数据于一体；自动集采资讯并提炼 12 大高价值选题，一键编译 Gemini、Claude、ChatGPT、Workbuddy、千问、GLM、Kimi 专属制作指令与全量全媒体素材包。</p>
+              <h1 id="mast-title">全球核心资产、宏观研判与财经制片中枢</h1>
+              <p class="masthead-desc mobile-hide" id="mast-desc"></p>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn gold" id="btn-unit-quick" onclick="toggleMetalUnit()">贵金属: CNY/克</button>
-              <a class="btn primary" href="#sec-poster-hub" style="text-decoration:none;">🎛 海报管控中心</a>
-              <a class="btn studio" href="#sec-topics" style="text-decoration:none;">✦ 12大选题与AI制片</a>
-              <button class="btn" id="btn-uc-masthead" onclick="window.FinHubUserCenter && window.FinHubUserCenter.openModal('account')">👤 用户中心</button>
-              <button class="btn gold" id="btn-pro-masthead" onclick="openFinHubProEntry()">✦ 升级 Pro</button>
+            <div class="fh-masthead-actions">
+              <div class="fh-unit-segment" role="group" aria-label="贵金属计价单位">
+                <button type="button" class="fh-unit-seg-btn active" id="fh-unit-g" onclick="setMetalUnit('g')">CNY/克</button>
+                <button type="button" class="fh-unit-seg-btn" id="fh-unit-oz" onclick="setMetalUnit('oz')">USD/盎司</button>
+              </div>
+              <a class="btn primary" id="btn-poster-hub-masthead" href="#sec-poster-hub" style="text-decoration:none;">海报管控中心</a>
             </div>
           </div>
         </header>
@@ -4552,15 +4587,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         brand: "FinHub · 财智中枢",
         syncText: "08:30 / 15:00 同步",
         btnRefresh: "刷新",
-        archiveBtn: "★ 我的归档夹",
-        settingsBtn: "⚙ 页面设置管理",
-        mastKicker: "GLOBAL MARKET DIGEST · 金融咨询集采、整合分析与全媒体制片分发平台",
-        mastTitle: "全球核心资产、宏观研判与多 AI 财经制片中枢",
-        mastDesc: "集全球实时行情、汇率、上市公司年报与世界宏观数据于一体；自动集采资讯并提炼 12 大高价值选题，一键编译 Gemini、Claude、ChatGPT、Workbuddy、千问、GLM、Kimi 专属制作指令与全量全媒体素材包。",
-        grpMarkets: "01 市场行情 · MARKETS",
-        grpCorp: "02 企业与研报 · CORPORATE",
-        grpMacro: "03 量化与宏观 · MACRO",
-        grpStudio: "04 资讯与制片 · STUDIO",
+        archiveBtn: "归档",
+        settingsBtn: "设置",
+        mastKicker: "FINHUB · GLOBAL MARKET DIGEST",
+        mastTitle: "全球核心资产、宏观研判与财经制片中枢",
+        mastDesc: "",
+        grpMarkets: "市场行情",
+        grpCorp: "企业与研报",
+        grpMacro: "量化与宏观",
+        grpStudio: "资讯与制片",
         cnyGram: "元/克",
         usdOz: "USD/盎司",
         low: "低",
@@ -4572,15 +4607,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         brand: "FinHub · Intelligence",
         syncText: "08:30/15:00 Sync",
         btnRefresh: "Sync",
-        archiveBtn: "★ My Archives",
-        settingsBtn: "⚙ Page Settings",
-        mastKicker: "GLOBAL MARKET DIGEST · FINANCIAL INTELLIGENCE & CONTENT PRODUCTION HUB",
-        mastTitle: "Global Markets, Macro Intelligence & Multi-AI Content Studio",
-        mastDesc: "Aggregates live metals in CNY/g, US/CN indices, FX, corporate filings, and world macro data into 12+ auto-generated editorial topics, tailored prompts for 7 AI engines, and full multi-format media kits.",
-        grpMarkets: "01 MARKETS",
-        grpCorp: "02 CORPORATE",
-        grpMacro: "03 MACRO & LAB",
-        grpStudio: "04 INTEL & STUDIO",
+        archiveBtn: "Archives",
+        settingsBtn: "Settings",
+        mastKicker: "FINHUB · GLOBAL MARKET DIGEST",
+        mastTitle: "Global Markets, Macro & Content Studio",
+        mastDesc: "",
+        grpMarkets: "Markets",
+        grpCorp: "Corporate",
+        grpMacro: "Macro & Lab",
+        grpStudio: "Intel & Studio",
         cnyGram: "CNY/g",
         usdOz: "USD/oz",
         low: "L",
@@ -5855,17 +5890,51 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       document.getElementById("mob-brand").textContent = t("brand");
       document.getElementById("sync-label").textContent = t("syncText");
       document.getElementById("btn-refresh").textContent = t("btnRefresh");
-      document.getElementById("btn-archive-label").textContent = t("archiveBtn");
-      document.getElementById("btn-settings-label").textContent = t("settingsBtn");
-      document.getElementById("archive-count").textContent = state.archives.length + state.excerpts.length;
+      const elArchiveLabel = document.getElementById("btn-archive-label");
+      if (elArchiveLabel) elArchiveLabel.textContent = t("archiveBtn");
+      const elSettingsLabel = document.getElementById("btn-settings-label");
+      if (elSettingsLabel) elSettingsLabel.textContent = t("settingsBtn");
+      const elTrashLabel = document.getElementById("btn-trash-label");
+      if (elTrashLabel) elTrashLabel.textContent = isZh ? "回收站" : "Trash";
+      const elGuideLabel = document.getElementById("btn-guide-label");
+      if (elGuideLabel) elGuideLabel.textContent = isZh ? "说明" : "Guide";
+      const elGuideMast = document.getElementById("btn-guide-masthead");
+      if (elGuideMast) elGuideMast.textContent = isZh ? "平台说明" : "Guide";
+      const elPosterMast = document.getElementById("btn-poster-hub-masthead");
+      if (elPosterMast) elPosterMast.textContent = isZh ? "海报管控中心" : "Poster Hub";
+      const archCountEl = document.getElementById("archive-count");
+      if (archCountEl) {
+        const totalArch = state.archives.length + state.excerpts.length;
+        archCountEl.textContent = totalArch > 0 ? String(totalArch) : "";
+        archCountEl.setAttribute("data-zero", totalArch <= 0 ? "true" : "false");
+      }
 
-      document.getElementById("mast-kicker").textContent = t("mastKicker");
-      document.getElementById("mast-time").textContent = `${state.updatedAt} · ${state.source}`;
-      document.getElementById("mast-title").textContent = t("mastTitle");
-      document.getElementById("mast-desc").textContent = t("mastDesc");
-      document.getElementById("btn-unit-quick").textContent = isZh
-        ? (state.metalUnit === "g" ? "贵金属: CNY/克" : "贵金属: USD/盎司")
-        : (state.metalUnit === "g" ? "Metals: CNY/g" : "Metals: USD/oz");
+      const mastKickerEl = document.getElementById("mast-kicker");
+      if (mastKickerEl) mastKickerEl.textContent = t("mastKicker");
+      const mastTimeEl = document.getElementById("mast-time");
+      if (mastTimeEl) mastTimeEl.textContent = state.updatedAt || "";
+      const mastTitleEl = document.getElementById("mast-title");
+      if (mastTitleEl) mastTitleEl.textContent = t("mastTitle");
+      const mastDescEl = document.getElementById("mast-desc");
+      if (mastDescEl) mastDescEl.textContent = t("mastDesc");
+
+      const unitG = document.getElementById("fh-unit-g");
+      const unitOz = document.getElementById("fh-unit-oz");
+      if (unitG && unitOz) {
+        unitG.textContent = isZh ? "CNY/克" : "CNY/g";
+        unitOz.textContent = isZh ? "USD/盎司" : "USD/oz";
+        unitG.classList.toggle("active", state.metalUnit === "g");
+        unitOz.classList.toggle("active", state.metalUnit !== "g");
+      }
+      const btnUnitLegacy = document.getElementById("btn-unit-quick");
+      if (btnUnitLegacy) {
+        btnUnitLegacy.textContent = isZh
+          ? (state.metalUnit === "g" ? "贵金属: CNY/克" : "贵金属: USD/盎司")
+          : (state.metalUnit === "g" ? "Metals: CNY/g" : "Metals: USD/oz");
+      }
+      if (window.FinHubEditorial && typeof window.FinHubEditorial.syncDockCounts === "function") {
+        window.FinHubEditorial.syncDockCounts();
+      }
 
       const proMastBtn = document.getElementById("btn-pro-masthead");
       if (proMastBtn) {
@@ -5885,6 +5954,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       if (window.FinHubBilling && typeof window.FinHubBilling.refreshUI === "function") {
         window.FinHubBilling.refreshUI();
       }
+      if (window.FinHubUserCenter && typeof window.FinHubUserCenter.renderSidebarSlot === "function") {
+        window.FinHubUserCenter.renderSidebarSlot();
+      }
 
       const groups = [
         { id: "markets", title: t("grpMarkets") },
@@ -5896,15 +5968,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       document.getElementById("sidebar-nav").innerHTML = groups.map(g => {
         const items = state.layout.filter(s => s.group === g.id && s.visible);
         if (!items.length) return "";
+        const folded = window.FinHubEditorial && window.FinHubEditorial.isGroupFolded(g.id);
         return `
-          <div class="nav-group">
-            <div class="nav-group-title">${g.title}</div>
+          <div class="nav-group ${folded ? "is-folded" : ""}" data-group-id="${g.id}">
+            <div class="nav-group-title" onclick="window.FinHubEditorial && window.FinHubEditorial.toggleNavGroup('${g.id}')">
+              <span>${g.title}</span>
+              <span class="nav-group-chevron">▾</span>
+            </div>
             <div class="nav-tree">
               ${items.map(s => `
                 <a class="nav-link ${state.activeNav === s.id ? "active" : ""}" href="#${s.id}" onclick="state.activeNav='${s.id}';toggleDrawer(false)">
                   <span>${isZh ? s.zh : s.en}</span>
                   ${s.id === "sec-reports" ? `<span class="nav-badge">${COMPANIES_DB.length}</span>` : ""}
                   ${s.id === "sec-topics" ? `<span class="nav-badge">12</span>` : ""}
+                  ${s.id === "sec-poster-hub" ? `<span class="nav-badge">15</span>` : ""}
                 </a>
               `).join("")}
             </div>
@@ -5919,8 +5996,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <div class="sec-title-box"><span class="sec-tag">MARKETS</span><h2 class="sec-title">${isZh ? "贵金属市场 · 5年走势与各大金店日挂牌价" : "Precious Metals · 5Y Trends & Retail Quotes"}</h2></div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <span class="sec-sub mono" id="fx-ref-note">USD/CNY = ${usdCny().toFixed(4)}</span>
-                <button class="btn-mini" onclick="fetchMetals5YLive(true)">🔄 刷新5年走势与金店价</button>
-                <button class="btn primary" onclick="openMetalsPanoramaPoster()">🖼 贵金属全景海报 (2×超清)</button>
+                <button class="btn-mini" onclick="fetchMetals5YLive(true)">${isZh ? "刷新行情" : "Refresh"}</button>
+                <button class="btn primary" onclick="openMetalsPanoramaPoster()">${isZh ? "导出全景海报" : "Export Poster"}</button>
               </div>
             </div>
             <div class="grid-3" id="metals-grid"></div>
