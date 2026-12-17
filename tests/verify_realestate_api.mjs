@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  handleRealEstateRequest,
+  normalizeAnnualRebased,
+  parseEastmoney70City,
+  parseEastmoneyLpr,
+  refreshRealEstateLiveData
+} from '../realestate-api.js';
+
+const root = process.cwd();
+const globalData = JSON.parse(fs.readFileSync(path.join(root, 'public/data/realestate-global.json'), 'utf8'));
+const chinaData = JSON.parse(fs.readFileSync(path.join(root, 'public/data/realestate-china.json'), 'utf8'));
+
+// 1. Validate Global Real Estate Dataset
+assert.equal(globalData.meta.years.length, 11, 'Global dataset must cover 11 points (2016-2026)');
+assert.ok(globalData.countries.length >= 20, 'Global dataset must include at least 20 countries');
+for (const c of globalData.countries) {
+  assert.equal(c.nominal10y.length, 11, `${c.code} nominal10y must have 11 points`);
+  assert.equal(c.real10y.length, 11, `${c.code} real10y must have 11 points`);
+  const s = c.structure;
+  assert.ok(Math.abs((s.homeownershipPct + s.privateRentPct + s.socialHousingPct) - 100) < 0.5, `${c.code} tenure split must sum to 100%`);
+  assert.ok(Math.abs((s.detachedPct + s.townhousePct + s.apartmentPct) - 100) < 0.5, `${c.code} dwelling split must sum to 100%`);
+  assert.ok(typeof c.financeAndTax.mortgageRatePct === 'number', `${c.code} mortgageRatePct required`);
+  assert.ok(typeof c.valuation.priceToIncome === 'number', `${c.code} priceToIncome required`);
+}
+assert.ok(globalData.cities.length >= 16, 'Global dataset must include at least 16 benchmark cities');
+
+// 2. Validate China Real Estate Dataset
+const requiredCities = ['beijing', 'shanghai', 'guangzhou', 'shenzhen', 'hangzhou', 'suzhou', 'wuxi', 'nanjing', 'chengdu', 'xian', 'qingdao'];
+const actualCityIds = chinaData.cities.map((c) => c.id);
+for (const reqId of requiredCities) {
+  assert.ok(actualCityIds.includes(reqId), `China dataset missing required city: ${reqId}`);
+}
+const yrdIds = chinaData.cities.filter((c) => c.inYrd).map((c) => c.id);
+assert.deepEqual(yrdIds.sort(), ['hangzhou', 'nanjing', 'shanghai', 'suzhou', 'wuxi'], 'YRD cities must match 5-city core');
+
+assert.equal(chinaData.national.foreclosure5y.years.length, 6, 'National foreclosure must cover 2021-2026YTD');
+assert.equal(chinaData.national.landAuction.length, 4, 'National land auction must cover 2023-2025 + 2026YTD');
+
+const requiredLandTypes = ['residential', 'commercial', 'office', 'industrial', 'other'];
+let totalSubDistricts = 0;
+for (const city of chinaData.cities) {
+  assert.ok(city.policy.easingScore >= 0 && city.policy.easingScore <= 100, `${city.id} policy score valid`);
+  assert.equal(city.price5y.newPrice.length, 6, `${city.id} newPrice must have 6 points`);
+  assert.equal(city.price5y.resalePrice.length, 6, `${city.id} resalePrice must have 6 points`);
+  assert.equal(city.foreclosure5y.listedSets.length, 6, `${city.id} foreclosure listedSets must have 6 points`);
+  assert.equal(city.landAuction.length, 4, `${city.id} landAuction must have 4 periods (3Y + YTD)`);
+  for (const lp of city.landAuction) {
+    for (const lt of requiredLandTypes) {
+      assert.ok(lp.byUseType[lt] && typeof lp.byUseType[lt].revenueYi === 'number', `${city.id} ${lp.period} missing land type ${lt}`);
+    }
+    const buyerSum = lp.buyerMix.soePct + lp.buyerMix.privatePct + lp.buyerMix.lgfvPct;
+    assert.equal(buyerSum, 100, `${city.id} ${lp.period} buyerMix must sum to 100`);
+  }
+  assert.ok(city.subDistricts.length >= 6, `${city.id} must have at least 6 sub-districts`);
+  for (const sd of city.subDistricts) {
+    assert.equal(sd.trend5y.length, 6, `${sd.id} trend5y must have 6 points`);
+    totalSubDistricts++;
+  }
+}
+assert.ok(totalSubDistricts >= 66, `Expected at least 66 sub-districts, got ${totalSubDistricts}`);
+
+// 3. Validate Pure Parsers & Normalizers
+const norm = normalizeAnnualRebased([
+  { date: '2016-01-01', year: 2016, value: 100 },
+  { date: '2016-07-01', year: 2016, value: 100 },
+  { date: '2025-01-01', year: 2025, value: 135 },
+  { date: '2026-01-01', year: 2026, value: 140 }
+]);
+assert.equal(norm.series[0], 100);
+assert.equal(norm.series[9], 135);
+assert.equal(norm.series[10], 140);
+
+const parsed70 = parseEastmoney70City([
+  { REPORT_DATE: '2026-10-01 00:00:00', CITY: '上海', FIRST_COMHOUSE_LR: 100.3, FIRST_COMHOUSE_SAME: 104.2, SECOND_HOUSE_LR: 99.8, SECOND_HOUSE_SAME: 98.1 },
+  { REPORT_DATE: '2026-10-01 00:00:00', CITY: '北京市', FIRST_COMHOUSE_LR: 99.9, FIRST_COMHOUSE_SAME: 98.4, SECOND_HOUSE_LR: 99.7, SECOND_HOUSE_SAME: 96.9 }
+]);
+assert.equal(parsed70.latestMonth, '2026-10');
+assert.equal(parsed70.cities.shanghai.newYoyPct, 4.2);
+assert.equal(parsed70.cities.beijing.resaleYoyPct, -3.1);
+
+const parsedLpr = parseEastmoneyLpr([{ TRADE_DATE: '2026-11-20', LPR5: 3.4, LPR1: 2.9 }]);
+assert.equal(parsedLpr.lpr5y, 3.4);
+
+// 4. Validate Worker Handler Routing, Mocked Live Refresh & KV Caching
+const kvStore = new Map();
+const mockEnv = {
+  MARKET_KV: {
+    async get(k, opts) {
+      const v = kvStore.get(k);
+      if (!v) return null;
+      return opts?.type === 'json' ? JSON.parse(v) : v;
+    },
+    async put(k, v) { kvStore.set(k, v); }
+  }
+};
+
+const mockFetch = async (url) => {
+  if (url.includes('fredgraph.csv?id=QUSR628BIS')) {
+    return new Response('DATE,QUSR628BIS\n2016-01-01,100\n2025-01-01,132.5\n2026-01-01,133.0\n', { status: 200 });
+  }
+  if (url.includes('fredgraph.csv?id=MORTGAGE30US')) {
+    return new Response('DATE,MORTGAGE30US\n2026-11-12,6.22\n', { status: 200 });
+  }
+  if (url.includes('RPT_ECONOMY_HOUSE_PRICE')) {
+    return new Response(JSON.stringify({
+      result: { data: [{ REPORT_DATE: '2026-11-01', CITY: '上海', FIRST_COMHOUSE_LR: 100.4, FIRST_COMHOUSE_SAME: 104.5, SECOND_HOUSE_LR: 100.1, SECOND_HOUSE_SAME: 98.4 }] }
+    }), { status: 200 });
+  }
+  if (url.includes('RPT_ECONOMY_LPR')) {
+    return new Response(JSON.stringify({
+      result: { data: [{ TRADE_DATE: '2026-11-20', LPR5: 3.40, LPR1: 2.90 }] }
+    }), { status: 200 });
+  }
+  return new Response('not found', { status: 404 });
+};
+
+const livePayload = await refreshRealEstateLiveData(mockEnv, mockFetch);
+assert.equal(livePayload.ok, true);
+assert.equal(livePayload.bisLiveCountries, 1);
+assert.equal(livePayload.sourcesStatus.bisFred, 'live');
+assert.equal(livePayload.sourcesStatus.usFred, 'live');
+assert.equal(livePayload.sourcesStatus.chinaNbs70, 'live');
+assert.equal(livePayload.sourcesStatus.chinaLpr, 'live');
+assert.equal(livePayload.chinaLive.lpr.lpr5y, 3.4);
+assert.ok(kvStore.has('latest_real_estate_v1'), 'Payload must be cached into MARKET_KV');
+
+// Verify non-matching route returns null & matching route returns KV-cached JSON
+const miss = await handleRealEstateRequest(new Request('https://example.com/api/other'), mockEnv, new URL('https://example.com/api/other'));
+assert.equal(miss, null);
+
+const hit = await handleRealEstateRequest(new Request('https://example.com/api/real-estate'), mockEnv, new URL('https://example.com/api/real-estate'));
+assert.equal(hit.status, 200);
+const hitJson = await hit.json();
+assert.equal(hitJson.ok, true);
+assert.equal(hitJson.chinaLive.lpr.lpr5y, 3.4);
+
+// 5. Frontend Module Render Smoke Tests (All 8 Views + Edge Toggles, Zero NaN/undefined)
+const vm = await import('node:vm');
+const rootEl = { innerHTML: '' };
+const sandbox = {
+  console,
+  window: {
+    __finhubBridge: { getLang: () => 'zh', showToast: () => {} }
+  },
+  document: {
+    getElementById: (id) => (id === 'realestate-module-root' ? rootEl : null)
+  },
+  fetch: async (u) => {
+    if (u === '/data/realestate-global.json') return { ok: true, json: async () => globalData };
+    if (u === '/data/realestate-china.json') return { ok: true, json: async () => chinaData };
+    if (u.startsWith('/api/real-estate')) return { ok: true, json: async () => hitJson };
+    return { ok: false };
+  }
+};
+sandbox.globalThis = sandbox;
+vm.createContext(sandbox);
+const feCode = fs.readFileSync(path.join(root, 'public/finhub-realestate.js'), 'utf8');
+vm.runInContext(feCode, sandbox);
+
+const mod = sandbox.window.FinHubRealEstate;
+assert.ok(mod && typeof mod.init === 'function', 'FinHubRealEstate must attach to window');
+mod.init();
+await new Promise((r) => setTimeout(r, 30));
+
+const viewMatrix = [
+  { name: 'global/trend10y/real',    patch: { scope: 'global', globalTab: 'trend10y', globalMetric: 'real' }, mustContain: ['<svg', 'BIS LIVE', '美国', '中国'] },
+  { name: 'global/trend10y/nominal', patch: { scope: 'global', globalTab: 'trend10y', globalMetric: 'nominal' }, mustContain: ['<svg', '20 国近 10 年涨跌'] },
+  { name: 'global/structure',        patch: { scope: 'global', globalTab: 'structure' }, mustContain: ['fhre-stack-bar', '房产结构', '4 大底层规律'] },
+  { name: 'global/cities/USD',       patch: { scope: 'global', globalTab: 'cities', currency: 'USD' }, mustContain: ['<svg', '纽约', '东京', '新加坡', '$'] },
+  { name: 'china/policy',            patch: { scope: 'china', chinaTab: 'policy', currency: 'CNY' }, mustContain: ['<svg', 'LPR', '3.40%', '江浙沪', '5·17'] },
+  { name: 'china/prices/yrd',        patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'yrd' }, mustContain: ['<svg', '江浙沪核心圈', '上海', '杭州', '苏州', '无锡', '南京'] },
+  { name: 'china/prices/national',   patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'national' }, mustContain: ['<svg', '全国商品房新房均价', '70 城二手住宅'] },
+  { name: 'china/prices/beijing',    patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'beijing' }, mustContain: ['<svg', '北京', '新房 vs 二手房'] },
+  { name: 'china/subdistricts/city', patch: { scope: 'china', chinaTab: 'subdistricts', sdMode: 'city', sdCity: 'hangzhou', sdTag: 'all' }, mustContain: ['<svg', '钱江新城', '未来科技城', '奥体'] },
+  { name: 'china/subdistricts/cross',patch: { scope: 'china', chinaTab: 'subdistricts', sdMode: 'cross', sdTag: '科创产业' }, mustContain: ['海淀中关村', '张江科学城', '高新二期'] },
+  { name: 'china/foreclosure/nat',   patch: { scope: 'china', chinaTab: 'foreclosure', foreclosureFocus: 'national' }, mustContain: ['<svg', '全国法拍房', '万套'] },
+  { name: 'china/foreclosure/yrd',   patch: { scope: 'china', chinaTab: 'foreclosure', foreclosureFocus: 'yrd' }, mustContain: ['<svg', '江浙沪 5 城'] },
+  { name: 'china/land/national',     patch: { scope: 'china', chinaTab: 'land', landFocus: 'national', landMetric: 'revenueYi' }, mustContain: ['<svg', '住宅用地', '商业用地', '办公用地', '工业用地'] },
+  { name: 'china/land/yrd/gfa',      patch: { scope: 'china', chinaTab: 'land', landFocus: 'yrd', landMetric: 'gfaWanSqm' }, mustContain: ['<svg', '江浙沪 5 城', '规划建面'] },
+  { name: 'china/land/qingdao/cnt',  patch: { scope: 'china', chinaTab: 'land', landFocus: 'qingdao', landMetric: 'parcels' }, mustContain: ['<svg', '青岛土地拍卖', '成交宗数'] }
+];
+
+for (const v of viewMatrix) {
+  mod.setState(v.patch);
+  const html = rootEl.innerHTML;
+  assert.ok(html.length > 500, `${v.name} rendered HTML unexpectedly short`);
+  assert.ok(!html.includes('NaN'), `${v.name} rendered NaN`);
+  assert.ok(!html.includes('undefined'), `${v.name} rendered undefined`);
+  for (const token of v.mustContain) {
+    assert.ok(html.includes(token), `${v.name} missing expected token: ${token}`);
+  }
+}
+
+console.log(`PASS verify_realestate_api.mjs (20 countries, 16 global cities, 11 CN cities + YRD, ${totalSubDistricts} sub-districts, live API + KV cache + ${viewMatrix.length} frontend views verified)`);

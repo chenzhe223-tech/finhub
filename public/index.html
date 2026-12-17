@@ -2638,9 +2638,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   </style>
   <link rel="stylesheet" href="/finhub-billing.css" />
   <link rel="stylesheet" href="/finhub-user-center.css" />
+  <link rel="stylesheet" href="/finhub-realestate.css" />
   <script src="/finhub-billing.js"></script>
   <script src="/finhub-history.js"></script>
   <script src="/finhub-user-center.js"></script>
+  <script src="/finhub-realestate.js"></script>
   <script src="/davylab-media-exporter.js"></script>
 </head>
 <body data-theme="paper" data-color="cn" class="mobile-compact">
@@ -2745,6 +2747,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                   <span>世界经济宏观全景</span>
                   
                   
+                </a>
+              
+                <a class="nav-link" href="#sec-macro-realestate" onclick="state.activeNav='sec-macro-realestate';toggleDrawer(false)">
+                  <span>全球与中国房地产全景</span>
+                  <span class="nav-badge">NEW</span>
                 </a>
               
                 <a class="nav-link" href="#sec-macro-trade" onclick="state.activeNav='sec-macro-trade';toggleDrawer(false)">
@@ -4618,6 +4625,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       { id: "sec-sandbox",    group: "macro",   zh: "情绪与组合沙盒",     en: "Portfolio Sandbox", visible: true },
       { id: "sec-macro-econ",  group: "macro",   zh: "世界经济宏观全景",   en: "World Economy",      visible: true },
       { id: "sec-macro-china", group: "macro",   zh: "中国区域经济全景",   en: "China Regional Econ",visible: true },
+      { id: "sec-macro-realestate", group: "macro", zh: "全球与中国房地产全景", en: "Global & China Real Estate", visible: true },
       { id: "sec-macro-trade", group: "macro",   zh: "世界贸易往来格局",   en: "Global Trade Flows", visible: true },
       { id: "sec-macro-fx",    group: "macro",   zh: "世界货币与储备",     en: "World Currencies",   visible: true },
       { id: "sec-poster-hub",  group: "studio",  zh: "全站海报管控中心",     en: "Poster Control Hub",   visible: true },
@@ -6239,6 +6247,21 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <div class="card">
               <div class="scroll-strip" id="china-tabs"></div>
               <div id="china-tab-content"></div>
+            </div>
+          </section>`,
+        "sec-macro-realestate": `
+          <section class="section" id="sec-macro-realestate">
+            <div class="section-head macro" style="border-bottom-color:var(--accent-cn);">
+              <div class="sec-title-box">
+                <span class="sec-tag" style="background:var(--accent-cn);color:#fff;">GLOBAL &amp; CHINA REAL ESTATE</span>
+                <h2 class="sec-title">${isZh ? "全球与中国房地产全景（20国 · 11重点城 · 江浙沪）" : "Global & China Real Estate Panorama (20 Nations · 11 CN Cities · YRD)"}</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="sec-sub mono mobile-hide">BIS / FRED / NBS 70-City / Land &amp; Foreclosure</span>
+              </div>
+            </div>
+            <div class="card">
+              <div id="realestate-module-root"></div>
             </div>
           </section>`,
         "sec-macro-trade": `
@@ -30055,6 +30078,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       renderCompanyDetail();
       renderWorldMacro();
       renderChinaMacro();
+      if (window.FinHubRealEstate) window.FinHubRealEstate.render();
       renderMacroTradeTab();
       renderCurrencyReserves();
       renderPosterHubSection();
@@ -30118,6 +30142,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       syncAllData(false);
       if (window.FinHubHistory) window.FinHubHistory.init();
       if (window.FinHubUserCenter) window.FinHubUserCenter.init();
+      if (window.FinHubRealEstate) window.FinHubRealEstate.init();
     };
   </script>
 

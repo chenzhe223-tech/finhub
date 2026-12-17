@@ -3,6 +3,7 @@ import { handleBillingRequest } from './billing-api.js';
 import { handleTradeQuarterlyRequest } from './trade-api.js';
 import { archiveDailySnapshot, ensureTodayArchived, handleHistoryRequest } from './history-api.js';
 import { handleUserRequest } from './user-api.js';
+import { handleRealEstateRequest, refreshRealEstateLiveData } from './realestate-api.js';
 const SYMBOLS = [
   // 贵金属
   { id: 'gold',      ticker: 'GC=F' },
@@ -3039,7 +3040,7 @@ export default {
       } catch (e) {
         console.error('Daily history archive cron failed:', e.message);
       }
-      // 宏观数据每日最多自动刷新一次，避免高频请求世界银行接口
+      // 宏观与房地产数据每日最多自动刷新一次，避免高频请求世界银行/FRED接口
       if (env.MARKET_KV) {
         try {
           const cached = await env.MARKET_KV.get('latest_macro_wb', { type: 'json' });
@@ -3049,6 +3050,15 @@ export default {
           }
         } catch (e) {
           console.error('Macro cron check failed:', e.message);
+        }
+        try {
+          const cachedRe = await env.MARKET_KV.get('latest_real_estate_v1', { type: 'json' });
+          const reAgeMs = cachedRe?.fetchedAtMs ? (Date.now() - cachedRe.fetchedAtMs) : Infinity;
+          if (reAgeMs > 24 * 3600 * 1000) {
+            await refreshRealEstateLiveData(env);
+          }
+        } catch (e) {
+          console.error('Real estate cron check failed:', e.message);
         }
       }
     })());
@@ -3063,6 +3073,8 @@ export default {
     if (historyResp) return historyResp;
     const userResp = await handleUserRequest(request, env, url);
     if (userResp) return userResp;
+    const realEstateResp = await handleRealEstateRequest(request, env, url);
+    if (realEstateResp) return realEstateResp;
     if (url.pathname === '/api/market') {
       const force = url.searchParams.get('force') === '1';
       let data = null;

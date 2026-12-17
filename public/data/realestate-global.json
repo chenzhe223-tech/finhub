@@ -1,0 +1,484 @@
+{
+  "meta": {
+    "title": "全球房地产全景基准数据库（2016–2026）",
+    "titleEn": "Global Real Estate Panorama Baseline (2016–2026)",
+    "updatedAt": "2026-12-17",
+    "actualThrough": "2026-Q3 / 2026-11",
+    "years": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+    "yearLabels": ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026E"],
+    "usdCnyRate": 7.18,
+    "sourceZh": "BIS 国际清算银行住宅价格数据库 / FRED / OECD Housing / IMF / Global Property Guide（实时接入 /api/real-estate 自动覆盖最新 BIS 与美国房市序列）",
+    "sourceEn": "BIS Residential Property Prices / FRED / OECD Housing / IMF / Global Property Guide (Live overlay via /api/real-estate)",
+    "methodologyZh": "10 年房价指数统一以 2016=100 归一化，同步提供名义指数与扣除 CPI 后的实际指数；城市均价按核心城区与非核心城区双口径折算为美元/㎡与万元人民币/㎡；净利差 = 毛租金回报率 - 主流按揭利率，用于衡量房产现金流属性。"
+  },
+  "countries": [
+    {
+      "code": "US", "zh": "美国", "en": "United States", "region": "North America",
+      "fredRealSeries": "QUSR628BIS", "fredNominalSeries": "QUSN628BIS",
+      "nominal10y": [100.0, 105.8, 111.4, 115.6, 124.2, 145.6, 162.8, 166.9, 173.4, 177.8, 181.2],
+      "real10y": [100.0, 103.6, 106.5, 108.6, 115.2, 129.0, 133.6, 131.6, 132.8, 132.9, 132.4],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 65.7, "privateRentPct": 31.8, "socialHousingPct": 2.5,
+        "detachedPct": 62.0, "townhousePct": 8.5, "apartmentPct": 29.5,
+        "resaleSharePct": 84.0, "housingWealthSharePct": 28.5, "realEstateGdpPct": 12.1
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 6.25, "fixedRateSharePct": 92.0, "householdDebtGdpPct": 72.8,
+        "ltvMaxPct": 80, "propertyTaxPct": 1.1, "stampDutyPct": 1.5,
+        "tenureType": "Freehold", "tenureZh": "永久产权（含土地）", "tenureEn": "Freehold (Land & Structure)",
+        "vacancyRatePct": 1.0, "netMigrationSupport": "高（净移民支撑租赁与刚需）"
+      },
+      "valuation": { "priceToIncome": 4.9, "grossRentalYieldPct": 5.4, "yieldSpreadPct": -0.85, "cycleQuadrant": "rate_pressure" },
+      "insightZh": "30 年固定利率“锁定效应”极大压缩二手挂牌供给，导致高利率下房价韧性极强，但交易量处于历史低位。",
+      "insightEn": "30Y fixed-rate lock-in severely constrains existing home supply, keeping nominal prices resilient despite elevated mortgage rates."
+    },
+    {
+      "code": "CN", "zh": "中国", "en": "China", "region": "Asia-Pacific",
+      "fredRealSeries": "QCNR628BIS", "fredNominalSeries": "QCNN628BIS",
+      "nominal10y": [100.0, 108.2, 117.6, 126.4, 131.8, 135.2, 130.6, 124.8, 114.2, 105.6, 101.8],
+      "real10y": [100.0, 106.5, 113.4, 118.5, 120.6, 122.6, 116.2, 110.8, 101.1, 93.4, 89.8],
+      "peakYear": 2021, "drawdownFromPeakPct": -24.7,
+      "structure": {
+        "homeownershipPct": 89.6, "privateRentPct": 7.6, "socialHousingPct": 2.8,
+        "detachedPct": 4.0, "townhousePct": 6.0, "apartmentPct": 90.0,
+        "resaleSharePct": 44.0, "housingWealthSharePct": 59.1, "realEstateGdpPct": 6.3
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 3.05, "fixedRateSharePct": 6.0, "householdDebtGdpPct": 61.8,
+        "ltvMaxPct": 85, "propertyTaxPct": 0.0, "stampDutyPct": 1.5,
+        "tenureType": "Leasehold70", "tenureZh": "70年住宅用地使用权（自动续期）", "tenureEn": "70Y Land-Use Right (Auto-Renew)",
+        "vacancyRatePct": 14.5, "netMigrationSupport": "内生城镇化分化（强省会/长三角/大湾区虹吸）"
+      },
+      "valuation": { "priceToIncome": 11.4, "grossRentalYieldPct": 2.1, "yieldSpreadPct": -0.95, "cycleQuadrant": "stabilizing" },
+      "insightZh": "经历 2021–2025 深度去杠杆与出清后，一线与强二线核心板块租金回报率逐步逼近 2.2%–2.6%，呈现“核心企稳、远郊继续去化”的K型分化。",
+      "insightEn": "Post-2021 deleveraging drives K-shaped divergence: Tier-1 core districts stabilize as rental yields approach 2.2–2.6%, while outer suburbs continue clearing inventory."
+    },
+    {
+      "code": "JP", "zh": "日本", "en": "Japan", "region": "Asia-Pacific",
+      "fredRealSeries": "QJPR628BIS", "fredNominalSeries": "QJPN628BIS",
+      "nominal10y": [100.0, 102.4, 104.2, 106.1, 108.5, 117.4, 126.8, 130.5, 134.9, 140.2, 144.8],
+      "real10y": [100.0, 101.9, 102.7, 104.0, 106.4, 115.4, 121.6, 121.3, 122.1, 123.6, 124.8],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 61.2, "privateRentPct": 33.4, "socialHousingPct": 5.4,
+        "detachedPct": 53.5, "townhousePct": 2.5, "apartmentPct": 44.0,
+        "resaleSharePct": 64.0, "housingWealthSharePct": 34.2, "realEstateGdpPct": 11.4
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 1.35, "fixedRateSharePct": 24.0, "householdDebtGdpPct": 65.1,
+        "ltvMaxPct": 95, "propertyTaxPct": 1.4, "stampDutyPct": 3.5,
+        "tenureType": "Freehold", "tenureZh": "永久产权（高折旧与修缮基金）", "tenureEn": "Freehold (Land Value Dominant)",
+        "vacancyRatePct": 13.8, "netMigrationSupport": "东京圈净流入 vs 地方空屋率攀升"
+      },
+      "valuation": { "priceToIncome": 8.2, "grossRentalYieldPct": 3.8, "yieldSpreadPct": 2.45, "cycleQuadrant": "value_yield" },
+      "insightZh": "全球少数维持显著“正租售利差”（租金回报率显著高于按揭利率）的发达市场，弱日元吸引全球资本涌入东京核心区，但日本央行渐进加息开始抬升浮动按揭成本。",
+      "insightEn": "One of few developed markets with a wide positive yield spread; weak yen fuels foreign capital into central Tokyo even as BoJ gradually normalizes rates."
+    },
+    {
+      "code": "GB", "zh": "英国", "en": "United Kingdom", "region": "Europe",
+      "fredRealSeries": "QGBR628BIS", "fredNominalSeries": "QGBN628BIS",
+      "nominal10y": [100.0, 104.6, 107.9, 109.1, 112.8, 122.6, 134.5, 132.4, 135.8, 140.4, 144.2],
+      "real10y": [100.0, 101.9, 102.6, 101.9, 104.4, 110.6, 111.2, 102.1, 102.2, 103.1, 103.7],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 65.1, "privateRentPct": 18.8, "socialHousingPct": 16.1,
+        "detachedPct": 24.5, "townhousePct": 53.5, "apartmentPct": 22.0,
+        "resaleSharePct": 86.0, "housingWealthSharePct": 36.8, "realEstateGdpPct": 12.8
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 4.45, "fixedRateSharePct": 82.0, "householdDebtGdpPct": 78.4,
+        "ltvMaxPct": 90, "propertyTaxPct": 0.6, "stampDutyPct": 5.0,
+        "tenureType": "Mixed", "tenureZh": "独栋永久产权 / 公寓多为批租 Leasehold", "tenureEn": "Freehold Houses / Leasehold Flats",
+        "vacancyRatePct": 2.6, "netMigrationSupport": "高（净移民推动租赁供给紧张）"
+      },
+      "valuation": { "priceToIncome": 8.6, "grossRentalYieldPct": 4.8, "yieldSpreadPct": 0.35, "cycleQuadrant": "stabilizing" },
+      "insightZh": "按揭多为 2–5 年短锁定期，2023–2024 年经历再融资冲击后，随英央行降息与强租赁需求支撑，名义房价重拾温和修复。",
+      "insightEn": "After absorbing 2–5Y mortgage refinancing shocks in 2023–24, BoE rate cuts and tight rental supply support a steady nominal recovery."
+    },
+    {
+      "code": "DE", "zh": "德国", "en": "Germany", "region": "Europe",
+      "fredRealSeries": "QDER628BIS", "fredNominalSeries": "QDEN628BIS",
+      "nominal10y": [100.0, 106.1, 113.2, 119.8, 129.1, 143.9, 151.4, 138.6, 135.2, 139.4, 143.6],
+      "real10y": [100.0, 104.5, 109.6, 114.4, 122.6, 132.5, 129.2, 111.6, 106.4, 107.6, 108.8],
+      "peakYear": 2022, "drawdownFromPeakPct": -5.2,
+      "structure": {
+        "homeownershipPct": 47.6, "privateRentPct": 49.4, "socialHousingPct": 3.0,
+        "detachedPct": 32.0, "townhousePct": 16.0, "apartmentPct": 52.0,
+        "resaleSharePct": 78.0, "housingWealthSharePct": 44.5, "realEstateGdpPct": 10.6
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 3.55, "fixedRateSharePct": 85.0, "householdDebtGdpPct": 52.4,
+        "ltvMaxPct": 80, "propertyTaxPct": 0.35, "stampDutyPct": 5.5,
+        "tenureType": "Freehold", "tenureZh": "永久产权 + 强租客保护法", "tenureEn": "Freehold + Strong Tenant Protection",
+        "vacancyRatePct": 2.4, "netMigrationSupport": "中高（大城市住宅建设缺口显著）"
+      },
+      "valuation": { "priceToIncome": 7.8, "grossRentalYieldPct": 3.7, "yieldSpreadPct": 0.15, "cycleQuadrant": "stabilizing" },
+      "insightZh": "欧盟自有率最低、租房文化最成熟的国家；2022–2024 经历欧央行暴力加息导致 10%+ 深度回撤，随利率回落与新建开工塌方，2025–2026 进入筑底反弹。",
+      "insightEn": "Lowest EU homeownership with strict rent controls; after a 10%+ ECB-driven correction in 2022–24, collapsed new starts now anchor a bottoming rebound."
+    },
+    {
+      "code": "FR", "zh": "法国", "en": "France", "region": "Europe",
+      "fredRealSeries": "QFRR628BIS", "fredNominalSeries": "QFRN628BIS",
+      "nominal10y": [100.0, 103.2, 106.5, 110.1, 116.2, 123.5, 131.4, 129.1, 124.2, 125.8, 128.1],
+      "real10y": [100.0, 102.1, 103.5, 105.8, 111.1, 116.2, 117.4, 109.9, 103.6, 103.2, 103.5],
+      "peakYear": 2022, "drawdownFromPeakPct": -2.5,
+      "structure": {
+        "homeownershipPct": 63.4, "privateRentPct": 22.6, "socialHousingPct": 14.0,
+        "detachedPct": 48.0, "townhousePct": 8.0, "apartmentPct": 44.0,
+        "resaleSharePct": 85.0, "housingWealthSharePct": 48.2, "realEstateGdpPct": 12.6
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 3.35, "fixedRateSharePct": 96.0, "householdDebtGdpPct": 63.1,
+        "ltvMaxPct": 85, "propertyTaxPct": 0.9, "stampDutyPct": 7.5,
+        "tenureType": "Freehold", "tenureZh": "永久产权（公证过户税费偏高）", "tenureEn": "Freehold (High Notarial Transfer Costs)",
+        "vacancyRatePct": 3.1, "netMigrationSupport": "中（巴黎大区高度集中）"
+      },
+      "valuation": { "priceToIncome": 7.6, "grossRentalYieldPct": 3.6, "yieldSpreadPct": 0.25, "cycleQuadrant": "stabilizing" },
+      "insightZh": "全固定利率按揭与严格 DSR 上限（35%）令法国市场波动平缓，但高昂的过户公证费降低了换手率。",
+      "insightEn": "Near-100% fixed mortgages and strict 35% DSR caps dampen volatility, though high transfer taxes slow transaction velocity."
+    },
+    {
+      "code": "CA", "zh": "加拿大", "en": "Canada", "region": "North America",
+      "fredRealSeries": "QCAR628BIS", "fredNominalSeries": "QCAN628BIS",
+      "nominal10y": [100.0, 111.4, 113.8, 115.6, 125.1, 146.8, 160.2, 155.4, 154.1, 156.9, 159.4],
+      "real10y": [100.0, 109.6, 109.5, 109.1, 117.2, 133.0, 135.9, 126.9, 122.9, 122.4, 121.8],
+      "peakYear": 2022, "drawdownFromPeakPct": -0.5,
+      "structure": {
+        "homeownershipPct": 66.5, "privateRentPct": 29.5, "socialHousingPct": 4.0,
+        "detachedPct": 52.6, "townhousePct": 12.8, "apartmentPct": 34.6,
+        "resaleSharePct": 81.0, "housingWealthSharePct": 41.2, "realEstateGdpPct": 13.0
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 4.55, "fixedRateSharePct": 74.0, "householdDebtGdpPct": 100.4,
+        "ltvMaxPct": 90, "propertyTaxPct": 0.85, "stampDutyPct": 2.2,
+        "tenureType": "Freehold", "tenureZh": "永久产权 + 非居民限购政策", "tenureEn": "Freehold + Foreign Buyer Restrictions",
+        "vacancyRatePct": 1.8, "netMigrationSupport": "高（2025起收紧临时移民配额）"
+      },
+      "valuation": { "priceToIncome": 9.8, "grossRentalYieldPct": 3.9, "yieldSpreadPct": -0.65, "cycleQuadrant": "overheated" },
+      "insightZh": "居民杠杆率居 G7 首位且按揭每 5 年重定价，2025–2026 面临海量 2020–2021 低息按揭续约墙，多伦多小户型公寓库存承压。",
+      "insightEn": "Highest household leverage in G7 with 5-year mortgage renewals; 2025–26 renewal wave weighs especially on Toronto condo inventories."
+    },
+    {
+      "code": "AU", "zh": "澳大利亚", "en": "Australia", "region": "Asia-Pacific",
+      "fredRealSeries": "QAUR628BIS", "fredNominalSeries": "QAUN628BIS",
+      "nominal10y": [100.0, 108.5, 106.2, 104.8, 110.4, 132.8, 139.2, 143.6, 152.8, 159.4, 165.1],
+      "real10y": [100.0, 106.4, 102.2, 99.3, 103.8, 121.4, 119.4, 116.7, 120.4, 122.4, 123.6],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 66.3, "privateRentPct": 30.2, "socialHousingPct": 3.5,
+        "detachedPct": 69.8, "townhousePct": 13.0, "apartmentPct": 17.2,
+        "resaleSharePct": 83.0, "housingWealthSharePct": 51.4, "realEstateGdpPct": 11.8
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 5.85, "fixedRateSharePct": 18.0, "householdDebtGdpPct": 109.6,
+        "ltvMaxPct": 90, "propertyTaxPct": 0.5, "stampDutyPct": 4.8,
+        "tenureType": "Freehold", "tenureZh": "永久产权（负扣税制度激励投资）", "tenureEn": "Freehold (Negative Gearing Tax Benefit)",
+        "vacancyRatePct": 1.2, "netMigrationSupport": "极高（人口流入远超竣工供给）"
+      },
+      "valuation": { "priceToIncome": 10.6, "grossRentalYieldPct": 3.9, "yieldSpreadPct": -1.95, "cycleQuadrant": "overheated" },
+      "insightZh": "高度依赖浮动利率但因创纪录净移民与低空置率（~1.2%），悉尼/布里斯班在高息下仍屡创新高，负扣税制度深度绑定居民投资偏好。",
+      "insightEn": "Despite floating-rate exposure, record net migration and ~1.2% vacancy push Sydney/Brisbane to new highs under negative gearing incentives."
+    },
+    {
+      "code": "SG", "zh": "新加坡", "en": "Singapore", "region": "Asia-Pacific",
+      "fredRealSeries": "QSGR628BIS", "fredNominalSeries": "QSGN628BIS",
+      "nominal10y": [100.0, 101.1, 109.0, 111.9, 114.4, 126.5, 137.4, 146.7, 152.4, 157.8, 162.4],
+      "real10y": [100.0, 100.5, 107.9, 110.1, 112.8, 122.0, 124.8, 127.2, 129.0, 131.1, 132.5],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 89.7, "privateRentPct": 7.8, "socialHousingPct": 2.5,
+        "detachedPct": 5.0, "townhousePct": 3.0, "apartmentPct": 92.0,
+        "resaleSharePct": 72.0, "housingWealthSharePct": 45.8, "realEstateGdpPct": 4.2
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 3.10, "fixedRateSharePct": 62.0, "householdDebtGdpPct": 53.6,
+        "ltvMaxPct": 75, "propertyTaxPct": 0.45, "stampDutyPct": 4.0,
+        "tenureType": "Leasehold99", "tenureZh": "99年组屋(HDB)+部分永久私宅(外籍ABSD 60%)", "tenureEn": "99Y HDB + Mixed Freehold Condos (60% Foreign ABSD)",
+        "vacancyRatePct": 6.1, "netMigrationSupport": "高（亚洲财富中心+严格ABSD调控）"
+      },
+      "valuation": { "priceToIncome": 6.8, "grossRentalYieldPct": 3.4, "yieldSpreadPct": 0.30, "cycleQuadrant": "value_yield" },
+      "insightZh": "全球“居者有其屋”标杆：约 78% 居民住政府组屋（HDB），私宅市场通过 60% 外籍额外买家印花税（ABSD）精准隔离热钱泡沫。",
+      "insightEn": "Dual-track model benchmark: ~78% live in public HDB housing while 60% foreign ABSD insulates private condos from speculative overheating."
+    },
+    {
+      "code": "HK", "zh": "中国香港", "en": "Hong Kong SAR", "region": "Asia-Pacific",
+      "fredRealSeries": "QHKR628BIS", "fredNominalSeries": "QHKN628BIS",
+      "nominal10y": [100.0, 114.8, 127.4, 131.6, 132.0, 137.1, 124.2, 115.6, 105.8, 103.4, 106.2],
+      "real10y": [100.0, 113.1, 122.6, 123.1, 123.1, 125.9, 111.9, 102.0, 91.8, 88.2, 89.1],
+      "peakYear": 2021, "drawdownFromPeakPct": -22.5,
+      "structure": {
+        "homeownershipPct": 51.5, "privateRentPct": 19.2, "socialHousingPct": 29.3,
+        "detachedPct": 2.0, "townhousePct": 3.0, "apartmentPct": 95.0,
+        "resaleSharePct": 74.0, "housingWealthSharePct": 49.5, "realEstateGdpPct": 9.4
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 3.50, "fixedRateSharePct": 5.0, "householdDebtGdpPct": 91.2,
+        "ltvMaxPct": 70, "propertyTaxPct": 0.4, "stampDutyPct": 3.75,
+        "tenureType": "Leasehold50", "tenureZh": "政府批租地契（2047自动续期法案）", "tenureEn": "Government Leasehold (Auto-Renewal)",
+        "vacancyRatePct": 4.1, "netMigrationSupport": "高才通与内地专才输入推升租金"
+      },
+      "valuation": { "priceToIncome": 15.8, "grossRentalYieldPct": 3.5, "yieldSpreadPct": 0.0, "cycleQuadrant": "stabilizing" },
+      "insightZh": "全面“撤辣”+ 美联储降息周期+专才计划推动租金连续创高，出现罕见的“供平过租”拐点，2025–2026 进入温和筑底修复。",
+      "insightEn": "Full stamp-duty removal, Fed easing, and talent inflows lifted rents to record highs, creating a buy-cheaper-than-rent inflection."
+    },
+    {
+      "code": "KR", "zh": "韩国", "en": "South Korea", "region": "Asia-Pacific",
+      "fredRealSeries": "QKRR628BIS", "fredNominalSeries": "QKRN628BIS",
+      "nominal10y": [100.0, 101.4, 103.5, 103.1, 108.4, 122.8, 120.6, 111.4, 113.8, 118.2, 121.6],
+      "real10y": [100.0, 99.5, 100.1, 99.3, 103.9, 114.8, 107.3, 95.7, 95.5, 97.3, 98.2],
+      "peakYear": 2021, "drawdownFromPeakPct": -1.0,
+      "structure": {
+        "homeownershipPct": 57.5, "privateRentPct": 34.0, "socialHousingPct": 8.5,
+        "detachedPct": 22.0, "townhousePct": 14.0, "apartmentPct": 64.0,
+        "resaleSharePct": 76.0, "housingWealthSharePct": 56.8, "realEstateGdpPct": 7.9
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 4.10, "fixedRateSharePct": 58.0, "householdDebtGdpPct": 93.8,
+        "ltvMaxPct": 70, "propertyTaxPct": 0.45, "stampDutyPct": 3.3,
+        "tenureType": "Freehold", "tenureZh": "永久产权 + 独特全税房(Jeonse)押金杠杆", "tenureEn": "Freehold + Unique Jeonse Deposit System",
+        "vacancyRatePct": 3.6, "netMigrationSupport": "首都圈虹吸，全国超低生育率制约长期供给"
+      },
+      "valuation": { "priceToIncome": 12.1, "grossRentalYieldPct": 2.9, "yieldSpreadPct": -1.20, "cycleQuadrant": "rate_pressure" },
+      "insightZh": "特有的全税房（Jeonse，租客交房价 50%–70% 无息押金）放大了加息期的隐性杠杆，但首尔江南等核心公寓需求高度集中并率先反弹。",
+      "insightEn": "Unique Jeonse lump-sum lease deposits amplify leverage, yet Gangnam and core Seoul apartments lead recovery while provincial markets lag."
+    },
+    {
+      "code": "IN", "zh": "印度", "en": "India", "region": "Asia-Pacific",
+      "fredRealSeries": "QINR628BIS", "fredNominalSeries": "QINN628BIS",
+      "nominal10y": [100.0, 107.2, 112.8, 116.4, 119.2, 122.4, 128.6, 135.4, 144.8, 155.2, 165.8],
+      "real10y": [100.0, 103.6, 104.9, 104.3, 100.2, 97.9, 96.4, 96.2, 98.1, 100.8, 103.4],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 86.0, "privateRentPct": 12.5, "socialHousingPct": 1.5,
+        "detachedPct": 45.0, "townhousePct": 15.0, "apartmentPct": 40.0,
+        "resaleSharePct": 42.0, "housingWealthSharePct": 54.0, "realEstateGdpPct": 7.5
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 8.65, "fixedRateSharePct": 12.0, "householdDebtGdpPct": 39.2,
+        "ltvMaxPct": 80, "propertyTaxPct": 0.2, "stampDutyPct": 6.0,
+        "tenureType": "Freehold", "tenureZh": "永久产权为主（高印花税+高名义利率）", "tenureEn": "Freehold Dominant (High Stamp Duty)",
+        "vacancyRatePct": 7.8, "netMigrationSupport": "极强（年轻人口红利与快速城镇化）"
+      },
+      "valuation": { "priceToIncome": 10.9, "grossRentalYieldPct": 3.4, "yieldSpreadPct": -5.25, "cycleQuadrant": "overheated" },
+      "insightZh": "受益于年轻人口红利与 IT/制造业扩张，孟买、班加罗尔、德里 NCR 豪宅与改善盘强劲扩张，但名义通胀高企使实际涨幅远小于名义值。",
+      "insightEn": "Youth demographics and tech/manufacturing growth drive strong nominal gains in Mumbai & Bengaluru, though high inflation tempers real appreciation."
+    },
+    {
+      "code": "CH", "zh": "瑞士", "en": "Switzerland", "region": "Europe",
+      "fredRealSeries": "QCHR628BIS", "fredNominalSeries": "QCHN628BIS",
+      "nominal10y": [100.0, 101.8, 103.5, 105.6, 109.2, 116.4, 122.8, 124.9, 128.4, 132.6, 136.8],
+      "real10y": [100.0, 101.3, 102.0, 103.7, 108.0, 114.4, 117.3, 116.8, 118.8, 121.6, 124.2],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 42.2, "privateRentPct": 52.8, "socialHousingPct": 5.0,
+        "detachedPct": 24.0, "townhousePct": 11.0, "apartmentPct": 65.0,
+        "resaleSharePct": 79.0, "housingWealthSharePct": 39.0, "realEstateGdpPct": 9.8
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 1.65, "fixedRateSharePct": 78.0, "householdDebtGdpPct": 127.4,
+        "ltvMaxPct": 80, "propertyTaxPct": 0.25, "stampDutyPct": 1.8,
+        "tenureType": "Freehold", "tenureZh": "永久产权（外籍购置受 Lex Koller 严格配额限制）", "tenureEn": "Freehold (Lex Koller Foreign Quotas)",
+        "vacancyRatePct": 1.05, "netMigrationSupport": "强（高收入专业移民+极低空置率）"
+      },
+      "valuation": { "priceToIncome": 9.4, "grossRentalYieldPct": 3.1, "yieldSpreadPct": 1.45, "cycleQuadrant": "value_yield" },
+      "insightZh": "全球发达国家自有率最低（42.2%）、空置率极低（~1.05%），瑞央行低利率环境维持正利差，但苏黎世和日内瓦绝对估值长期处于全球泡沫雷达前列。",
+      "insightEn": "Lowest developed-world homeownership (42.2%) and ~1.05% vacancy; SNB low rates sustain positive carry despite elevated Zurich valuations."
+    },
+    {
+      "code": "ES", "zh": "西班牙", "en": "Spain", "region": "Europe",
+      "fredRealSeries": "QESR628BIS", "fredNominalSeries": "QESN628BIS",
+      "nominal10y": [100.0, 106.2, 113.3, 119.2, 121.8, 126.4, 135.8, 141.2, 151.6, 161.4, 169.2],
+      "real10y": [100.0, 104.2, 109.3, 114.2, 117.1, 117.8, 116.8, 117.3, 122.4, 127.0, 130.1],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 75.8, "privateRentPct": 21.7, "socialHousingPct": 2.5,
+        "detachedPct": 22.0, "townhousePct": 13.0, "apartmentPct": 65.0,
+        "resaleSharePct": 80.0, "housingWealthSharePct": 58.4, "realEstateGdpPct": 11.9
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 3.15, "fixedRateSharePct": 70.0, "householdDebtGdpPct": 45.8,
+        "ltvMaxPct": 80, "propertyTaxPct": 0.55, "stampDutyPct": 8.0,
+        "tenureType": "Freehold", "tenureZh": "永久产权（2025取消黄金签证）", "tenureEn": "Freehold (Golden Visa Ended 2025)",
+        "vacancyRatePct": 4.2, "netMigrationSupport": "高（拉美/欧洲移民+文旅短租挤压供给）"
+      },
+      "valuation": { "priceToIncome": 7.4, "grossRentalYieldPct": 5.1, "yieldSpreadPct": 1.95, "cycleQuadrant": "value_yield" },
+      "insightZh": "经历 2008–2014 深度去杠杆后居民债务极健康（45.8% GDP），叠加强劲旅游与移民流入，成为欧元区 2024–2026 涨幅最亮眼市场。",
+      "insightEn": "Healthy household balance sheets after 2008–14 deleveraging plus tourism & migration inflows make Spain the Eurozone's top price performer."
+    },
+    {
+      "code": "IT", "zh": "意大利", "en": "Italy", "region": "Europe",
+      "fredRealSeries": "QITR628BIS", "fredNominalSeries": "QITN628BIS",
+      "nominal10y": [100.0, 98.9, 98.3, 98.2, 100.1, 102.7, 106.6, 108.0, 111.4, 114.6, 117.4],
+      "real10y": [100.0, 97.7, 96.0, 95.3, 97.3, 98.0, 94.1, 90.2, 92.1, 93.1, 93.8],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 74.3, "privateRentPct": 21.7, "socialHousingPct": 4.0,
+        "detachedPct": 25.0, "townhousePct": 22.0, "apartmentPct": 53.0,
+        "resaleSharePct": 83.0, "housingWealthSharePct": 54.6, "realEstateGdpPct": 13.5
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 3.45, "fixedRateSharePct": 75.0, "householdDebtGdpPct": 38.2,
+        "ltvMaxPct": 80, "propertyTaxPct": 0.4, "stampDutyPct": 4.5,
+        "tenureType": "Freehold", "tenureZh": "永久产权（首套自住免房产税 IMU）", "tenureEn": "Freehold (Primary Residence IMU Exempt)",
+        "vacancyRatePct": 6.8, "netMigrationSupport": "弱（老龄化显著，仅米兰/罗马坚挺）"
+      },
+      "valuation": { "priceToIncome": 6.4, "grossRentalYieldPct": 5.3, "yieldSpreadPct": 1.85, "cycleQuadrant": "value_yield" },
+      "insightZh": "10 年实际房价几乎跑输通胀，呈现出极端的南北分化：米兰受益于金融与时尚回流持续走强，而南部老龄化城镇长期停滞。",
+      "insightEn": "Real prices lagged inflation over 10 years with stark north-south divergence: Milan thrives on capital inflows while aging southern towns stagnate."
+    },
+    {
+      "code": "SE", "zh": "瑞典", "en": "Sweden", "region": "Europe",
+      "fredRealSeries": "QSER628BIS", "fredNominalSeries": "QSEN628BIS",
+      "nominal10y": [100.0, 106.6, 105.6, 108.2, 112.8, 124.2, 128.6, 121.8, 123.6, 128.4, 133.2],
+      "real10y": [100.0, 104.7, 101.7, 102.4, 106.2, 114.5, 109.4, 95.5, 94.3, 96.4, 98.2],
+      "peakYear": 2022, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 64.5, "privateRentPct": 35.5, "socialHousingPct": 0.0,
+        "detachedPct": 42.0, "townhousePct": 8.0, "apartmentPct": 50.0,
+        "resaleSharePct": 84.0, "housingWealthSharePct": 41.0, "realEstateGdpPct": 9.1
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 3.40, "fixedRateSharePct": 28.0, "householdDebtGdpPct": 85.4,
+        "ltvMaxPct": 85, "propertyTaxPct": 0.2, "stampDutyPct": 1.5,
+        "tenureType": "Coop", "tenureZh": "合作社公寓权(Bostadsrätt) + 永久独栋", "tenureEn": "Co-op Housing Associations + Freehold",
+        "vacancyRatePct": 1.5, "netMigrationSupport": "中（大斯德哥尔摩长期排队租赁）"
+      },
+      "valuation": { "priceToIncome": 7.1, "grossRentalYieldPct": 3.8, "yieldSpreadPct": 0.40, "cycleQuadrant": "stabilizing" },
+      "insightZh": "高浮动利率占比令瑞典成为 2022–2023 欧洲利率敏感度最高“煤矿金丝雀”，随瑞典央行率先大幅降息，2025–2026 快速回暖。",
+      "insightEn": "Floating-rate exposure made Sweden Europe's rate-hike canary in 2022–23; rapid Riksbank cuts sparked a quick 2025–26 rebound."
+    },
+    {
+      "code": "NL", "zh": "荷兰", "en": "Netherlands", "region": "Europe",
+      "fredRealSeries": "QNLR628BIS", "fredNominalSeries": "QNLN628BIS",
+      "nominal10y": [100.0, 107.6, 117.3, 125.4, 135.2, 155.6, 176.8, 171.8, 186.4, 198.2, 206.8],
+      "real10y": [100.0, 106.1, 113.8, 118.5, 126.2, 141.4, 146.1, 136.8, 143.9, 148.8, 151.6],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 70.6, "privateRentPct": 10.4, "socialHousingPct": 19.0,
+        "detachedPct": 18.0, "townhousePct": 46.0, "apartmentPct": 36.0,
+        "resaleSharePct": 86.0, "housingWealthSharePct": 46.2, "realEstateGdpPct": 8.8
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 3.65, "fixedRateSharePct": 86.0, "householdDebtGdpPct": 91.5,
+        "ltvMaxPct": 100, "propertyTaxPct": 0.15, "stampDutyPct": 2.0,
+        "tenureType": "Freehold", "tenureZh": "永久产权为主（高达100% LTV + 利息抵税）", "tenureEn": "Freehold (Up to 100% LTV + Mortgage Tax Relief)",
+        "vacancyRatePct": 1.3, "netMigrationSupport": "高（严重结构性缺房约 40 万套）"
+      },
+      "valuation": { "priceToIncome": 8.9, "grossRentalYieldPct": 4.2, "yieldSpreadPct": 0.55, "cycleQuadrant": "overheated" },
+      "insightZh": "10 年名义房价翻倍（欧元区最强），高 LTV 上限（100%）、氮排放环保限批导致的新建供给瓶颈，共同推升阿姆斯特丹等核心城市价格。",
+      "insightEn": "Nominal prices doubled over 10 years—strongest in the Eurozone—driven by 100% LTV rules and environmental permit bottlenecks constraining supply."
+    },
+    {
+      "code": "MX", "zh": "墨西哥", "en": "Mexico", "region": "Latin America",
+      "fredRealSeries": "QMXR628BIS", "fredNominalSeries": "QMXN628BIS",
+      "nominal10y": [100.0, 107.8, 117.4, 127.6, 134.8, 145.4, 158.4, 175.6, 191.4, 206.2, 219.8],
+      "real10y": [100.0, 101.7, 105.6, 110.8, 113.2, 115.6, 116.7, 122.6, 127.8, 132.4, 136.2],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 72.0, "privateRentPct": 26.5, "socialHousingPct": 1.5,
+        "detachedPct": 68.0, "townhousePct": 12.0, "apartmentPct": 20.0,
+        "resaleSharePct": 58.0, "housingWealthSharePct": 52.0, "realEstateGdpPct": 10.2
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 10.60, "fixedRateSharePct": 88.0, "householdDebtGdpPct": 16.4,
+        "ltvMaxPct": 85, "propertyTaxPct": 0.15, "stampDutyPct": 3.5,
+        "tenureType": "Freehold", "tenureZh": "永久产权（沿海50公里外籍需信托 Fideicomiso）", "tenureEn": "Freehold (Fideicomiso Trust on Coasts)",
+        "vacancyRatePct": 5.4, "netMigrationSupport": "近岸外包(Nearshoring)带动北部工业与白领租住"
+      },
+      "valuation": { "priceToIncome": 7.9, "grossRentalYieldPct": 6.4, "yieldSpreadPct": -4.20, "cycleQuadrant": "value_yield" },
+      "insightZh": "受益于北美近岸外包（蒙特雷/墨西哥城）与极低居民负债率（16.4% GDP），实际房价连续 10 年稳健上行。",
+      "insightEn": "North American nearshoring and ultra-low household debt (16.4% GDP) power 10 consecutive years of real housing appreciation."
+    },
+    {
+      "code": "BR", "zh": "巴西", "en": "Brazil", "region": "Latin America",
+      "fredRealSeries": "QBRR628BIS", "fredNominalSeries": "QBRN628BIS",
+      "nominal10y": [100.0, 100.4, 100.8, 101.5, 104.8, 110.6, 117.4, 123.6, 132.2, 141.0, 149.2],
+      "real10y": [100.0, 97.1, 94.0, 91.3, 91.4, 89.0, 86.4, 86.9, 89.1, 90.6, 91.8],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 72.5, "privateRentPct": 25.0, "socialHousingPct": 2.5,
+        "detachedPct": 64.0, "townhousePct": 10.0, "apartmentPct": 26.0,
+        "resaleSharePct": 62.0, "housingWealthSharePct": 49.0, "realEstateGdpPct": 9.6
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 11.20, "fixedRateSharePct": 45.0, "householdDebtGdpPct": 34.8,
+        "ltvMaxPct": 80, "propertyTaxPct": 0.8, "stampDutyPct": 3.0,
+        "tenureType": "Freehold", "tenureZh": "永久产权（高基准利率 Selic 压制按揭）", "tenureEn": "Freehold (High Selic Benchmark Rate)",
+        "vacancyRatePct": 7.2, "netMigrationSupport": "中性（政府保障房计划 Minha Casa 支撑刚需）"
+      },
+      "valuation": { "priceToIncome": 8.4, "grossRentalYieldPct": 5.9, "yieldSpreadPct": -5.30, "cycleQuadrant": "rate_pressure" },
+      "insightZh": "长期高通胀与双位数利率导致名义房价温和上涨但实际房价 10 年仍低于 2016 水平，核心城市高租金回报率（~6%）构成底部支撑。",
+      "insightEn": "Persistent inflation and double-digit rates keep real prices below 2016 levels despite nominal gains, while ~6% yields provide a floor."
+    },
+    {
+      "code": "AE", "zh": "阿联酋(迪拜)", "en": "UAE (Dubai)", "region": "Middle East",
+      "fredRealSeries": "QAER628BIS", "fredNominalSeries": "QAEN628BIS",
+      "nominal10y": [100.0, 95.8, 89.2, 83.4, 79.6, 87.4, 102.8, 121.6, 145.4, 162.8, 174.2],
+      "real10y": [100.0, 94.0, 84.9, 81.0, 79.0, 86.8, 97.4, 112.1, 130.6, 142.8, 149.6],
+      "peakYear": 2026, "drawdownFromPeakPct": 0.0,
+      "structure": {
+        "homeownershipPct": 36.0, "privateRentPct": 62.0, "socialHousingPct": 2.0,
+        "detachedPct": 22.0, "townhousePct": 16.0, "apartmentPct": 62.0,
+        "resaleSharePct": 41.0, "housingWealthSharePct": 38.0, "realEstateGdpPct": 8.9
+      },
+      "financeAndTax": {
+        "mortgageRatePct": 4.55, "fixedRateSharePct": 52.0, "householdDebtGdpPct": 22.8,
+        "ltvMaxPct": 80, "propertyTaxPct": 0.0, "stampDutyPct": 4.0,
+        "tenureType": "FreeholdZones", "tenureZh": "外籍指定区永久产权（零房产税+零所得税）", "tenureEn": "Designated Freehold Zones (0% Property/Income Tax)",
+        "vacancyRatePct": 6.4, "netMigrationSupport": "极强（全球富豪与黄金签证人口持续净流入）"
+      },
+      "valuation": { "priceToIncome": 5.8, "grossRentalYieldPct": 6.8, "yieldSpreadPct": 2.25, "cycleQuadrant": "overheated" },
+      "insightZh": "2020 触底后经历全球最猛烈的“深V暴涨”，零房产税+近 7% 租金回报率吸引全球避险财富，但 2026–2027 巨量期房集中交付带来供给检验。",
+      "insightEn": "Sharpest global V-shaped boom since 2020 on 0% tax and ~6.8% yields, though heavy 2026–27 off-plan completions will test absorption."
+    }
+  ],
+  "cities": [
+    { "id": "nyc", "countryCode": "US", "zh": "纽约(曼哈顿)", "en": "New York", "corePriceUsdSqm": 16400, "nonCorePriceUsdSqm": 8200, "yoyPct": 3.4, "tenYearPct": 41.2, "priceToIncome": 10.8, "grossRentalYieldPct": 4.9, "mortgageRatePct": 6.25, "yieldSpreadPct": -1.35, "ubsRiskScore": 0.42, "quadrant": "rate_pressure", "noteZh": "高息压制高端交易量，但金融回流支撑核心租金", "noteEn": "Rates curb luxury volume; finance return props core rents" },
+    { "id": "sf", "countryCode": "US", "zh": "旧金山湾区", "en": "San Francisco", "corePriceUsdSqm": 12900, "nonCorePriceUsdSqm": 8600, "yoyPct": 4.8, "tenYearPct": 54.6, "priceToIncome": 9.6, "grossRentalYieldPct": 4.3, "mortgageRatePct": 6.25, "yieldSpreadPct": -1.95, "ubsRiskScore": 0.55, "quadrant": "rate_pressure", "noteZh": "AI 产业财富效应带动南湾独栋跑赢全美，市中心商办仍承压", "noteEn": "AI wealth lifts South Bay SFH while downtown offices lag" },
+    { "id": "london", "countryCode": "GB", "zh": "伦敦", "en": "London", "corePriceUsdSqm": 14600, "nonCorePriceUsdSqm": 7800, "yoyPct": 2.8, "tenYearPct": 28.4, "priceToIncome": 13.4, "grossRentalYieldPct": 4.5, "mortgageRatePct": 4.45, "yieldSpreadPct": 0.05, "ubsRiskScore": 0.51, "quadrant": "stabilizing", "noteZh": "实际房价较 2016 高点大幅回落，估值泡沫较欧洲其他门户明显消化", "noteEn": "Real prices corrected well off 2016 peaks, easing bubble risk" },
+    { "id": "tokyo", "countryCode": "JP", "zh": "东京(23区)", "en": "Tokyo", "corePriceUsdSqm": 10400, "nonCorePriceUsdSqm": 5200, "yoyPct": 6.2, "tenYearPct": 58.4, "priceToIncome": 11.2, "grossRentalYieldPct": 3.6, "mortgageRatePct": 1.35, "yieldSpreadPct": 2.25, "ubsRiskScore": 1.24, "quadrant": "value_yield", "noteZh": "日元计价屡创新高，正利差优势显著但美元计价仍具折价吸引力", "noteEn": "Record JPY highs with strong positive carry; discounted in USD" },
+    { "id": "singapore", "countryCode": "SG", "zh": "新加坡(私宅)", "en": "Singapore", "corePriceUsdSqm": 18200, "nonCorePriceUsdSqm": 12400, "yoyPct": 3.1, "tenYearPct": 62.4, "priceToIncome": 12.6, "grossRentalYieldPct": 3.4, "mortgageRatePct": 3.10, "yieldSpreadPct": 0.30, "ubsRiskScore": 0.68, "quadrant": "value_yield", "noteZh": "外籍 60% ABSD 降温后本地改善需求稳健承接，价格曲线极稳", "noteEn": "Local upgraders absorb supply smoothly after 60% foreign ABSD" },
+    { "id": "hongkong", "countryCode": "HK", "zh": "中国香港", "en": "Hong Kong", "corePriceUsdSqm": 21800, "nonCorePriceUsdSqm": 14200, "yoyPct": 2.7, "tenYearPct": 6.2, "priceToIncome": 15.8, "grossRentalYieldPct": 3.5, "mortgageRatePct": 3.50, "yieldSpreadPct": 0.00, "ubsRiskScore": 0.72, "quadrant": "stabilizing", "noteZh": "较 2021 高点回撤超 22%，撤辣+租金新高促成“租转买”拐点", "noteEn": "Over 22% off 2021 peak; rent highs trigger buy-vs-rent inflection" },
+    { "id": "sydney", "countryCode": "AU", "zh": "悉尼", "en": "Sydney", "corePriceUsdSqm": 11900, "nonCorePriceUsdSqm": 7100, "yoyPct": 4.6, "tenYearPct": 64.2, "priceToIncome": 13.8, "grossRentalYieldPct": 3.5, "mortgageRatePct": 5.85, "yieldSpreadPct": -2.35, "ubsRiskScore": 1.18, "quadrant": "overheated", "noteZh": "全球负担能力最紧绷城市之一，净移民与低空置持续支撑价格", "noteEn": "Among least affordable globally; migration & 1% vacancy keep prices high" },
+    { "id": "toronto", "countryCode": "CA", "zh": "多伦多", "en": "Toronto", "corePriceUsdSqm": 9200, "nonCorePriceUsdSqm": 6400, "yoyPct": 1.2, "tenYearPct": 59.8, "priceToIncome": 11.4, "grossRentalYieldPct": 4.1, "mortgageRatePct": 4.55, "yieldSpreadPct": -0.45, "ubsRiskScore": 1.09, "quadrant": "overheated", "noteZh": "独栋抗跌而小户型投资公寓库存积压，静待降息消化续约压力", "noteEn": "Detached resilient while investor condos face inventory overhang" },
+    { "id": "vancouver", "countryCode": "CA", "zh": "温哥华", "en": "Vancouver", "corePriceUsdSqm": 10600, "nonCorePriceUsdSqm": 7400, "yoyPct": 1.8, "tenYearPct": 52.4, "priceToIncome": 12.9, "grossRentalYieldPct": 3.8, "mortgageRatePct": 4.55, "yieldSpreadPct": -0.75, "ubsRiskScore": 1.16, "quadrant": "overheated", "noteZh": "山海地形限制新增土地供给，空置税与外籍限制平抑短期投机", "noteEn": "Geography limits land supply; vacancy & foreign rules curb speculation" },
+    { "id": "munich", "countryCode": "DE", "zh": "慕尼黑", "en": "Munich", "corePriceUsdSqm": 10500, "nonCorePriceUsdSqm": 7200, "yoyPct": 3.2, "tenYearPct": 46.8, "priceToIncome": 10.2, "grossRentalYieldPct": 3.3, "mortgageRatePct": 3.55, "yieldSpreadPct": -0.25, "ubsRiskScore": 0.94, "quadrant": "stabilizing", "noteZh": "德国产业最稳固城市，经历 15% 回撤后率先随欧央行降息企稳", "noteEn": "Germany's strongest industrial hub; stabilizes first after 15% dip" },
+    { "id": "paris", "countryCode": "FR", "zh": "巴黎", "en": "Paris", "corePriceUsdSqm": 11400, "nonCorePriceUsdSqm": 6500, "yoyPct": 1.9, "tenYearPct": 24.6, "priceToIncome": 11.6, "grossRentalYieldPct": 3.4, "mortgageRatePct": 3.35, "yieldSpreadPct": 0.05, "ubsRiskScore": 0.62, "quadrant": "stabilizing", "noteZh": "经历 2023–2024 回撤约 9% 后趋稳，租金回报率重回房贷利率之上", "noteEn": "Stabilized after ~9% dip in 2023–24; yields edge back above mortgage rates" },
+    { "id": "seoul", "countryCode": "KR", "zh": "首尔(江南/核心)", "en": "Seoul", "corePriceUsdSqm": 12800, "nonCorePriceUsdSqm": 7400, "yoyPct": 5.1, "tenYearPct": 68.2, "priceToIncome": 14.2, "grossRentalYieldPct": 2.7, "mortgageRatePct": 4.10, "yieldSpreadPct": -1.40, "ubsRiskScore": 0.98, "quadrant": "rate_pressure", "noteZh": "“聪明的一套房”效应导致资金高度向江南三区与汉江沿线集中", "noteEn": "'One smart home' trend concentrates capital into Gangnam & Han River" },
+    { "id": "dubai", "countryCode": "AE", "zh": "迪拜", "en": "Dubai", "corePriceUsdSqm": 7800, "nonCorePriceUsdSqm": 4100, "yoyPct": 7.0, "tenYearPct": 74.2, "priceToIncome": 5.8, "grossRentalYieldPct": 6.8, "mortgageRatePct": 4.55, "yieldSpreadPct": 2.25, "ubsRiskScore": 0.92, "quadrant": "overheated", "noteZh": "全球一线门户中租金回报率最高且免税，但须警惕 2026–2027 交付高峰", "noteEn": "Highest tax-free yield among global hubs, watching 2026–27 supply wave" },
+    { "id": "shanghai", "countryCode": "CN", "zh": "上海(核心/全市)", "en": "Shanghai", "corePriceUsdSqm": 14900, "nonCorePriceUsdSqm": 7650, "yoyPct": -2.4, "tenYearPct": 22.8, "priceToIncome": 17.6, "grossRentalYieldPct": 2.15, "mortgageRatePct": 3.05, "yieldSpreadPct": -0.90, "ubsRiskScore": 0.58, "quadrant": "stabilizing", "noteZh": "内环顶级新房日光与远郊二手回调并存，全国流动性最强的核心锚点", "noteEn": "Inner-ring luxury sellouts vs outer resale dips; China's premier liquidity anchor" },
+    { "id": "beijing", "countryCode": "CN", "zh": "北京(核心/全市)", "en": "Beijing", "corePriceUsdSqm": 13800, "nonCorePriceUsdSqm": 7550, "yoyPct": -3.1, "tenYearPct": 16.4, "priceToIncome": 16.9, "grossRentalYieldPct": 2.05, "mortgageRatePct": 3.05, "yieldSpreadPct": -1.00, "ubsRiskScore": 0.52, "quadrant": "stabilizing", "noteZh": "五环外放宽限购叠加低利率，海淀/西城硬通货抗跌，二手以价换量", "noteEn": "5th-ring easing & lower rates support volume; Haidian/Xicheng prove defensive" },
+    { "id": "shenzhen", "countryCode": "CN", "zh": "深圳(核心/全市)", "en": "Shenzhen", "corePriceUsdSqm": 13200, "nonCorePriceUsdSqm": 7980, "yoyPct": -2.6, "tenYearPct": 18.2, "priceToIncome": 18.4, "grossRentalYieldPct": 2.10, "mortgageRatePct": 3.05, "yieldSpreadPct": -0.95, "ubsRiskScore": 0.54, "quadrant": "stabilizing", "noteZh": "非核心区全面松绑后二手成交率先放量，较 2021 峰值深度挤出泡沫", "noteEn": "Non-core easing sparked resale volume rebound after deep post-2021 froth clearing" }
+  ],
+  "globalKeyDrivers": [
+    {
+      "id": "yield_spread",
+      "titleZh": "1. 租售利差（租金回报率 − 房贷利率）",
+      "titleEn": "1. Carry Spread (Rental Yield − Mortgage Rate)",
+      "bodyZh": "当净利差为正（如东京 +2.25%、迪拜 +2.25%、西班牙 +1.95%）时，房产自带正现金流安全垫；负利差市场则高度依赖资本利得预期或供给短缺。",
+      "bodyEn": "Positive spreads (Tokyo +2.25%, Dubai +2.25%, Spain +1.95%) provide cash-flow floors; negative-spread markets rely on capital-gain expectations or tight supply."
+    },
+    {
+      "id": "rate_structure",
+      "titleZh": "2. 固定利率 vs 浮动利率传导机制",
+      "titleEn": "2. Fixed vs. Floating Mortgage Transmission",
+      "bodyZh": "美国（92% 固定 30 年）和法国（96% 固定）在加息周期出现“锁定效应”，供给萎缩反托住房价；瑞典/澳洲/加拿大等短锁/浮动市场则对央行利率变动极度敏感。",
+      "bodyEn": "Long-term fixed markets (US 92%, France 96%) experience lock-in that tightens supply; floating/short-fix markets (Sweden, Australia, Canada) transmit rate changes immediately."
+    },
+    {
+      "id": "holding_cost",
+      "titleZh": "3. 持有税负与净回报真相",
+      "titleEn": "3. Holding Costs & True Net Yield",
+      "bodyZh": "跨国对比不能只看名义均价与毛租金：美国 1.1%+ 房产税 + HOA、日本修缮积立金、英国高额印花税都会吃掉 1.5%–2.5% 的年化净回报；新加坡与迪拜则以低持有税著称。",
+      "bodyEn": "Headline gross yields mislead: US ~1.1% property tax + HOA, Japan repair funds, and UK stamp duties trim 1.5–2.5% off net returns vs low-tax Singapore/Dubai."
+    },
+    {
+      "id": "real_vs_nominal",
+      "titleZh": "4. 实际房价（剔除通胀）决定真实财富效应",
+      "titleEn": "4. Real (Inflation-Adjusted) vs. Nominal Returns",
+      "bodyZh": "2021–2024 全球高通胀掩盖了许多市场的真实回撤——例如德国、英国、意大利与巴西名义价格企稳或上涨，但扣除 CPI 后的实际购买力已回调 8%–18%。",
+      "bodyEn": "2021–24 inflation masked real drawdowns: Germany, UK, Italy, and Brazil look flat or up nominally, yet dropped 8–18% in CPI-adjusted purchasing power."
+    }
+  ]
+}
