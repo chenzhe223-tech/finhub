@@ -48,7 +48,17 @@
     sdTag: 'all',
     foreclosureFocus: 'national', // 'national' | 'yrd' | cityId
     landFocus: 'national',        // 'national' | 'yrd' | cityId
-    landMetric: 'revenueYi'       // 'revenueYi' | 'gfaWanSqm' | 'parcels'
+    landMetric: 'revenueYi',      // 'revenueYi' | 'gfaWanSqm' | 'parcels'
+    poster: {
+      topic: 'overview',          // 'overview' | 'global_10y' | 'china_policy_prices' | 'yrd_subdistricts' | 'china_foreclosure' | 'china_land'
+      format: 'long_2x',          // 'long_2x' | 'wechat_34' | 'square_11'
+      focusCity: 'shanghai',
+      customTitle: '',
+      customSubtitle: '',
+      footerNote: 'DAVYLAB · FinHub 全球与中国房地产全景投研（仅供参考，不构成投资建议）',
+      showTimestamp: true,
+      showWatermark: true
+    }
   };
 
   function isZh() {
@@ -1579,6 +1589,9 @@
     } finally {
       reState.loadingBase = false;
       render();
+      if (document.getElementById('poster-modal')?.classList?.contains('open') && typeof window.drawPosterCanvas === 'function') {
+        window.drawPosterCanvas();
+      }
     }
   }
 
@@ -1602,6 +1615,9 @@
     } finally {
       reState.loadingLive = false;
       render();
+      if (document.getElementById('poster-modal')?.classList?.contains('open') && typeof window.drawPosterCanvas === 'function') {
+        window.drawPosterCanvas();
+      }
     }
   }
 
@@ -1634,6 +1650,1014 @@
     render();
   }
 
+  // ==================== CANVAS POSTER STUDIO & HUB ENGINE ====================
+
+  const POSTER_TOPICS = {
+    overview: {
+      zh: '全球×中国全景总览',
+      en: 'Global × China Overview',
+      titleZh: '全球与中国房地产全景研报（2016–2026）',
+      subZh: '20国近10年房价轨迹 · 中国11重点城与江浙沪格局 · 法拍与土拍深度透视'
+    },
+    global_10y: {
+      zh: '全球10年走势与估值',
+      en: 'Global 10Y & Valuation',
+      titleZh: '全球房地产10年走势、房产结构与估值雷达',
+      subZh: 'BIS 国际清算银行实际房价指数 · 16大标杆城市房价收入比与租售利差象限'
+    },
+    china_policy_prices: {
+      zh: '中国政策与11城均价',
+      en: 'CN Policy & 11-City Prices',
+      titleZh: '中国房产政策矩阵与11重点城5年均价分化',
+      subZh: '5年期LPR轨迹 · 北上广深杭苏锡宁成西青限购/信贷政策 · 新房vs二手剪刀差'
+    },
+    yrd_subdistricts: {
+      zh: '江浙沪与城市细分板块',
+      en: 'YRD & Sub-Districts',
+      titleZh: '江浙沪核心圈梯度与热门城市板块5年走势',
+      subZh: '上海价格锚点 × 杭苏宁锡梯次承接 · 细分板块均价、峰值回撤与抗跌评级'
+    },
+    china_foreclosure: {
+      zh: '法拍房近5年趋势',
+      en: '5Y Foreclosures',
+      titleZh: '中国全国及11重点城市法拍房5年趋势监测',
+      subZh: '2021–2026 YTD 挂拍与成交量 · 5年累计增幅 · 清仓率、折价深度与风险排行'
+    },
+    china_land: {
+      zh: '土拍规模·收入与用地',
+      en: 'Land Auctions (3Y+YTD)',
+      titleZh: '中国土地拍卖规模、出让金收入与用地结构',
+      subZh: '2023–2026 YTD 住宅/商业/办公/工业拆解 · 溢价率与央国企/民企/城投占比'
+    }
+  };
+
+  function isDarkPalette(st) {
+    const bg = String(st?.bg || '#F5F2EB').replace('#', '');
+    if (bg.length !== 6) return false;
+    const r = parseInt(bg.slice(0, 2), 16);
+    const g = parseInt(bg.slice(2, 4), 16);
+    const b = parseInt(bg.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 128;
+  }
+
+  function cRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawCanvasSectionTitle(ctx, st, x, y, w, title, rightSub) {
+    ctx.fillStyle = st.accent;
+    ctx.fillRect(x, y + 2, 4, 16);
+    ctx.fillStyle = st.ink;
+    ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(title, x + 12, y + 16);
+    if (rightSub) {
+      ctx.fillStyle = st.sub;
+      ctx.font = '500 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(rightSub, x + w, y + 15);
+      ctx.textAlign = 'left';
+    }
+    return y + 28;
+  }
+
+  function drawCanvasKpiRow(ctx, st, x, y, w, items) {
+    const gap = 12;
+    const cardW = (w - gap * (items.length - 1)) / items.length;
+    const cardH = 82;
+    const dark = isDarkPalette(st);
+    const borderCol = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.10)';
+    items.forEach((it, idx) => {
+      const cx = x + idx * (cardW + gap);
+      cRoundRect(ctx, cx, y, cardW, cardH, 6);
+      ctx.fillStyle = st.card;
+      ctx.fill();
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = st.sub;
+      ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.fillText(it.label, cx + 13, y + 22, cardW - 24);
+
+      ctx.fillStyle = it.color || st.ink;
+      ctx.font = 'bold 24px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText(it.value, cx + 13, y + 52, cardW - 24);
+
+      ctx.fillStyle = st.sub;
+      ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.fillText(it.sub || '', cx + 13, y + 71, cardW - 24);
+    });
+    return y + cardH + 16;
+  }
+
+  function drawCanvasLineChart(ctx, st, x, y, w, h, labels, seriesList, opts = {}) {
+    const dark = isDarkPalette(st);
+    const gridCol = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.09)';
+    const borderCol = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
+    cRoundRect(ctx, x, y, w, h, 6);
+    ctx.fillStyle = st.card;
+    ctx.fill();
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const pad = { top: 20, right: 86, bottom: 28, left: 52 };
+    const pw = w - pad.left - pad.right;
+    const ph = h - pad.top - pad.bottom;
+
+    const vals = [];
+    seriesList.forEach((s) => s.values.forEach((v) => { if (Number.isFinite(v)) vals.push(v); }));
+    if (!vals.length) return y + h + 14;
+
+    let minV = Math.min(...vals);
+    let maxV = Math.max(...vals);
+    if (opts.baseline != null) {
+      minV = Math.min(minV, opts.baseline);
+      maxV = Math.max(maxV, opts.baseline);
+    }
+    const span = Math.max(1, maxV - minV);
+    minV -= span * 0.08;
+    maxV += span * 0.08;
+
+    const xOf = (i) => x + pad.left + (labels.length > 1 ? (i / (labels.length - 1)) * pw : pw / 2);
+    const yOf = (v) => y + pad.top + ((maxV - v) / (maxV - minV)) * ph;
+
+    ctx.strokeStyle = gridCol;
+    ctx.lineWidth = 1;
+    ctx.font = '10.5px ui-monospace, SFMono-Regular, monospace';
+    for (let t = 0; t <= 4; t++) {
+      const val = minV + ((maxV - minV) * t) / 4;
+      const gy = yOf(val);
+      ctx.beginPath();
+      ctx.moveTo(x + pad.left, gy);
+      ctx.lineTo(x + w - pad.right, gy);
+      ctx.stroke();
+      ctx.fillStyle = st.sub;
+      ctx.textAlign = 'right';
+      ctx.fillText(opts.yFormat ? opts.yFormat(val) : String(Math.round(val)), x + pad.left - 8, gy + 3.5);
+    }
+
+    if (opts.baseline != null) {
+      const by = yOf(opts.baseline);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.32)';
+      ctx.beginPath();
+      ctx.moveTo(x + pad.left, by);
+      ctx.lineTo(x + w - pad.right, by);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = st.sub;
+    labels.forEach((lbl, i) => {
+      if (labels.length > 8 && i % 2 === 1 && i !== labels.length - 1) return;
+      ctx.fillText(lbl, xOf(i), y + h - 9);
+    });
+
+    const endLabels = [];
+    seriesList.forEach((s, idx) => {
+      const col = s.color || PALETTE[idx % PALETTE.length];
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      let started = false;
+      let lastPt = null;
+      s.values.forEach((v, i) => {
+        if (!Number.isFinite(v)) return;
+        const px = xOf(i);
+        const py = yOf(v);
+        if (!started) { ctx.moveTo(px, py); started = true; } else { ctx.lineTo(px, py); }
+        lastPt = { px, py, v };
+      });
+      ctx.stroke();
+      if (lastPt) {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(lastPt.px, lastPt.py, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        endLabels.push({ y: lastPt.py, col, text: s.shortLabel || s.label });
+      }
+    });
+
+    endLabels.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < endLabels.length; i++) {
+      if (endLabels[i].y - endLabels[i - 1].y < 14) endLabels[i].y = endLabels[i - 1].y + 14;
+    }
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    endLabels.forEach((el) => {
+      ctx.fillStyle = el.col;
+      ctx.fillText(el.text, x + w - pad.right + 8, el.y + 4, pad.right - 12);
+    });
+    return y + h + 14;
+  }
+
+  function drawCanvasForeclosureChart(ctx, st, x, y, w, h, fc) {
+    const dark = isDarkPalette(st);
+    const borderCol = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
+    const gridCol = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)';
+    cRoundRect(ctx, x, y, w, h, 6);
+    ctx.fillStyle = st.card;
+    ctx.fill();
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const pad = { top: 26, right: 44, bottom: 28, left: 52 };
+    const pw = w - pad.left - pad.right;
+    const ph = h - pad.top - pad.bottom;
+    const years = fc.years || [];
+    const listed = fc.listedSetsWan || fc.listedSets || [];
+    const sold = fc.soldSetsWan || fc.soldSets || [];
+    const yoy = fc.yoyListedPct || [];
+    const maxB = Math.max(...listed, 1) * 1.18;
+    const minY = Math.min(-10, ...yoy);
+    const maxY = Math.max(45, ...yoy) * 1.1;
+
+    ctx.strokeStyle = gridCol;
+    ctx.font = '10.5px ui-monospace, monospace';
+    for (let t = 0; t <= 4; t++) {
+      const v = (maxB * t) / 4;
+      const gy = y + pad.top + ((maxB - v) / maxB) * ph;
+      ctx.beginPath(); ctx.moveTo(x + pad.left, gy); ctx.lineTo(x + w - pad.right, gy); ctx.stroke();
+      ctx.fillStyle = st.sub; ctx.textAlign = 'right';
+      ctx.fillText(v >= 100 ? String(Math.round(v)) : v.toFixed(0), x + pad.left - 7, gy + 3.5);
+    }
+
+    const slotW = pw / Math.max(1, years.length);
+    const barW = Math.min(28, slotW * 0.28);
+    const pts = [];
+    years.forEach((yr, i) => {
+      const cx = x + pad.left + slotW * (i + 0.5);
+      const hL = (listed[i] / maxB) * ph;
+      const hS = (sold[i] / maxB) * ph;
+      ctx.fillStyle = '#DC2626';
+      ctx.fillRect(cx - barW - 2, y + pad.top + ph - hL, barW, hL);
+      ctx.fillStyle = '#2563EB';
+      ctx.fillRect(cx + 2, y + pad.top + ph - hS, barW, hS);
+      ctx.fillStyle = st.sub;
+      ctx.textAlign = 'center';
+      ctx.fillText(yr, cx, y + h - 8);
+      if (Number.isFinite(yoy[i])) {
+        pts.push({ x: cx, y: y + pad.top + ((maxY - yoy[i]) / (maxY - minY)) * ph, v: yoy[i] });
+      }
+    });
+
+    if (pts.length) {
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+      ctx.font = 'bold 10.5px ui-monospace, monospace';
+      pts.forEach((p) => {
+        ctx.fillStyle = '#D97706';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.fillText(fmtSigned(p.v, 0), p.x, p.y - 8);
+      });
+    }
+    ctx.textAlign = 'left';
+    ctx.fillStyle = st.sub;
+    ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.fillText('■ 挂拍量(红)   ■ 成交量(蓝)   ● 同比增速%(橙)', x + pad.left, y + 16);
+    return y + h + 14;
+  }
+
+  function drawCanvasLandStacked(ctx, st, x, y, w, h, landList) {
+    const dark = isDarkPalette(st);
+    const borderCol = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
+    const gridCol = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)';
+    cRoundRect(ctx, x, y, w, h, 6);
+    ctx.fillStyle = st.card;
+    ctx.fill();
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const pad = { top: 28, right: 24, bottom: 30, left: 60 };
+    const pw = w - pad.left - pad.right;
+    const ph = h - pad.top - pad.bottom;
+    const totals = landList.map((r) => LAND_USE_META.reduce((s, lt) => s + (r.byUseType?.[lt.key]?.revenueYi || 0), 0));
+    const maxT = Math.max(...totals, 1) * 1.18;
+
+    ctx.strokeStyle = gridCol;
+    ctx.font = '10.5px ui-monospace, monospace';
+    for (let t = 0; t <= 4; t++) {
+      const v = (maxT * t) / 4;
+      const gy = y + pad.top + ((maxT - v) / maxT) * ph;
+      ctx.beginPath(); ctx.moveTo(x + pad.left, gy); ctx.lineTo(x + w - pad.right, gy); ctx.stroke();
+      ctx.fillStyle = st.sub; ctx.textAlign = 'right';
+      ctx.fillText(fmtNum(Math.round(v)), x + pad.left - 8, gy + 3.5);
+    }
+
+    const slotW = pw / Math.max(1, landList.length);
+    const barW = Math.min(76, slotW * 0.44);
+    landList.forEach((r, idx) => {
+      const cx = x + pad.left + slotW * (idx + 0.5);
+      let acc = 0;
+      LAND_USE_META.forEach((lt) => {
+        const val = r.byUseType?.[lt.key]?.revenueYi || 0;
+        const yTop = y + pad.top + ((maxT - (acc + val)) / maxT) * ph;
+        const yBot = y + pad.top + ((maxT - acc) / maxT) * ph;
+        ctx.fillStyle = lt.color;
+        ctx.fillRect(cx - barW / 2, yTop, barW, Math.max(0, yBot - yTop));
+        acc += val;
+      });
+      const topY = y + pad.top + ((maxT - totals[idx]) / maxT) * ph;
+      ctx.fillStyle = st.ink;
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 11.5px ui-monospace, monospace';
+      ctx.fillText(`${fmtNum(Math.round(totals[idx]))}亿`, cx, topY - 7);
+      ctx.fillStyle = st.sub;
+      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.fillText(r.period, cx, y + h - 9);
+    });
+
+    let lx = x + pad.left;
+    ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    LAND_USE_META.forEach((lt) => {
+      ctx.fillStyle = lt.color;
+      ctx.fillRect(lx, y + 9, 10, 10);
+      ctx.fillStyle = st.sub;
+      ctx.fillText(lt.zh, lx + 14, y + 18);
+      lx += 78;
+    });
+    return y + h + 14;
+  }
+
+  function drawCanvasTable(ctx, st, x, y, w, columns, rows, rowH = 30) {
+    const dark = isDarkPalette(st);
+    const borderCol = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.10)';
+    const headerH = 30;
+    const totalH = headerH + rows.length * rowH + 6;
+    cRoundRect(ctx, x, y, w, totalH, 6);
+    ctx.fillStyle = st.card;
+    ctx.fill();
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Header row
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)';
+    ctx.fillRect(x + 1, y + 1, w - 2, headerH);
+    ctx.font = 'bold 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.fillStyle = st.sub;
+    columns.forEach((col) => {
+      ctx.textAlign = col.align || 'left';
+      const tx = col.align === 'right' ? (x + col.x + col.w) : (x + col.x);
+      ctx.fillText(col.label, tx, y + 20, col.w);
+    });
+
+    rows.forEach((r, ri) => {
+      const ry = y + headerH + ri * rowH;
+      if (ri > 0) {
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+        ctx.beginPath(); ctx.moveTo(x + 10, ry); ctx.lineTo(x + w - 10, ry); ctx.stroke();
+      }
+      columns.forEach((col, ci) => {
+        const cell = r[ci];
+        const isObj = cell && typeof cell === 'object';
+        const txt = isObj ? cell.text : String(cell ?? '—');
+        ctx.fillStyle = (isObj && cell.color) ? cell.color : (ci === 0 ? st.ink : st.ink);
+        ctx.font = (isObj && cell.bold) || ci === 0
+          ? 'bold 12px -apple-system, BlinkMacSystemFont, "PingFang SC", monospace'
+          : '500 11.8px ui-monospace, SFMono-Regular, "PingFang SC", monospace';
+        ctx.textAlign = col.align || 'left';
+        const tx = col.align === 'right' ? (x + col.x + col.w) : (x + col.x);
+        ctx.fillText(txt, tx, ry + 20, col.w);
+      });
+    });
+    ctx.textAlign = 'left';
+    return y + totalH + 14;
+  }
+
+  function renderRealEstatePosterBody(ctx, st, W, dryRun = false) {
+    const cfg = reState.poster;
+    const topicMeta = POSTER_TOPICS[cfg.topic] || POSTER_TOPICS.overview;
+    const countries = getMergedCountries();
+    const gCities = reState.globalBase?.cities || [];
+    const cnCities = getMergedChinaCities();
+    const nat = reState.chinaBase?.national || {};
+    const lprInfo = getLiveLpr5y();
+    const padX = 44;
+    const innerW = W - padX * 2;
+    const dark = isDarkPalette(st);
+    const posCol = dark ? '#34D399' : '#15803D';
+    const negCol = dark ? '#F87171' : '#DC2626';
+
+    let y = 36;
+    const title = (cfg.customTitle || '').trim() || topicMeta.titleZh;
+    const subtitle = (cfg.customSubtitle || '').trim() || topicMeta.subZh;
+
+    // Header banner
+    if (!dryRun) {
+      ctx.fillStyle = st.accent;
+      ctx.fillRect(padX, y, innerW, 4);
+      ctx.fillStyle = st.accent;
+      ctx.font = 'bold 11.5px ui-monospace, SFMono-Regular, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('FINHUB · GLOBAL & CHINA REAL ESTATE PANORAMA', padX, y + 24);
+      if (cfg.showTimestamp) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = st.sub;
+        const ts = reState.liveData?.updatedAt || reState.chinaBase?.meta?.updatedAt || '2026-12-17';
+        ctx.fillText(`UPDATED: ${ts}`, padX + innerW, y + 24);
+        ctx.textAlign = 'left';
+      }
+      ctx.fillStyle = st.ink;
+      ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.fillText(title, padX, y + 58, innerW);
+      ctx.fillStyle = st.sub;
+      ctx.font = '500 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.fillText(subtitle, padX, y + 82, innerW);
+    }
+    y += 102;
+
+    const avg10yReal = countries.reduce((s, c) => s + (c.real10y[10] - 100), 0) / Math.max(1, countries.length);
+    const usC = countries.find((c) => c.code === 'US');
+    const fcNat = nat.foreclosure5y || {};
+    const landYtd = (nat.landAuction || [])[3] || {};
+    const fullOpenCnt = cnCities.filter((c) => c.policy.purchaseLimitStatus.includes('全面取消')).length;
+    const compact = cfg.format === 'square_11';
+
+    if (cfg.topic === 'overview') {
+      const kpis = [
+        { label: '全球20国10年实际均涨', value: fmtSigned(avg10yReal, 1), sub: '2016–2026 扣除CPI', color: posCol },
+        { label: '美国30Y按揭 / 中国5Y LPR', value: `${fmtNum(usC?.financeAndTax?.mortgageRatePct, 2)}% / ${lprInfo.value.toFixed(2)}%`, sub: '中美房贷利率锚点差' },
+        { label: '全国法拍房 (2026YTD)', value: `${fmtNum(fcNat.listedSetsWan?.[5], 1)}万套`, sub: `均折 ${((fcNat.discountRatePct?.[5] || 71.8) / 10).toFixed(2)}折 · 清仓 ${fcNat.clearanceRatePct?.[5]}%`, color: negCol },
+        { label: '全国土拍收入 (2026YTD)', value: `${(Number(landYtd.revenueYi || 0) / 10000).toFixed(2)}万亿`, sub: `同比 ${fmtSigned(landYtd.revenueYoyPct, 1)} · 溢价 ${landYtd.premiumRatePct}%` }
+      ];
+      y = dryRun ? y + 98 : drawCanvasKpiRow(ctx, st, padX, y, innerW, kpis);
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '01 全球主要经济体近 10 年实际房价走势（2016 = 100）', 'BIS / FRED 口径');
+      else y += 28;
+      const g6 = ['US', 'CN', 'JP', 'GB', 'DE', 'SG'].map((cd) => countries.find((x) => x.code === cd)).filter(Boolean);
+      const chartH = compact ? 185 : 225;
+      if (!dryRun) {
+        y = drawCanvasLineChart(ctx, st, padX, y, innerW, chartH, reState.globalBase?.meta?.yearLabels || [], g6.map((c, i) => ({
+          label: c.zh,
+          shortLabel: `${c.zh} ${fmtNum(c.real10y[10], 0)}`,
+          color: PALETTE[i % PALETTE.length],
+          values: c.real10y
+        })), { baseline: 100, yFormat: (v) => v.toFixed(0) });
+      } else {
+        y += chartH + 14;
+      }
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '02 中国 11 重点城市 + 江浙沪核心指标快照', '房价 · 回撤 · 法拍 · 土拍');
+      else y += 28;
+      const showCities = compact ? cnCities.slice(0, 6) : cnCities;
+      const cols = [
+        { label: '城市', x: 14, w: 120, align: 'left' },
+        { label: '新房均价', x: 145, w: 110, align: 'right' },
+        { label: '二手均价', x: 265, w: 110, align: 'right' },
+        { label: '二手距峰值', x: 385, w: 95, align: 'right' },
+        { label: '限购政策', x: 500, w: 120, align: 'left' },
+        { label: '26YTD法拍(套)', x: 635, w: 115, align: 'right' },
+        { label: '26YTD土拍(亿)', x: 765, w: 115, align: 'right' },
+        { label: '土拍溢价', x: 895, w: innerW - 910, align: 'right' }
+      ];
+      const rows = showCities.map((c) => {
+        const ytdLand = c.landAuction[3];
+        return [
+          c.inYrd ? `${c.zh} · 江浙沪` : c.zh,
+          fmtCnPrice(c.price5y.currentNew),
+          { text: fmtCnPrice(c.price5y.currentResale), bold: true },
+          { text: fmtSigned(c.price5y.drawdownPct, 1), color: negCol },
+          c.policy.purchaseLimitStatus,
+          fmtNum(c.foreclosure5y.listedSets[5]),
+          fmtNum(ytdLand.revenueYi),
+          { text: `${ytdLand.premiumRatePct.toFixed(1)}%`, color: ytdLand.premiumRatePct >= 12 ? posCol : st.ink }
+        ];
+      });
+      y = dryRun ? y + 36 + rows.length * 30 + 14 : drawCanvasTable(ctx, st, padX, y, innerW, cols, rows, 30);
+    } else if (cfg.topic === 'global_10y') {
+      const topPos = countries.filter((c) => c.valuation.yieldSpreadPct > 0).length;
+      const kpis = [
+        { label: '20国10年实际均值', value: fmtSigned(avg10yReal, 1), sub: '2016=100 扣除通胀', color: posCol },
+        { label: '正租售利差经济体', value: `${topPos} / ${countries.length}`, sub: '租金回报 > 按揭利率' },
+        { label: '美国30Y按揭利率', value: `${fmtNum(usC?.financeAndTax?.mortgageRatePct, 2)}%`, sub: '92% 固息锁定二手供给' },
+        { label: '全球最高核心均价', value: fmtGlobalPrice(21800), sub: '中国香港 · 新加坡/纽约紧随' }
+      ];
+      y = dryRun ? y + 98 : drawCanvasKpiRow(ctx, st, padX, y, innerW, kpis);
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '01 全球核心经济体近 10 年实际房价曲线（2016–2026）', '实线=扣除通胀实际指数');
+      else y += 28;
+      const picked = reState.selectedCountries.slice(0, 6).map((cd) => countries.find((x) => x.code === cd)).filter(Boolean);
+      const chartH = compact ? 185 : 230;
+      if (!dryRun) {
+        y = drawCanvasLineChart(ctx, st, padX, y, innerW, chartH, reState.globalBase?.meta?.yearLabels || [], picked.map((c, i) => ({
+          label: c.zh,
+          shortLabel: `${c.zh} ${fmtNum(c.real10y[10], 0)}`,
+          color: PALETTE[i % PALETTE.length],
+          values: c.real10y
+        })), { baseline: 100, yFormat: (v) => v.toFixed(0) });
+      } else y += chartH + 14;
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '02 全球标杆城市绝对房价、房价收入比与租售利差榜', `当前币种: ${reState.currency}`);
+      else y += 28;
+      const showGC = gCities.slice(0, compact ? 7 : 12);
+      const cols = [
+        { label: '城市', x: 14, w: 145, align: 'left' },
+        { label: '核心区均价', x: 165, w: 115, align: 'right' },
+        { label: '非核心均价', x: 290, w: 115, align: 'right' },
+        { label: '近10年', x: 415, w: 85, align: 'right' },
+        { label: '房价收入比', x: 510, w: 90, align: 'right' },
+        { label: '毛租金回报', x: 610, w: 90, align: 'right' },
+        { label: '房贷利率', x: 710, w: 85, align: 'right' },
+        { label: '净利差', x: 805, w: innerW - 820, align: 'right' }
+      ];
+      const rows = showGC.map((c) => [
+        c.zh,
+        { text: fmtGlobalPrice(c.corePriceUsdSqm), bold: true },
+        fmtGlobalPrice(c.nonCorePriceUsdSqm),
+        { text: fmtSigned(c.tenYearPct, 1), color: c.tenYearPct >= 0 ? posCol : negCol },
+        `${c.priceToIncome}x`,
+        `${c.grossRentalYieldPct.toFixed(2)}%`,
+        `${c.mortgageRatePct.toFixed(2)}%`,
+        { text: fmtSigned(c.yieldSpreadPct, 2), color: c.yieldSpreadPct >= 0 ? posCol : negCol, bold: true }
+      ]);
+      y = dryRun ? y + 36 + rows.length * 29 + 14 : drawCanvasTable(ctx, st, padX, y, innerW, cols, rows, 29);
+    } else if (cfg.topic === 'china_policy_prices') {
+      const avgDd = cnCities.reduce((s, c) => s + c.price5y.drawdownPct, 0) / Math.max(1, cnCities.length);
+      const kpis = [
+        { label: '5年期以上 LPR', value: `${lprInfo.value.toFixed(2)}%`, sub: '较2021累计下调 125bp', color: st.accent },
+        { label: '11城限购全面取消', value: `${fullOpenCnt} / ${cnCities.length}`, sub: '首付统一下限 15%' },
+        { label: '11城二手平均回撤', value: fmtSigned(avgDd, 1), sub: '较2021–2022峰值均值', color: negCol },
+        { label: '首套商贷主流利率', value: '2.95%–3.05%', sub: '取消利率下限与普宅标准' }
+      ];
+      y = dryRun ? y + 98 : drawCanvasKpiRow(ctx, st, padX, y, innerW, kpis);
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '01 5 年期 LPR 利率下行轨迹（2021–2026）', '历史性宽松通道');
+      else y += 28;
+      const lprSeries = (nat.lpr5ySeries || []).map((x) => x.rate);
+      const lprLabels = (nat.lpr5ySeries || []).map((x) => x.period);
+      const chH = compact ? 155 : 185;
+      if (!dryRun) {
+        y = drawCanvasLineChart(ctx, st, padX, y, innerW, chH, lprLabels, [{ label: '5Y LPR', shortLabel: `${lprSeries[lprSeries.length - 1]}%`, color: '#B42318', values: lprSeries }], { yFormat: (v) => `${v.toFixed(2)}%` });
+      } else y += chH + 14;
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '02 11 重点城市政策宽松度与新房/二手均价对照', '宽松指数 0–100');
+      else y += 28;
+      const showCities = compact ? cnCities.slice(0, 7) : cnCities;
+      const cols = [
+        { label: '城市', x: 14, w: 120, align: 'left' },
+        { label: '限购现状', x: 140, w: 125, align: 'left' },
+        { label: '首套利率', x: 270, w: 80, align: 'right' },
+        { label: '宽松指数', x: 360, w: 75, align: 'right' },
+        { label: '新房均价', x: 445, w: 105, align: 'right' },
+        { label: '二手均价', x: 560, w: 105, align: 'right' },
+        { label: '二手峰值回撤', x: 675, w: 105, align: 'right' },
+        { label: '租售比 / 去化', x: 790, w: innerW - 805, align: 'right' }
+      ];
+      const rows = showCities.map((c) => [
+        c.inYrd ? `${c.zh} (江浙沪)` : c.zh,
+        c.policy.purchaseLimitStatus,
+        `${c.policy.mortgageRateFirstPct.toFixed(2)}%`,
+        { text: `${c.policy.easingScore}分`, color: c.policy.easingScore >= 90 ? posCol : st.accent, bold: true },
+        fmtCnPrice(c.price5y.currentNew),
+        { text: fmtCnPrice(c.price5y.currentResale), bold: true },
+        { text: fmtSigned(c.price5y.drawdownPct, 1), color: negCol },
+        `${c.price5y.rentalYieldPct.toFixed(2)}% / ${c.price5y.inventoryMonths}月`
+      ]);
+      y = dryRun ? y + 36 + rows.length * 29 + 14 : drawCanvasTable(ctx, st, padX, y, innerW, cols, rows, 29);
+    } else if (cfg.topic === 'yrd_subdistricts') {
+      const yrdCities = cnCities.filter((c) => c.inYrd);
+      const focusC = cnCities.find((c) => c.id === cfg.focusCity) || cnCities[1];
+      const shRes = cnCities.find((c) => c.id === 'shanghai')?.price5y?.currentResale || 54900;
+      const kpis = [
+        { label: '焦点城市', value: focusC.zh, sub: `${focusC.tier} · ${focusC.region}` },
+        { label: `${focusC.zh}新房 / 二手`, value: `${(focusC.price5y.currentNew / 10000).toFixed(1)}w / ${(focusC.price5y.currentResale / 10000).toFixed(1)}w`, sub: '元/㎡ 均价结构' },
+        { label: `${focusC.zh}二手峰值回撤`, value: fmtSigned(focusC.price5y.drawdownPct, 1), sub: `去化周期 ${focusC.price5y.inventoryMonths} 月`, color: negCol },
+        { label: '江浙沪锚点比值', value: `${(focusC.price5y.currentResale / shRes).toFixed(2)}x`, sub: '相对上海二手均价系数', color: st.accent }
+      ];
+      y = dryRun ? y + 98 : drawCanvasKpiRow(ctx, st, padX, y, innerW, kpis);
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '01 江浙沪 5 城（沪·杭·苏·宁·锡）近 5 年二手均价走势', '2021–2026 YTD 元/㎡');
+      else y += 28;
+      const chH = compact ? 185 : 225;
+      if (!dryRun) {
+        y = drawCanvasLineChart(ctx, st, padX, y, innerW, chH, reState.chinaBase?.meta?.priceYears || [], yrdCities.map((c, i) => ({
+          label: c.zh,
+          shortLabel: `${c.zh} ${(c.price5y.currentResale / 10000).toFixed(1)}w`,
+          color: PALETTE[i % PALETTE.length],
+          values: c.price5y.resalePrice
+        })), { yFormat: (v) => `${(v / 10000).toFixed(1)}w` });
+      } else y += chH + 14;
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, `02 ${focusC.zh} 6 大代表细分板块均价、5年回撤与抗跌评级`, '2021 vs 2026 YTD');
+      else y += 28;
+      const cols = [
+        { label: '板块名称', x: 14, w: 195, align: 'left' },
+        { label: '板块定位', x: 215, w: 95, align: 'left' },
+        { label: '2021均价', x: 320, w: 100, align: 'right' },
+        { label: '当前均价', x: 430, w: 105, align: 'right' },
+        { label: '距峰值回撤', x: 545, w: 95, align: 'right' },
+        { label: '抗跌级', x: 650, w: 65, align: 'center' },
+        { label: '板块核心逻辑', x: 725, w: innerW - 740, align: 'left' }
+      ];
+      const rows = focusC.subDistricts.map((sd) => [
+        sd.zh,
+        sd.tag,
+        fmtCnPrice(sd.trend5y[0]),
+        { text: fmtCnPrice(sd.currentPrice), bold: true },
+        { text: sd.drawdownPct === 0 ? '零回撤' : fmtSigned(sd.drawdownPct, 1), color: sd.drawdownPct === 0 ? posCol : negCol },
+        { text: sd.resilience, color: sd.resilience.startsWith('A') ? posCol : (sd.resilience === 'C' ? negCol : st.accent), bold: true },
+        sd.noteZh
+      ]);
+      y = dryRun ? y + 36 + rows.length * 32 + 14 : drawCanvasTable(ctx, st, padX, y, innerW, cols, rows, 32);
+    } else if (cfg.topic === 'china_foreclosure') {
+      const g5 = ((fcNat.listedSetsWan?.[5] / Math.max(1, fcNat.listedSetsWan?.[0]) - 1) * 100);
+      const kpis = [
+        { label: '全国2026YTD挂拍', value: `${fmtNum(fcNat.listedSetsWan?.[5], 1)}万套`, sub: `较2021增长 ${fmtSigned(g5, 1)}`, color: negCol },
+        { label: '2026YTD成交与清仓率', value: `${fmtNum(fcNat.soldSetsWan?.[5], 1)}万套`, sub: `清仓率 ${fcNat.clearanceRatePct?.[5]}%` },
+        { label: '平均成交折价率', value: `${((fcNat.discountRatePct?.[5] || 71.8) / 10).toFixed(2)}折`, sub: `平均溢价 +${fcNat.avgPremiumPct?.[5]}%`, color: st.accent },
+        { label: '标的资产结构', value: `住${fcNat.byType?.residentialPct}% / 商${fcNat.byType?.commercialPct}%`, sub: `工业 ${fcNat.byType?.industrialPct}% · 其他 ${fcNat.byType?.otherPct}%` }
+      ];
+      y = dryRun ? y + 98 : drawCanvasKpiRow(ctx, st, padX, y, innerW, kpis);
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '01 全国法拍房近 5 年挂拍、成交与同比增速走势（万套）', '2021–2026 YTD');
+      else y += 28;
+      const chH = compact ? 185 : 225;
+      if (!dryRun) y = drawCanvasForeclosureChart(ctx, st, padX, y, innerW, chH, fcNat);
+      else y += chH + 14;
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '02 11 重点城市法拍房 5 年增长、折价与风险排行', '单位：套');
+      else y += 28;
+      const showCities = compact ? cnCities.slice(0, 7) : cnCities;
+      const cols = [
+        { label: '城市', x: 14, w: 120, align: 'left' },
+        { label: '2021挂拍', x: 140, w: 95, align: 'right' },
+        { label: '26YTD挂拍', x: 245, w: 100, align: 'right' },
+        { label: '26YTD成交', x: 355, w: 95, align: 'right' },
+        { label: '5年增幅', x: 460, w: 95, align: 'right' },
+        { label: '清仓率', x: 565, w: 85, align: 'right' },
+        { label: '均折价', x: 660, w: 85, align: 'right' },
+        { label: '住宅占比', x: 755, w: 95, align: 'right' },
+        { label: '风险评级', x: 860, w: innerW - 875, align: 'right' }
+      ];
+      const rows = showCities.map((c) => {
+        const f = c.foreclosure5y;
+        const cg5 = ((f.listedSets[5] / Math.max(1, f.listedSets[0]) - 1) * 100);
+        return [
+          c.inYrd ? `${c.zh} · 江浙沪` : c.zh,
+          fmtNum(f.listedSets[0]),
+          { text: fmtNum(f.listedSets[5]), bold: true },
+          fmtNum(f.soldSets[5]),
+          { text: fmtSigned(cg5, 0), color: negCol },
+          `${f.clearanceRatePct.toFixed(1)}%`,
+          `${(f.discountRatePct / 10).toFixed(2)}折`,
+          `${f.residentialSharePct}%`,
+          { text: f.riskLevel, color: f.riskLevel === '低' ? posCol : (f.riskLevel === '中高' ? negCol : st.accent), bold: true }
+        ];
+      });
+      y = dryRun ? y + 36 + rows.length * 29 + 14 : drawCanvasTable(ctx, st, padX, y, innerW, cols, rows, 29);
+    } else {
+      // china_land
+      const resPct = ((landYtd.byUseType?.residential?.revenueYi || 0) / Math.max(1, landYtd.revenueYi || 1) * 100).toFixed(1);
+      const indGfaPct = ((landYtd.byUseType?.industrial?.gfaWanSqm || 0) / Math.max(1, landYtd.plannedGfaWanSqm || 1) * 100).toFixed(1);
+      const kpis = [
+        { label: '全国2026YTD土拍收入', value: `${fmtNum(landYtd.revenueYi)}亿`, sub: `同比 ${fmtSigned(landYtd.revenueYoyPct, 1)} · 住宅占 ${resPct}%` },
+        { label: '成交宗数与规划建面', value: `${fmtNum(landYtd.parcelsSold)}宗`, sub: `建面 ${fmtNum(landYtd.plannedGfaWanSqm)}万㎡ · 工业占 ${indGfaPct}%` },
+        { label: '楼面均价与溢价率', value: `${fmtNum(landYtd.floorPriceYuan)}元/㎡`, sub: `溢价 ${landYtd.premiumRatePct}% · 流拍 ${landYtd.unsoldRatePct}%`, color: posCol },
+        { label: '拿地主体结构', value: `央国${landYtd.buyerMix?.soePct}% / 民${landYtd.buyerMix?.privatePct}%`, sub: `地方城投托底降至 ${landYtd.buyerMix?.lgfvPct}%`, color: st.accent }
+      ];
+      y = dryRun ? y + 98 : drawCanvasKpiRow(ctx, st, padX, y, innerW, kpis);
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '01 全国近 3 年及 2026 YTD 分用地类型土拍收入（亿元）', '住宅 / 商业 / 办公 / 工业 / 其他');
+      else y += 28;
+      const chH = compact ? 185 : 225;
+      if (!dryRun) y = drawCanvasLandStacked(ctx, st, padX, y, innerW, chH, nat.landAuction || []);
+      else y += chH + 14;
+
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '02 11 重点城市 2026 YTD 土拍规模、收入与用地拆解榜', '按出让金降序');
+      else y += 28;
+      const sortedLand = cnCities.slice().sort((a, b) => (b.landAuction[3]?.revenueYi || 0) - (a.landAuction[3]?.revenueYi || 0));
+      const showCities = compact ? sortedLand.slice(0, 7) : sortedLand;
+      const cols = [
+        { label: '城市', x: 14, w: 120, align: 'left' },
+        { label: '26YTD收入(亿)', x: 140, w: 110, align: 'right' },
+        { label: '同比%', x: 260, w: 75, align: 'right' },
+        { label: '建面(万㎡)', x: 345, w: 95, align: 'right' },
+        { label: '楼面价', x: 450, w: 90, align: 'right' },
+        { label: '溢价率', x: 550, w: 75, align: 'right' },
+        { label: '住宅%', x: 635, w: 70, align: 'right' },
+        { label: '商办%', x: 715, w: 70, align: 'right' },
+        { label: '工业%', x: 795, w: 70, align: 'right' },
+        { label: '民企/城投', x: 875, w: innerW - 890, align: 'right' }
+      ];
+      const rows = showCities.map((c) => {
+        const ytd = c.landAuction[3];
+        const u = ytd.byUseType;
+        const tR = Math.max(1, ytd.revenueYi);
+        return [
+          c.inYrd ? `${c.zh} · 江浙沪` : c.zh,
+          { text: fmtNum(ytd.revenueYi), bold: true },
+          { text: fmtSigned(ytd.revenueYoyPct, 1), color: ytd.revenueYoyPct >= 0 ? posCol : negCol },
+          fmtNum(ytd.plannedGfaWanSqm),
+          fmtNum(ytd.floorPriceYuan),
+          { text: `${ytd.premiumRatePct.toFixed(1)}%`, color: ytd.premiumRatePct >= 12 ? posCol : st.ink },
+          `${((u.residential.revenueYi / tR) * 100).toFixed(0)}%`,
+          `${(((u.commercial.revenueYi + u.office.revenueYi) / tR) * 100).toFixed(0)}%`,
+          `${((u.industrial.revenueYi / tR) * 100).toFixed(0)}%`,
+          `${ytd.buyerMix.privatePct}% / ${ytd.buyerMix.lgfvPct}%`
+        ];
+      });
+      y = dryRun ? y + 36 + rows.length * 29 + 14 : drawCanvasTable(ctx, st, padX, y, innerW, cols, rows, 29);
+    }
+
+    // Footer provenance
+    if (!dryRun) {
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
+      ctx.beginPath(); ctx.moveTo(padX, y + 6); ctx.lineTo(padX + innerW, y + 6); ctx.stroke();
+      ctx.fillStyle = st.sub;
+      ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(cfg.footerNote || 'DAVYLAB · FinHub 全球与中国房地产全景投研', padX, y + 26, innerW - 180);
+      if (cfg.showWatermark) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = st.accent;
+        ctx.font = 'bold 11.5px ui-monospace, SFMono-Regular, monospace';
+        ctx.fillText('FINHUB · REAL ESTATE LAB', padX + innerW, y + 26);
+        ctx.textAlign = 'left';
+      }
+    }
+    return y + 48;
+  }
+
+  function drawPosterCanvas(canvas, st) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const cfg = reState.poster;
+    const dpr = 2;
+
+    if (!reState.globalBase || !reState.chinaBase) {
+      const W = 1080, H = 640;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = st.bg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = st.ink;
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('正在加载全球与中国房地产全景数据...', W / 2, H / 2);
+      ctx.textAlign = 'left';
+      ensureBaselineLoaded().then(() => {
+        if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas();
+      });
+      return;
+    }
+
+    const W = cfg.format === 'long_2x' ? 1100 : 1080;
+    const contentH = renderRealEstatePosterBody(ctx, st, W, true);
+    let H = contentH;
+    if (cfg.format === 'wechat_34') H = Math.max(1440, contentH);
+    else if (cfg.format === 'square_11') H = Math.max(1080, contentH);
+
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = st.bg;
+    ctx.fillRect(0, 0, W, H);
+    renderRealEstatePosterBody(ctx, st, W, false);
+  }
+
+  function renderPosterControls() {
+    const panel = document.getElementById('poster-custom-panel');
+    if (!panel) return;
+    const zh = isZh();
+    const cfg = reState.poster;
+    const cities = reState.chinaBase?.cities || [];
+
+    const topicBtns = Object.entries(POSTER_TOPICS).map(([k, m]) => `
+      <button class="btn-mini" style="${cfg.topic === k ? 'background:var(--accent-cn,#B42318);color:#fff;font-weight:700;border-color:var(--accent-cn,#B42318);' : ''}" onclick="FinHubRealEstate.updatePosterField('topic','${k}',true)">${esc(zh ? m.zh : m.en)}</button>
+    `).join('');
+
+    const fmtBtns = [
+      { id: 'long_2x',   lbl: zh ? '2×超清长图 (2200px)' : '2× Long (2200px)' },
+      { id: 'wechat_34', lbl: zh ? '微信3:4 (1080×1440)' : 'WeChat 3:4' },
+      { id: 'square_11', lbl: zh ? '社交方图 (1:1)' : 'Square 1:1' }
+    ].map((f) => `
+      <button class="btn-mini" style="${cfg.format === f.id ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}" onclick="FinHubRealEstate.updatePosterField('format','${f.id}',true)">${esc(f.lbl)}</button>
+    `).join('');
+
+    const cityOpts = cities.map((c) => `<option value="${c.id}" ${cfg.focusCity === c.id ? 'selected' : ''}>${esc(zh ? c.zh : c.en)} (${esc(c.region)})</option>`).join('');
+
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+        <strong style="font-size:13px;">🏠 ${zh ? '房地产专题海报配置' : 'Real Estate Poster Studio'}</strong>
+        <button class="btn-mini" onclick="FinHubRealEstate.resetPosterConfig()">${zh ? '恢复默认' : 'Reset'}</button>
+      </div>
+
+      <div class="poster-cfg-group">
+        <div class="poster-cfg-title"><span>${zh ? '1. 专题版式模板（6选1）' : '1. Topic Template'}</span></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">${topicBtns}</div>
+      </div>
+
+      <div class="poster-cfg-group">
+        <div class="poster-cfg-title"><span>${zh ? '2. 输出画幅尺寸' : '2. Output Format'}</span></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">${fmtBtns}</div>
+      </div>
+
+      ${cfg.topic === 'yrd_subdistricts' ? `
+        <div class="poster-cfg-group">
+          <div class="poster-cfg-title"><span>${zh ? '3. 细分板块焦点城市' : '3. Focus City'}</span></div>
+          <select class="inp poster-field-inp" onchange="FinHubRealEstate.updatePosterField('focusCity', this.value, true)">${cityOpts}</select>
+        </div>
+      ` : ''}
+
+      <div class="poster-cfg-group">
+        <div class="poster-cfg-title"><span>${zh ? '币种与显示开关' : 'Currency & Display'}</span></div>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <button class="btn-mini" style="${reState.currency === 'CNY' ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}" onclick="FinHubRealEstate.setCurrencyFromPoster('CNY')">¥ RMB</button>
+          <button class="btn-mini" style="${reState.currency === 'USD' ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}" onclick="FinHubRealEstate.setCurrencyFromPoster('USD')">$ USD</button>
+        </div>
+        <div class="poster-chk-grid">
+          <label class="poster-chk-pill ${cfg.showTimestamp ? 'checked' : ''}">
+            <input type="checkbox" ${cfg.showTimestamp ? 'checked' : ''} onchange="FinHubRealEstate.updatePosterField('showTimestamp', this.checked, true)" />
+            <span>${zh ? '同步时间戳' : 'Timestamp'}</span>
+          </label>
+          <label class="poster-chk-pill ${cfg.showWatermark ? 'checked' : ''}">
+            <input type="checkbox" ${cfg.showWatermark ? 'checked' : ''} onchange="FinHubRealEstate.updatePosterField('showWatermark', this.checked, true)" />
+            <span>${zh ? '品牌角标' : 'Brand Tag'}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="poster-cfg-group">
+        <div class="poster-cfg-title"><span>${zh ? '标题与底部署名（留空自动匹配模板）' : 'Custom Title & Footer'}</span></div>
+        <input type="text" class="inp poster-field-inp" placeholder="${esc(POSTER_TOPICS[cfg.topic]?.titleZh || '')}" value="${esc(cfg.customTitle)}" oninput="FinHubRealEstate.updatePosterField('customTitle', this.value, false)" />
+        <input type="text" class="inp poster-field-inp" placeholder="${esc(POSTER_TOPICS[cfg.topic]?.subZh || '')}" value="${esc(cfg.customSubtitle)}" oninput="FinHubRealEstate.updatePosterField('customSubtitle', this.value, false)" />
+        <input type="text" class="inp poster-field-inp" placeholder="${zh ? '底部署名' : 'Footer Note'}" value="${esc(cfg.footerNote)}" oninput="FinHubRealEstate.updatePosterField('footerNote', this.value, false)" />
+      </div>
+    `;
+  }
+
+  function updatePosterField(key, val, refreshControls) {
+    reState.poster[key] = val;
+    if (refreshControls) renderPosterControls();
+    if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas();
+  }
+
+  function setCurrencyFromPoster(cur) {
+    reState.currency = cur;
+    render();
+    renderPosterControls();
+    if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas();
+  }
+
+  function resetPosterConfig() {
+    reState.poster = {
+      topic: 'overview',
+      format: 'long_2x',
+      focusCity: 'shanghai',
+      customTitle: '',
+      customSubtitle: '',
+      footerNote: 'DAVYLAB · FinHub 全球与中国房地产全景投研（仅供参考，不构成投资建议）',
+      showTimestamp: true,
+      showWatermark: true
+    };
+    renderPosterControls();
+    if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas();
+  }
+
+  function openPoster(explicitTopic) {
+    if (explicitTopic && POSTER_TOPICS[explicitTopic]) {
+      reState.poster.topic = explicitTopic;
+    } else if (reState.scope === 'global') {
+      reState.poster.topic = 'global_10y';
+    } else if (reState.chinaTab === 'foreclosure') {
+      reState.poster.topic = 'china_foreclosure';
+    } else if (reState.chinaTab === 'land') {
+      reState.poster.topic = 'china_land';
+    } else if (reState.chinaTab === 'subdistricts') {
+      reState.poster.topic = 'yrd_subdistricts';
+      reState.poster.focusCity = reState.sdCity || 'shanghai';
+    } else {
+      reState.poster.topic = 'china_policy_prices';
+    }
+    ensureBaselineLoaded();
+    if (typeof window.openPosterModal === 'function') {
+      window.openPosterModal('realestate_full');
+    }
+  }
+
+  // Composite Poster Hub chapter block renderer (Block #15: real_estate)
+  function drawHubBlock(ctx, st, numStr, padX, innerW, y, lineCol, subtleBg, draw, renderChapterHeader) {
+    const bh = 296;
+    if (!draw) return bh;
+
+    ctx.fillStyle = st.card;
+    ctx.fillRect(padX, y, innerW, bh);
+    ctx.strokeStyle = lineCol;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padX, y, innerW, bh);
+
+    const hh = typeof renderChapterHeader === 'function'
+      ? renderChapterHeader(ctx, st, numStr, '全球与中国房地产全景（20国 × 11重点城 × 江浙沪）', 'BIS / FRED / 国家统计局 / 法拍与土拍 (2026 YTD)', padX + 16, innerW - 32, y + 14, lineCol)
+      : 28;
+    const cy = y + 14 + hh + 6;
+
+    if (!reState.globalBase || !reState.chinaBase) {
+      ctx.fillStyle = st.sub;
+      ctx.font = '500 12.5px sans-serif';
+      ctx.fillText('正在加载全球与中国房地产基准数据...', padX + 18, cy + 28);
+      ensureBaselineLoaded().then(() => {
+        if (typeof window.renderPosterHubCanvas === 'function') window.renderPosterHubCanvas();
+      });
+      return bh;
+    }
+
+    const countries = getMergedCountries();
+    const cnCities = getMergedChinaCities();
+    const nat = reState.chinaBase.national;
+    const lpr = getLiveLpr5y();
+    const avg10y = countries.reduce((s, c) => s + (c.real10y[10] - 100), 0) / Math.max(1, countries.length);
+    const fcNat = nat.foreclosure5y;
+    const landYtd = nat.landAuction[3];
+    const dark = isDarkPalette(st);
+    const posCol = dark ? '#34D399' : '#15803D';
+    const negCol = dark ? '#F87171' : '#DC2626';
+
+    // 4 compact KPIs
+    const kpiW = (innerW - 32 - 30) / 4;
+    const kpis = [
+      { l: '全球20国10年实际均值', v: fmtSigned(avg10y, 1), c: posCol },
+      { l: '中国5年期 LPR', v: `${lpr.value.toFixed(2)}%`, c: st.accent },
+      { l: '全国26YTD法拍挂拍', v: `${fmtNum(fcNat.listedSetsWan[5], 1)}万套`, c: negCol },
+      { l: '全国26YTD土拍收入', v: `${(landYtd.revenueYi / 10000).toFixed(2)}万亿`, c: st.ink }
+    ];
+    kpis.forEach((k, i) => {
+      const kx = padX + 16 + i * (kpiW + 10);
+      ctx.fillStyle = subtleBg;
+      ctx.fillRect(kx, cy, kpiW, 48);
+      ctx.fillStyle = st.sub;
+      ctx.font = '600 10.5px sans-serif';
+      ctx.fillText(k.l, kx + 10, cy + 17, kpiW - 18);
+      ctx.fillStyle = k.c;
+      ctx.font = 'bold 17px monospace';
+      ctx.fillText(k.v, kx + 10, cy + 39, kpiW - 18);
+    });
+
+    // Bottom split: Left = Global 5 Key Economies 10Y Real; Right = China YRD + Tier-1 Resale & Land
+    const splitY = cy + 60;
+    const colW = (innerW - 44) / 2;
+
+    ctx.fillStyle = st.sub;
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('全球核心6国 · 近10年实际涨幅与按揭利率', padX + 16, splitY + 12);
+    ctx.fillText('中国一线及江浙沪核心城 · 二手均价 / 回撤 / 土拍', padX + 28 + colW, splitY + 12);
+
+    const gSample = ['US', 'JP', 'SG', 'DE', 'HK', 'CN'].map((cd) => countries.find((x) => x.code === cd)).filter(Boolean);
+    gSample.forEach((c, i) => {
+      const ry = splitY + 34 + i * 24;
+      const r10 = c.real10y[10] - 100;
+      ctx.fillStyle = st.ink; ctx.font = 'bold 11.5px sans-serif';
+      ctx.fillText(c.zh, padX + 16, ry);
+      ctx.fillStyle = r10 >= 0 ? posCol : negCol; ctx.font = 'bold 11.5px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`10Y实际 ${fmtSigned(r10, 1)}`, padX + 16 + colW * 0.56, ry);
+      ctx.fillStyle = st.sub; ctx.font = '11px monospace';
+      ctx.fillText(`按揭 ${c.financeAndTax.mortgageRatePct.toFixed(2)}% | 利差 ${fmtSigned(c.valuation.yieldSpreadPct, 1)}`, padX + 16 + colW, ry);
+      ctx.textAlign = 'left';
+    });
+
+    const cnSample = ['shanghai', 'beijing', 'shenzhen', 'hangzhou', 'suzhou', 'chengdu'].map((id) => cnCities.find((x) => x.id === id)).filter(Boolean);
+    cnSample.forEach((c, i) => {
+      const ry = splitY + 34 + i * 24;
+      const rx = padX + 28 + colW;
+      ctx.fillStyle = st.ink; ctx.font = 'bold 11.5px sans-serif';
+      ctx.fillText(c.zh, rx, ry);
+      ctx.fillStyle = st.ink; ctx.font = 'bold 11.5px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`¥${fmtNum(c.price5y.currentResale)}`, rx + colW * 0.45, ry);
+      ctx.fillStyle = negCol; ctx.font = '11px monospace';
+      ctx.fillText(`${c.price5y.drawdownPct}%`, rx + colW * 0.67, ry);
+      ctx.fillStyle = st.sub;
+      ctx.fillText(`土拍${c.landAuction[3].revenueYi}亿`, rx + colW, ry);
+      ctx.textAlign = 'left';
+    });
+
+    return bh;
+  }
+
+  function getPosterFilenameSlug() {
+    const cfg = reState.poster;
+    return `REAL-ESTATE-${String(cfg.topic || 'overview').toUpperCase()}-${String(cfg.format || 'long_2x').toUpperCase()}`;
+  }
+
   function init() {
     if (!reState.initialized) {
       reState.initialized = true;
@@ -1651,6 +2675,14 @@
     applyPreset,
     toggleCountry,
     refreshLive,
+    openPoster,
+    drawPosterCanvas,
+    renderPosterControls,
+    updatePosterField,
+    setCurrencyFromPoster,
+    resetPosterConfig,
+    drawHubBlock,
+    getPosterFilenameSlug,
     getState: () => reState
   };
 })();

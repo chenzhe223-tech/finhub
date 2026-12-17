@@ -2795,7 +2795,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div id="fhb-sidebar-slot"></div>
         <a class="side-action-btn" href="#sec-poster-hub" style="text-decoration:none;border-color:var(--accent-gold);color:var(--accent-gold-text);font-weight:700;" onclick="state.activeNav='sec-poster-hub';toggleDrawer(false)">
           <span>🎛 海报管控中心</span>
-          <span class="nav-badge">14积木</span>
+          <span class="nav-badge">15积木</span>
         </a>
         <button class="side-action-btn" onclick="openArchiveModal()">
           <span id="btn-archive-label">★ 我的归档夹</span>
@@ -5565,6 +5565,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           { id: "china_ownership",   enabled: true },
           { id: "my_stock_overview", enabled: false },
           { id: "china_34_map",      enabled: false },
+          { id: "real_estate",       enabled: false },
           { id: "world_trade",       enabled: false },
           { id: "corp_filing",       enabled: false },
           { id: "magazines_digest",  enabled: true },
@@ -6258,6 +6259,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <span class="sec-sub mono mobile-hide">BIS / FRED / NBS 70-City / Land &amp; Foreclosure</span>
+                <button class="btn primary" onclick="if(window.FinHubRealEstate) FinHubRealEstate.openPoster()">🖼 ${isZh ? "房产专题海报" : "Real Estate Poster"}</button>
               </div>
             </div>
             <div class="card">
@@ -15158,6 +15160,16 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         if (btnCopy) btnCopy.style.display = "none";
         if (animBar) animBar.style.display = "none";
         renderMfgPosterControls();
+      } else if (state.posterMode === "realestate_full") {
+        stopPosterAnimation();
+        if (dialog) dialog.style.maxWidth = "1220px";
+        if (body) body.classList.add("with-custom");
+        if (panel) panel.style.display = "block";
+        if (btnVid) btnVid.style.display = "none";
+        if (btnGif) btnGif.style.display = "none";
+        if (btnCopy) btnCopy.style.display = "none";
+        if (animBar) animBar.style.display = "none";
+        if (window.FinHubRealEstate) window.FinHubRealEstate.renderPosterControls();
       } else if (state.posterMode === "p2_inclusive_card") {
         stopPosterAnimation();
         if (dialog) dialog.style.maxWidth = "1220px";
@@ -21785,6 +21797,11 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         return;
       }
 
+      if (state.posterMode === "realestate_full") {
+        if (window.FinHubRealEstate) window.FinHubRealEstate.drawPosterCanvas(canvas, st);
+        return;
+      }
+
       if (state.posterMode === "p2_inclusive_card") {
         drawP2PosterCanvas(canvas, st);
         return;
@@ -22185,6 +22202,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const link = document.createElement("a");
       const slugMap = {
         corp: state.selectedComp.ticker,
+        realestate_full: window.FinHubRealEstate ? window.FinHubRealEstate.getPosterFilenameSlug() : "REAL-ESTATE-PANORAMA",
         mfg_quarterly_full: `MFG-US-CN-QUARTERLY-${state.mfgPoster.format.toUpperCase()}`,
         p2_inclusive_card: `INCLUSIVE-${state.p2Poster.mode.toUpperCase()}-WECHAT-34`,
         inclusive_radar_full: `INCLUSIVE-VALUATION-YIELD-${state.inclusivePoster.format.toUpperCase()}`,
@@ -28839,6 +28857,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       fx_travel_guide:   { icon: "💱", zh: "人民币汇率与出境游购买力榜", tag: "FX/TRAVEL", desc: "12国近1年汇率走势 + 人民币升贬购买力排行 + 出游建议" },
       my_stock_overview: { icon: "📈", zh: "个股深度研判与近1年走势",     tag: "STOCK",     desc: "现价/PE/ROE + 近1年曲线 + 目标价 + 10日资金流" },
       world_macro_kpi:   { icon: "🌐", zh: "世界经济 58 国宏观格局",      tag: "WORLD",     desc: "全球GDP KPI + 世界地图/五强10年线 + 全球城市五强" },
+      real_estate:       { icon: "🏠", zh: "全球与中国房地产全景",        tag: "PROPERTY",  desc: "全球20国10年房价/估值 + 中国11城与江浙沪政策/均价/法拍/土拍" },
       world_trade:       { icon: "🚢", zh: "世界贸易往来与核心走廊",      tag: "TRADE",     desc: "WTO商品/服务贸易总盘 + 5大双边核心贸易走廊" },
       china_34_map:      { icon: "🇨🇳", zh: "中国 34 省地图与城市档案",   tag: "CHINA",     desc: "含港澳台34省GDP地图 + 焦点省/市产业/人口/地理" },
       china_ownership:   { icon: "🏢", zh: "经济成分与全球 9,200 上市",   tag: "OWNERSHIP", desc: "1.89亿主体/所有制份额 + 5交易所 + 城市Top8堆叠" },
@@ -28900,6 +28919,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     ];
 
     const POSTER_HUB_SINGLE_CATALOG = [
+      { id: "realestate_full",      kind: "static", badge: "6专题 · 3画幅 · 2×", icon: "🏠", zh: "全球与中国房地产全景专题海报", desc: "涵盖全球20国10年房价/估值雷达、中国政策与11城均价、江浙沪66板块、法拍房5年及土拍用地拆解", action: "launchHubSingle('realestate_full')" },
       { id: "mfg_quarterly_full",   kind: "static", badge: "微信3:4 / 2×全景", icon: "🏭", zh: "全球与中国制造业及中美季报图",desc: "国家统计局季报/PMI × 美联储FRED季度GDP与产能利用率，四维制造业兴旺度全景", action: "launchHubSingle('mfg_quarterly_full')" },
       { id: "p2_inclusive_card",    kind: "static", badge: "微信3:4 直传",    icon: "🗓", zh: "全球财经大事前瞻 / 家庭体检卡",desc: "一键生成1080×1440周日大事前瞻图或脱敏版普通家庭资产健康体检卡，直传公众号", action: "launchHubSingle('p2_inclusive_card')" },
       { id: "inclusive_radar_full", kind: "static", badge: "微信3:4 / 2×全景", icon: "🌡", zh: "全球宽基定投温度与红利比价图",desc: "7大宽基估值温度计(0–100°防追高) + 存款/国债/高股息红利/LPR闲钱比价与家庭配置建议", action: "launchHubSingle('inclusive_radar_full')" },
@@ -28922,7 +28942,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     function launchHubSingle(mode) {
       // Sync unified hub visual style into Poster Studio before opening!
       state.posterStyle = state.posterHub.style || state.posterStyle;
-      if (mode === "mfg_quarterly_full") openMfgPoster("wechat_34");
+      if (mode === "realestate_full") { if (window.FinHubRealEstate) window.FinHubRealEstate.openPoster("overview"); }
+      else if (mode === "mfg_quarterly_full") openMfgPoster("wechat_34");
       else if (mode === "p2_inclusive_card") openP2Poster("calendar");
       else if (mode === "inclusive_radar_full") openInclusivePoster("wechat_34");
       else if (mode === "cn_daily_flow_minimal") openCnFlowMinimalPoster();
@@ -29396,6 +29417,13 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         return bh;
       }
 
+      if (blockId === "real_estate") {
+        if (window.FinHubRealEstate && typeof window.FinHubRealEstate.drawHubBlock === "function") {
+          return window.FinHubRealEstate.drawHubBlock(ctx, st, numStr, padX, innerW, y, lineCol, subtleBg, draw, renderHubChapterHeader);
+        }
+        return 0;
+      }
+
       if (blockId === "world_trade") {
         const bh = 248;
         if (draw) {
@@ -29863,6 +29891,12 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     function renderPosterHubSection() {
       const root = document.getElementById("poster-hub-root");
       if (!root) return;
+      // Ensure newly registered hub blocks appear for returning users
+      Object.keys(POSTER_HUB_BLOCKS_META).forEach((bid) => {
+        if (!state.posterHub.blocks.some((b) => b.id === bid)) {
+          state.posterHub.blocks.push({ id: bid, enabled: false });
+        }
+      });
       const hub = state.posterHub;
       const enabledCount = hub.blocks.filter(b => b.enabled).length;
       const cities = getChinaCitiesList();

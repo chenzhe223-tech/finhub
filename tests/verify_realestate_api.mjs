@@ -194,4 +194,57 @@ for (const v of viewMatrix) {
   }
 }
 
-console.log(`PASS verify_realestate_api.mjs (20 countries, 16 global cities, 11 CN cities + YRD, ${totalSubDistricts} sub-districts, live API + KV cache + ${viewMatrix.length} frontend views verified)`);
+// 6. Real Estate Canvas Poster Engine & Poster Hub Block Tests
+const customPanelEl = { innerHTML: '' };
+sandbox.document.getElementById = (id) => {
+  if (id === 'realestate-module-root') return rootEl;
+  if (id === 'poster-custom-panel') return customPanelEl;
+  return null;
+};
+
+function createMockCanvas() {
+  const texts = [];
+  const ctx = {
+    fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: 'left',
+    setTransform() {}, fillRect() {}, strokeRect() {}, beginPath() {}, closePath() {},
+    moveTo() {}, lineTo() {}, arcTo() {}, arc() {}, fill() {}, stroke() {}, save() {}, restore() {},
+    setLineDash() {},
+    fillText(txt) { texts.push(String(txt)); }
+  };
+  return { width: 0, height: 0, getContext: () => ctx, _texts: texts };
+}
+
+const themes = [
+  { id: 'paper', bg: '#F5F2EB', card: '#EAE5D9', ink: '#1A1918', sub: '#5C5852', accent: '#B8862D', border: '#23211E' },
+  { id: 'obsidian', bg: '#101114', card: '#1A1C22', ink: '#F2EFE9', sub: '#9E9A90', accent: '#D4AF37', border: '#D4AF37' }
+];
+const posterTopics = ['overview', 'global_10y', 'china_policy_prices', 'yrd_subdistricts', 'china_foreclosure', 'china_land'];
+const posterFormats = ['long_2x', 'wechat_34', 'square_11'];
+
+for (const topic of posterTopics) {
+  for (const fmt of posterFormats) {
+    mod.updatePosterField('topic', topic, false);
+    mod.updatePosterField('format', fmt, true);
+    assert.ok(customPanelEl.innerHTML.includes('房地产专题海报配置'), `Poster controls failed for ${topic}`);
+    const cv = createMockCanvas();
+    const st = themes[posterTopics.indexOf(topic) % themes.length];
+    mod.drawPosterCanvas(cv, st);
+    assert.ok(cv.width >= 2160, `${topic}/${fmt} canvas width should be 2x Retina (>=2160), got ${cv.width}`);
+    assert.ok(cv.height >= 1600, `${topic}/${fmt} canvas height unexpectedly small: ${cv.height}`);
+    const joined = cv._texts.join(' | ');
+    assert.ok(!joined.includes('NaN'), `${topic}/${fmt} canvas text contains NaN`);
+    assert.ok(!joined.includes('undefined'), `${topic}/${fmt} canvas text contains undefined`);
+    assert.ok(cv._texts.length > 20, `${topic}/${fmt} drew too few text elements`);
+  }
+}
+
+assert.ok(mod.getPosterFilenameSlug().startsWith('REAL-ESTATE-'), 'Poster filename slug format valid');
+
+// Test Poster Hub composite block #15
+const hubCv = createMockCanvas();
+const hubH = mod.drawHubBlock(hubCv.getContext('2d'), themes[0], '05', 36, 1028, 120, '#ccc', '#eee', true, () => 28);
+assert.equal(hubH, 296, 'Hub block height should be 296');
+assert.ok(hubCv._texts.join(' ').includes('全球20国10年实际均值'), 'Hub block must render real-estate KPIs');
+assert.ok(!hubCv._texts.join(' ').includes('NaN'), 'Hub block text must not contain NaN');
+
+console.log(`PASS verify_realestate_api.mjs (20 countries, 16 global cities, 11 CN cities + YRD, ${totalSubDistricts} sub-districts, live API + KV cache + ${viewMatrix.length} frontend views + ${posterTopics.length * posterFormats.length} poster canvases + hub block verified)`);
