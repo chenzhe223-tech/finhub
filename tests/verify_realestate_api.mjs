@@ -5,6 +5,7 @@ import {
   handleRealEstateRequest,
   normalizeAnnualRebased,
   parseEastmoney70City,
+  parseEastmoneyHouseInvest,
   parseEastmoneyLpr,
   refreshRealEstateLiveData
 } from '../realestate-api.js';
@@ -38,14 +39,37 @@ assert.deepEqual(yrdIds.sort(), ['hangzhou', 'nanjing', 'shanghai', 'suzhou', 'w
 
 assert.equal(chinaData.national.foreclosure5y.years.length, 6, 'National foreclosure must cover 2021-2026YTD');
 assert.equal(chinaData.national.landAuction.length, 4, 'National land auction must cover 2023-2025 + 2026YTD');
+assert.equal(chinaData.national.fundamentals10y.years.length, 11, 'National fundamentals10y must cover 11 points (2016-2026YTD)');
+assert.equal(chinaData.national.fundamentals10y.newStartsYiSqm.length, 11, 'National newStartsYiSqm must have 11 points');
+assert.equal(chinaData.national.fundamentals10y.reInvestmentWanYi.length, 11, 'National reInvestmentWanYi must have 11 points');
+assert.equal(chinaData.national.fundamentals10y.salesValueWanYi.length, 11, 'National salesValueWanYi must have 11 points');
+assert.equal(chinaData.national.fundamentals10y.salesAreaYiSqm.length, 11, 'National salesAreaYiSqm must have 11 points');
+assert.equal(chinaData.national.top10Developers.length, 10, 'National top10Developers must have 10 items');
 
 const requiredLandTypes = ['residential', 'commercial', 'office', 'industrial', 'other'];
 let totalSubDistricts = 0;
+let totalProjects = 0;
+let totalCityDevs = 0;
 for (const city of chinaData.cities) {
   assert.ok(city.policy.easingScore >= 0 && city.policy.easingScore <= 100, `${city.id} policy score valid`);
   assert.equal(city.price5y.newPrice.length, 6, `${city.id} newPrice must have 6 points`);
   assert.equal(city.price5y.resalePrice.length, 6, `${city.id} resalePrice must have 6 points`);
   assert.equal(city.foreclosure5y.listedSets.length, 6, `${city.id} foreclosure listedSets must have 6 points`);
+  assert.equal(city.fundamentals10y.years.length, 11, `${city.id} fundamentals10y must have 11 points`);
+  assert.equal(city.fundamentals10y.newStartsWanSqm.length, 11, `${city.id} newStartsWanSqm must have 11 points`);
+  assert.equal(city.fundamentals10y.reInvestmentYi.length, 11, `${city.id} reInvestmentYi must have 11 points`);
+  assert.equal(city.fundamentals10y.salesValueYi.length, 11, `${city.id} salesValueYi must have 11 points`);
+  assert.equal(city.fundamentals10y.salesAreaWanSqm.length, 11, `${city.id} salesAreaWanSqm must have 11 points`);
+  assert.equal(city.top10Projects.length, 10, `${city.id} top10Projects must have 10 items`);
+  assert.equal(city.top10Developers.length, 10, `${city.id} top10Developers must have 10 items`);
+  for (const p of city.top10Projects) {
+    assert.ok(p.name && p.developer && p.salesYi > 0 && p.areaWanSqm > 0 && p.avgPriceYuan > 0, `${city.id} project ${p.rank} valid`);
+    totalProjects++;
+  }
+  for (const d of city.top10Developers) {
+    assert.ok(d.name && d.ownership && d.salesYi > 0 && d.marketSharePct > 0, `${city.id} developer ${d.rank} valid`);
+    totalCityDevs++;
+  }
   assert.equal(city.landAuction.length, 4, `${city.id} landAuction must have 4 periods (3Y + YTD)`);
   for (const lp of city.landAuction) {
     for (const lt of requiredLandTypes) {
@@ -84,6 +108,24 @@ assert.equal(parsed70.cities.beijing.resaleYoyPct, -3.1);
 const parsedLpr = parseEastmoneyLpr([{ TRADE_DATE: '2026-11-20', LPR5: 3.4, LPR1: 2.9 }]);
 assert.equal(parsedLpr.lpr5y, 3.4);
 
+const parsedInvest = parseEastmoneyHouseInvest([{
+  REPORT_DATE: '2026-11-01 00:00:00',
+  INVEST_ACCUMULATE: 82400,
+  INVEST_ACCUMULATE_SAME: -6.4,
+  NEW_START_AREA_ACCUMULATE: 51200,
+  NEW_START_AREA_ACCUMULATE_SAME: -9.8,
+  SALES_AREA_ACCUMULATE: 82800,
+  SALES_AREA_ACCUMULATE_SAME: -2.4,
+  SALES_AMOUNT_ACCUMULATE: 80200,
+  SALES_AMOUNT_ACCUMULATE_SAME: -3.1
+}]);
+assert.equal(parsedInvest.reportDate, '2026-11');
+assert.equal(parsedInvest.reInvestmentWanYi, 8.24);
+assert.equal(parsedInvest.newStartsYiSqm, 5.12);
+assert.equal(parsedInvest.salesAreaYiSqm, 8.28);
+assert.equal(parsedInvest.salesValueWanYi, 8.02);
+assert.equal(parseEastmoneyHouseInvest([]), null);
+
 // 4. Validate Worker Handler Routing, Mocked Live Refresh & KV Caching
 const kvStore = new Map();
 const mockEnv = {
@@ -114,6 +156,23 @@ const mockFetch = async (url) => {
       result: { data: [{ TRADE_DATE: '2026-11-20', LPR5: 3.40, LPR1: 2.90 }] }
     }), { status: 200 });
   }
+  if (url.includes('RPT_ECONOMY_HOUSE_INVEST')) {
+    return new Response(JSON.stringify({
+      result: {
+        data: [{
+          REPORT_DATE: '2026-11-01',
+          INVEST_ACCUMULATE: 82400,
+          INVEST_ACCUMULATE_SAME: -6.4,
+          NEW_START_AREA_ACCUMULATE: 51200,
+          NEW_START_AREA_ACCUMULATE_SAME: -9.8,
+          SALES_AREA_ACCUMULATE: 82800,
+          SALES_AREA_ACCUMULATE_SAME: -2.4,
+          SALES_AMOUNT_ACCUMULATE: 80200,
+          SALES_AMOUNT_ACCUMULATE_SAME: -3.1
+        }]
+      }
+    }), { status: 200 });
+  }
   return new Response('not found', { status: 404 });
 };
 
@@ -124,7 +183,9 @@ assert.equal(livePayload.sourcesStatus.bisFred, 'live');
 assert.equal(livePayload.sourcesStatus.usFred, 'live');
 assert.equal(livePayload.sourcesStatus.chinaNbs70, 'live');
 assert.equal(livePayload.sourcesStatus.chinaLpr, 'live');
+assert.equal(livePayload.sourcesStatus.chinaNbsInvest, 'live');
 assert.equal(livePayload.chinaLive.lpr.lpr5y, 3.4);
+assert.equal(livePayload.chinaLive.nbsInvest.salesValueWanYi, 8.02);
 assert.ok(kvStore.has('latest_real_estate_v1'), 'Payload must be cached into MARKET_KV');
 
 // Verify non-matching route returns null & matching route returns KV-cached JSON
@@ -171,6 +232,13 @@ const viewMatrix = [
   { name: 'global/structure',        patch: { scope: 'global', globalTab: 'structure' }, mustContain: ['fhre-stack-bar', '房产结构', '4 大底层规律'] },
   { name: 'global/cities/USD',       patch: { scope: 'global', globalTab: 'cities', currency: 'USD' }, mustContain: ['<svg', '纽约', '东京', '新加坡', '$'] },
   { name: 'china/policy',            patch: { scope: 'china', chinaTab: 'policy', currency: 'CNY' }, mustContain: ['<svg', 'LPR', '3.40%', '江浙沪', '5·17'] },
+  { name: 'china/fundamentals/nat',  patch: { scope: 'china', chinaTab: 'fundamentals', fundScope: 'national', fundMetric: 'indexed' }, mustContain: ['<svg', '新开工面积', '开发投资额', '商品房销售额', '商品房销售面积', 'LIVE'] },
+  { name: 'china/fundamentals/yrd',  patch: { scope: 'china', chinaTab: 'fundamentals', fundScope: 'yrd', fundMetric: 'salesValue' }, mustContain: ['<svg', '江浙沪 5 城汇总', '开售比'] },
+  { name: 'china/fundamentals/cmp',  patch: { scope: 'china', chinaTab: 'fundamentals', fundScope: 'compare', fundMetric: 'newStarts' }, mustContain: ['<svg', '上海', '北京', '杭州', '成都'] },
+  { name: 'china/fundamentals/city', patch: { scope: 'china', chinaTab: 'fundamentals', fundScope: 'shanghai', fundMetric: 'indexed' }, mustContain: ['<svg', '上海', '开售比'] },
+  { name: 'china/rankings/national', patch: { scope: 'china', chinaTab: 'rankings', rankCity: 'national' }, mustContain: ['保利发展', '中海地产', '滨江集团', '状元巡礼'] },
+  { name: 'china/rankings/shanghai', patch: { scope: 'china', chinaTab: 'rankings', rankCity: 'shanghai', rankView: 'both' }, mustContain: ['中海领邸·玖序', '翠湖天地六和', '中海地产', 'CR10'] },
+  { name: 'china/rankings/hangzhou', patch: { scope: 'china', chinaTab: 'rankings', rankCity: 'hangzhou', rankView: 'projects', rankProjSort: 'avgPriceYuan' }, mustContain: ['滨江潮语映月', '绿城玉澜月华', '滨江集团'] },
   { name: 'china/prices/yrd',        patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'yrd' }, mustContain: ['<svg', '江浙沪核心圈', '上海', '杭州', '苏州', '无锡', '南京'] },
   { name: 'china/prices/national',   patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'national' }, mustContain: ['<svg', '全国商品房新房均价', '70 城二手住宅'] },
   { name: 'china/prices/beijing',    patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'beijing' }, mustContain: ['<svg', '北京', '新房 vs 二手房'] },
@@ -218,14 +286,18 @@ const themes = [
   { id: 'paper', bg: '#F5F2EB', card: '#EAE5D9', ink: '#1A1918', sub: '#5C5852', accent: '#B8862D', border: '#23211E' },
   { id: 'obsidian', bg: '#101114', card: '#1A1C22', ink: '#F2EFE9', sub: '#9E9A90', accent: '#D4AF37', border: '#D4AF37' }
 ];
-const posterTopics = ['overview', 'global_10y', 'china_policy_prices', 'yrd_subdistricts', 'china_foreclosure', 'china_land'];
+const posterTopics = ['overview', 'china_fundamentals', 'china_city_top10', 'global_10y', 'china_policy_prices', 'yrd_subdistricts', 'china_foreclosure', 'china_land'];
 const posterFormats = ['long_2x', 'wechat_34', 'square_11'];
 
 for (const topic of posterTopics) {
   for (const fmt of posterFormats) {
     mod.updatePosterField('topic', topic, false);
+    if (topic === 'china_city_top10') mod.updatePosterField('focusCity', 'hangzhou', false);
     mod.updatePosterField('format', fmt, true);
     assert.ok(customPanelEl.innerHTML.includes('房地产专题海报配置'), `Poster controls failed for ${topic}`);
+    if (topic === 'china_city_top10') {
+      assert.ok(customPanelEl.innerHTML.includes('Top10 榜单焦点城市'), 'City Top10 poster must expose focusCity selector');
+    }
     const cv = createMockCanvas();
     const st = themes[posterTopics.indexOf(topic) % themes.length];
     mod.drawPosterCanvas(cv, st);
@@ -235,6 +307,12 @@ for (const topic of posterTopics) {
     assert.ok(!joined.includes('NaN'), `${topic}/${fmt} canvas text contains NaN`);
     assert.ok(!joined.includes('undefined'), `${topic}/${fmt} canvas text contains undefined`);
     assert.ok(cv._texts.length > 20, `${topic}/${fmt} drew too few text elements`);
+    if (topic === 'china_fundamentals') {
+      assert.ok(joined.includes('全国新开工面积') && joined.includes('商品房销售额'), 'china_fundamentals poster missing core KPIs');
+    }
+    if (topic === 'china_city_top10') {
+      assert.ok(joined.includes('杭州房地产热销项目 Top 10') && joined.includes('滨江集团'), 'china_city_top10 poster missing city top10 data');
+    }
   }
 }
 
@@ -245,6 +323,7 @@ const hubCv = createMockCanvas();
 const hubH = mod.drawHubBlock(hubCv.getContext('2d'), themes[0], '05', 36, 1028, 120, '#ccc', '#eee', true, () => 28);
 assert.equal(hubH, 296, 'Hub block height should be 296');
 assert.ok(hubCv._texts.join(' ').includes('全球20国10年实际均值'), 'Hub block must render real-estate KPIs');
+assert.ok(hubCv._texts.join(' ').includes('全国26YTD销售/投资'), 'Hub block must render national sales/investment KPI');
 assert.ok(!hubCv._texts.join(' ').includes('NaN'), 'Hub block text must not contain NaN');
 
-console.log(`PASS verify_realestate_api.mjs (20 countries, 16 global cities, 11 CN cities + YRD, ${totalSubDistricts} sub-districts, live API + KV cache + ${viewMatrix.length} frontend views + ${posterTopics.length * posterFormats.length} poster canvases + hub block verified)`);
+console.log(`PASS verify_realestate_api.mjs (20 countries, 16 global cities, 11 CN cities + YRD, ${totalSubDistricts} sub-districts, ${totalProjects} projects, ${totalCityDevs} city devs, live API + KV cache + ${viewMatrix.length} frontend views + ${posterTopics.length * posterFormats.length} poster canvases + hub block verified)`);

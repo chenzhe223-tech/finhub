@@ -520,6 +520,130 @@
   padding: 11px 14px;
 }
 
+/* 10Y Fundamentals & City Top10 Rankings */
+.fhre-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  background: rgba(100, 116, 139, 0.14);
+  color: var(--ink-secondary, #475569);
+}
+
+.fhre-rank-badge.r1 {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  color: #fff;
+}
+
+.fhre-rank-badge.r2 {
+  background: linear-gradient(135deg, #64748b, #94a3b8);
+  color: #fff;
+}
+
+.fhre-rank-badge.r3 {
+  background: linear-gradient(135deg, #b45309, #d97706);
+  color: #fff;
+}
+
+.fhre-own-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.fhre-own-pill.soe {
+  background: rgba(29, 78, 216, 0.12);
+  color: #1d4ed8;
+}
+
+.fhre-own-pill.local {
+  background: rgba(8, 145, 178, 0.13);
+  color: #0e7490;
+}
+
+.fhre-own-pill.mixed {
+  background: rgba(124, 58, 237, 0.12);
+  color: #6d28d9;
+}
+
+.fhre-own-pill.private {
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+}
+
+.fhre-tier-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(180, 35, 24, 0.09);
+  color: var(--accent-cn, #b42318);
+  white-space: nowrap;
+}
+
+.fhre-inline-bar-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.fhre-inline-bar {
+  width: 56px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(128, 128, 128, 0.14);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.fhre-inline-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #b42318, #dc2626);
+}
+
+.fhre-inline-bar-fill.is-dev {
+  background: linear-gradient(90deg, #1d4ed8, #2563eb);
+}
+
+.fhre-own-stack {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: rgba(128, 128, 128, 0.14);
+  margin: 6px 0 4px;
+}
+
+.fhre-own-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--ink-secondary, #555);
+}
+
+.fhre-own-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
 @media (max-width: 900px) {
   .fhre-grid-2,
   .fhre-grid-3 {

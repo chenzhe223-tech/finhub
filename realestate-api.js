@@ -210,6 +210,57 @@ export function parseEastmoneyLpr(rows) {
   return { date, lpr5y: round2(lpr5y), lpr1y: Number.isFinite(lpr1y) ? round2(lpr1y) : null };
 }
 
+export function parseEastmoneyHouseInvest(rows) {
+  if (!Array.isArray(rows) || !rows.length) return null;
+  const r = rows.find((item) => item && (item.REPORT_DATE || item.TIME)) || rows[0];
+  const rawDate = String(r.REPORT_DATE || r.TIME || '').trim();
+  const reportDate = /^\d{4}-\d{2}/.test(rawDate) ? rawDate.slice(0, 7) : rawDate.slice(0, 10);
+
+  const pickNum = (keys) => {
+    for (const k of keys) {
+      if (r[k] != null && r[k] !== '') {
+        const n = Number(r[k]);
+        if (Number.isFinite(n)) return n;
+      }
+    }
+    return null;
+  };
+
+  // Eastmoney RPT_ECONOMY_HOUSE_INVEST reports cumulative values in 亿元 (money) and 万㎡ (area)
+  const normWanYi = (val) => {
+    if (!Number.isFinite(val) || val <= 0) return null;
+    return val > 200 ? round2(val / 10000) : round2(val);
+  };
+  const normYiSqm = (val) => {
+    if (!Number.isFinite(val) || val <= 0) return null;
+    return val > 200 ? round2(val / 10000) : round2(val);
+  };
+
+  const reInvestmentWanYi = normWanYi(pickNum(['INVEST_ACCUMULATE', 'DEVELOP_INVEST', 'RE_INVEST_ACCUMULATE', 'INVEST_AMOUNT']));
+  const reInvestmentYoyPct = round1(pickNum(['INVEST_ACCUMULATE_SAME', 'DEVELOP_INVEST_YOY', 'INVEST_SAME']));
+  const newStartsYiSqm = normYiSqm(pickNum(['NEW_START_AREA_ACCUMULATE', 'NEW_START_AREA', 'START_AREA_ACCUMULATE']));
+  const newStartsYoyPct = round1(pickNum(['NEW_START_AREA_ACCUMULATE_SAME', 'NEW_START_AREA_YOY', 'START_AREA_SAME']));
+  const salesAreaYiSqm = normYiSqm(pickNum(['SALES_AREA_ACCUMULATE', 'SALE_AREA_ACCUMULATE', 'COMHOUSE_SALE_AREA']));
+  const salesAreaYoyPct = round1(pickNum(['SALES_AREA_ACCUMULATE_SAME', 'SALE_AREA_YOY', 'COMHOUSE_SALE_AREA_SAME']));
+  const salesValueWanYi = normWanYi(pickNum(['SALES_AMOUNT_ACCUMULATE', 'SALE_AMOUNT_ACCUMULATE', 'COMHOUSE_SALE_MONEY']));
+  const salesValueYoyPct = round1(pickNum(['SALES_AMOUNT_ACCUMULATE_SAME', 'SALE_AMOUNT_YOY', 'COMHOUSE_SALE_MONEY_SAME']));
+
+  const hasAny = [reInvestmentWanYi, newStartsYiSqm, salesAreaYiSqm, salesValueWanYi].some((v) => v != null);
+  if (!hasAny) return null;
+
+  return {
+    reportDate: reportDate || null,
+    reInvestmentWanYi,
+    reInvestmentYoyPct,
+    newStartsYiSqm,
+    newStartsYoyPct,
+    salesAreaYiSqm,
+    salesAreaYoyPct,
+    salesValueWanYi,
+    salesValueYoyPct
+  };
+}
+
 export async function refreshRealEstateLiveData(env, fetchImpl = fetchWithTimeout) {
   const bj = getBeijingTimestamp();
   const bisRealByCountry = {};
@@ -235,17 +286,19 @@ export async function refreshRealEstateLiveData(env, fetchImpl = fetchWithTimeou
     }));
   }
 
-  const [usPulseRes, cn70Res, lprRes] = await Promise.allSettled([
+  const [usPulseRes, cn70Res, lprRes, cnInvestRes] = await Promise.allSettled([
     fetchUsHousingPulse(fetchImpl),
     fetchEastmoneyReport('RPT_ECONOMY_HOUSE_PRICE', 140, 'REPORT_DATE', fetchImpl).then(parseEastmoney70City),
-    fetchEastmoneyReport('RPT_ECONOMY_LPR', 12, 'TRADE_DATE', fetchImpl).then(parseEastmoneyLpr)
+    fetchEastmoneyReport('RPT_ECONOMY_LPR', 12, 'TRADE_DATE', fetchImpl).then(parseEastmoneyLpr),
+    fetchEastmoneyReport('RPT_ECONOMY_HOUSE_INVEST', 12, 'REPORT_DATE', fetchImpl).then(parseEastmoneyHouseInvest)
   ]);
 
   const usPulse = usPulseRes.status === 'fulfilled' ? usPulseRes.value : { okCount: 0, data: {} };
   const china70City = cn70Res.status === 'fulfilled' ? cn70Res.value : null;
   const chinaLpr = lprRes.status === 'fulfilled' ? lprRes.value : null;
+  const chinaInvest = cnInvestRes.status === 'fulfilled' ? cnInvestRes.value : null;
 
-  const liveFeedCount = (bisLiveCount > 0 ? 1 : 0) + (usPulse.okCount > 0 ? 1 : 0) + (china70City ? 1 : 0) + (chinaLpr ? 1 : 0);
+  const liveFeedCount = (bisLiveCount > 0 ? 1 : 0) + (usPulse.okCount > 0 ? 1 : 0) + (china70City ? 1 : 0) + (chinaLpr ? 1 : 0) + (chinaInvest ? 1 : 0);
 
   const payload = {
     ok: true,
@@ -257,7 +310,8 @@ export async function refreshRealEstateLiveData(env, fetchImpl = fetchWithTimeou
       bisFred: bisLiveCount > 0 ? 'live' : 'benchmark',
       usFred: usPulse.okCount > 0 ? 'live' : 'benchmark',
       chinaNbs70: china70City ? 'live' : 'benchmark',
-      chinaLpr: chinaLpr ? 'live' : 'benchmark'
+      chinaLpr: chinaLpr ? 'live' : 'benchmark',
+      chinaNbsInvest: chinaInvest ? 'live' : 'benchmark'
     },
     globalLive: {
       bisRealByCountry,
@@ -265,7 +319,8 @@ export async function refreshRealEstateLiveData(env, fetchImpl = fetchWithTimeou
     },
     chinaLive: {
       lpr: chinaLpr,
-      nbs70City: china70City
+      nbs70City: china70City,
+      nbsInvest: chinaInvest
     }
   };
 
@@ -303,9 +358,9 @@ export async function handleRealEstateRequest(request, env, url) {
         fetchedAtMs: Date.now(),
         liveFeedCount: 0,
         bisLiveCountries: 0,
-        sourcesStatus: { bisFred: 'benchmark', usFred: 'benchmark', chinaNbs70: 'benchmark', chinaLpr: 'benchmark' },
+        sourcesStatus: { bisFred: 'benchmark', usFred: 'benchmark', chinaNbs70: 'benchmark', chinaLpr: 'benchmark', chinaNbsInvest: 'benchmark' },
         globalLive: { bisRealByCountry: {}, usPulse: {} },
-        chinaLive: { lpr: null, nbs70City: null },
+        chinaLive: { lpr: null, nbs70City: null, nbsInvest: null },
         fallbackReason: err?.message || 'Live overlay unavailable'
       }), {
         status: 200,
