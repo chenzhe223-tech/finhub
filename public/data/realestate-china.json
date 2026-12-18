@@ -6,6 +6,11 @@
     "ytdLabelZh": "2026 YTD (1-11月)",
     "ytdLabelEn": "2026 YTD (Jan-Nov)",
     "priceYears": [
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020",
       "2021",
       "2022",
       "2023",
@@ -22,6 +27,13 @@
       "2026YTD"
     ],
     "landPeriods": [
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022",
       "2023",
       "2024",
       "2025",
@@ -34,8 +46,8 @@
       "wuxi",
       "nanjing"
     ],
-    "sourceZh": "国家统计局 70 城价格指数与全国开发投资/新开工/销售（LIVE 接入 /api/real-estate）· 地方统计局年鉴 · 各地住建局政策公报 · 自然资源部中国土地市场网 · 克而瑞 CRIC / 中指研究院 / 阿里法拍 2026 YTD 网签与全口径基准快照（截至 2026 年 11 月）",
-    "sourceEn": "NBS 70-City & National RE Investment/Starts/Sales (Live via /api/real-estate) · Local Statistical Yearbooks · Housing Bureaus · MNR Land Market · CRIC / CIA / Ali-Auction 2026 YTD Benchmarks (Through Nov 2026)",
+    "sourceZh": "国家统计局 70 城价格指数与全国开发投资/新开工/销售（LIVE 接入 /api/real-estate）· 财政部与自然资源部土地出让金（2016基准起）· 日本国土交通省 MLIT / BIS 30年住宅指数 · 克而瑞 CRIC / 中指研究院 / 阿里法拍基准快照（截至 2026 年 11 月）",
+    "sourceEn": "NBS 70-City & RE Fundamentals (Live via /api/real-estate) · MOF/MNR Land Auctions (2016 Base) · Japan MLIT/BIS 30Y Housing Index · CRIC / CIA / Ali-Auction Benchmarks (Through Nov 2026)",
     "fundamentalsYears": [
       "2016",
       "2017",
@@ -48,10 +60,31 @@
       "2024",
       "2025",
       "2026YTD"
-    ]
+    ],
+    "baselineYear": "2016"
   },
   "national": {
     "lpr5ySeries": [
+      {
+        "period": "2016",
+        "rate": 4.9
+      },
+      {
+        "period": "2017",
+        "rate": 4.9
+      },
+      {
+        "period": "2018",
+        "rate": 4.9
+      },
+      {
+        "period": "2019",
+        "rate": 4.8
+      },
+      {
+        "period": "2020",
+        "rate": 4.65
+      },
       {
         "period": "2021",
         "rate": 4.65
@@ -79,6 +112,11 @@
     ],
     "housingPrice5y": {
       "years": [
+        "2016",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
         "2021",
         "2022",
         "2023",
@@ -87,6 +125,11 @@
         "2026YTD"
       ],
       "newAvgYuanSqm": [
+        7476,
+        7892,
+        8737,
+        9310,
+        9860,
         10396,
         10185,
         10864,
@@ -94,7 +137,25 @@
         10110,
         9960
       ],
+      "resaleIndexBase2016": [
+        100,
+        110.8,
+        119.5,
+        124.2,
+        127.6,
+        131.2,
+        126.5,
+        120.4,
+        110.3,
+        103.1,
+        100
+      ],
       "resaleIndexBase2021": [
+        76.2,
+        84.5,
+        91.1,
+        94.7,
+        97.3,
         100,
         96.4,
         91.8,
@@ -103,6 +164,11 @@
         76.2
       ],
       "salesAreaYiSqm": [
+        15.73,
+        16.94,
+        17.17,
+        17.16,
+        17.61,
         17.94,
         13.58,
         11.17,
@@ -111,6 +177,11 @@
         8.28
       ],
       "salesValueWanYi": [
+        11.76,
+        13.37,
+        15,
+        15.97,
+        17.36,
         18.19,
         13.33,
         11.66,
@@ -119,6 +190,11 @@
         8.02
       ],
       "reInvestmentWanYi": [
+        10.26,
+        10.98,
+        12.03,
+        13.22,
+        14.14,
         14.76,
         13.29,
         11.09,
@@ -274,6 +350,307 @@
       }
     },
     "landAuction": [
+      {
+        "period": "2016",
+        "parcelsOffered": 26100,
+        "parcelsSold": 24180,
+        "plannedGfaWanSqm": 148500,
+        "revenueYi": 37457,
+        "revenueYoyPct": 15.1,
+        "floorPriceYuan": 2522,
+        "premiumRatePct": 22.8,
+        "unsoldRatePct": 7.4,
+        "byUseType": {
+          "residential": {
+            "revenueYi": 27718,
+            "gfaWanSqm": 74250,
+            "parcels": 9188
+          },
+          "commercial": {
+            "revenueYi": 3558,
+            "gfaWanSqm": 14108,
+            "parcels": 2902
+          },
+          "office": {
+            "revenueYi": 1686,
+            "gfaWanSqm": 6683,
+            "parcels": 1209
+          },
+          "industrial": {
+            "revenueYi": 3371,
+            "gfaWanSqm": 46035,
+            "parcels": 9188
+          },
+          "other": {
+            "revenueYi": 1124,
+            "gfaWanSqm": 7424,
+            "parcels": 1693
+          }
+        },
+        "buyerMix": {
+          "soePct": 36,
+          "privatePct": 54,
+          "lgfvPct": 10
+        }
+      },
+      {
+        "period": "2017",
+        "parcelsOffered": 31200,
+        "parcelsSold": 28950,
+        "plannedGfaWanSqm": 189400,
+        "revenueYi": 52059,
+        "revenueYoyPct": 39,
+        "floorPriceYuan": 2749,
+        "premiumRatePct": 26.4,
+        "unsoldRatePct": 7.2,
+        "byUseType": {
+          "residential": {
+            "revenueYi": 38524,
+            "gfaWanSqm": 94700,
+            "parcels": 11001
+          },
+          "commercial": {
+            "revenueYi": 4946,
+            "gfaWanSqm": 17993,
+            "parcels": 3474
+          },
+          "office": {
+            "revenueYi": 2343,
+            "gfaWanSqm": 8523,
+            "parcels": 1448
+          },
+          "industrial": {
+            "revenueYi": 4685,
+            "gfaWanSqm": 58714,
+            "parcels": 11001
+          },
+          "other": {
+            "revenueYi": 1561,
+            "gfaWanSqm": 9470,
+            "parcels": 2026
+          }
+        },
+        "buyerMix": {
+          "soePct": 35,
+          "privatePct": 55,
+          "lgfvPct": 10
+        }
+      },
+      {
+        "period": "2018",
+        "parcelsOffered": 35400,
+        "parcelsSold": 31920,
+        "plannedGfaWanSqm": 221800,
+        "revenueYi": 65096,
+        "revenueYoyPct": 25,
+        "floorPriceYuan": 2935,
+        "premiumRatePct": 14.2,
+        "unsoldRatePct": 9.8,
+        "byUseType": {
+          "residential": {
+            "revenueYi": 48171,
+            "gfaWanSqm": 110900,
+            "parcels": 12130
+          },
+          "commercial": {
+            "revenueYi": 6184,
+            "gfaWanSqm": 21071,
+            "parcels": 3830
+          },
+          "office": {
+            "revenueYi": 2929,
+            "gfaWanSqm": 9981,
+            "parcels": 1596
+          },
+          "industrial": {
+            "revenueYi": 5859,
+            "gfaWanSqm": 68758,
+            "parcels": 12130
+          },
+          "other": {
+            "revenueYi": 1953,
+            "gfaWanSqm": 11090,
+            "parcels": 2234
+          }
+        },
+        "buyerMix": {
+          "soePct": 38,
+          "privatePct": 50,
+          "lgfvPct": 12
+        }
+      },
+      {
+        "period": "2019",
+        "parcelsOffered": 36800,
+        "parcelsSold": 33150,
+        "plannedGfaWanSqm": 234200,
+        "revenueYi": 72517,
+        "revenueYoyPct": 11.4,
+        "floorPriceYuan": 3096,
+        "premiumRatePct": 13.8,
+        "unsoldRatePct": 9.9,
+        "byUseType": {
+          "residential": {
+            "revenueYi": 53663,
+            "gfaWanSqm": 117100,
+            "parcels": 12597
+          },
+          "commercial": {
+            "revenueYi": 6889,
+            "gfaWanSqm": 22249,
+            "parcels": 3978
+          },
+          "office": {
+            "revenueYi": 3263,
+            "gfaWanSqm": 10539,
+            "parcels": 1658
+          },
+          "industrial": {
+            "revenueYi": 6527,
+            "gfaWanSqm": 72602,
+            "parcels": 12597
+          },
+          "other": {
+            "revenueYi": 2175,
+            "gfaWanSqm": 11710,
+            "parcels": 2320
+          }
+        },
+        "buyerMix": {
+          "soePct": 39,
+          "privatePct": 49,
+          "lgfvPct": 12
+        }
+      },
+      {
+        "period": "2020",
+        "parcelsOffered": 38100,
+        "parcelsSold": 34480,
+        "plannedGfaWanSqm": 248600,
+        "revenueYi": 84142,
+        "revenueYoyPct": 16,
+        "floorPriceYuan": 3385,
+        "premiumRatePct": 15.6,
+        "unsoldRatePct": 9.5,
+        "byUseType": {
+          "residential": {
+            "revenueYi": 62265,
+            "gfaWanSqm": 124300,
+            "parcels": 13102
+          },
+          "commercial": {
+            "revenueYi": 7993,
+            "gfaWanSqm": 23617,
+            "parcels": 4138
+          },
+          "office": {
+            "revenueYi": 3786,
+            "gfaWanSqm": 11187,
+            "parcels": 1724
+          },
+          "industrial": {
+            "revenueYi": 7573,
+            "gfaWanSqm": 77066,
+            "parcels": 13102
+          },
+          "other": {
+            "revenueYi": 2525,
+            "gfaWanSqm": 12430,
+            "parcels": 2414
+          }
+        },
+        "buyerMix": {
+          "soePct": 41,
+          "privatePct": 46,
+          "lgfvPct": 13
+        }
+      },
+      {
+        "period": "2021",
+        "parcelsOffered": 34600,
+        "parcelsSold": 29420,
+        "plannedGfaWanSqm": 226400,
+        "revenueYi": 87051,
+        "revenueYoyPct": 3.5,
+        "floorPriceYuan": 3845,
+        "premiumRatePct": 11.4,
+        "unsoldRatePct": 15,
+        "byUseType": {
+          "residential": {
+            "revenueYi": 64418,
+            "gfaWanSqm": 113200,
+            "parcels": 11180
+          },
+          "commercial": {
+            "revenueYi": 8270,
+            "gfaWanSqm": 21508,
+            "parcels": 3530
+          },
+          "office": {
+            "revenueYi": 3917,
+            "gfaWanSqm": 10188,
+            "parcels": 1471
+          },
+          "industrial": {
+            "revenueYi": 7835,
+            "gfaWanSqm": 70184,
+            "parcels": 11180
+          },
+          "other": {
+            "revenueYi": 2611,
+            "gfaWanSqm": 11320,
+            "parcels": 2059
+          }
+        },
+        "buyerMix": {
+          "soePct": 46,
+          "privatePct": 36,
+          "lgfvPct": 18
+        }
+      },
+      {
+        "period": "2022",
+        "parcelsOffered": 29800,
+        "parcelsSold": 24650,
+        "plannedGfaWanSqm": 174200,
+        "revenueYi": 66854,
+        "revenueYoyPct": -23.2,
+        "floorPriceYuan": 3838,
+        "premiumRatePct": 4.9,
+        "unsoldRatePct": 17.3,
+        "byUseType": {
+          "residential": {
+            "revenueYi": 49472,
+            "gfaWanSqm": 87100,
+            "parcels": 9367
+          },
+          "commercial": {
+            "revenueYi": 6351,
+            "gfaWanSqm": 16549,
+            "parcels": 2958
+          },
+          "office": {
+            "revenueYi": 3008,
+            "gfaWanSqm": 7839,
+            "parcels": 1233
+          },
+          "industrial": {
+            "revenueYi": 6017,
+            "gfaWanSqm": 54002,
+            "parcels": 9367
+          },
+          "other": {
+            "revenueYi": 2006,
+            "gfaWanSqm": 8710,
+            "parcels": 1725
+          }
+        },
+        "buyerMix": {
+          "soePct": 50,
+          "privatePct": 22,
+          "lgfvPct": 28
+        }
+      },
       {
         "period": "2023",
         "parcelsOffered": 26420,
@@ -631,7 +1008,398 @@
         "marketSharePct": 1.14,
         "repProjects": "北京花语璟云 · 成都西派善成"
       }
-    ]
+    ],
+    "japanBenchmark": {
+      "titleZh": "中日楼市 30 年周期对照组（日本全国·东京·大阪 vs 中国当前区间定位）",
+      "titleEn": "China vs. Japan 30-Year Housing Cycle Control Group",
+      "historyYears": [
+        "1991",
+        "1993",
+        "1995",
+        "1996",
+        "1998",
+        "2000",
+        "2002",
+        "2004",
+        "2006",
+        "2008",
+        "2010",
+        "2012",
+        "2014",
+        "2016",
+        "2018",
+        "2020",
+        "2022",
+        "2024",
+        "2026"
+      ],
+      "historySeries": {
+        "jpNational": [
+          100,
+          88.4,
+          78.2,
+          74,
+          66.5,
+          59.8,
+          53.2,
+          48.6,
+          47.4,
+          48.2,
+          45.1,
+          44.2,
+          45.8,
+          47.2,
+          49,
+          50.4,
+          52.8,
+          54.6,
+          56.2
+        ],
+        "tokyoMetro": [
+          100,
+          77.6,
+          65.4,
+          61.8,
+          55.2,
+          50.6,
+          46.2,
+          47.8,
+          54.6,
+          58.4,
+          52.8,
+          53.5,
+          59.6,
+          67.4,
+          73.2,
+          77.8,
+          86.5,
+          95.8,
+          102.4
+        ],
+        "osakaMetro": [
+          100,
+          74.2,
+          62.5,
+          58.9,
+          51.8,
+          46.4,
+          42.6,
+          41.2,
+          44.5,
+          46.8,
+          43.2,
+          43.6,
+          46.2,
+          49.8,
+          53.4,
+          55.6,
+          59.2,
+          63.4,
+          66.8
+        ],
+        "bojPolicyRatePct": [
+          6,
+          1.75,
+          0.5,
+          0.5,
+          0.25,
+          0,
+          0,
+          0,
+          0.25,
+          0.1,
+          0,
+          0,
+          0,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.1,
+          0.25,
+          0.75
+        ]
+      },
+      "alignedOffsets": [
+        "T0",
+        "T+1",
+        "T+2",
+        "T+3",
+        "T+4",
+        "T+5",
+        "T+6",
+        "T+8",
+        "T+10",
+        "T+12",
+        "T+15",
+        "T+20",
+        "T+25",
+        "T+30",
+        "T+35"
+      ],
+      "alignedLabelsZh": [
+        "T0(峰值)",
+        "T+1",
+        "T+2",
+        "T+3",
+        "T+4",
+        "T+5(中国当下)",
+        "T+6",
+        "T+8",
+        "T+10",
+        "T+12(东京底)",
+        "T+15",
+        "T+20",
+        "T+25",
+        "T+30",
+        "T+35(日2026)"
+      ],
+      "alignedSeries": {
+        "jpNational": [
+          100,
+          94.2,
+          88.4,
+          83.1,
+          78.2,
+          74,
+          70.1,
+          63.2,
+          56.4,
+          50.8,
+          47.4,
+          44.6,
+          47.2,
+          51.6,
+          56.2
+        ],
+        "tokyoMetro": [
+          100,
+          86.5,
+          77.6,
+          70.8,
+          65.4,
+          61.8,
+          58.2,
+          52.8,
+          48.2,
+          46.6,
+          54.6,
+          53,
+          67.4,
+          82,
+          102.4
+        ],
+        "osakaMetro": [
+          100,
+          84.8,
+          74.2,
+          67.6,
+          62.5,
+          58.9,
+          55.1,
+          48.9,
+          44.2,
+          41.6,
+          44.5,
+          43.4,
+          49.8,
+          57.4,
+          66.8
+        ],
+        "cnNationalResale": [
+          100,
+          96.4,
+          91.8,
+          84.1,
+          78.6,
+          76.2,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cnTier1Avg": [
+          100,
+          99.4,
+          93.4,
+          83.2,
+          79.5,
+          78.1,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cnTier2Avg": [
+          100,
+          100.1,
+          93,
+          81.8,
+          77.4,
+          75.5,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "currentPosition": {
+        "chinaCurrentOffset": "T+5",
+        "chinaPeakYear": 2021,
+        "chinaCurrentYear": "2026YTD",
+        "japanAnalogPeriod": "1995–1996 (T+4 ~ T+5)",
+        "zoneLabelZh": "泡沫出清中后段 · 现金流磨底前夜（对应日本 1995–1997 区间）",
+        "zoneLabelEn": "Mid-to-Late Clearing · Pre-Cashflow Floor (Japan 1995–1997 Analog)",
+        "summaryZh": "以峰值=100 对齐：中国 2026 年（T+5）全国二手房累计回撤约 -23.8%、一线核心 -20%~-23%、重点二线 -27%，时间坐标落于日本 1996 年（T+5），但回调斜率明显缓于当年东京（-38.2%）与大阪（-41.1%）。核心差异在于中国在 T+3 即启动降息+15%首付+收储托底且城镇化与产业升级仍在推进；但按揭利率（~3.0%）仍高于核心区租售比（~2.0%），参考东京 2002 年“租售利差翻正即见大底”的铁律，中国一线与强二线正处于“磨底向现金流底过渡”的关键区间，而人口外流非核心城市仍面临类日本地方的长尾出清。",
+        "summaryEn": "Aligned at peak=100, China in 2026 (T+5) sits at Japan’s 1995–1996 time mark with milder drawdowns (-21% to -28% vs Tokyo -38%), supported by earlier rate cuts and policy intervention, yet still 70–100 bps away from positive rental-yield carry.",
+        "dimensions": [
+          {
+            "dimZh": "时间轴坐标",
+            "chinaValZh": "T+5（2021→2026）",
+            "japanAnalogZh": "日本 1996 年（泡沫后第 5 年）",
+            "insightZh": "日本泡沫破裂后东京历时约 11–12 年（至 2002）见大底，大阪约 13 年（至 2004）；中国政策响应快于日本当年，周期有望压缩。"
+          },
+          {
+            "dimZh": "峰值回撤深度",
+            "chinaValZh": "全国 -23.8% / 一线 -21% / 二线 -27%",
+            "japanAnalogZh": "日本 1995–1996（全国 -26% / 东京 -38%）",
+            "insightZh": "中国绝对跌幅约相当于日本同期（T+5）的 60%–75%，尚未出现日本式系统性银行危机，但新开工已骤降 77% 提前完成供给侧出清。"
+          },
+          {
+            "dimZh": "租售利差（现金流底）",
+            "chinaValZh": "核心城租金 ~2.0% vs 商贷 ~3.0%（-100bp）",
+            "japanAnalogZh": "日本 1997–1999（利差收窄至 -50~-100bp）",
+            "insightZh": "东京 2002 年租金回报（~4.5%）反超房贷利率（~2.4%）后率先止跌；中国一线若房贷降至 2.3%–2.5% 或租金微升，将触发真实价值底。"
+          },
+          {
+            "dimZh": "都市圈分化结构",
+            "chinaValZh": "京沪深杭核心改善韧性 vs 外围承压",
+            "japanAnalogZh": "东京 23 区回升至 102.4 vs 全国 56.2",
+            "insightZh": "日本 30 年最大铁律是“全国横盘、东京独牛、大阪温和修复”——人口、总部经济与高端就业净流入决定长期房价分水岭。"
+          }
+        ]
+      },
+      "milestones": [
+        {
+          "year": "1991",
+          "stageZh": "泡沫极值 (T0)",
+          "descZh": "日本央行连续加息至 6.0% 并实施不动产融资总量限制，东京/大阪地价与房价同步触顶。"
+        },
+        {
+          "year": "1995–1996",
+          "stageZh": "中段急跌 (T+5)",
+          "descZh": "政策利率降至 0.5%，但不良债权出清迟缓；东京房价已跌去 38%，大阪跌 41%，银行体系承压。"
+        },
+        {
+          "year": "2002–2004",
+          "stageZh": "核心都市见底 (T+11~13)",
+          "descZh": "不良资产核销完毕 + 都市再生法落地 + 租售比反超按揭利率，东京(46.2)与大阪(41.2)相继构筑 30 年历史大底。"
+        },
+        {
+          "year": "2013–2020",
+          "stageZh": "安倍宽松修复 (T+22~29)",
+          "descZh": "QQE 与负利率叠加人口向东京圈单极集中，东京新房/二手公寓开启长达 10 年结构性牛市。"
+        },
+        {
+          "year": "2024–2026",
+          "stageZh": "温和通胀与再繁荣 (T+33~35)",
+          "descZh": "日本退出负利率（加息至 0.75%），东京 23 区指数突破 102 重返泡沫高点，大阪修复至 67，地方仍处低位。"
+        }
+      ],
+      "metroComparison": [
+        {
+          "cityZh": "东京 23 区 (JP)",
+          "peakYear": "1991",
+          "troughOrNowVsPeakPct": -53.8,
+          "nowVsPeakPct": 2.4,
+          "yearsToBottom": "11年(2002)",
+          "rentalYieldPct": 3.85,
+          "mortgageRatePct": 0.85,
+          "spreadPct": 3,
+          "stageZh": "完成30年深V，重返历史新高"
+        },
+        {
+          "cityZh": "大阪核心 (JP)",
+          "peakYear": "1991",
+          "troughOrNowVsPeakPct": -58.8,
+          "nowVsPeakPct": -33.2,
+          "yearsToBottom": "13年(2004)",
+          "rentalYieldPct": 4.55,
+          "mortgageRatePct": 0.85,
+          "spreadPct": 3.7,
+          "stageZh": "底部反弹+62%，高正利差驱动"
+        },
+        {
+          "cityZh": "日本全国 (JP)",
+          "peakYear": "1991",
+          "troughOrNowVsPeakPct": -55.8,
+          "nowVsPeakPct": -43.8,
+          "yearsToBottom": "21年(2012)",
+          "rentalYieldPct": 4.8,
+          "mortgageRatePct": 0.85,
+          "spreadPct": 3.95,
+          "stageZh": "地方老龄化拖累，长期低位缓升"
+        },
+        {
+          "cityZh": "上海 (CN)",
+          "peakYear": "2021",
+          "troughOrNowVsPeakPct": -19.8,
+          "nowVsPeakPct": -19.8,
+          "yearsToBottom": "T+5磨底中",
+          "rentalYieldPct": 1.98,
+          "mortgageRatePct": 3,
+          "spreadPct": -1.02,
+          "stageZh": "类东京1995，豪宅与内环率先企稳"
+        },
+        {
+          "cityZh": "北京 (CN)",
+          "peakYear": "2022",
+          "troughOrNowVsPeakPct": -22.7,
+          "nowVsPeakPct": -22.7,
+          "yearsToBottom": "T+4磨底中",
+          "rentalYieldPct": 2.05,
+          "mortgageRatePct": 3.05,
+          "spreadPct": -1,
+          "stageZh": "类东京1995，西城/海淀核心抗跌"
+        },
+        {
+          "cityZh": "深圳 (CN)",
+          "peakYear": "2021",
+          "troughOrNowVsPeakPct": -26.4,
+          "nowVsPeakPct": -26.4,
+          "yearsToBottom": "T+5磨底中",
+          "rentalYieldPct": 1.78,
+          "mortgageRatePct": 3,
+          "spreadPct": -1.22,
+          "stageZh": "类大阪1995，跌幅靠前成交量回暖"
+        },
+        {
+          "cityZh": "杭州 (CN)",
+          "peakYear": "2021",
+          "troughOrNowVsPeakPct": -23.6,
+          "nowVsPeakPct": -23.6,
+          "yearsToBottom": "T+5磨底中",
+          "rentalYieldPct": 2.12,
+          "mortgageRatePct": 2.95,
+          "spreadPct": -0.83,
+          "stageZh": "人口与民企产业托底，最接近利差底"
+        }
+      ]
+    }
   },
   "yrdRegion": {
     "zh": "江浙沪核心圈（上海·杭州·苏州·无锡·南京）",
@@ -662,6 +1430,11 @@
       },
       "price5y": {
         "years": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
           "2021",
           "2022",
           "2023",
@@ -670,6 +1443,11 @@
           "2026YTD"
         ],
         "newPrice": [
+          47700,
+          54400,
+          53700,
+          53500,
+          55200,
           59200,
           61800,
           63400,
@@ -678,6 +1456,11 @@
           60200
         ],
         "resalePrice": [
+          54300,
+          61500,
+          60200,
+          59500,
+          60800,
           65400,
           66800,
           64200,
@@ -694,7 +1477,9 @@
         "nbs70ResaleYoyPct": -3.1,
         "rentalYieldPct": 2.05,
         "inventoryMonths": 18.4,
-        "listingVolumeWan": 14.2
+        "listingVolumeWan": 14.2,
+        "vs2016NewPct": 26.2,
+        "vs2016ResalePct": -4.1
       },
       "foreclosure5y": {
         "years": [
@@ -738,6 +1523,307 @@
         "riskLevel": "中低"
       },
       "landAuction": [
+        {
+          "period": "2016",
+          "parcelsOffered": 85,
+          "parcelsSold": 79,
+          "plannedGfaWanSqm": 811,
+          "revenueYi": 1010,
+          "revenueYoyPct": 18,
+          "floorPriceYuan": 12454,
+          "premiumRatePct": 38.2,
+          "unsoldRatePct": 7.1,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 828,
+              "gfaWanSqm": 462,
+              "parcels": 40
+            },
+            "commercial": {
+              "revenueYi": 61,
+              "gfaWanSqm": 65,
+              "parcels": 9
+            },
+            "office": {
+              "revenueYi": 41,
+              "gfaWanSqm": 49,
+              "parcels": 6
+            },
+            "industrial": {
+              "revenueYi": 51,
+              "gfaWanSqm": 211,
+              "parcels": 19
+            },
+            "other": {
+              "revenueYi": 29,
+              "gfaWanSqm": 24,
+              "parcels": 5
+            }
+          },
+          "buyerMix": {
+            "soePct": 38,
+            "privatePct": 54,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2017",
+          "parcelsOffered": 213,
+          "parcelsSold": 199,
+          "plannedGfaWanSqm": 2017,
+          "revenueYi": 2578,
+          "revenueYoyPct": 155.2,
+          "floorPriceYuan": 12781,
+          "premiumRatePct": 24.6,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 2114,
+              "gfaWanSqm": 1150,
+              "parcels": 100
+            },
+            "commercial": {
+              "revenueYi": 155,
+              "gfaWanSqm": 162,
+              "parcels": 23
+            },
+            "office": {
+              "revenueYi": 104,
+              "gfaWanSqm": 121,
+              "parcels": 15
+            },
+            "industrial": {
+              "revenueYi": 129,
+              "gfaWanSqm": 525,
+              "parcels": 48
+            },
+            "other": {
+              "revenueYi": 76,
+              "gfaWanSqm": 59,
+              "parcels": 13
+            }
+          },
+          "buyerMix": {
+            "soePct": 37,
+            "privatePct": 55,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2018",
+          "parcelsOffered": 133,
+          "parcelsSold": 124,
+          "plannedGfaWanSqm": 1248,
+          "revenueYi": 1637,
+          "revenueYoyPct": -36.5,
+          "floorPriceYuan": 13117,
+          "premiumRatePct": 14.5,
+          "unsoldRatePct": 6.8,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1342,
+              "gfaWanSqm": 711,
+              "parcels": 62
+            },
+            "commercial": {
+              "revenueYi": 99,
+              "gfaWanSqm": 100,
+              "parcels": 14
+            },
+            "office": {
+              "revenueYi": 66,
+              "gfaWanSqm": 75,
+              "parcels": 9
+            },
+            "industrial": {
+              "revenueYi": 82,
+              "gfaWanSqm": 325,
+              "parcels": 30
+            },
+            "other": {
+              "revenueYi": 48,
+              "gfaWanSqm": 37,
+              "parcels": 9
+            }
+          },
+          "buyerMix": {
+            "soePct": 40,
+            "privatePct": 50,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2019",
+          "parcelsOffered": 133,
+          "parcelsSold": 124,
+          "plannedGfaWanSqm": 1240,
+          "revenueYi": 1672,
+          "revenueYoyPct": 2.1,
+          "floorPriceYuan": 13484,
+          "premiumRatePct": 13.8,
+          "unsoldRatePct": 6.8,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1371,
+              "gfaWanSqm": 707,
+              "parcels": 62
+            },
+            "commercial": {
+              "revenueYi": 101,
+              "gfaWanSqm": 99,
+              "parcels": 14
+            },
+            "office": {
+              "revenueYi": 67,
+              "gfaWanSqm": 74,
+              "parcels": 9
+            },
+            "industrial": {
+              "revenueYi": 84,
+              "gfaWanSqm": 323,
+              "parcels": 30
+            },
+            "other": {
+              "revenueYi": 49,
+              "gfaWanSqm": 37,
+              "parcels": 9
+            }
+          },
+          "buyerMix": {
+            "soePct": 41,
+            "privatePct": 49,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2020",
+          "parcelsOffered": 147,
+          "parcelsSold": 137,
+          "plannedGfaWanSqm": 1357,
+          "revenueYi": 1881,
+          "revenueYoyPct": 12.5,
+          "floorPriceYuan": 13861,
+          "premiumRatePct": 16.2,
+          "unsoldRatePct": 6.8,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1542,
+              "gfaWanSqm": 773,
+              "parcels": 69
+            },
+            "commercial": {
+              "revenueYi": 113,
+              "gfaWanSqm": 109,
+              "parcels": 16
+            },
+            "office": {
+              "revenueYi": 76,
+              "gfaWanSqm": 81,
+              "parcels": 10
+            },
+            "industrial": {
+              "revenueYi": 94,
+              "gfaWanSqm": 353,
+              "parcels": 33
+            },
+            "other": {
+              "revenueYi": 56,
+              "gfaWanSqm": 41,
+              "parcels": 9
+            }
+          },
+          "buyerMix": {
+            "soePct": 42,
+            "privatePct": 48,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2021",
+          "parcelsOffered": 164,
+          "parcelsSold": 144,
+          "plannedGfaWanSqm": 1416,
+          "revenueYi": 2021,
+          "revenueYoyPct": 7.4,
+          "floorPriceYuan": 14273,
+          "premiumRatePct": 8.4,
+          "unsoldRatePct": 12.2,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1657,
+              "gfaWanSqm": 807,
+              "parcels": 72
+            },
+            "commercial": {
+              "revenueYi": 122,
+              "gfaWanSqm": 114,
+              "parcels": 17
+            },
+            "office": {
+              "revenueYi": 81,
+              "gfaWanSqm": 85,
+              "parcels": 11
+            },
+            "industrial": {
+              "revenueYi": 101,
+              "gfaWanSqm": 369,
+              "parcels": 35
+            },
+            "other": {
+              "revenueYi": 60,
+              "gfaWanSqm": 41,
+              "parcels": 9
+            }
+          },
+          "buyerMix": {
+            "soePct": 48,
+            "privatePct": 36,
+            "lgfvPct": 16
+          }
+        },
+        {
+          "period": "2022",
+          "parcelsOffered": 138,
+          "parcelsSold": 117,
+          "plannedGfaWanSqm": 1138,
+          "revenueYi": 1672,
+          "revenueYoyPct": -17.3,
+          "floorPriceYuan": 14692,
+          "premiumRatePct": 5.8,
+          "unsoldRatePct": 15.2,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1371,
+              "gfaWanSqm": 649,
+              "parcels": 59
+            },
+            "commercial": {
+              "revenueYi": 101,
+              "gfaWanSqm": 91,
+              "parcels": 13
+            },
+            "office": {
+              "revenueYi": 67,
+              "gfaWanSqm": 68,
+              "parcels": 9
+            },
+            "industrial": {
+              "revenueYi": 84,
+              "gfaWanSqm": 296,
+              "parcels": 28
+            },
+            "other": {
+              "revenueYi": 49,
+              "gfaWanSqm": 34,
+              "parcels": 8
+            }
+          },
+          "buyerMix": {
+            "soePct": 54,
+            "privatePct": 22,
+            "lgfvPct": 24
+          }
+        },
         {
           "period": "2023",
           "parcelsOffered": 134,
@@ -920,6 +2006,11 @@
           "resilience": "A+",
           "currentPrice": 118500,
           "trend5y": [
+            111200,
+            126000,
+            123300,
+            121900,
+            124600,
             134000,
             138500,
             132000,
@@ -929,7 +2020,9 @@
           ],
           "peakPrice": 138500,
           "drawdownPct": -14.4,
-          "noteZh": "金融央企与顶尖学区双重锚定，回调幅度显著小于全市均值"
+          "noteZh": "金融央企与顶尖学区双重锚定，回调幅度显著小于全市均值",
+          "base2016Price": 111200,
+          "vs2016Pct": 6.6
         },
         {
           "id": "bj-haidian",
@@ -939,6 +2032,11 @@
           "resilience": "A+",
           "currentPrice": 94800,
           "trend5y": [
+            86700,
+            98200,
+            96100,
+            95100,
+            97200,
             104500,
             108200,
             105400,
@@ -948,7 +2046,9 @@
           ],
           "peakPrice": 108200,
           "drawdownPct": -12.4,
-          "noteZh": "AI 与互联网高薪购买力支撑，海淀新房核心地块溢价领先"
+          "noteZh": "AI 与互联网高薪购买力支撑，海淀新房核心地块溢价领先",
+          "base2016Price": 86700,
+          "vs2016Pct": 9.3
         },
         {
           "id": "bj-wangjing",
@@ -958,6 +2058,11 @@
           "resilience": "A",
           "currentPrice": 74200,
           "trend5y": [
+            73500,
+            83300,
+            81500,
+            80600,
+            82400,
             88600,
             91200,
             86400,
@@ -967,7 +2072,9 @@
           ],
           "peakPrice": 91200,
           "drawdownPct": -18.6,
-          "noteZh": "次新改善盘流动性强，老破小与品质次新分化拉大"
+          "noteZh": "次新改善盘流动性强，老破小与品质次新分化拉大",
+          "base2016Price": 73500,
+          "vs2016Pct": 1
         },
         {
           "id": "bj-lize",
@@ -977,6 +2084,11 @@
           "resilience": "B+",
           "currentPrice": 64500,
           "trend5y": [
+            59600,
+            67500,
+            66100,
+            65300,
+            66800,
             71800,
             74500,
             73200,
@@ -986,7 +2098,9 @@
           ],
           "peakPrice": 74500,
           "drawdownPct": -13.4,
-          "noteZh": "新兴金融科技承载区，四环内稀缺改善新盘承接外溢需求"
+          "noteZh": "新兴金融科技承载区，四环内稀缺改善新盘承接外溢需求",
+          "base2016Price": 59600,
+          "vs2016Pct": 8.2
         },
         {
           "id": "bj-yizhuang",
@@ -996,6 +2110,11 @@
           "resilience": "B+",
           "currentPrice": 50600,
           "trend5y": [
+            49100,
+            55600,
+            54500,
+            53900,
+            55100,
             59200,
             61800,
             59400,
@@ -1005,7 +2124,9 @@
           ],
           "peakPrice": 61800,
           "drawdownPct": -18.1,
-          "noteZh": "新能源车与半导体产业聚集，五环外松绑直接利好成交"
+          "noteZh": "新能源车与半导体产业聚集，五环外松绑直接利好成交",
+          "base2016Price": 49100,
+          "vs2016Pct": 3.1
         },
         {
           "id": "bj-tongzhou",
@@ -1015,6 +2136,11 @@
           "resilience": "B",
           "currentPrice": 41200,
           "trend5y": [
+            43500,
+            49300,
+            48200,
+            47700,
+            48700,
             52400,
             53800,
             50200,
@@ -1024,7 +2150,9 @@
           ],
           "peakPrice": 53800,
           "drawdownPct": -23.4,
-          "noteZh": "取消双限后刚需去化提速，但存量挂牌高企压制反弹弹性"
+          "noteZh": "取消双限后刚需去化提速，但存量挂牌高企压制反弹弹性",
+          "base2016Price": 43500,
+          "vs2016Pct": -5.3
         }
       ],
       "fundamentals10y": {
@@ -1327,6 +2455,11 @@
       },
       "price5y": {
         "years": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
           "2021",
           "2022",
           "2023",
@@ -1335,6 +2468,11 @@
           "2026YTD"
         ],
         "newPrice": [
+          45600,
+          49000,
+          48700,
+          50400,
+          55100,
           61800,
           65900,
           68200,
@@ -1343,6 +2481,11 @@
           78200
         ],
         "resalePrice": [
+          51100,
+          54400,
+          53800,
+          55100,
+          59800,
           67200,
           69800,
           66100,
@@ -1359,7 +2502,9 @@
         "nbs70ResaleYoyPct": -2.1,
         "rentalYieldPct": 2.15,
         "inventoryMonths": 14.6,
-        "listingVolumeWan": 17.8
+        "listingVolumeWan": 17.8,
+        "vs2016NewPct": 71.5,
+        "vs2016ResalePct": 7.4
       },
       "foreclosure5y": {
         "years": [
@@ -1403,6 +2548,307 @@
         "riskLevel": "低"
       },
       "landAuction": [
+        {
+          "period": "2016",
+          "parcelsOffered": 203,
+          "parcelsSold": 190,
+          "plannedGfaWanSqm": 1563,
+          "revenueYi": 1596,
+          "revenueYoyPct": 18,
+          "floorPriceYuan": 10211,
+          "premiumRatePct": 44.5,
+          "unsoldRatePct": 6.4,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1292,
+              "gfaWanSqm": 766,
+              "parcels": 65
+            },
+            "commercial": {
+              "revenueYi": 127,
+              "gfaWanSqm": 141,
+              "parcels": 19
+            },
+            "office": {
+              "revenueYi": 96,
+              "gfaWanSqm": 110,
+              "parcels": 14
+            },
+            "industrial": {
+              "revenueYi": 80,
+              "gfaWanSqm": 500,
+              "parcels": 82
+            },
+            "other": {
+              "revenueYi": 1,
+              "gfaWanSqm": 46,
+              "parcels": 10
+            }
+          },
+          "buyerMix": {
+            "soePct": 38,
+            "privatePct": 54,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2017",
+          "parcelsOffered": 228,
+          "parcelsSold": 213,
+          "plannedGfaWanSqm": 1735,
+          "revenueYi": 1817,
+          "revenueYoyPct": 13.8,
+          "floorPriceYuan": 10473,
+          "premiumRatePct": 16.8,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1471,
+              "gfaWanSqm": 850,
+              "parcels": 73
+            },
+            "commercial": {
+              "revenueYi": 145,
+              "gfaWanSqm": 157,
+              "parcels": 22
+            },
+            "office": {
+              "revenueYi": 109,
+              "gfaWanSqm": 122,
+              "parcels": 16
+            },
+            "industrial": {
+              "revenueYi": 91,
+              "gfaWanSqm": 555,
+              "parcels": 91
+            },
+            "other": {
+              "revenueYi": 1,
+              "gfaWanSqm": 51,
+              "parcels": 11
+            }
+          },
+          "buyerMix": {
+            "soePct": 37,
+            "privatePct": 55,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2018",
+          "parcelsOffered": 262,
+          "parcelsSold": 245,
+          "plannedGfaWanSqm": 1978,
+          "revenueYi": 2127,
+          "revenueYoyPct": 17.1,
+          "floorPriceYuan": 10753,
+          "premiumRatePct": 6.2,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1722,
+              "gfaWanSqm": 969,
+              "parcels": 84
+            },
+            "commercial": {
+              "revenueYi": 170,
+              "gfaWanSqm": 178,
+              "parcels": 25
+            },
+            "office": {
+              "revenueYi": 128,
+              "gfaWanSqm": 139,
+              "parcels": 19
+            },
+            "industrial": {
+              "revenueYi": 106,
+              "gfaWanSqm": 633,
+              "parcels": 105
+            },
+            "other": {
+              "revenueYi": 1,
+              "gfaWanSqm": 59,
+              "parcels": 12
+            }
+          },
+          "buyerMix": {
+            "soePct": 40,
+            "privatePct": 50,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2019",
+          "parcelsOffered": 251,
+          "parcelsSold": 235,
+          "plannedGfaWanSqm": 1885,
+          "revenueYi": 2083,
+          "revenueYoyPct": -2.1,
+          "floorPriceYuan": 11050,
+          "premiumRatePct": 8.4,
+          "unsoldRatePct": 6.4,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1687,
+              "gfaWanSqm": 924,
+              "parcels": 81
+            },
+            "commercial": {
+              "revenueYi": 166,
+              "gfaWanSqm": 170,
+              "parcels": 24
+            },
+            "office": {
+              "revenueYi": 125,
+              "gfaWanSqm": 132,
+              "parcels": 18
+            },
+            "industrial": {
+              "revenueYi": 104,
+              "gfaWanSqm": 603,
+              "parcels": 101
+            },
+            "other": {
+              "revenueYi": 1,
+              "gfaWanSqm": 56,
+              "parcels": 11
+            }
+          },
+          "buyerMix": {
+            "soePct": 41,
+            "privatePct": 49,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2020",
+          "parcelsOffered": 363,
+          "parcelsSold": 339,
+          "plannedGfaWanSqm": 2692,
+          "revenueYi": 3058,
+          "revenueYoyPct": 46.8,
+          "floorPriceYuan": 11360,
+          "premiumRatePct": 12.6,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 2476,
+              "gfaWanSqm": 1319,
+              "parcels": 116
+            },
+            "commercial": {
+              "revenueYi": 244,
+              "gfaWanSqm": 243,
+              "parcels": 34
+            },
+            "office": {
+              "revenueYi": 184,
+              "gfaWanSqm": 189,
+              "parcels": 26
+            },
+            "industrial": {
+              "revenueYi": 153,
+              "gfaWanSqm": 861,
+              "parcels": 145
+            },
+            "other": {
+              "revenueYi": 1,
+              "gfaWanSqm": 80,
+              "parcels": 18
+            }
+          },
+          "buyerMix": {
+            "soePct": 42,
+            "privatePct": 48,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2021",
+          "parcelsOffered": 400,
+          "parcelsSold": 351,
+          "plannedGfaWanSqm": 2767,
+          "revenueYi": 3235,
+          "revenueYoyPct": 5.8,
+          "floorPriceYuan": 11691,
+          "premiumRatePct": 7.8,
+          "unsoldRatePct": 12.3,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 2620,
+              "gfaWanSqm": 1356,
+              "parcels": 121
+            },
+            "commercial": {
+              "revenueYi": 258,
+              "gfaWanSqm": 250,
+              "parcels": 36
+            },
+            "office": {
+              "revenueYi": 194,
+              "gfaWanSqm": 194,
+              "parcels": 27
+            },
+            "industrial": {
+              "revenueYi": 162,
+              "gfaWanSqm": 885,
+              "parcels": 151
+            },
+            "other": {
+              "revenueYi": 1,
+              "gfaWanSqm": 82,
+              "parcels": 16
+            }
+          },
+          "buyerMix": {
+            "soePct": 48,
+            "privatePct": 36,
+            "lgfvPct": 16
+          }
+        },
+        {
+          "period": "2022",
+          "parcelsOffered": 373,
+          "parcelsSold": 316,
+          "plannedGfaWanSqm": 2466,
+          "revenueYi": 2969,
+          "revenueYoyPct": -8.2,
+          "floorPriceYuan": 12040,
+          "premiumRatePct": 4.6,
+          "unsoldRatePct": 15.3,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 2404,
+              "gfaWanSqm": 1208,
+              "parcels": 109
+            },
+            "commercial": {
+              "revenueYi": 237,
+              "gfaWanSqm": 222,
+              "parcels": 32
+            },
+            "office": {
+              "revenueYi": 178,
+              "gfaWanSqm": 173,
+              "parcels": 24
+            },
+            "industrial": {
+              "revenueYi": 148,
+              "gfaWanSqm": 789,
+              "parcels": 136
+            },
+            "other": {
+              "revenueYi": 2,
+              "gfaWanSqm": 74,
+              "parcels": 15
+            }
+          },
+          "buyerMix": {
+            "soePct": 54,
+            "privatePct": 22,
+            "lgfvPct": 24
+          }
+        },
         {
           "period": "2023",
           "parcelsOffered": 248,
@@ -1585,6 +3031,11 @@
           "resilience": "A+",
           "currentPrice": 146000,
           "trend5y": [
+            100300,
+            106900,
+            105600,
+            108200,
+            117500,
             132000,
             141000,
             144000,
@@ -1594,7 +3045,9 @@
           ],
           "peakPrice": 146000,
           "drawdownPct": 0,
-          "noteZh": "地王频出与跨国总部聚集，核心新房与顶豪价格逆势新高"
+          "noteZh": "地王频出与跨国总部聚集，核心新房与顶豪价格逆势新高",
+          "base2016Price": 100300,
+          "vs2016Pct": 45.6
         },
         {
           "id": "sh-lujiazui",
@@ -1604,6 +3057,11 @@
           "resilience": "A+",
           "currentPrice": 124500,
           "trend5y": [
+            101800,
+            108500,
+            107200,
+            109900,
+            119300,
             134000,
             139000,
             135000,
@@ -1613,7 +3071,9 @@
           ],
           "peakPrice": 139000,
           "drawdownPct": -10.4,
-          "noteZh": "金融高管与长三角高净值人群核心配置资产，二手换手活跃"
+          "noteZh": "金融高管与长三角高净值人群核心配置资产，二手换手活跃",
+          "base2016Price": 101800,
+          "vs2016Pct": 22.3
         },
         {
           "id": "sh-qiantan",
@@ -1623,6 +3083,11 @@
           "resilience": "A",
           "currentPrice": 112000,
           "trend5y": [
+            104900,
+            111800,
+            110400,
+            113200,
+            122800,
             138000,
             142000,
             129000,
@@ -1632,7 +3097,9 @@
           ],
           "peakPrice": 142000,
           "drawdownPct": -21.1,
-          "noteZh": "前期泡沫充分挤出后，国际学校与次新界面吸引刚改回流"
+          "noteZh": "前期泡沫充分挤出后，国际学校与次新界面吸引刚改回流",
+          "base2016Price": 104900,
+          "vs2016Pct": 6.8
         },
         {
           "id": "sh-zhangjiang",
@@ -1642,6 +3109,11 @@
           "resilience": "A",
           "currentPrice": 78600,
           "trend5y": [
+            68000,
+            72500,
+            71600,
+            73400,
+            79700,
             89500,
             93200,
             88600,
@@ -1651,7 +3123,9 @@
           ],
           "peakPrice": 93200,
           "drawdownPct": -15.7,
-          "noteZh": "集成电路与生物医药双核引擎，唐镇次新品质盘韧性突出"
+          "noteZh": "集成电路与生物医药双核引擎，唐镇次新品质盘韧性突出",
+          "base2016Price": 68000,
+          "vs2016Pct": 15.6
         },
         {
           "id": "sh-hongqiao",
@@ -1661,6 +3135,11 @@
           "resilience": "B+",
           "currentPrice": 62400,
           "trend5y": [
+            54100,
+            57700,
+            57000,
+            58400,
+            63400,
             71200,
             74800,
             71000,
@@ -1670,7 +3149,9 @@
           ],
           "peakPrice": 74800,
           "drawdownPct": -16.6,
-          "noteZh": "长三角交通枢纽门户，新房供应充沛压制二手溢价"
+          "noteZh": "长三角交通枢纽门户，新房供应充沛压制二手溢价",
+          "base2016Price": 54100,
+          "vs2016Pct": 15.3
         },
         {
           "id": "sh-lingang",
@@ -1680,6 +3161,11 @@
           "resilience": "B",
           "currentPrice": 33800,
           "trend5y": [
+            33600,
+            35800,
+            35400,
+            36200,
+            39300,
             44200,
             45600,
             41800,
@@ -1689,7 +3175,9 @@
           ],
           "peakPrice": 45600,
           "drawdownPct": -25.9,
-          "noteZh": "外环外政策最宽松，但供应体量大且通勤半径长，持续以价换量"
+          "noteZh": "外环外政策最宽松，但供应体量大且通勤半径长，持续以价换量",
+          "base2016Price": 33600,
+          "vs2016Pct": 0.6
         }
       ],
       "fundamentals10y": {
@@ -1992,6 +3480,11 @@
       },
       "price5y": {
         "years": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
           "2021",
           "2022",
           "2023",
@@ -2000,6 +3493,11 @@
           "2026YTD"
         ],
         "newPrice": [
+          22800,
+          27400,
+          30100,
+          30700,
+          32800,
           36800,
           38400,
           39200,
@@ -2008,6 +3506,11 @@
           36500
         ],
         "resalePrice": [
+          23200,
+          27500,
+          30000,
+          30400,
+          32200,
           36200,
           35800,
           33100,
@@ -2024,7 +3527,9 @@
         "nbs70ResaleYoyPct": -4.2,
         "rentalYieldPct": 2.38,
         "inventoryMonths": 20.6,
-        "listingVolumeWan": 15.6
+        "listingVolumeWan": 15.6,
+        "vs2016NewPct": 60.1,
+        "vs2016ResalePct": 11.6
       },
       "foreclosure5y": {
         "years": [
@@ -2068,6 +3573,307 @@
         "riskLevel": "中"
       },
       "landAuction": [
+        {
+          "period": "2016",
+          "parcelsOffered": 124,
+          "parcelsSold": 116,
+          "plannedGfaWanSqm": 1252,
+          "revenueYi": 805,
+          "revenueYoyPct": 18,
+          "floorPriceYuan": 6430,
+          "premiumRatePct": 34.2,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 660,
+              "gfaWanSqm": 626,
+              "parcels": 46
+            },
+            "commercial": {
+              "revenueYi": 56,
+              "gfaWanSqm": 112,
+              "parcels": 14
+            },
+            "office": {
+              "revenueYi": 32,
+              "gfaWanSqm": 63,
+              "parcels": 8
+            },
+            "industrial": {
+              "revenueYi": 44,
+              "gfaWanSqm": 413,
+              "parcels": 42
+            },
+            "other": {
+              "revenueYi": 13,
+              "gfaWanSqm": 38,
+              "parcels": 6
+            }
+          },
+          "buyerMix": {
+            "soePct": 38,
+            "privatePct": 54,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2017",
+          "parcelsOffered": 165,
+          "parcelsSold": 154,
+          "plannedGfaWanSqm": 1650,
+          "revenueYi": 1089,
+          "revenueYoyPct": 35.3,
+          "floorPriceYuan": 6600,
+          "premiumRatePct": 26.4,
+          "unsoldRatePct": 6.7,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 893,
+              "gfaWanSqm": 825,
+              "parcels": 61
+            },
+            "commercial": {
+              "revenueYi": 76,
+              "gfaWanSqm": 148,
+              "parcels": 18
+            },
+            "office": {
+              "revenueYi": 43,
+              "gfaWanSqm": 83,
+              "parcels": 11
+            },
+            "industrial": {
+              "revenueYi": 60,
+              "gfaWanSqm": 545,
+              "parcels": 56
+            },
+            "other": {
+              "revenueYi": 17,
+              "gfaWanSqm": 49,
+              "parcels": 8
+            }
+          },
+          "buyerMix": {
+            "soePct": 37,
+            "privatePct": 55,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2018",
+          "parcelsOffered": 184,
+          "parcelsSold": 172,
+          "plannedGfaWanSqm": 1835,
+          "revenueYi": 1243,
+          "revenueYoyPct": 14.1,
+          "floorPriceYuan": 6774,
+          "premiumRatePct": 15.2,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1019,
+              "gfaWanSqm": 918,
+              "parcels": 69
+            },
+            "commercial": {
+              "revenueYi": 87,
+              "gfaWanSqm": 165,
+              "parcels": 20
+            },
+            "office": {
+              "revenueYi": 49,
+              "gfaWanSqm": 92,
+              "parcels": 12
+            },
+            "industrial": {
+              "revenueYi": 69,
+              "gfaWanSqm": 606,
+              "parcels": 62
+            },
+            "other": {
+              "revenueYi": 19,
+              "gfaWanSqm": 54,
+              "parcels": 9
+            }
+          },
+          "buyerMix": {
+            "soePct": 40,
+            "privatePct": 50,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2019",
+          "parcelsOffered": 214,
+          "parcelsSold": 200,
+          "plannedGfaWanSqm": 2108,
+          "revenueYi": 1468,
+          "revenueYoyPct": 18.1,
+          "floorPriceYuan": 6964,
+          "premiumRatePct": 12.8,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1204,
+              "gfaWanSqm": 1055,
+              "parcels": 80
+            },
+            "commercial": {
+              "revenueYi": 103,
+              "gfaWanSqm": 189,
+              "parcels": 24
+            },
+            "office": {
+              "revenueYi": 58,
+              "gfaWanSqm": 105,
+              "parcels": 14
+            },
+            "industrial": {
+              "revenueYi": 81,
+              "gfaWanSqm": 696,
+              "parcels": 72
+            },
+            "other": {
+              "revenueYi": 22,
+              "gfaWanSqm": 63,
+              "parcels": 10
+            }
+          },
+          "buyerMix": {
+            "soePct": 41,
+            "privatePct": 49,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2020",
+          "parcelsOffered": 291,
+          "parcelsSold": 272,
+          "plannedGfaWanSqm": 2844,
+          "revenueYi": 2036,
+          "revenueYoyPct": 38.7,
+          "floorPriceYuan": 7159,
+          "premiumRatePct": 16.4,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1670,
+              "gfaWanSqm": 1423,
+              "parcels": 108
+            },
+            "commercial": {
+              "revenueYi": 143,
+              "gfaWanSqm": 255,
+              "parcels": 32
+            },
+            "office": {
+              "revenueYi": 81,
+              "gfaWanSqm": 142,
+              "parcels": 20
+            },
+            "industrial": {
+              "revenueYi": 112,
+              "gfaWanSqm": 939,
+              "parcels": 98
+            },
+            "other": {
+              "revenueYi": 30,
+              "gfaWanSqm": 85,
+              "parcels": 14
+            }
+          },
+          "buyerMix": {
+            "soePct": 42,
+            "privatePct": 48,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2021",
+          "parcelsOffered": 276,
+          "parcelsSold": 242,
+          "plannedGfaWanSqm": 2507,
+          "revenueYi": 1847,
+          "revenueYoyPct": -9.3,
+          "floorPriceYuan": 7367,
+          "premiumRatePct": 9.2,
+          "unsoldRatePct": 12.3,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1515,
+              "gfaWanSqm": 1254,
+              "parcels": 96
+            },
+            "commercial": {
+              "revenueYi": 129,
+              "gfaWanSqm": 225,
+              "parcels": 29
+            },
+            "office": {
+              "revenueYi": 73,
+              "gfaWanSqm": 125,
+              "parcels": 18
+            },
+            "industrial": {
+              "revenueYi": 102,
+              "gfaWanSqm": 828,
+              "parcels": 88
+            },
+            "other": {
+              "revenueYi": 28,
+              "gfaWanSqm": 75,
+              "parcels": 11
+            }
+          },
+          "buyerMix": {
+            "soePct": 48,
+            "privatePct": 36,
+            "lgfvPct": 16
+          }
+        },
+        {
+          "period": "2022",
+          "parcelsOffered": 201,
+          "parcelsSold": 170,
+          "plannedGfaWanSqm": 1747,
+          "revenueYi": 1326,
+          "revenueYoyPct": -28.2,
+          "floorPriceYuan": 7590,
+          "premiumRatePct": 4.1,
+          "unsoldRatePct": 15.4,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1087,
+              "gfaWanSqm": 874,
+              "parcels": 68
+            },
+            "commercial": {
+              "revenueYi": 93,
+              "gfaWanSqm": 157,
+              "parcels": 20
+            },
+            "office": {
+              "revenueYi": 53,
+              "gfaWanSqm": 87,
+              "parcels": 12
+            },
+            "industrial": {
+              "revenueYi": 73,
+              "gfaWanSqm": 577,
+              "parcels": 61
+            },
+            "other": {
+              "revenueYi": 20,
+              "gfaWanSqm": 52,
+              "parcels": 9
+            }
+          },
+          "buyerMix": {
+            "soePct": 54,
+            "privatePct": 22,
+            "lgfvPct": 24
+          }
+        },
         {
           "period": "2023",
           "parcelsOffered": 176,
@@ -2250,6 +4056,11 @@
           "resilience": "A+",
           "currentPrice": 112000,
           "trend5y": [
+            84500,
+            100300,
+            109600,
+            110900,
+            117500,
             132000,
             138000,
             129000,
@@ -2259,7 +4070,9 @@
           ],
           "peakPrice": 138000,
           "drawdownPct": -18.8,
-          "noteZh": "华南顶级金融封面，顶豪江景大平层价格稳健，小户型回调较深"
+          "noteZh": "华南顶级金融封面，顶豪江景大平层价格稳健，小户型回调较深",
+          "base2016Price": 84500,
+          "vs2016Pct": 32.5
         },
         {
           "id": "gz-pazhou",
@@ -2269,6 +4082,11 @@
           "resilience": "A",
           "currentPrice": 74500,
           "trend5y": [
+            52500,
+            62300,
+            68100,
+            68900,
+            73000,
             82000,
             86500,
             84000,
@@ -2278,7 +4096,9 @@
           ],
           "peakPrice": 86500,
           "drawdownPct": -13.9,
-          "noteZh": "互联网与电商总部集群落地，高赠送新规产品引领中心区改善"
+          "noteZh": "互联网与电商总部集群落地，高赠送新规产品引领中心区改善",
+          "base2016Price": 52500,
+          "vs2016Pct": 41.9
         },
         {
           "id": "gz-wanbo",
@@ -2288,6 +4108,11 @@
           "resilience": "B+",
           "currentPrice": 44800,
           "trend5y": [
+            33600,
+            39900,
+            43600,
+            44100,
+            46700,
             52500,
             54800,
             52000,
@@ -2297,7 +4122,9 @@
           ],
           "peakPrice": 54800,
           "drawdownPct": -18.2,
-          "noteZh": "跨江承接珠城与琶洲白领外溢，高性价比大盘去化居全市前列"
+          "noteZh": "跨江承接珠城与琶洲白领外溢，高性价比大盘去化居全市前列",
+          "base2016Price": 33600,
+          "vs2016Pct": 33.3
         },
         {
           "id": "gz-huangpu",
@@ -2307,6 +4134,11 @@
           "resilience": "B",
           "currentPrice": 33200,
           "trend5y": [
+            28700,
+            34000,
+            37200,
+            37600,
+            39900,
             44800,
             43600,
             39800,
@@ -2316,7 +4148,9 @@
           ],
           "peakPrice": 44800,
           "drawdownPct": -25.9,
-          "noteZh": "制造业与科创实力雄厚，但前几年集中供地导致库存消化周期偏长"
+          "noteZh": "制造业与科创实力雄厚，但前几年集中供地导致库存消化周期偏长",
+          "base2016Price": 28700,
+          "vs2016Pct": 15.7
         },
         {
           "id": "gz-baiyun",
@@ -2326,6 +4160,11 @@
           "resilience": "B+",
           "currentPrice": 49600,
           "trend5y": [
+            36600,
+            43500,
+            47500,
+            48000,
+            50900,
             57200,
             58600,
             55800,
@@ -2335,7 +4174,9 @@
           ],
           "peakPrice": 58600,
           "drawdownPct": -15.4,
-          "noteZh": "北优战略核心，低密改善盘吸引广佛北部私企主客群"
+          "noteZh": "北优战略核心，低密改善盘吸引广佛北部私企主客群",
+          "base2016Price": 36600,
+          "vs2016Pct": 35.5
         },
         {
           "id": "gz-nansha",
@@ -2345,6 +4186,11 @@
           "resilience": "C",
           "currentPrice": 21400,
           "trend5y": [
+            21500,
+            25500,
+            27900,
+            28200,
+            29900,
             33600,
             32200,
             28100,
@@ -2354,7 +4200,9 @@
           ],
           "peakPrice": 33600,
           "drawdownPct": -36.3,
-          "noteZh": "前期投资客占比过高，深度回调后开始吸引纯刚需与养老客群"
+          "noteZh": "前期投资客占比过高，深度回调后开始吸引纯刚需与养老客群",
+          "base2016Price": 21500,
+          "vs2016Pct": -0.5
         }
       ],
       "fundamentals10y": {
@@ -2657,6 +4505,11 @@
       },
       "price5y": {
         "years": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
           "2021",
           "2022",
           "2023",
@@ -2665,6 +4518,11 @@
           "2026YTD"
         ],
         "newPrice": [
+          42900,
+          45000,
+          46600,
+          50700,
+          57800,
           61400,
           62800,
           61500,
@@ -2673,6 +4531,11 @@
           57100
         ],
         "resalePrice": [
+          56600,
+          59000,
+          60500,
+          65200,
+          73900,
           78600,
           72400,
           65800,
@@ -2689,7 +4552,9 @@
         "nbs70ResaleYoyPct": -1.4,
         "rentalYieldPct": 2.1,
         "inventoryMonths": 15.8,
-        "listingVolumeWan": 6.9
+        "listingVolumeWan": 6.9,
+        "vs2016NewPct": 33.1,
+        "vs2016ResalePct": 1.2
       },
       "foreclosure5y": {
         "years": [
@@ -2733,6 +4598,307 @@
         "riskLevel": "中"
       },
       "landAuction": [
+        {
+          "period": "2016",
+          "parcelsOffered": 54,
+          "parcelsSold": 50,
+          "plannedGfaWanSqm": 578,
+          "revenueYi": 522,
+          "revenueYoyPct": 18.1,
+          "floorPriceYuan": 9031,
+          "premiumRatePct": 36.8,
+          "unsoldRatePct": 7.4,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 412,
+              "gfaWanSqm": 208,
+              "parcels": 14
+            },
+            "commercial": {
+              "revenueYi": 37,
+              "gfaWanSqm": 40,
+              "parcels": 5
+            },
+            "office": {
+              "revenueYi": 32,
+              "gfaWanSqm": 34,
+              "parcels": 4
+            },
+            "industrial": {
+              "revenueYi": 42,
+              "gfaWanSqm": 283,
+              "parcels": 25
+            },
+            "other": {
+              "revenueYi": 0,
+              "gfaWanSqm": 13,
+              "parcels": 2
+            }
+          },
+          "buyerMix": {
+            "soePct": 38,
+            "privatePct": 54,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2017",
+          "parcelsOffered": 63,
+          "parcelsSold": 59,
+          "plannedGfaWanSqm": 672,
+          "revenueYi": 623,
+          "revenueYoyPct": 19.3,
+          "floorPriceYuan": 9271,
+          "premiumRatePct": 22.5,
+          "unsoldRatePct": 6.3,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 492,
+              "gfaWanSqm": 242,
+              "parcels": 17
+            },
+            "commercial": {
+              "revenueYi": 44,
+              "gfaWanSqm": 47,
+              "parcels": 6
+            },
+            "office": {
+              "revenueYi": 38,
+              "gfaWanSqm": 40,
+              "parcels": 5
+            },
+            "industrial": {
+              "revenueYi": 50,
+              "gfaWanSqm": 329,
+              "parcels": 29
+            },
+            "other": {
+              "revenueYi": 0,
+              "gfaWanSqm": 14,
+              "parcels": 2
+            }
+          },
+          "buyerMix": {
+            "soePct": 37,
+            "privatePct": 55,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2018",
+          "parcelsOffered": 72,
+          "parcelsSold": 67,
+          "plannedGfaWanSqm": 761,
+          "revenueYi": 724,
+          "revenueYoyPct": 16.2,
+          "floorPriceYuan": 9514,
+          "premiumRatePct": 16.4,
+          "unsoldRatePct": 6.9,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 572,
+              "gfaWanSqm": 274,
+              "parcels": 19
+            },
+            "commercial": {
+              "revenueYi": 51,
+              "gfaWanSqm": 53,
+              "parcels": 7
+            },
+            "office": {
+              "revenueYi": 44,
+              "gfaWanSqm": 45,
+              "parcels": 6
+            },
+            "industrial": {
+              "revenueYi": 58,
+              "gfaWanSqm": 373,
+              "parcels": 33
+            },
+            "other": {
+              "revenueYi": 0,
+              "gfaWanSqm": 16,
+              "parcels": 2
+            }
+          },
+          "buyerMix": {
+            "soePct": 40,
+            "privatePct": 50,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2019",
+          "parcelsOffered": 88,
+          "parcelsSold": 82,
+          "plannedGfaWanSqm": 930,
+          "revenueYi": 909,
+          "revenueYoyPct": 25.6,
+          "floorPriceYuan": 9774,
+          "premiumRatePct": 14.2,
+          "unsoldRatePct": 6.8,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 718,
+              "gfaWanSqm": 335,
+              "parcels": 23
+            },
+            "commercial": {
+              "revenueYi": 64,
+              "gfaWanSqm": 65,
+              "parcels": 8
+            },
+            "office": {
+              "revenueYi": 55,
+              "gfaWanSqm": 55,
+              "parcels": 7
+            },
+            "industrial": {
+              "revenueYi": 73,
+              "gfaWanSqm": 456,
+              "parcels": 40
+            },
+            "other": {
+              "revenueYi": 0,
+              "gfaWanSqm": 19,
+              "parcels": 4
+            }
+          },
+          "buyerMix": {
+            "soePct": 41,
+            "privatePct": 49,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2020",
+          "parcelsOffered": 123,
+          "parcelsSold": 115,
+          "plannedGfaWanSqm": 1290,
+          "revenueYi": 1297,
+          "revenueYoyPct": 42.7,
+          "floorPriceYuan": 10054,
+          "premiumRatePct": 18.5,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1025,
+              "gfaWanSqm": 465,
+              "parcels": 32
+            },
+            "commercial": {
+              "revenueYi": 91,
+              "gfaWanSqm": 90,
+              "parcels": 11
+            },
+            "office": {
+              "revenueYi": 79,
+              "gfaWanSqm": 77,
+              "parcels": 10
+            },
+            "industrial": {
+              "revenueYi": 103,
+              "gfaWanSqm": 632,
+              "parcels": 57
+            },
+            "other": {
+              "revenueYi": 0,
+              "gfaWanSqm": 26,
+              "parcels": 5
+            }
+          },
+          "buyerMix": {
+            "soePct": 42,
+            "privatePct": 48,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2021",
+          "parcelsOffered": 136,
+          "parcelsSold": 119,
+          "plannedGfaWanSqm": 1318,
+          "revenueYi": 1364,
+          "revenueYoyPct": 5.2,
+          "floorPriceYuan": 10349,
+          "premiumRatePct": 9.6,
+          "unsoldRatePct": 12.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1078,
+              "gfaWanSqm": 475,
+              "parcels": 33
+            },
+            "commercial": {
+              "revenueYi": 96,
+              "gfaWanSqm": 92,
+              "parcels": 12
+            },
+            "office": {
+              "revenueYi": 83,
+              "gfaWanSqm": 78,
+              "parcels": 10
+            },
+            "industrial": {
+              "revenueYi": 109,
+              "gfaWanSqm": 646,
+              "parcels": 59
+            },
+            "other": {
+              "revenueYi": 0,
+              "gfaWanSqm": 27,
+              "parcels": 5
+            }
+          },
+          "buyerMix": {
+            "soePct": 48,
+            "privatePct": 36,
+            "lgfvPct": 16
+          }
+        },
+        {
+          "period": "2022",
+          "parcelsOffered": 105,
+          "parcelsSold": 89,
+          "plannedGfaWanSqm": 980,
+          "revenueYi": 1044,
+          "revenueYoyPct": -23.5,
+          "floorPriceYuan": 10653,
+          "premiumRatePct": 5.2,
+          "unsoldRatePct": 15.2,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 825,
+              "gfaWanSqm": 353,
+              "parcels": 25
+            },
+            "commercial": {
+              "revenueYi": 73,
+              "gfaWanSqm": 68,
+              "parcels": 9
+            },
+            "office": {
+              "revenueYi": 63,
+              "gfaWanSqm": 58,
+              "parcels": 7
+            },
+            "industrial": {
+              "revenueYi": 83,
+              "gfaWanSqm": 480,
+              "parcels": 44
+            },
+            "other": {
+              "revenueYi": 0,
+              "gfaWanSqm": 21,
+              "parcels": 4
+            }
+          },
+          "buyerMix": {
+            "soePct": 54,
+            "privatePct": 22,
+            "lgfvPct": 24
+          }
+        },
         {
           "period": "2023",
           "parcelsOffered": 78,
@@ -2915,6 +5081,11 @@
           "resilience": "A+",
           "currentPrice": 142000,
           "trend5y": [
+            121000,
+            126000,
+            129400,
+            139400,
+            157900,
             168000,
             162000,
             151000,
@@ -2924,7 +5095,9 @@
           ],
           "peakPrice": 168000,
           "drawdownPct": -15.5,
-          "noteZh": "腾讯/科技巨头总部叠加稀缺海岸线，率先止跌回稳"
+          "noteZh": "腾讯/科技巨头总部叠加稀缺海岸线，率先止跌回稳",
+          "base2016Price": 121000,
+          "vs2016Pct": 17.4
         },
         {
           "id": "sz-futian",
@@ -2934,6 +5107,11 @@
           "resilience": "A",
           "currentPrice": 114000,
           "trend5y": [
+            105100,
+            109500,
+            112400,
+            121200,
+            137200,
             146000,
             134000,
             122000,
@@ -2943,7 +5121,9 @@
           ],
           "peakPrice": 146000,
           "drawdownPct": -21.9,
-          "noteZh": "学位泡沫出清彻底，豪宅与金融改善需求企稳回升"
+          "noteZh": "学位泡沫出清彻底，豪宅与金融改善需求企稳回升",
+          "base2016Price": 105100,
+          "vs2016Pct": 8.5
         },
         {
           "id": "sz-baozhong",
@@ -2953,6 +5133,11 @@
           "resilience": "A",
           "currentPrice": 84500,
           "trend5y": [
+            80600,
+            84000,
+            86200,
+            93000,
+            105300,
             112000,
             102000,
             92400,
@@ -2962,7 +5147,9 @@
           ],
           "peakPrice": 112000,
           "drawdownPct": -24.6,
-          "noteZh": "前海扩区+高新产业外溢，成交活跃度居全市第一梯队"
+          "noteZh": "前海扩区+高新产业外溢，成交活跃度居全市第一梯队",
+          "base2016Price": 80600,
+          "vs2016Pct": 4.8
         },
         {
           "id": "sz-longhua",
@@ -2972,6 +5159,11 @@
           "resilience": "B+",
           "currentPrice": 62800,
           "trend5y": [
+            62300,
+            64900,
+            66600,
+            71800,
+            81300,
             86500,
             78200,
             70400,
@@ -2981,7 +5173,9 @@
           ],
           "peakPrice": 86500,
           "drawdownPct": -27.4,
-          "noteZh": "取消限购后二手网签量快速放大，底部承接扎实"
+          "noteZh": "取消限购后二手网签量快速放大，底部承接扎实",
+          "base2016Price": 62300,
+          "vs2016Pct": 0.8
         },
         {
           "id": "sz-guangming",
@@ -2991,6 +5185,11 @@
           "resilience": "B",
           "currentPrice": 41800,
           "trend5y": [
+            40500,
+            42200,
+            43300,
+            46600,
+            52800,
             56200,
             52400,
             47600,
@@ -3000,7 +5199,9 @@
           ],
           "peakPrice": 56200,
           "drawdownPct": -25.6,
-          "noteZh": "大科学装置落地带动就业，但新盘供应量大仍需时间消化"
+          "noteZh": "大科学装置落地带动就业，但新盘供应量大仍需时间消化",
+          "base2016Price": 40500,
+          "vs2016Pct": 3.2
         },
         {
           "id": "sz-longgang",
@@ -3010,6 +5211,11 @@
           "resilience": "B",
           "currentPrice": 40500,
           "trend5y": [
+            40900,
+            42600,
+            43700,
+            47100,
+            53400,
             56800,
             51200,
             46200,
@@ -3019,7 +5225,9 @@
           ],
           "peakPrice": 56800,
           "drawdownPct": -28.7,
-          "noteZh": "坂田华为刚需支撑明显，东部远郊仍以刚需低总价为主"
+          "noteZh": "坂田华为刚需支撑明显，东部远郊仍以刚需低总价为主",
+          "base2016Price": 40900,
+          "vs2016Pct": -1
         }
       ],
       "fundamentals10y": {
@@ -3322,6 +5530,11 @@
       },
       "price5y": {
         "years": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
           "2021",
           "2022",
           "2023",
@@ -3330,6 +5543,11 @@
           "2026YTD"
         ],
         "newPrice": [
+          18300,
+          23700,
+          27200,
+          28100,
+          30300,
           33600,
           35200,
           36100,
@@ -3338,6 +5556,11 @@
           40100
         ],
         "resalePrice": [
+          21800,
+          28000,
+          31900,
+          32700,
+          35000,
           38900,
           39600,
           36800,
@@ -3354,7 +5577,9 @@
         "nbs70ResaleYoyPct": -1.8,
         "rentalYieldPct": 2.25,
         "inventoryMonths": 12.8,
-        "listingVolumeWan": 16.4
+        "listingVolumeWan": 16.4,
+        "vs2016NewPct": 119.1,
+        "vs2016ResalePct": 41.3
       },
       "foreclosure5y": {
         "years": [
@@ -3398,6 +5623,307 @@
         "riskLevel": "中低"
       },
       "landAuction": [
+        {
+          "period": "2016",
+          "parcelsOffered": 226,
+          "parcelsSold": 211,
+          "plannedGfaWanSqm": 1626,
+          "revenueYi": 1485,
+          "revenueYoyPct": 18,
+          "floorPriceYuan": 9133,
+          "premiumRatePct": 48.6,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1218,
+              "gfaWanSqm": 943,
+              "parcels": 97
+            },
+            "commercial": {
+              "revenueYi": 89,
+              "gfaWanSqm": 147,
+              "parcels": 23
+            },
+            "office": {
+              "revenueYi": 60,
+              "gfaWanSqm": 97,
+              "parcels": 13
+            },
+            "industrial": {
+              "revenueYi": 74,
+              "gfaWanSqm": 390,
+              "parcels": 69
+            },
+            "other": {
+              "revenueYi": 44,
+              "gfaWanSqm": 49,
+              "parcels": 9
+            }
+          },
+          "buyerMix": {
+            "soePct": 38,
+            "privatePct": 54,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2017",
+          "parcelsOffered": 327,
+          "parcelsSold": 306,
+          "plannedGfaWanSqm": 2339,
+          "revenueYi": 2192,
+          "revenueYoyPct": 47.6,
+          "floorPriceYuan": 9372,
+          "premiumRatePct": 42.4,
+          "unsoldRatePct": 6.4,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1797,
+              "gfaWanSqm": 1357,
+              "parcels": 140
+            },
+            "commercial": {
+              "revenueYi": 131,
+              "gfaWanSqm": 211,
+              "parcels": 33
+            },
+            "office": {
+              "revenueYi": 88,
+              "gfaWanSqm": 140,
+              "parcels": 19
+            },
+            "industrial": {
+              "revenueYi": 110,
+              "gfaWanSqm": 562,
+              "parcels": 100
+            },
+            "other": {
+              "revenueYi": 66,
+              "gfaWanSqm": 69,
+              "parcels": 14
+            }
+          },
+          "buyerMix": {
+            "soePct": 37,
+            "privatePct": 55,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2018",
+          "parcelsOffered": 368,
+          "parcelsSold": 344,
+          "plannedGfaWanSqm": 2608,
+          "revenueYi": 2511,
+          "revenueYoyPct": 14.6,
+          "floorPriceYuan": 9628,
+          "premiumRatePct": 24.8,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 2059,
+              "gfaWanSqm": 1513,
+              "parcels": 158
+            },
+            "commercial": {
+              "revenueYi": 151,
+              "gfaWanSqm": 235,
+              "parcels": 37
+            },
+            "office": {
+              "revenueYi": 101,
+              "gfaWanSqm": 156,
+              "parcels": 22
+            },
+            "industrial": {
+              "revenueYi": 126,
+              "gfaWanSqm": 626,
+              "parcels": 113
+            },
+            "other": {
+              "revenueYi": 74,
+              "gfaWanSqm": 78,
+              "parcels": 14
+            }
+          },
+          "buyerMix": {
+            "soePct": 40,
+            "privatePct": 50,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2019",
+          "parcelsOffered": 386,
+          "parcelsSold": 361,
+          "plannedGfaWanSqm": 2717,
+          "revenueYi": 2687,
+          "revenueYoyPct": 7,
+          "floorPriceYuan": 9890,
+          "premiumRatePct": 21.6,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 2203,
+              "gfaWanSqm": 1577,
+              "parcels": 166
+            },
+            "commercial": {
+              "revenueYi": 161,
+              "gfaWanSqm": 245,
+              "parcels": 39
+            },
+            "office": {
+              "revenueYi": 108,
+              "gfaWanSqm": 162,
+              "parcels": 23
+            },
+            "industrial": {
+              "revenueYi": 134,
+              "gfaWanSqm": 652,
+              "parcels": 118
+            },
+            "other": {
+              "revenueYi": 81,
+              "gfaWanSqm": 81,
+              "parcels": 15
+            }
+          },
+          "buyerMix": {
+            "soePct": 41,
+            "privatePct": 49,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2020",
+          "parcelsOffered": 364,
+          "parcelsSold": 340,
+          "plannedGfaWanSqm": 2538,
+          "revenueYi": 2581,
+          "revenueYoyPct": -3.9,
+          "floorPriceYuan": 10169,
+          "premiumRatePct": 22.4,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 2116,
+              "gfaWanSqm": 1473,
+              "parcels": 156
+            },
+            "commercial": {
+              "revenueYi": 155,
+              "gfaWanSqm": 229,
+              "parcels": 36
+            },
+            "office": {
+              "revenueYi": 104,
+              "gfaWanSqm": 152,
+              "parcels": 21
+            },
+            "industrial": {
+              "revenueYi": 129,
+              "gfaWanSqm": 609,
+              "parcels": 112
+            },
+            "other": {
+              "revenueYi": 77,
+              "gfaWanSqm": 75,
+              "parcels": 15
+            }
+          },
+          "buyerMix": {
+            "soePct": 42,
+            "privatePct": 48,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2021",
+          "parcelsOffered": 458,
+          "parcelsSold": 402,
+          "plannedGfaWanSqm": 2973,
+          "revenueYi": 3112,
+          "revenueYoyPct": 20.6,
+          "floorPriceYuan": 10468,
+          "premiumRatePct": 16.2,
+          "unsoldRatePct": 12.2,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 2552,
+              "gfaWanSqm": 1725,
+              "parcels": 184
+            },
+            "commercial": {
+              "revenueYi": 187,
+              "gfaWanSqm": 268,
+              "parcels": 43
+            },
+            "office": {
+              "revenueYi": 125,
+              "gfaWanSqm": 178,
+              "parcels": 25
+            },
+            "industrial": {
+              "revenueYi": 156,
+              "gfaWanSqm": 714,
+              "parcels": 132
+            },
+            "other": {
+              "revenueYi": 92,
+              "gfaWanSqm": 88,
+              "parcels": 18
+            }
+          },
+          "buyerMix": {
+            "soePct": 48,
+            "privatePct": 36,
+            "lgfvPct": 16
+          }
+        },
+        {
+          "period": "2022",
+          "parcelsOffered": 312,
+          "parcelsSold": 264,
+          "plannedGfaWanSqm": 1935,
+          "revenueYi": 2086,
+          "revenueYoyPct": -33,
+          "floorPriceYuan": 10780,
+          "premiumRatePct": 7.6,
+          "unsoldRatePct": 15.4,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1711,
+              "gfaWanSqm": 1123,
+              "parcels": 121
+            },
+            "commercial": {
+              "revenueYi": 125,
+              "gfaWanSqm": 175,
+              "parcels": 28
+            },
+            "office": {
+              "revenueYi": 84,
+              "gfaWanSqm": 116,
+              "parcels": 17
+            },
+            "industrial": {
+              "revenueYi": 104,
+              "gfaWanSqm": 465,
+              "parcels": 87
+            },
+            "other": {
+              "revenueYi": 62,
+              "gfaWanSqm": 56,
+              "parcels": 11
+            }
+          },
+          "buyerMix": {
+            "soePct": 54,
+            "privatePct": 22,
+            "lgfvPct": 24
+          }
+        },
         {
           "period": "2023",
           "parcelsOffered": 236,
@@ -3580,6 +6106,11 @@
           "resilience": "A+",
           "currentPrice": 78400,
           "trend5y": [
+            48200,
+            61900,
+            70500,
+            72200,
+            77400,
             86000,
             89500,
             84200,
@@ -3589,7 +6120,9 @@
           ],
           "peakPrice": 89500,
           "drawdownPct": -12.4,
-          "noteZh": "取消限价后滨江/绿城顶级豪宅刷新价格标杆，民营财富池深厚"
+          "noteZh": "取消限价后滨江/绿城顶级豪宅刷新价格标杆，民营财富池深厚",
+          "base2016Price": 48200,
+          "vs2016Pct": 62.7
         },
         {
           "id": "hz-aoti",
@@ -3599,6 +6132,11 @@
           "resilience": "A+",
           "currentPrice": 66200,
           "trend5y": [
+            43000,
+            55300,
+            63000,
+            64500,
+            69100,
             76800,
             79200,
             73800,
@@ -3608,7 +6146,9 @@
           ],
           "peakPrice": 79200,
           "drawdownPct": -16.4,
-          "noteZh": "城市新封面，二手次新成交活跃度稳居杭州第一"
+          "noteZh": "城市新封面，二手次新成交活跃度稳居杭州第一",
+          "base2016Price": 43000,
+          "vs2016Pct": 54
         },
         {
           "id": "hz-shenhua",
@@ -3618,6 +6158,11 @@
           "resilience": "A",
           "currentPrice": 56800,
           "trend5y": [
+            34900,
+            44900,
+            51200,
+            52400,
+            56200,
             62400,
             65800,
             62200,
@@ -3627,7 +6172,9 @@
           ],
           "peakPrice": 65800,
           "drawdownPct": -13.7,
-          "noteZh": "主城最纯粹的改善次新集群，商业与学区配套成熟"
+          "noteZh": "主城最纯粹的改善次新集群，商业与学区配套成熟",
+          "base2016Price": 34900,
+          "vs2016Pct": 62.8
         },
         {
           "id": "hz-weike",
@@ -3637,6 +6184,11 @@
           "resilience": "B+",
           "currentPrice": 39400,
           "trend5y": [
+            31500,
+            40500,
+            46100,
+            47200,
+            50600,
             56200,
             54800,
             47600,
@@ -3646,7 +6198,9 @@
           ],
           "peakPrice": 56200,
           "drawdownPct": -29.9,
-          "noteZh": "AI 六小龙与数字经济带动租赁与刚需回暖，但前期高溢价回撤较深"
+          "noteZh": "AI 六小龙与数字经济带动租赁与刚需回暖，但前期高溢价回撤较深",
+          "base2016Price": 31500,
+          "vs2016Pct": 25.1
         },
         {
           "id": "hz-binjiang",
@@ -3656,6 +6210,11 @@
           "resilience": "A",
           "currentPrice": 54200,
           "trend5y": [
+            35600,
+            45700,
+            52100,
+            53300,
+            57200,
             63500,
             65200,
             61000,
@@ -3665,7 +6224,9 @@
           ],
           "peakPrice": 65200,
           "drawdownPct": -16.9,
-          "noteZh": "数字科技产业税收密集，高收入年轻家庭购买力坚实"
+          "noteZh": "数字科技产业税收密集，高收入年轻家庭购买力坚实",
+          "base2016Price": 35600,
+          "vs2016Pct": 52.2
         },
         {
           "id": "hz-linping",
@@ -3675,6 +6236,11 @@
           "resilience": "B",
           "currentPrice": 20800,
           "trend5y": [
+            16500,
+            21200,
+            24100,
+            24700,
+            26500,
             29400,
             28600,
             25400,
@@ -3684,7 +6250,9 @@
           ],
           "peakPrice": 29400,
           "drawdownPct": -29.3,
-          "noteZh": "低总价刚需入市门槛友好，依靠地铁通勤承接主城外溢"
+          "noteZh": "低总价刚需入市门槛友好，依靠地铁通勤承接主城外溢",
+          "base2016Price": 16500,
+          "vs2016Pct": 26.1
         }
       ],
       "fundamentals10y": {
@@ -3987,6 +6555,11 @@
       },
       "price5y": {
         "years": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
           "2021",
           "2022",
           "2023",
@@ -3995,6 +6568,11 @@
           "2026YTD"
         ],
         "newPrice": [
+          17300,
+          20100,
+          22200,
+          25100,
+          26500,
           27800,
           28900,
           29400,
@@ -4003,6 +6581,11 @@
           30500
         ],
         "resalePrice": [
+          18200,
+          21000,
+          23000,
+          25800,
+          27000,
           28400,
           28100,
           26200,
@@ -4019,7 +6602,9 @@
         "nbs70ResaleYoyPct": -2.6,
         "rentalYieldPct": 2.35,
         "inventoryMonths": 17.2,
-        "listingVolumeWan": 18.5
+        "listingVolumeWan": 18.5,
+        "vs2016NewPct": 76.3,
+        "vs2016ResalePct": 18.7
       },
       "foreclosure5y": {
         "years": [
@@ -4063,6 +6648,307 @@
         "riskLevel": "中低"
       },
       "landAuction": [
+        {
+          "period": "2016",
+          "parcelsOffered": 401,
+          "parcelsSold": 375,
+          "plannedGfaWanSqm": 3147,
+          "revenueYi": 1329,
+          "revenueYoyPct": 18,
+          "floorPriceYuan": 4223,
+          "premiumRatePct": 46.2,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1063,
+              "gfaWanSqm": 1447,
+              "parcels": 131
+            },
+            "commercial": {
+              "revenueYi": 80,
+              "gfaWanSqm": 220,
+              "parcels": 34
+            },
+            "office": {
+              "revenueYi": 40,
+              "gfaWanSqm": 125,
+              "parcels": 16
+            },
+            "industrial": {
+              "revenueYi": 133,
+              "gfaWanSqm": 1259,
+              "parcels": 176
+            },
+            "other": {
+              "revenueYi": 13,
+              "gfaWanSqm": 96,
+              "parcels": 18
+            }
+          },
+          "buyerMix": {
+            "soePct": 38,
+            "privatePct": 54,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2017",
+          "parcelsOffered": 354,
+          "parcelsSold": 331,
+          "plannedGfaWanSqm": 2755,
+          "revenueYi": 1194,
+          "revenueYoyPct": -10.2,
+          "floorPriceYuan": 4334,
+          "premiumRatePct": 28.4,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 955,
+              "gfaWanSqm": 1267,
+              "parcels": 116
+            },
+            "commercial": {
+              "revenueYi": 72,
+              "gfaWanSqm": 193,
+              "parcels": 30
+            },
+            "office": {
+              "revenueYi": 36,
+              "gfaWanSqm": 110,
+              "parcels": 14
+            },
+            "industrial": {
+              "revenueYi": 119,
+              "gfaWanSqm": 1102,
+              "parcels": 155
+            },
+            "other": {
+              "revenueYi": 12,
+              "gfaWanSqm": 83,
+              "parcels": 16
+            }
+          },
+          "buyerMix": {
+            "soePct": 37,
+            "privatePct": 55,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2018",
+          "parcelsOffered": 433,
+          "parcelsSold": 405,
+          "plannedGfaWanSqm": 3341,
+          "revenueYi": 1486,
+          "revenueYoyPct": 24.5,
+          "floorPriceYuan": 4448,
+          "premiumRatePct": 18.6,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1189,
+              "gfaWanSqm": 1537,
+              "parcels": 142
+            },
+            "commercial": {
+              "revenueYi": 90,
+              "gfaWanSqm": 234,
+              "parcels": 37
+            },
+            "office": {
+              "revenueYi": 45,
+              "gfaWanSqm": 133,
+              "parcels": 17
+            },
+            "industrial": {
+              "revenueYi": 148,
+              "gfaWanSqm": 1337,
+              "parcels": 190
+            },
+            "other": {
+              "revenueYi": 14,
+              "gfaWanSqm": 100,
+              "parcels": 19
+            }
+          },
+          "buyerMix": {
+            "soePct": 40,
+            "privatePct": 50,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2019",
+          "parcelsOffered": 529,
+          "parcelsSold": 494,
+          "plannedGfaWanSqm": 4040,
+          "revenueYi": 1847,
+          "revenueYoyPct": 24.3,
+          "floorPriceYuan": 4572,
+          "premiumRatePct": 22.8,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1478,
+              "gfaWanSqm": 1858,
+              "parcels": 173
+            },
+            "commercial": {
+              "revenueYi": 112,
+              "gfaWanSqm": 282,
+              "parcels": 45
+            },
+            "office": {
+              "revenueYi": 56,
+              "gfaWanSqm": 161,
+              "parcels": 21
+            },
+            "industrial": {
+              "revenueYi": 185,
+              "gfaWanSqm": 1616,
+              "parcels": 232
+            },
+            "other": {
+              "revenueYi": 16,
+              "gfaWanSqm": 123,
+              "parcels": 23
+            }
+          },
+          "buyerMix": {
+            "soePct": 41,
+            "privatePct": 49,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2020",
+          "parcelsOffered": 500,
+          "parcelsSold": 467,
+          "plannedGfaWanSqm": 3785,
+          "revenueYi": 1779,
+          "revenueYoyPct": -3.7,
+          "floorPriceYuan": 4700,
+          "premiumRatePct": 17.5,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1423,
+              "gfaWanSqm": 1741,
+              "parcels": 164
+            },
+            "commercial": {
+              "revenueYi": 107,
+              "gfaWanSqm": 265,
+              "parcels": 43
+            },
+            "office": {
+              "revenueYi": 54,
+              "gfaWanSqm": 151,
+              "parcels": 20
+            },
+            "industrial": {
+              "revenueYi": 178,
+              "gfaWanSqm": 1514,
+              "parcels": 219
+            },
+            "other": {
+              "revenueYi": 17,
+              "gfaWanSqm": 114,
+              "parcels": 21
+            }
+          },
+          "buyerMix": {
+            "soePct": 42,
+            "privatePct": 48,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2021",
+          "parcelsOffered": 535,
+          "parcelsSold": 469,
+          "plannedGfaWanSqm": 3771,
+          "revenueYi": 1824,
+          "revenueYoyPct": 2.5,
+          "floorPriceYuan": 4837,
+          "premiumRatePct": 10.4,
+          "unsoldRatePct": 12.3,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1459,
+              "gfaWanSqm": 1734,
+              "parcels": 164
+            },
+            "commercial": {
+              "revenueYi": 110,
+              "gfaWanSqm": 264,
+              "parcels": 43
+            },
+            "office": {
+              "revenueYi": 55,
+              "gfaWanSqm": 150,
+              "parcels": 20
+            },
+            "industrial": {
+              "revenueYi": 182,
+              "gfaWanSqm": 1509,
+              "parcels": 220
+            },
+            "other": {
+              "revenueYi": 18,
+              "gfaWanSqm": 114,
+              "parcels": 22
+            }
+          },
+          "buyerMix": {
+            "soePct": 48,
+            "privatePct": 36,
+            "lgfvPct": 16
+          }
+        },
+        {
+          "period": "2022",
+          "parcelsOffered": 386,
+          "parcelsSold": 327,
+          "plannedGfaWanSqm": 2599,
+          "revenueYi": 1295,
+          "revenueYoyPct": -29,
+          "floorPriceYuan": 4983,
+          "premiumRatePct": 5.1,
+          "unsoldRatePct": 15.3,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1036,
+              "gfaWanSqm": 1195,
+              "parcels": 115
+            },
+            "commercial": {
+              "revenueYi": 78,
+              "gfaWanSqm": 182,
+              "parcels": 30
+            },
+            "office": {
+              "revenueYi": 39,
+              "gfaWanSqm": 104,
+              "parcels": 14
+            },
+            "industrial": {
+              "revenueYi": 129,
+              "gfaWanSqm": 1040,
+              "parcels": 154
+            },
+            "other": {
+              "revenueYi": 13,
+              "gfaWanSqm": 78,
+              "parcels": 14
+            }
+          },
+          "buyerMix": {
+            "soePct": 54,
+            "privatePct": 22,
+            "lgfvPct": 24
+          }
+        },
         {
           "period": "2023",
           "parcelsOffered": 312,
@@ -4245,6 +7131,11 @@
           "resilience": "A+",
           "currentPrice": 51800,
           "trend5y": [
+            37500,
+            43400,
+            47500,
+            53300,
+            55700,
             58600,
             61200,
             57800,
@@ -4254,7 +7145,9 @@
           ],
           "peakPrice": 61200,
           "drawdownPct": -15.4,
-          "noteZh": "全苏州乃至长三角工业产值与城市界面天花板，抗跌性遥遥领先"
+          "noteZh": "全苏州乃至长三角工业产值与城市界面天花板，抗跌性遥遥领先",
+          "base2016Price": 37500,
+          "vs2016Pct": 38.1
         },
         {
           "id": "szu-shishan",
@@ -4264,6 +7157,11 @@
           "resilience": "A",
           "currentPrice": 39200,
           "trend5y": [
+            29100,
+            33600,
+            36800,
+            41300,
+            43100,
             45400,
             46800,
             44100,
@@ -4273,7 +7171,9 @@
           ],
           "peakPrice": 46800,
           "drawdownPct": -16.2,
-          "noteZh": "仅次于园区的第二价值高地，学区+低密改善新盘去化稳健"
+          "noteZh": "仅次于园区的第二价值高地，学区+低密改善新盘去化稳健",
+          "base2016Price": 29100,
+          "vs2016Pct": 34.7
         },
         {
           "id": "szu-gusu",
@@ -4283,6 +7183,11 @@
           "resilience": "B+",
           "currentPrice": 29600,
           "trend5y": [
+            23600,
+            27200,
+            29800,
+            33500,
+            35000,
             36800,
             36200,
             33800,
@@ -4292,7 +7197,9 @@
           ],
           "peakPrice": 36800,
           "drawdownPct": -19.6,
-          "noteZh": "低密稀缺合院与强学区支撑核心，老旧小区持续分化"
+          "noteZh": "低密稀缺合院与强学区支撑核心，老旧小区持续分化",
+          "base2016Price": 23600,
+          "vs2016Pct": 25.4
         },
         {
           "id": "szu-taihu",
@@ -4302,6 +7209,11 @@
           "resilience": "B",
           "currentPrice": 24800,
           "trend5y": [
+            21200,
+            24600,
+            26900,
+            30200,
+            31500,
             33200,
             32600,
             29400,
@@ -4311,7 +7223,9 @@
           ],
           "peakPrice": 33200,
           "drawdownPct": -25.3,
-          "noteZh": "城市界面崭新，承接园区改善外溢但需消化存量供给"
+          "noteZh": "城市界面崭新，承接园区改善外溢但需消化存量供给",
+          "base2016Price": 21200,
+          "vs2016Pct": 17
         },
         {
           "id": "szu-xiangcheng",
@@ -4321,6 +7235,11 @@
           "resilience": "B",
           "currentPrice": 20400,
           "trend5y": [
+            19100,
+            22100,
+            24100,
+            27100,
+            28300,
             29800,
             28900,
             25600,
@@ -4330,7 +7249,9 @@
           ],
           "peakPrice": 29800,
           "drawdownPct": -31.5,
-          "noteZh": "北站枢纽远景强，但短期高库存导致价格深度调整"
+          "noteZh": "北站枢纽远景强，但短期高库存导致价格深度调整",
+          "base2016Price": 19100,
+          "vs2016Pct": 6.8
         },
         {
           "id": "szu-huaqiao",
@@ -4340,6 +7261,11 @@
           "resilience": "B",
           "currentPrice": 18900,
           "trend5y": [
+            16900,
+            19500,
+            21400,
+            24000,
+            25100,
             26400,
             26100,
             23200,
@@ -4349,7 +7275,9 @@
           ],
           "peakPrice": 26400,
           "drawdownPct": -28.4,
-          "noteZh": "上海 11 号线直连，沪苏双城通勤刚需风向标"
+          "noteZh": "上海 11 号线直连，沪苏双城通勤刚需风向标",
+          "base2016Price": 16900,
+          "vs2016Pct": 11.8
         }
       ],
       "fundamentals10y": {
@@ -4652,6 +7580,11 @@
       },
       "price5y": {
         "years": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
           "2021",
           "2022",
           "2023",
@@ -4660,6 +7593,11 @@
           "2026YTD"
         ],
         "newPrice": [
+          11200,
+          14700,
+          16900,
+          18500,
+          20200,
           21400,
           21900,
           21600,
@@ -4668,6 +7606,11 @@
           20100
         ],
         "resalePrice": [
+          10400,
+          13400,
+          15400,
+          16700,
+          18000,
           19200,
           18900,
           17400,
@@ -4684,7 +7627,9 @@
         "nbs70ResaleYoyPct": -3.1,
         "rentalYieldPct": 2.55,
         "inventoryMonths": 22.4,
-        "listingVolumeWan": 9.8
+        "listingVolumeWan": 9.8,
+        "vs2016NewPct": 79.5,
+        "vs2016ResalePct": 33.7
       },
       "foreclosure5y": {
         "years": [
@@ -4728,6 +7673,307 @@
         "riskLevel": "中低"
       },
       "landAuction": [
+        {
+          "period": "2016",
+          "parcelsOffered": 168,
+          "parcelsSold": 157,
+          "plannedGfaWanSqm": 1238,
+          "revenueYi": 425,
+          "revenueYoyPct": 18.1,
+          "floorPriceYuan": 3433,
+          "premiumRatePct": 41.5,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 336,
+              "gfaWanSqm": 545,
+              "parcels": 52
+            },
+            "commercial": {
+              "revenueYi": 26,
+              "gfaWanSqm": 87,
+              "parcels": 14
+            },
+            "office": {
+              "revenueYi": 13,
+              "gfaWanSqm": 50,
+              "parcels": 6
+            },
+            "industrial": {
+              "revenueYi": 47,
+              "gfaWanSqm": 520,
+              "parcels": 77
+            },
+            "other": {
+              "revenueYi": 3,
+              "gfaWanSqm": 36,
+              "parcels": 8
+            }
+          },
+          "buyerMix": {
+            "soePct": 38,
+            "privatePct": 54,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2017",
+          "parcelsOffered": 240,
+          "parcelsSold": 224,
+          "plannedGfaWanSqm": 1757,
+          "revenueYi": 619,
+          "revenueYoyPct": 45.6,
+          "floorPriceYuan": 3523,
+          "premiumRatePct": 36.2,
+          "unsoldRatePct": 6.7,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 489,
+              "gfaWanSqm": 773,
+              "parcels": 75
+            },
+            "commercial": {
+              "revenueYi": 38,
+              "gfaWanSqm": 123,
+              "parcels": 21
+            },
+            "office": {
+              "revenueYi": 19,
+              "gfaWanSqm": 71,
+              "parcels": 9
+            },
+            "industrial": {
+              "revenueYi": 68,
+              "gfaWanSqm": 738,
+              "parcels": 110
+            },
+            "other": {
+              "revenueYi": 5,
+              "gfaWanSqm": 52,
+              "parcels": 9
+            }
+          },
+          "buyerMix": {
+            "soePct": 37,
+            "privatePct": 55,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2018",
+          "parcelsOffered": 260,
+          "parcelsSold": 243,
+          "plannedGfaWanSqm": 1890,
+          "revenueYi": 684,
+          "revenueYoyPct": 10.5,
+          "floorPriceYuan": 3619,
+          "premiumRatePct": 19.4,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 540,
+              "gfaWanSqm": 832,
+              "parcels": 81
+            },
+            "commercial": {
+              "revenueYi": 41,
+              "gfaWanSqm": 133,
+              "parcels": 22
+            },
+            "office": {
+              "revenueYi": 21,
+              "gfaWanSqm": 76,
+              "parcels": 10
+            },
+            "industrial": {
+              "revenueYi": 75,
+              "gfaWanSqm": 794,
+              "parcels": 120
+            },
+            "other": {
+              "revenueYi": 7,
+              "gfaWanSqm": 55,
+              "parcels": 10
+            }
+          },
+          "buyerMix": {
+            "soePct": 40,
+            "privatePct": 50,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2019",
+          "parcelsOffered": 279,
+          "parcelsSold": 261,
+          "plannedGfaWanSqm": 2013,
+          "revenueYi": 748,
+          "revenueYoyPct": 9.4,
+          "floorPriceYuan": 3716,
+          "premiumRatePct": 17.8,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 591,
+              "gfaWanSqm": 886,
+              "parcels": 87
+            },
+            "commercial": {
+              "revenueYi": 45,
+              "gfaWanSqm": 141,
+              "parcels": 24
+            },
+            "office": {
+              "revenueYi": 23,
+              "gfaWanSqm": 81,
+              "parcels": 10
+            },
+            "industrial": {
+              "revenueYi": 82,
+              "gfaWanSqm": 845,
+              "parcels": 129
+            },
+            "other": {
+              "revenueYi": 7,
+              "gfaWanSqm": 60,
+              "parcels": 11
+            }
+          },
+          "buyerMix": {
+            "soePct": 41,
+            "privatePct": 49,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2020",
+          "parcelsOffered": 285,
+          "parcelsSold": 266,
+          "plannedGfaWanSqm": 2030,
+          "revenueYi": 776,
+          "revenueYoyPct": 3.7,
+          "floorPriceYuan": 3823,
+          "premiumRatePct": 18.2,
+          "unsoldRatePct": 6.7,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 613,
+              "gfaWanSqm": 893,
+              "parcels": 88
+            },
+            "commercial": {
+              "revenueYi": 47,
+              "gfaWanSqm": 142,
+              "parcels": 25
+            },
+            "office": {
+              "revenueYi": 24,
+              "gfaWanSqm": 82,
+              "parcels": 11
+            },
+            "industrial": {
+              "revenueYi": 85,
+              "gfaWanSqm": 853,
+              "parcels": 131
+            },
+            "other": {
+              "revenueYi": 7,
+              "gfaWanSqm": 60,
+              "parcels": 11
+            }
+          },
+          "buyerMix": {
+            "soePct": 42,
+            "privatePct": 48,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2021",
+          "parcelsOffered": 272,
+          "parcelsSold": 239,
+          "plannedGfaWanSqm": 1808,
+          "revenueYi": 711,
+          "revenueYoyPct": -8.4,
+          "floorPriceYuan": 3933,
+          "premiumRatePct": 11.6,
+          "unsoldRatePct": 12.1,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 562,
+              "gfaWanSqm": 796,
+              "parcels": 79
+            },
+            "commercial": {
+              "revenueYi": 43,
+              "gfaWanSqm": 127,
+              "parcels": 22
+            },
+            "office": {
+              "revenueYi": 22,
+              "gfaWanSqm": 73,
+              "parcels": 9
+            },
+            "industrial": {
+              "revenueYi": 78,
+              "gfaWanSqm": 759,
+              "parcels": 118
+            },
+            "other": {
+              "revenueYi": 6,
+              "gfaWanSqm": 53,
+              "parcels": 11
+            }
+          },
+          "buyerMix": {
+            "soePct": 48,
+            "privatePct": 36,
+            "lgfvPct": 16
+          }
+        },
+        {
+          "period": "2022",
+          "parcelsOffered": 211,
+          "parcelsSold": 179,
+          "plannedGfaWanSqm": 1345,
+          "revenueYi": 545,
+          "revenueYoyPct": -23.3,
+          "floorPriceYuan": 4052,
+          "premiumRatePct": 4.8,
+          "unsoldRatePct": 15.2,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 430,
+              "gfaWanSqm": 592,
+              "parcels": 60
+            },
+            "commercial": {
+              "revenueYi": 33,
+              "gfaWanSqm": 94,
+              "parcels": 16
+            },
+            "office": {
+              "revenueYi": 17,
+              "gfaWanSqm": 54,
+              "parcels": 7
+            },
+            "industrial": {
+              "revenueYi": 60,
+              "gfaWanSqm": 565,
+              "parcels": 88
+            },
+            "other": {
+              "revenueYi": 5,
+              "gfaWanSqm": 40,
+              "parcels": 8
+            }
+          },
+          "buyerMix": {
+            "soePct": 54,
+            "privatePct": 22,
+            "lgfvPct": 24
+          }
+        },
         {
           "period": "2023",
           "parcelsOffered": 168,
@@ -4910,6 +8156,11 @@
           "resilience": "A",
           "currentPrice": 28600,
           "trend5y": [
+            18800,
+            24400,
+            27800,
+            30300,
+            32700,
             34800,
             35600,
             33200,
@@ -4919,7 +8170,9 @@
           ],
           "peakPrice": 35600,
           "drawdownPct": -19.7,
-          "noteZh": "无锡富人区与政务文化中心，改善新房定价权稳固"
+          "noteZh": "无锡富人区与政务文化中心，改善新房定价权稳固",
+          "base2016Price": 18800,
+          "vs2016Pct": 52.1
         },
         {
           "id": "wx-lihu",
@@ -4929,6 +8182,11 @@
           "resilience": "A",
           "currentPrice": 26200,
           "trend5y": [
+            17000,
+            22000,
+            25100,
+            27300,
+            29500,
             31400,
             32000,
             29900,
@@ -4938,7 +8196,9 @@
           ],
           "peakPrice": 32000,
           "drawdownPct": -18.1,
-          "noteZh": "稀缺太湖与蠡湖生态资源，低密豪宅抗跌能力强"
+          "noteZh": "稀缺太湖与蠡湖生态资源，低密豪宅抗跌能力强",
+          "base2016Price": 17000,
+          "vs2016Pct": 54.1
         },
         {
           "id": "wx-liangxi",
@@ -4948,6 +8208,11 @@
           "resilience": "B+",
           "currentPrice": 18400,
           "trend5y": [
+            13100,
+            16900,
+            19400,
+            21100,
+            22700,
             24200,
             23800,
             21800,
@@ -4957,7 +8222,9 @@
           ],
           "peakPrice": 24200,
           "drawdownPct": -24,
-          "noteZh": "“以旧换新”试点主力区域，有效激活老破小置换链条"
+          "noteZh": "“以旧换新”试点主力区域，有效激活老破小置换链条",
+          "base2016Price": 13100,
+          "vs2016Pct": 40.5
         },
         {
           "id": "wx-xinwu",
@@ -4967,6 +8234,11 @@
           "resilience": "B+",
           "currentPrice": 15200,
           "trend5y": [
+            11100,
+            14400,
+            16500,
+            17900,
+            19400,
             20600,
             20100,
             18200,
@@ -4976,7 +8248,9 @@
           ],
           "peakPrice": 20600,
           "drawdownPct": -26.2,
-          "noteZh": "物联网与集成电路制造业重镇，就业支撑租赁收益率达 2.9%+"
+          "noteZh": "物联网与集成电路制造业重镇，就业支撑租赁收益率达 2.9%+",
+          "base2016Price": 11100,
+          "vs2016Pct": 36.9
         },
         {
           "id": "wx-xidong",
@@ -4986,6 +8260,11 @@
           "resilience": "B",
           "currentPrice": 16800,
           "trend5y": [
+            12600,
+            16400,
+            18700,
+            20400,
+            22000,
             23400,
             22900,
             20600,
@@ -4995,7 +8274,9 @@
           ],
           "peakPrice": 23400,
           "drawdownPct": -28.2,
-          "noteZh": "无锡东站高铁门户+优质学校，宜居度高但库存仍需消化"
+          "noteZh": "无锡东站高铁门户+优质学校，宜居度高但库存仍需消化",
+          "base2016Price": 12600,
+          "vs2016Pct": 33.3
         },
         {
           "id": "wx-huishan",
@@ -5005,6 +8286,11 @@
           "resilience": "C",
           "currentPrice": 11600,
           "trend5y": [
+            9400,
+            12200,
+            13900,
+            15100,
+            16400,
             17400,
             16800,
             14800,
@@ -5014,7 +8300,9 @@
           ],
           "peakPrice": 17400,
           "drawdownPct": -33.3,
-          "noteZh": "苏南性价比极高的刚需洼地，人均GDP高支撑本地低杠杆购房"
+          "noteZh": "苏南性价比极高的刚需洼地，人均GDP高支撑本地低杠杆购房",
+          "base2016Price": 9400,
+          "vs2016Pct": 23.4
         }
       ],
       "fundamentals10y": {
@@ -5317,6 +8605,11 @@
       },
       "price5y": {
         "years": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
           "2021",
           "2022",
           "2023",
@@ -5325,6 +8618,11 @@
           "2026YTD"
         ],
         "newPrice": [
+          21400,
+          24700,
+          26500,
+          28300,
+          30200,
           32400,
           33100,
           32600,
@@ -5333,6 +8631,11 @@
           30400
         ],
         "resalePrice": [
+          22600,
+          25900,
+          27600,
+          29200,
+          30900,
           33200,
           32600,
           29400,
@@ -5349,7 +8652,9 @@
         "nbs70ResaleYoyPct": -3.5,
         "rentalYieldPct": 2.28,
         "inventoryMonths": 19.6,
-        "listingVolumeWan": 19.2
+        "listingVolumeWan": 19.2,
+        "vs2016NewPct": 42.1,
+        "vs2016ResalePct": 0.9
       },
       "foreclosure5y": {
         "years": [
@@ -5393,6 +8698,307 @@
         "riskLevel": "中"
       },
       "landAuction": [
+        {
+          "period": "2016",
+          "parcelsOffered": 278,
+          "parcelsSold": 260,
+          "plannedGfaWanSqm": 2182,
+          "revenueYi": 1374,
+          "revenueYoyPct": 18,
+          "floorPriceYuan": 6297,
+          "premiumRatePct": 45.8,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1127,
+              "gfaWanSqm": 1048,
+              "parcels": 107
+            },
+            "commercial": {
+              "revenueYi": 97,
+              "gfaWanSqm": 197,
+              "parcels": 31
+            },
+            "office": {
+              "revenueYi": 55,
+              "gfaWanSqm": 109,
+              "parcels": 15
+            },
+            "industrial": {
+              "revenueYi": 83,
+              "gfaWanSqm": 763,
+              "parcels": 94
+            },
+            "other": {
+              "revenueYi": 12,
+              "gfaWanSqm": 65,
+              "parcels": 13
+            }
+          },
+          "buyerMix": {
+            "soePct": 38,
+            "privatePct": 54,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2017",
+          "parcelsOffered": 249,
+          "parcelsSold": 233,
+          "plannedGfaWanSqm": 1942,
+          "revenueYi": 1255,
+          "revenueYoyPct": -8.7,
+          "floorPriceYuan": 6462,
+          "premiumRatePct": 29.6,
+          "unsoldRatePct": 6.4,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1029,
+              "gfaWanSqm": 933,
+              "parcels": 96
+            },
+            "commercial": {
+              "revenueYi": 88,
+              "gfaWanSqm": 175,
+              "parcels": 28
+            },
+            "office": {
+              "revenueYi": 50,
+              "gfaWanSqm": 97,
+              "parcels": 14
+            },
+            "industrial": {
+              "revenueYi": 76,
+              "gfaWanSqm": 679,
+              "parcels": 84
+            },
+            "other": {
+              "revenueYi": 12,
+              "gfaWanSqm": 58,
+              "parcels": 11
+            }
+          },
+          "buyerMix": {
+            "soePct": 37,
+            "privatePct": 55,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2018",
+          "parcelsOffered": 221,
+          "parcelsSold": 207,
+          "plannedGfaWanSqm": 1711,
+          "revenueYi": 1135,
+          "revenueYoyPct": -9.6,
+          "floorPriceYuan": 6634,
+          "premiumRatePct": 14.8,
+          "unsoldRatePct": 6.3,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 931,
+              "gfaWanSqm": 822,
+              "parcels": 85
+            },
+            "commercial": {
+              "revenueYi": 80,
+              "gfaWanSqm": 155,
+              "parcels": 25
+            },
+            "office": {
+              "revenueYi": 46,
+              "gfaWanSqm": 86,
+              "parcels": 12
+            },
+            "industrial": {
+              "revenueYi": 68,
+              "gfaWanSqm": 599,
+              "parcels": 75
+            },
+            "other": {
+              "revenueYi": 10,
+              "gfaWanSqm": 49,
+              "parcels": 10
+            }
+          },
+          "buyerMix": {
+            "soePct": 40,
+            "privatePct": 50,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2019",
+          "parcelsOffered": 259,
+          "parcelsSold": 242,
+          "plannedGfaWanSqm": 1986,
+          "revenueYi": 1355,
+          "revenueYoyPct": 19.4,
+          "floorPriceYuan": 6823,
+          "premiumRatePct": 15.2,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1111,
+              "gfaWanSqm": 954,
+              "parcels": 99
+            },
+            "commercial": {
+              "revenueYi": 95,
+              "gfaWanSqm": 179,
+              "parcels": 29
+            },
+            "office": {
+              "revenueYi": 54,
+              "gfaWanSqm": 99,
+              "parcels": 14
+            },
+            "industrial": {
+              "revenueYi": 82,
+              "gfaWanSqm": 695,
+              "parcels": 87
+            },
+            "other": {
+              "revenueYi": 13,
+              "gfaWanSqm": 59,
+              "parcels": 13
+            }
+          },
+          "buyerMix": {
+            "soePct": 41,
+            "privatePct": 49,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2020",
+          "parcelsOffered": 307,
+          "parcelsSold": 287,
+          "plannedGfaWanSqm": 2329,
+          "revenueYi": 1633,
+          "revenueYoyPct": 20.5,
+          "floorPriceYuan": 7012,
+          "premiumRatePct": 19.4,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1339,
+              "gfaWanSqm": 1119,
+              "parcels": 118
+            },
+            "commercial": {
+              "revenueYi": 115,
+              "gfaWanSqm": 210,
+              "parcels": 34
+            },
+            "office": {
+              "revenueYi": 66,
+              "gfaWanSqm": 116,
+              "parcels": 17
+            },
+            "industrial": {
+              "revenueYi": 99,
+              "gfaWanSqm": 815,
+              "parcels": 104
+            },
+            "other": {
+              "revenueYi": 14,
+              "gfaWanSqm": 69,
+              "parcels": 14
+            }
+          },
+          "buyerMix": {
+            "soePct": 42,
+            "privatePct": 48,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2021",
+          "parcelsOffered": 328,
+          "parcelsSold": 288,
+          "plannedGfaWanSqm": 2319,
+          "revenueYi": 1673,
+          "revenueYoyPct": 2.4,
+          "floorPriceYuan": 7214,
+          "premiumRatePct": 12.1,
+          "unsoldRatePct": 12.2,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1372,
+              "gfaWanSqm": 1114,
+              "parcels": 118
+            },
+            "commercial": {
+              "revenueYi": 118,
+              "gfaWanSqm": 209,
+              "parcels": 34
+            },
+            "office": {
+              "revenueYi": 67,
+              "gfaWanSqm": 116,
+              "parcels": 17
+            },
+            "industrial": {
+              "revenueYi": 101,
+              "gfaWanSqm": 811,
+              "parcels": 104
+            },
+            "other": {
+              "revenueYi": 15,
+              "gfaWanSqm": 69,
+              "parcels": 15
+            }
+          },
+          "buyerMix": {
+            "soePct": 48,
+            "privatePct": 36,
+            "lgfvPct": 16
+          }
+        },
+        {
+          "period": "2022",
+          "parcelsOffered": 230,
+          "parcelsSold": 195,
+          "plannedGfaWanSqm": 1554,
+          "revenueYi": 1155,
+          "revenueYoyPct": -31,
+          "floorPriceYuan": 7432,
+          "premiumRatePct": 4.5,
+          "unsoldRatePct": 15.2,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 947,
+              "gfaWanSqm": 746,
+              "parcels": 80
+            },
+            "commercial": {
+              "revenueYi": 81,
+              "gfaWanSqm": 140,
+              "parcels": 23
+            },
+            "office": {
+              "revenueYi": 46,
+              "gfaWanSqm": 78,
+              "parcels": 12
+            },
+            "industrial": {
+              "revenueYi": 70,
+              "gfaWanSqm": 544,
+              "parcels": 70
+            },
+            "other": {
+              "revenueYi": 11,
+              "gfaWanSqm": 46,
+              "parcels": 10
+            }
+          },
+          "buyerMix": {
+            "soePct": 54,
+            "privatePct": 22,
+            "lgfvPct": 24
+          }
+        },
         {
           "period": "2023",
           "parcelsOffered": 188,
@@ -5575,6 +9181,11 @@
           "resilience": "A",
           "currentPrice": 51200,
           "trend5y": [
+            45400,
+            52100,
+            55400,
+            58800,
+            62100,
             66800,
             65400,
             59200,
@@ -5584,7 +9195,9 @@
           ],
           "peakPrice": 66800,
           "drawdownPct": -23.4,
-          "noteZh": "南京城市封面与苏皖高端客群首选，次新大平层筑底企稳"
+          "noteZh": "南京城市封面与苏皖高端客群首选，次新大平层筑底企稳",
+          "base2016Price": 45400,
+          "vs2016Pct": 12.8
         },
         {
           "id": "nj-gulou",
@@ -5594,6 +9207,11 @@
           "resilience": "B+",
           "currentPrice": 37400,
           "trend5y": [
+            35800,
+            41000,
+            43700,
+            46300,
+            48900,
             52600,
             50200,
             44800,
@@ -5603,7 +9221,9 @@
           ],
           "peakPrice": 52600,
           "drawdownPct": -28.9,
-          "noteZh": "名校光环溢价挤出明显，老破小回调但三甲医疗+学区仍具刚性"
+          "noteZh": "名校光环溢价挤出明显，老破小回调但三甲医疗+学区仍具刚性",
+          "base2016Price": 35800,
+          "vs2016Pct": 4.5
         },
         {
           "id": "nj-nanbu",
@@ -5613,6 +9233,11 @@
           "resilience": "B+",
           "currentPrice": 39800,
           "trend5y": [
+            32100,
+            36800,
+            39200,
+            41500,
+            43900,
             47200,
             48600,
             46400,
@@ -5622,7 +9247,9 @@
           ],
           "peakPrice": 48600,
           "drawdownPct": -18.1,
-          "noteZh": "主城稀缺整片新建改善区，产品迭代速度快"
+          "noteZh": "主城稀缺整片新建改善区，产品迭代速度快",
+          "base2016Price": 32100,
+          "vs2016Pct": 24
         },
         {
           "id": "nj-jiangning",
@@ -5632,6 +9259,11 @@
           "resilience": "B+",
           "currentPrice": 28400,
           "trend5y": [
+            25700,
+            29500,
+            31400,
+            33300,
+            35200,
             37800,
             36900,
             33600,
@@ -5641,7 +9273,9 @@
           ],
           "peakPrice": 37800,
           "drawdownPct": -24.9,
-          "noteZh": "软件与智能电网产业底座稳固，商业配套成熟抗跌性优于江北"
+          "noteZh": "软件与智能电网产业底座稳固，商业配套成熟抗跌性优于江北",
+          "base2016Price": 25700,
+          "vs2016Pct": 10.5
         },
         {
           "id": "nj-xianlin",
@@ -5651,6 +9285,11 @@
           "resilience": "B",
           "currentPrice": 26800,
           "trend5y": [
+            24200,
+            27800,
+            29500,
+            31300,
+            33100,
             35600,
             34800,
             31900,
@@ -5660,7 +9299,9 @@
           ],
           "peakPrice": 35600,
           "drawdownPct": -24.7,
-          "noteZh": "高校与科教改善社区，居住纯粹度高"
+          "noteZh": "高校与科教改善社区，居住纯粹度高",
+          "base2016Price": 24200,
+          "vs2016Pct": 10.7
         },
         {
           "id": "nj-jiangbei",
@@ -5670,6 +9311,11 @@
           "resilience": "C",
           "currentPrice": 21200,
           "trend5y": [
+            26100,
+            30000,
+            31900,
+            33800,
+            35700,
             38400,
             36200,
             30400,
@@ -5679,7 +9325,9 @@
           ],
           "peakPrice": 38400,
           "drawdownPct": -44.8,
-          "noteZh": "前期过度炒作与巨量供应共振，成为南京回撤最深的新城板块"
+          "noteZh": "前期过度炒作与巨量供应共振，成为南京回撤最深的新城板块",
+          "base2016Price": 26100,
+          "vs2016Pct": -18.8
         }
       ],
       "fundamentals10y": {
@@ -5982,6 +9630,11 @@
       },
       "price5y": {
         "years": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
           "2021",
           "2022",
           "2023",
@@ -5990,6 +9643,11 @@
           "2026YTD"
         ],
         "newPrice": [
+          9300,
+          12300,
+          14100,
+          14500,
+          15900,
           17400,
           18900,
           19800,
@@ -5998,6 +9656,11 @@
           21400
         ],
         "resalePrice": [
+          9500,
+          12400,
+          14100,
+          14400,
+          15700,
           17200,
           17800,
           16900,
@@ -6014,7 +9677,9 @@
         "nbs70ResaleYoyPct": -1.6,
         "rentalYieldPct": 2.48,
         "inventoryMonths": 14.2,
-        "listingVolumeWan": 22.8
+        "listingVolumeWan": 22.8,
+        "vs2016NewPct": 130.1,
+        "vs2016ResalePct": 51.6
       },
       "foreclosure5y": {
         "years": [
@@ -6058,6 +9723,307 @@
         "riskLevel": "中高"
       },
       "landAuction": [
+        {
+          "period": "2016",
+          "parcelsOffered": 217,
+          "parcelsSold": 203,
+          "plannedGfaWanSqm": 1919,
+          "revenueYi": 947,
+          "revenueYoyPct": 17.9,
+          "floorPriceYuan": 4935,
+          "premiumRatePct": 38.4,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 777,
+              "gfaWanSqm": 1036,
+              "parcels": 93
+            },
+            "commercial": {
+              "revenueYi": 66,
+              "gfaWanSqm": 173,
+              "parcels": 24
+            },
+            "office": {
+              "revenueYi": 28,
+              "gfaWanSqm": 77,
+              "parcels": 10
+            },
+            "industrial": {
+              "revenueYi": 57,
+              "gfaWanSqm": 576,
+              "parcels": 66
+            },
+            "other": {
+              "revenueYi": 19,
+              "gfaWanSqm": 57,
+              "parcels": 10
+            }
+          },
+          "buyerMix": {
+            "soePct": 38,
+            "privatePct": 54,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2017",
+          "parcelsOffered": 269,
+          "parcelsSold": 251,
+          "plannedGfaWanSqm": 2363,
+          "revenueYi": 1196,
+          "revenueYoyPct": 26.3,
+          "floorPriceYuan": 5061,
+          "premiumRatePct": 34.8,
+          "unsoldRatePct": 6.7,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 981,
+              "gfaWanSqm": 1276,
+              "parcels": 115
+            },
+            "commercial": {
+              "revenueYi": 84,
+              "gfaWanSqm": 213,
+              "parcels": 30
+            },
+            "office": {
+              "revenueYi": 36,
+              "gfaWanSqm": 95,
+              "parcels": 13
+            },
+            "industrial": {
+              "revenueYi": 72,
+              "gfaWanSqm": 709,
+              "parcels": 81
+            },
+            "other": {
+              "revenueYi": 23,
+              "gfaWanSqm": 70,
+              "parcels": 12
+            }
+          },
+          "buyerMix": {
+            "soePct": 37,
+            "privatePct": 55,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2018",
+          "parcelsOffered": 324,
+          "parcelsSold": 303,
+          "plannedGfaWanSqm": 2828,
+          "revenueYi": 1470,
+          "revenueYoyPct": 22.9,
+          "floorPriceYuan": 5198,
+          "premiumRatePct": 21.2,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1205,
+              "gfaWanSqm": 1527,
+              "parcels": 139
+            },
+            "commercial": {
+              "revenueYi": 103,
+              "gfaWanSqm": 255,
+              "parcels": 36
+            },
+            "office": {
+              "revenueYi": 44,
+              "gfaWanSqm": 114,
+              "parcels": 15
+            },
+            "industrial": {
+              "revenueYi": 89,
+              "gfaWanSqm": 848,
+              "parcels": 98
+            },
+            "other": {
+              "revenueYi": 29,
+              "gfaWanSqm": 84,
+              "parcels": 15
+            }
+          },
+          "buyerMix": {
+            "soePct": 40,
+            "privatePct": 50,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2019",
+          "parcelsOffered": 362,
+          "parcelsSold": 338,
+          "plannedGfaWanSqm": 3126,
+          "revenueYi": 1670,
+          "revenueYoyPct": 13.6,
+          "floorPriceYuan": 5342,
+          "premiumRatePct": 18.6,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1369,
+              "gfaWanSqm": 1688,
+              "parcels": 155
+            },
+            "commercial": {
+              "revenueYi": 117,
+              "gfaWanSqm": 282,
+              "parcels": 40
+            },
+            "office": {
+              "revenueYi": 50,
+              "gfaWanSqm": 126,
+              "parcels": 17
+            },
+            "industrial": {
+              "revenueYi": 101,
+              "gfaWanSqm": 938,
+              "parcels": 110
+            },
+            "other": {
+              "revenueYi": 33,
+              "gfaWanSqm": 92,
+              "parcels": 16
+            }
+          },
+          "buyerMix": {
+            "soePct": 41,
+            "privatePct": 49,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2020",
+          "parcelsOffered": 402,
+          "parcelsSold": 376,
+          "plannedGfaWanSqm": 3448,
+          "revenueYi": 1894,
+          "revenueYoyPct": 13.4,
+          "floorPriceYuan": 5493,
+          "premiumRatePct": 20.4,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1553,
+              "gfaWanSqm": 1862,
+              "parcels": 172
+            },
+            "commercial": {
+              "revenueYi": 132,
+              "gfaWanSqm": 311,
+              "parcels": 44
+            },
+            "office": {
+              "revenueYi": 56,
+              "gfaWanSqm": 139,
+              "parcels": 19
+            },
+            "industrial": {
+              "revenueYi": 114,
+              "gfaWanSqm": 1034,
+              "parcels": 122
+            },
+            "other": {
+              "revenueYi": 39,
+              "gfaWanSqm": 102,
+              "parcels": 19
+            }
+          },
+          "buyerMix": {
+            "soePct": 42,
+            "privatePct": 48,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2021",
+          "parcelsOffered": 409,
+          "parcelsSold": 359,
+          "plannedGfaWanSqm": 3262,
+          "revenueYi": 1844,
+          "revenueYoyPct": -2.6,
+          "floorPriceYuan": 5653,
+          "premiumRatePct": 12.8,
+          "unsoldRatePct": 12.2,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1512,
+              "gfaWanSqm": 1761,
+              "parcels": 165
+            },
+            "commercial": {
+              "revenueYi": 129,
+              "gfaWanSqm": 294,
+              "parcels": 42
+            },
+            "office": {
+              "revenueYi": 55,
+              "gfaWanSqm": 131,
+              "parcels": 18
+            },
+            "industrial": {
+              "revenueYi": 111,
+              "gfaWanSqm": 978,
+              "parcels": 117
+            },
+            "other": {
+              "revenueYi": 37,
+              "gfaWanSqm": 98,
+              "parcels": 17
+            }
+          },
+          "buyerMix": {
+            "soePct": 48,
+            "privatePct": 36,
+            "lgfvPct": 16
+          }
+        },
+        {
+          "period": "2022",
+          "parcelsOffered": 320,
+          "parcelsSold": 271,
+          "plannedGfaWanSqm": 2440,
+          "revenueYi": 1420,
+          "revenueYoyPct": -23,
+          "floorPriceYuan": 5820,
+          "premiumRatePct": 5.4,
+          "unsoldRatePct": 15.3,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 1164,
+              "gfaWanSqm": 1318,
+              "parcels": 124
+            },
+            "commercial": {
+              "revenueYi": 99,
+              "gfaWanSqm": 220,
+              "parcels": 32
+            },
+            "office": {
+              "revenueYi": 42,
+              "gfaWanSqm": 98,
+              "parcels": 14
+            },
+            "industrial": {
+              "revenueYi": 86,
+              "gfaWanSqm": 732,
+              "parcels": 88
+            },
+            "other": {
+              "revenueYi": 29,
+              "gfaWanSqm": 72,
+              "parcels": 13
+            }
+          },
+          "buyerMix": {
+            "soePct": 54,
+            "privatePct": 22,
+            "lgfvPct": 24
+          }
+        },
         {
           "period": "2023",
           "parcelsOffered": 264,
@@ -6240,6 +10206,11 @@
           "resilience": "A+",
           "currentPrice": 46800,
           "trend5y": [
+            24300,
+            31800,
+            36200,
+            37100,
+            40200,
             44200,
             48600,
             48900,
@@ -6249,7 +10220,9 @@
           ],
           "peakPrice": 48900,
           "drawdownPct": -4.3,
-          "noteZh": "西南高端财富绝对聚集地，新房地王与顶级次新近乎零回撤"
+          "noteZh": "西南高端财富绝对聚集地，新房地王与顶级次新近乎零回撤",
+          "base2016Price": 24300,
+          "vs2016Pct": 92.6
         },
         {
           "id": "cd-pancheng",
@@ -6259,6 +10232,11 @@
           "resilience": "A",
           "currentPrice": 35600,
           "trend5y": [
+            21000,
+            27500,
+            31300,
+            32100,
+            34800,
             38200,
             40400,
             39200,
@@ -6268,7 +10246,9 @@
           ],
           "peakPrice": 40400,
           "drawdownPct": -11.9,
-          "noteZh": "主城最成熟高端居住板块，二手换手率稳居前列"
+          "noteZh": "主城最成熟高端居住板块，二手换手率稳居前列",
+          "base2016Price": 21000,
+          "vs2016Pct": 69.5
         },
         {
           "id": "cd-luhu",
@@ -6278,6 +10258,11 @@
           "resilience": "A",
           "currentPrice": 31800,
           "trend5y": [
+            18500,
+            24200,
+            27600,
+            28200,
+            30600,
             33600,
             36200,
             35100,
@@ -6287,7 +10272,9 @@
           ],
           "peakPrice": 36200,
           "drawdownPct": -12.2,
-          "noteZh": "全国级网红产品力豪宅区，跨省高净值客群认购力强"
+          "noteZh": "全国级网红产品力豪宅区，跨省高净值客群认购力强",
+          "base2016Price": 18500,
+          "vs2016Pct": 71.9
         },
         {
           "id": "cd-dayuan",
@@ -6297,6 +10284,11 @@
           "resilience": "B+",
           "currentPrice": 26400,
           "trend5y": [
+            17200,
+            22500,
+            25600,
+            26200,
+            28400,
             31200,
             32400,
             30200,
@@ -6306,7 +10298,9 @@
           ],
           "peakPrice": 32400,
           "drawdownPct": -18.5,
-          "noteZh": "软件园与生物医药高薪年轻人聚集，二手成交套数全市领跑"
+          "noteZh": "软件园与生物医药高薪年轻人聚集，二手成交套数全市领跑",
+          "base2016Price": 17200,
+          "vs2016Pct": 53.5
         },
         {
           "id": "cd-qingyang",
@@ -6316,6 +10310,11 @@
           "resilience": "B+",
           "currentPrice": 25800,
           "trend5y": [
+            16300,
+            21300,
+            24300,
+            24900,
+            26900,
             29600,
             30800,
             29400,
@@ -6325,7 +10324,9 @@
           ],
           "peakPrice": 30800,
           "drawdownPct": -16.2,
-          "noteZh": "成都最强教育高地，改善置换需求稳定"
+          "noteZh": "成都最强教育高地，改善置换需求稳定",
+          "base2016Price": 16300,
+          "vs2016Pct": 58.3
         },
         {
           "id": "cd-chenghua",
@@ -6335,6 +10336,11 @@
           "resilience": "B",
           "currentPrice": 17600,
           "trend5y": [
+            12300,
+            16100,
+            18400,
+            18800,
+            20400,
             22400,
             22800,
             21100,
@@ -6344,7 +10350,9 @@
           ],
           "peakPrice": 22800,
           "drawdownPct": -22.8,
-          "noteZh": "主城年轻潮流刚需主力区，挂牌量大以价换量成交活跃"
+          "noteZh": "主城年轻潮流刚需主力区，挂牌量大以价换量成交活跃",
+          "base2016Price": 12300,
+          "vs2016Pct": 43.1
         }
       ],
       "fundamentals10y": {
@@ -6647,6 +10655,11 @@
       },
       "price5y": {
         "years": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
           "2021",
           "2022",
           "2023",
@@ -6655,6 +10668,11 @@
           "2026YTD"
         ],
         "newPrice": [
+          8000,
+          10500,
+          13300,
+          14400,
+          15500,
           16800,
           17600,
           18200,
@@ -6663,6 +10681,11 @@
           17100
         ],
         "resalePrice": [
+          7800,
+          10200,
+          12700,
+          13700,
+          14600,
           15900,
           16200,
           15400,
@@ -6679,7 +10702,9 @@
         "nbs70ResaleYoyPct": -3.8,
         "rentalYieldPct": 2.42,
         "inventoryMonths": 18.8,
-        "listingVolumeWan": 14.9
+        "listingVolumeWan": 14.9,
+        "vs2016NewPct": 113.8,
+        "vs2016ResalePct": 57.7
       },
       "foreclosure5y": {
         "years": [
@@ -6723,6 +10748,307 @@
         "riskLevel": "中"
       },
       "landAuction": [
+        {
+          "period": "2016",
+          "parcelsOffered": 156,
+          "parcelsSold": 146,
+          "plannedGfaWanSqm": 1460,
+          "revenueYi": 522,
+          "revenueYoyPct": 18.1,
+          "floorPriceYuan": 3575,
+          "premiumRatePct": 28.6,
+          "unsoldRatePct": 6.4,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 428,
+              "gfaWanSqm": 803,
+              "parcels": 67
+            },
+            "commercial": {
+              "revenueYi": 37,
+              "gfaWanSqm": 132,
+              "parcels": 18
+            },
+            "office": {
+              "revenueYi": 16,
+              "gfaWanSqm": 59,
+              "parcels": 8
+            },
+            "industrial": {
+              "revenueYi": 36,
+              "gfaWanSqm": 423,
+              "parcels": 47
+            },
+            "other": {
+              "revenueYi": 5,
+              "gfaWanSqm": 43,
+              "parcels": 6
+            }
+          },
+          "buyerMix": {
+            "soePct": 38,
+            "privatePct": 54,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2017",
+          "parcelsOffered": 189,
+          "parcelsSold": 177,
+          "plannedGfaWanSqm": 1758,
+          "revenueYi": 645,
+          "revenueYoyPct": 23.6,
+          "floorPriceYuan": 3669,
+          "premiumRatePct": 36.4,
+          "unsoldRatePct": 6.3,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 529,
+              "gfaWanSqm": 967,
+              "parcels": 81
+            },
+            "commercial": {
+              "revenueYi": 45,
+              "gfaWanSqm": 158,
+              "parcels": 22
+            },
+            "office": {
+              "revenueYi": 19,
+              "gfaWanSqm": 71,
+              "parcels": 9
+            },
+            "industrial": {
+              "revenueYi": 45,
+              "gfaWanSqm": 509,
+              "parcels": 57
+            },
+            "other": {
+              "revenueYi": 7,
+              "gfaWanSqm": 53,
+              "parcels": 8
+            }
+          },
+          "buyerMix": {
+            "soePct": 37,
+            "privatePct": 55,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2018",
+          "parcelsOffered": 271,
+          "parcelsSold": 253,
+          "plannedGfaWanSqm": 2487,
+          "revenueYi": 937,
+          "revenueYoyPct": 45.3,
+          "floorPriceYuan": 3768,
+          "premiumRatePct": 24.5,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 768,
+              "gfaWanSqm": 1368,
+              "parcels": 116
+            },
+            "commercial": {
+              "revenueYi": 66,
+              "gfaWanSqm": 224,
+              "parcels": 32
+            },
+            "office": {
+              "revenueYi": 28,
+              "gfaWanSqm": 100,
+              "parcels": 13
+            },
+            "industrial": {
+              "revenueYi": 65,
+              "gfaWanSqm": 721,
+              "parcels": 82
+            },
+            "other": {
+              "revenueYi": 10,
+              "gfaWanSqm": 74,
+              "parcels": 10
+            }
+          },
+          "buyerMix": {
+            "soePct": 40,
+            "privatePct": 50,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2019",
+          "parcelsOffered": 301,
+          "parcelsSold": 281,
+          "plannedGfaWanSqm": 2738,
+          "revenueYi": 1060,
+          "revenueYoyPct": 13.1,
+          "floorPriceYuan": 3871,
+          "premiumRatePct": 19.2,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 869,
+              "gfaWanSqm": 1506,
+              "parcels": 128
+            },
+            "commercial": {
+              "revenueYi": 75,
+              "gfaWanSqm": 247,
+              "parcels": 35
+            },
+            "office": {
+              "revenueYi": 32,
+              "gfaWanSqm": 110,
+              "parcels": 15
+            },
+            "industrial": {
+              "revenueYi": 74,
+              "gfaWanSqm": 793,
+              "parcels": 91
+            },
+            "other": {
+              "revenueYi": 10,
+              "gfaWanSqm": 82,
+              "parcels": 12
+            }
+          },
+          "buyerMix": {
+            "soePct": 41,
+            "privatePct": 49,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2020",
+          "parcelsOffered": 312,
+          "parcelsSold": 292,
+          "plannedGfaWanSqm": 2817,
+          "revenueYi": 1121,
+          "revenueYoyPct": 5.8,
+          "floorPriceYuan": 3979,
+          "premiumRatePct": 18.8,
+          "unsoldRatePct": 6.4,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 919,
+              "gfaWanSqm": 1549,
+              "parcels": 133
+            },
+            "commercial": {
+              "revenueYi": 79,
+              "gfaWanSqm": 254,
+              "parcels": 37
+            },
+            "office": {
+              "revenueYi": 34,
+              "gfaWanSqm": 113,
+              "parcels": 15
+            },
+            "industrial": {
+              "revenueYi": 78,
+              "gfaWanSqm": 816,
+              "parcels": 95
+            },
+            "other": {
+              "revenueYi": 11,
+              "gfaWanSqm": 85,
+              "parcels": 12
+            }
+          },
+          "buyerMix": {
+            "soePct": 42,
+            "privatePct": 48,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2021",
+          "parcelsOffered": 317,
+          "parcelsSold": 278,
+          "plannedGfaWanSqm": 2662,
+          "revenueYi": 1091,
+          "revenueYoyPct": -2.7,
+          "floorPriceYuan": 4098,
+          "premiumRatePct": 11.4,
+          "unsoldRatePct": 12.3,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 895,
+              "gfaWanSqm": 1464,
+              "parcels": 127
+            },
+            "commercial": {
+              "revenueYi": 77,
+              "gfaWanSqm": 240,
+              "parcels": 35
+            },
+            "office": {
+              "revenueYi": 33,
+              "gfaWanSqm": 107,
+              "parcels": 14
+            },
+            "industrial": {
+              "revenueYi": 76,
+              "gfaWanSqm": 771,
+              "parcels": 90
+            },
+            "other": {
+              "revenueYi": 10,
+              "gfaWanSqm": 80,
+              "parcels": 12
+            }
+          },
+          "buyerMix": {
+            "soePct": 48,
+            "privatePct": 36,
+            "lgfvPct": 16
+          }
+        },
+        {
+          "period": "2022",
+          "parcelsOffered": 254,
+          "parcelsSold": 215,
+          "plannedGfaWanSqm": 2038,
+          "revenueYi": 860,
+          "revenueYoyPct": -21.2,
+          "floorPriceYuan": 4220,
+          "premiumRatePct": 4.9,
+          "unsoldRatePct": 15.4,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 705,
+              "gfaWanSqm": 1121,
+              "parcels": 98
+            },
+            "commercial": {
+              "revenueYi": 60,
+              "gfaWanSqm": 184,
+              "parcels": 27
+            },
+            "office": {
+              "revenueYi": 26,
+              "gfaWanSqm": 82,
+              "parcels": 11
+            },
+            "industrial": {
+              "revenueYi": 60,
+              "gfaWanSqm": 591,
+              "parcels": 70
+            },
+            "other": {
+              "revenueYi": 9,
+              "gfaWanSqm": 60,
+              "parcels": 9
+            }
+          },
+          "buyerMix": {
+            "soePct": 54,
+            "privatePct": 22,
+            "lgfvPct": 24
+          }
+        },
         {
           "period": "2023",
           "parcelsOffered": 218,
@@ -6905,6 +11231,11 @@
           "resilience": "A",
           "currentPrice": 24600,
           "trend5y": [
+            13600,
+            17800,
+            22200,
+            23900,
+            25600,
             27800,
             29400,
             28600,
@@ -6914,7 +11245,9 @@
           ],
           "peakPrice": 29400,
           "drawdownPct": -16.3,
-          "noteZh": "比亚迪/华为/半导体研发集群核心，西安购买力最强的产城高地"
+          "noteZh": "比亚迪/华为/半导体研发集群核心，西安购买力最强的产城高地",
+          "base2016Price": 13600,
+          "vs2016Pct": 80.9
         },
         {
           "id": "xa-qujiang",
@@ -6924,6 +11257,11 @@
           "resilience": "A",
           "currentPrice": 23800,
           "trend5y": [
+            12900,
+            16900,
+            21100,
+            22700,
+            24300,
             26400,
             27600,
             26800,
@@ -6933,7 +11271,9 @@
           ],
           "peakPrice": 27600,
           "drawdownPct": -13.8,
-          "noteZh": "西北顶级文旅生态改善区，陕北及省内高净值客群首选"
+          "noteZh": "西北顶级文旅生态改善区，陕北及省内高净值客群首选",
+          "base2016Price": 12900,
+          "vs2016Pct": 84.5
         },
         {
           "id": "xa-hangtian",
@@ -6943,6 +11283,11 @@
           "resilience": "B+",
           "currentPrice": 17200,
           "trend5y": [
+            10000,
+            13100,
+            16300,
+            17500,
+            18800,
             20400,
             21200,
             20100,
@@ -6952,7 +11297,9 @@
           ],
           "peakPrice": 21200,
           "drawdownPct": -18.9,
-          "noteZh": "央企军工与商业航天支撑，紧邻曲江承接改善客群"
+          "noteZh": "央企军工与商业航天支撑，紧邻曲江承接改善客群",
+          "base2016Price": 10000,
+          "vs2016Pct": 72
         },
         {
           "id": "xa-chanba",
@@ -6962,6 +11309,11 @@
           "resilience": "B",
           "currentPrice": 14600,
           "trend5y": [
+            8900,
+            11600,
+            14600,
+            15700,
+            16700,
             18200,
             18900,
             17800,
@@ -6971,7 +11323,9 @@
           ],
           "peakPrice": 18900,
           "drawdownPct": -22.8,
-          "noteZh": "名校分校+中欧班列枢纽，第四代住宅供给丰富"
+          "noteZh": "名校分校+中欧班列枢纽，第四代住宅供给丰富",
+          "base2016Price": 8900,
+          "vs2016Pct": 64
         },
         {
           "id": "xa-jingkai",
@@ -6981,6 +11335,11 @@
           "resilience": "B",
           "currentPrice": 13900,
           "trend5y": [
+            8500,
+            11100,
+            13900,
+            15000,
+            16000,
             17400,
             17800,
             16800,
@@ -6990,7 +11349,9 @@
           ],
           "peakPrice": 17800,
           "drawdownPct": -21.9,
-          "noteZh": "高铁北客站+经开产业，城北成熟生活圈"
+          "noteZh": "高铁北客站+经开产业，城北成熟生活圈",
+          "base2016Price": 8500,
+          "vs2016Pct": 63.5
         },
         {
           "id": "xa-fengdong",
@@ -7000,6 +11361,11 @@
           "resilience": "C",
           "currentPrice": 12400,
           "trend5y": [
+            9200,
+            12000,
+            15000,
+            16200,
+            17300,
             18800,
             18200,
             16100,
@@ -7009,7 +11375,9 @@
           ],
           "peakPrice": 18800,
           "drawdownPct": -34,
-          "noteZh": "跨市规划新城，交房潮与供应压力导致二手折价较深"
+          "noteZh": "跨市规划新城，交房潮与供应压力导致二手折价较深",
+          "base2016Price": 9200,
+          "vs2016Pct": 34.8
         }
       ],
       "fundamentals10y": {
@@ -7312,6 +11680,11 @@
       },
       "price5y": {
         "years": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
           "2021",
           "2022",
           "2023",
@@ -7320,6 +11693,11 @@
           "2026YTD"
         ],
         "newPrice": [
+          9200,
+          12100,
+          14600,
+          14900,
+          15200,
           15800,
           16100,
           15900,
@@ -7328,6 +11706,11 @@
           14500
         ],
         "resalePrice": [
+          10100,
+          13100,
+          15800,
+          16000,
+          16100,
           16800,
           16400,
           15100,
@@ -7344,7 +11727,9 @@
         "nbs70ResaleYoyPct": -4,
         "rentalYieldPct": 2.52,
         "inventoryMonths": 24.8,
-        "listingVolumeWan": 13.4
+        "listingVolumeWan": 13.4,
+        "vs2016NewPct": 57.6,
+        "vs2016ResalePct": 18.8
       },
       "foreclosure5y": {
         "years": [
@@ -7388,6 +11773,307 @@
         "riskLevel": "中高"
       },
       "landAuction": [
+        {
+          "period": "2016",
+          "parcelsOffered": 199,
+          "parcelsSold": 186,
+          "plannedGfaWanSqm": 1568,
+          "revenueYi": 430,
+          "revenueYoyPct": 18.1,
+          "floorPriceYuan": 2742,
+          "premiumRatePct": 32.4,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 331,
+              "gfaWanSqm": 690,
+              "parcels": 66
+            },
+            "commercial": {
+              "revenueYi": 34,
+              "gfaWanSqm": 141,
+              "parcels": 20
+            },
+            "office": {
+              "revenueYi": 13,
+              "gfaWanSqm": 63,
+              "parcels": 8
+            },
+            "industrial": {
+              "revenueYi": 47,
+              "gfaWanSqm": 628,
+              "parcels": 82
+            },
+            "other": {
+              "revenueYi": 5,
+              "gfaWanSqm": 46,
+              "parcels": 10
+            }
+          },
+          "buyerMix": {
+            "soePct": 38,
+            "privatePct": 54,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2017",
+          "parcelsOffered": 257,
+          "parcelsSold": 240,
+          "plannedGfaWanSqm": 2012,
+          "revenueYi": 566,
+          "revenueYoyPct": 31.6,
+          "floorPriceYuan": 2813,
+          "premiumRatePct": 34.2,
+          "unsoldRatePct": 6.6,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 436,
+              "gfaWanSqm": 885,
+              "parcels": 86
+            },
+            "commercial": {
+              "revenueYi": 45,
+              "gfaWanSqm": 181,
+              "parcels": 26
+            },
+            "office": {
+              "revenueYi": 17,
+              "gfaWanSqm": 81,
+              "parcels": 11
+            },
+            "industrial": {
+              "revenueYi": 62,
+              "gfaWanSqm": 805,
+              "parcels": 106
+            },
+            "other": {
+              "revenueYi": 6,
+              "gfaWanSqm": 60,
+              "parcels": 11
+            }
+          },
+          "buyerMix": {
+            "soePct": 37,
+            "privatePct": 55,
+            "lgfvPct": 8
+          }
+        },
+        {
+          "period": "2018",
+          "parcelsOffered": 322,
+          "parcelsSold": 301,
+          "plannedGfaWanSqm": 2504,
+          "revenueYi": 723,
+          "revenueYoyPct": 27.7,
+          "floorPriceYuan": 2887,
+          "premiumRatePct": 22.8,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 557,
+              "gfaWanSqm": 1102,
+              "parcels": 107
+            },
+            "commercial": {
+              "revenueYi": 58,
+              "gfaWanSqm": 226,
+              "parcels": 33
+            },
+            "office": {
+              "revenueYi": 22,
+              "gfaWanSqm": 100,
+              "parcels": 13
+            },
+            "industrial": {
+              "revenueYi": 79,
+              "gfaWanSqm": 1002,
+              "parcels": 133
+            },
+            "other": {
+              "revenueYi": 7,
+              "gfaWanSqm": 74,
+              "parcels": 15
+            }
+          },
+          "buyerMix": {
+            "soePct": 40,
+            "privatePct": 50,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2019",
+          "parcelsOffered": 353,
+          "parcelsSold": 330,
+          "plannedGfaWanSqm": 2719,
+          "revenueYi": 807,
+          "revenueYoyPct": 11.6,
+          "floorPriceYuan": 2968,
+          "premiumRatePct": 16.4,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 622,
+              "gfaWanSqm": 1196,
+              "parcels": 118
+            },
+            "commercial": {
+              "revenueYi": 65,
+              "gfaWanSqm": 245,
+              "parcels": 36
+            },
+            "office": {
+              "revenueYi": 25,
+              "gfaWanSqm": 109,
+              "parcels": 15
+            },
+            "industrial": {
+              "revenueYi": 89,
+              "gfaWanSqm": 1088,
+              "parcels": 145
+            },
+            "other": {
+              "revenueYi": 6,
+              "gfaWanSqm": 81,
+              "parcels": 16
+            }
+          },
+          "buyerMix": {
+            "soePct": 41,
+            "privatePct": 49,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2020",
+          "parcelsOffered": 341,
+          "parcelsSold": 319,
+          "plannedGfaWanSqm": 2610,
+          "revenueYi": 796,
+          "revenueYoyPct": -1.4,
+          "floorPriceYuan": 3050,
+          "premiumRatePct": 14.2,
+          "unsoldRatePct": 6.5,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 613,
+              "gfaWanSqm": 1148,
+              "parcels": 114
+            },
+            "commercial": {
+              "revenueYi": 64,
+              "gfaWanSqm": 235,
+              "parcels": 35
+            },
+            "office": {
+              "revenueYi": 24,
+              "gfaWanSqm": 105,
+              "parcels": 14
+            },
+            "industrial": {
+              "revenueYi": 87,
+              "gfaWanSqm": 1045,
+              "parcels": 140
+            },
+            "other": {
+              "revenueYi": 8,
+              "gfaWanSqm": 77,
+              "parcels": 16
+            }
+          },
+          "buyerMix": {
+            "soePct": 42,
+            "privatePct": 48,
+            "lgfvPct": 10
+          }
+        },
+        {
+          "period": "2021",
+          "parcelsOffered": 343,
+          "parcelsSold": 301,
+          "plannedGfaWanSqm": 2436,
+          "revenueYi": 765,
+          "revenueYoyPct": -3.9,
+          "floorPriceYuan": 3140,
+          "premiumRatePct": 8.8,
+          "unsoldRatePct": 12.2,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 589,
+              "gfaWanSqm": 1072,
+              "parcels": 107
+            },
+            "commercial": {
+              "revenueYi": 61,
+              "gfaWanSqm": 220,
+              "parcels": 33
+            },
+            "office": {
+              "revenueYi": 23,
+              "gfaWanSqm": 98,
+              "parcels": 13
+            },
+            "industrial": {
+              "revenueYi": 84,
+              "gfaWanSqm": 975,
+              "parcels": 133
+            },
+            "other": {
+              "revenueYi": 8,
+              "gfaWanSqm": 71,
+              "parcels": 15
+            }
+          },
+          "buyerMix": {
+            "soePct": 48,
+            "privatePct": 36,
+            "lgfvPct": 16
+          }
+        },
+        {
+          "period": "2022",
+          "parcelsOffered": 276,
+          "parcelsSold": 234,
+          "plannedGfaWanSqm": 1879,
+          "revenueYi": 608,
+          "revenueYoyPct": -20.5,
+          "floorPriceYuan": 3236,
+          "premiumRatePct": 3.6,
+          "unsoldRatePct": 15.2,
+          "byUseType": {
+            "residential": {
+              "revenueYi": 468,
+              "gfaWanSqm": 827,
+              "parcels": 83
+            },
+            "commercial": {
+              "revenueYi": 49,
+              "gfaWanSqm": 169,
+              "parcels": 25
+            },
+            "office": {
+              "revenueYi": 19,
+              "gfaWanSqm": 75,
+              "parcels": 10
+            },
+            "industrial": {
+              "revenueYi": 67,
+              "gfaWanSqm": 752,
+              "parcels": 103
+            },
+            "other": {
+              "revenueYi": 5,
+              "gfaWanSqm": 56,
+              "parcels": 13
+            }
+          },
+          "buyerMix": {
+            "soePct": 54,
+            "privatePct": 22,
+            "lgfvPct": 24
+          }
+        },
         {
           "period": "2023",
           "parcelsOffered": 234,
@@ -7570,6 +12256,11 @@
           "resilience": "A",
           "currentPrice": 42600,
           "trend5y": [
+            28900,
+            37600,
+            45300,
+            45800,
+            46300,
             48200,
             49600,
             47400,
@@ -7579,7 +12270,9 @@
           ],
           "peakPrice": 49600,
           "drawdownPct": -14.1,
-          "noteZh": "山东顶级山海豪宅与金融区，全省富豪置业终点站"
+          "noteZh": "山东顶级山海豪宅与金融区，全省富豪置业终点站",
+          "base2016Price": 28900,
+          "vs2016Pct": 47.4
         },
         {
           "id": "qd-shinan",
@@ -7589,6 +12282,11 @@
           "resilience": "A",
           "currentPrice": 34800,
           "trend5y": [
+            25000,
+            32400,
+            39100,
+            39500,
+            39900,
             41600,
             41200,
             38900,
@@ -7598,7 +12296,9 @@
           ],
           "peakPrice": 41600,
           "drawdownPct": -16.3,
-          "noteZh": "传统核心区+顶级中小学资源，稀缺老洋房与海景大平层坚挺"
+          "noteZh": "传统核心区+顶级中小学资源，稀缺老洋房与海景大平层坚挺",
+          "base2016Price": 25000,
+          "vs2016Pct": 39.2
         },
         {
           "id": "qd-fushanhou",
@@ -7608,6 +12308,11 @@
           "resilience": "B+",
           "currentPrice": 24200,
           "trend5y": [
+            18400,
+            23900,
+            28800,
+            29100,
+            29400,
             30600,
             30100,
             27900,
@@ -7617,7 +12322,9 @@
           ],
           "peakPrice": 30600,
           "drawdownPct": -20.9,
-          "noteZh": "主城最活跃的刚改大居住区，地铁商业成熟流动性佳"
+          "noteZh": "主城最活跃的刚改大居住区，地铁商业成熟流动性佳",
+          "base2016Price": 18400,
+          "vs2016Pct": 31.5
         },
         {
           "id": "qd-dongli",
@@ -7627,6 +12334,11 @@
           "resilience": "B",
           "currentPrice": 18600,
           "trend5y": [
+            14900,
+            19300,
+            23300,
+            23600,
+            23800,
             24800,
             24200,
             22100,
@@ -7636,7 +12348,9 @@
           ],
           "peakPrice": 24800,
           "drawdownPct": -25,
-          "noteZh": "生态环境优越，承接市北与崂山改善外溢"
+          "noteZh": "生态环境优越，承接市北与崂山改善外溢",
+          "base2016Price": 14900,
+          "vs2016Pct": 24.8
         },
         {
           "id": "qd-xihaian",
@@ -7646,6 +12360,11 @@
           "resilience": "B",
           "currentPrice": 13400,
           "trend5y": [
+            11800,
+            15300,
+            18400,
+            18600,
+            18800,
             19600,
             18800,
             16600,
@@ -7655,7 +12374,9 @@
           ],
           "peakPrice": 19600,
           "drawdownPct": -31.6,
-          "noteZh": "国家级新区体量庞大，临海优质盘与远郊盘分化明显"
+          "noteZh": "国家级新区体量庞大，临海优质盘与远郊盘分化明显",
+          "base2016Price": 11800,
+          "vs2016Pct": 13.6
         },
         {
           "id": "qd-chengyang",
@@ -7665,6 +12386,11 @@
           "resilience": "C",
           "currentPrice": 9800,
           "trend5y": [
+            9500,
+            12300,
+            14900,
+            15000,
+            15200,
             15800,
             14900,
             12900,
@@ -7674,7 +12400,9 @@
           ],
           "peakPrice": 15800,
           "drawdownPct": -38,
-          "noteZh": "前期概念退潮叠加高库存，价格回归刚需真实承接区间"
+          "noteZh": "前期概念退潮叠加高库存，价格回归刚需真实承接区间",
+          "base2016Price": 9500,
+          "vs2016Pct": 3.2
         }
       ],
       "fundamentals10y": {

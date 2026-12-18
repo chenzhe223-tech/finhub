@@ -26,7 +26,10 @@ for (const c of globalData.countries) {
   assert.ok(typeof c.financeAndTax.mortgageRatePct === 'number', `${c.code} mortgageRatePct required`);
   assert.ok(typeof c.valuation.priceToIncome === 'number', `${c.code} priceToIncome required`);
 }
-assert.ok(globalData.cities.length >= 16, 'Global dataset must include at least 16 benchmark cities');
+assert.ok(globalData.cities.length >= 23, `Global dataset must include at least 23 benchmark cities, got ${globalData.cities.length}`);
+for (const reqGlobalCity of ['osaka', 'zurich', 'amsterdam', 'madrid', 'losangeles', 'melbourne', 'milan']) {
+  assert.ok(globalData.cities.some((c) => c.id === reqGlobalCity), `Global cities missing required city: ${reqGlobalCity}`);
+}
 
 // 2. Validate China Real Estate Dataset
 const requiredCities = ['beijing', 'shanghai', 'guangzhou', 'shenzhen', 'hangzhou', 'suzhou', 'wuxi', 'nanjing', 'chengdu', 'xian', 'qingdao'];
@@ -38,7 +41,12 @@ const yrdIds = chinaData.cities.filter((c) => c.inYrd).map((c) => c.id);
 assert.deepEqual(yrdIds.sort(), ['hangzhou', 'nanjing', 'shanghai', 'suzhou', 'wuxi'], 'YRD cities must match 5-city core');
 
 assert.equal(chinaData.national.foreclosure5y.years.length, 6, 'National foreclosure must cover 2021-2026YTD');
-assert.equal(chinaData.national.landAuction.length, 4, 'National land auction must cover 2023-2025 + 2026YTD');
+assert.equal(chinaData.national.landAuction.length, 11, 'National land auction must cover 2016-2026YTD (11 periods)');
+assert.equal(chinaData.national.landAuction[0].period, '2016', 'National land auction must start at fixed 2016 baseline');
+assert.equal(chinaData.national.lpr5ySeries.length, 11, 'National LPR series must cover 2016-2026YTD (11 periods)');
+assert.equal(chinaData.national.housingPrice5y.years.length, 11, 'National housing price must cover 2016-2026YTD (11 periods)');
+assert.equal(chinaData.national.japanBenchmark.alignedOffsets.length, 15, 'Japan benchmark must have 15 aligned offsets');
+assert.ok(chinaData.national.japanBenchmark.metroComparison.length >= 7, 'Japan benchmark must compare Tokyo/Osaka vs China Tier-1/2');
 assert.equal(chinaData.national.fundamentals10y.years.length, 11, 'National fundamentals10y must cover 11 points (2016-2026YTD)');
 assert.equal(chinaData.national.fundamentals10y.newStartsYiSqm.length, 11, 'National newStartsYiSqm must have 11 points');
 assert.equal(chinaData.national.fundamentals10y.reInvestmentWanYi.length, 11, 'National reInvestmentWanYi must have 11 points');
@@ -52,8 +60,8 @@ let totalProjects = 0;
 let totalCityDevs = 0;
 for (const city of chinaData.cities) {
   assert.ok(city.policy.easingScore >= 0 && city.policy.easingScore <= 100, `${city.id} policy score valid`);
-  assert.equal(city.price5y.newPrice.length, 6, `${city.id} newPrice must have 6 points`);
-  assert.equal(city.price5y.resalePrice.length, 6, `${city.id} resalePrice must have 6 points`);
+  assert.equal(city.price5y.newPrice.length, 11, `${city.id} newPrice must have 11 points (2016-2026YTD)`);
+  assert.equal(city.price5y.resalePrice.length, 11, `${city.id} resalePrice must have 11 points (2016-2026YTD)`);
   assert.equal(city.foreclosure5y.listedSets.length, 6, `${city.id} foreclosure listedSets must have 6 points`);
   assert.equal(city.fundamentals10y.years.length, 11, `${city.id} fundamentals10y must have 11 points`);
   assert.equal(city.fundamentals10y.newStartsWanSqm.length, 11, `${city.id} newStartsWanSqm must have 11 points`);
@@ -70,7 +78,8 @@ for (const city of chinaData.cities) {
     assert.ok(d.name && d.ownership && d.salesYi > 0 && d.marketSharePct > 0, `${city.id} developer ${d.rank} valid`);
     totalCityDevs++;
   }
-  assert.equal(city.landAuction.length, 4, `${city.id} landAuction must have 4 periods (3Y + YTD)`);
+  assert.equal(city.landAuction.length, 11, `${city.id} landAuction must have 11 periods (2016-2026YTD)`);
+  assert.equal(city.landAuction[0].period, '2016', `${city.id} landAuction must start at 2016`);
   for (const lp of city.landAuction) {
     for (const lt of requiredLandTypes) {
       assert.ok(lp.byUseType[lt] && typeof lp.byUseType[lt].revenueYi === 'number', `${city.id} ${lp.period} missing land type ${lt}`);
@@ -80,7 +89,7 @@ for (const city of chinaData.cities) {
   }
   assert.ok(city.subDistricts.length >= 6, `${city.id} must have at least 6 sub-districts`);
   for (const sd of city.subDistricts) {
-    assert.equal(sd.trend5y.length, 6, `${sd.id} trend5y must have 6 points`);
+    assert.equal(sd.trend5y.length, 11, `${sd.id} trend5y must have 11 points (2016-2026YTD)`);
     totalSubDistricts++;
   }
 }
@@ -230,8 +239,10 @@ const viewMatrix = [
   { name: 'global/trend10y/real',    patch: { scope: 'global', globalTab: 'trend10y', globalMetric: 'real' }, mustContain: ['<svg', 'BIS LIVE', '美国', '中国'] },
   { name: 'global/trend10y/nominal', patch: { scope: 'global', globalTab: 'trend10y', globalMetric: 'nominal' }, mustContain: ['<svg', '20 国近 10 年涨跌'] },
   { name: 'global/structure',        patch: { scope: 'global', globalTab: 'structure' }, mustContain: ['fhre-stack-bar', '房产结构', '4 大底层规律'] },
-  { name: 'global/cities/USD',       patch: { scope: 'global', globalTab: 'cities', currency: 'USD' }, mustContain: ['<svg', '纽约', '东京', '新加坡', '$'] },
+  { name: 'global/cities/USD',       patch: { scope: 'global', globalTab: 'cities', currency: 'USD' }, mustContain: ['<svg', '纽约', '东京', '大阪', '苏黎世', '阿姆斯特丹', '马德里', '洛杉矶', '墨尔本', '米兰', '$'] },
   { name: 'china/policy',            patch: { scope: 'china', chinaTab: 'policy', currency: 'CNY' }, mustContain: ['<svg', 'LPR', '3.40%', '江浙沪', '5·17'] },
+  { name: 'china/jpcompare/aligned', patch: { scope: 'china', chinaTab: 'jpcompare', jpChartMode: 'aligned' }, mustContain: ['<svg', '东京23区', '大阪核心', '中国当前区间定位', '1995'] },
+  { name: 'china/jpcompare/history', patch: { scope: 'china', chinaTab: 'jpcompare', jpChartMode: 'history' }, mustContain: ['<svg', '1991', '东京', '大阪', '2002–2004'] },
   { name: 'china/fundamentals/nat',  patch: { scope: 'china', chinaTab: 'fundamentals', fundScope: 'national', fundMetric: 'indexed' }, mustContain: ['<svg', '新开工面积', '开发投资额', '商品房销售额', '商品房销售面积', 'LIVE'] },
   { name: 'china/fundamentals/yrd',  patch: { scope: 'china', chinaTab: 'fundamentals', fundScope: 'yrd', fundMetric: 'salesValue' }, mustContain: ['<svg', '江浙沪 5 城汇总', '开售比'] },
   { name: 'china/fundamentals/cmp',  patch: { scope: 'china', chinaTab: 'fundamentals', fundScope: 'compare', fundMetric: 'newStarts' }, mustContain: ['<svg', '上海', '北京', '杭州', '成都'] },
@@ -239,9 +250,10 @@ const viewMatrix = [
   { name: 'china/rankings/national', patch: { scope: 'china', chinaTab: 'rankings', rankCity: 'national' }, mustContain: ['保利发展', '中海地产', '滨江集团', '状元巡礼'] },
   { name: 'china/rankings/shanghai', patch: { scope: 'china', chinaTab: 'rankings', rankCity: 'shanghai', rankView: 'both' }, mustContain: ['中海领邸·玖序', '翠湖天地六和', '中海地产', 'CR10'] },
   { name: 'china/rankings/hangzhou', patch: { scope: 'china', chinaTab: 'rankings', rankCity: 'hangzhou', rankView: 'projects', rankProjSort: 'avgPriceYuan' }, mustContain: ['滨江潮语映月', '绿城玉澜月华', '滨江集团'] },
-  { name: 'china/prices/yrd',        patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'yrd' }, mustContain: ['<svg', '江浙沪核心圈', '上海', '杭州', '苏州', '无锡', '南京'] },
-  { name: 'china/prices/national',   patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'national' }, mustContain: ['<svg', '全国商品房新房均价', '70 城二手住宅'] },
-  { name: 'china/prices/beijing',    patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'beijing' }, mustContain: ['<svg', '北京', '新房 vs 二手房'] },
+  { name: 'china/prices/yrd',        patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'yrd', priceMode: 'absolute' }, mustContain: ['<svg', '江浙沪核心圈', '2016固定起点', '上海', '杭州', '苏州', '无锡', '南京'] },
+  { name: 'china/prices/yrd/idx',    patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'yrd', priceMode: 'index2016' }, mustContain: ['<svg', '2016=100', '上海', '杭州'] },
+  { name: 'china/prices/national',   patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'national' }, mustContain: ['<svg', '全国商品房新房均价', '2016 = 100'] },
+  { name: 'china/prices/beijing',    patch: { scope: 'china', chinaTab: 'prices', priceFocus: 'beijing', priceMode: 'absolute' }, mustContain: ['<svg', '北京', '新房 vs 二手房', '2016–2026'] },
   { name: 'china/subdistricts/city', patch: { scope: 'china', chinaTab: 'subdistricts', sdMode: 'city', sdCity: 'hangzhou', sdTag: 'all' }, mustContain: ['<svg', '钱江新城', '未来科技城', '奥体'] },
   { name: 'china/subdistricts/cross',patch: { scope: 'china', chinaTab: 'subdistricts', sdMode: 'cross', sdTag: '科创产业' }, mustContain: ['海淀中关村', '张江科学城', '高新二期'] },
   { name: 'china/foreclosure/nat',   patch: { scope: 'china', chinaTab: 'foreclosure', foreclosureFocus: 'national' }, mustContain: ['<svg', '全国法拍房', '万套'] },
@@ -286,7 +298,7 @@ const themes = [
   { id: 'paper', bg: '#F5F2EB', card: '#EAE5D9', ink: '#1A1918', sub: '#5C5852', accent: '#B8862D', border: '#23211E' },
   { id: 'obsidian', bg: '#101114', card: '#1A1C22', ink: '#F2EFE9', sub: '#9E9A90', accent: '#D4AF37', border: '#D4AF37' }
 ];
-const posterTopics = ['overview', 'china_fundamentals', 'china_city_top10', 'global_10y', 'china_policy_prices', 'yrd_subdistricts', 'china_foreclosure', 'china_land'];
+const posterTopics = ['overview', 'china_fundamentals', 'cn_jp_cycle', 'china_city_top10', 'global_10y', 'global_structure_tax', 'global_cities_cashflow', 'china_policy_prices', 'yrd_subdistricts', 'china_foreclosure', 'china_land'];
 const posterFormats = ['long_2x', 'wechat_34', 'square_11'];
 
 for (const topic of posterTopics) {
@@ -313,6 +325,18 @@ for (const topic of posterTopics) {
     if (topic === 'china_city_top10') {
       assert.ok(joined.includes('杭州房地产热销项目 Top 10') && joined.includes('滨江集团'), 'china_city_top10 poster missing city top10 data');
     }
+    if (topic === 'global_structure_tax') {
+      assert.ok(joined.includes('房产结构') && joined.includes('20国平均住房自有率'), 'global_structure_tax poster missing core KPIs');
+    }
+    if (topic === 'global_cities_cashflow') {
+      assert.ok(joined.includes('全球 23 大核心城市绝对房价与现金流回报对比表'), 'global_cities_cashflow poster missing 23-city table');
+      if (fmt !== 'square_11') {
+        assert.ok(joined.includes('洛杉矶') && joined.includes('墨尔本') && joined.includes('米兰') && joined.includes('大阪'), 'global_cities_cashflow long poster missing new cities');
+      }
+    }
+    if (topic === 'cn_jp_cycle') {
+      assert.ok(joined.includes('中日楼市 30 年周期对照组') && joined.includes('东京 23 区') && joined.includes('大阪核心'), 'cn_jp_cycle poster missing Japan-China data');
+    }
   }
 }
 
@@ -326,4 +350,4 @@ assert.ok(hubCv._texts.join(' ').includes('全球20国10年实际均值'), 'Hub 
 assert.ok(hubCv._texts.join(' ').includes('全国26YTD销售/投资'), 'Hub block must render national sales/investment KPI');
 assert.ok(!hubCv._texts.join(' ').includes('NaN'), 'Hub block text must not contain NaN');
 
-console.log(`PASS verify_realestate_api.mjs (20 countries, 16 global cities, 11 CN cities + YRD, ${totalSubDistricts} sub-districts, ${totalProjects} projects, ${totalCityDevs} city devs, live API + KV cache + ${viewMatrix.length} frontend views + ${posterTopics.length * posterFormats.length} poster canvases + hub block verified)`);
+console.log(`PASS verify_realestate_api.mjs (20 countries, ${globalData.cities.length} global cities, 11 CN cities + YRD [2016 base 11 periods], Japan 30Y control group, ${totalSubDistricts} sub-districts, ${totalProjects} projects, ${totalCityDevs} city devs, live API + KV cache + ${viewMatrix.length} frontend views + ${posterTopics.length * posterFormats.length} poster canvases + hub block verified)`);

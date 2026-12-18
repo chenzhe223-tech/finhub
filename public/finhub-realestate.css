@@ -644,6 +644,40 @@
   vertical-align: middle;
 }
 
+/* Japan-China 30Y Control Group */
+.fhre-jp-banner {
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.08), rgba(180, 35, 24, 0.08));
+  border: 1px solid rgba(29, 78, 216, 0.25);
+  border-radius: 6px;
+  padding: 13px 15px;
+}
+
+.fhre-jp-zone-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--accent-cn, #b42318);
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.fhre-jp-milestones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.fhre-jp-ms-card {
+  background: var(--bg-paper, rgba(0, 0, 0, 0.02));
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.1));
+  border-left: 3px solid #1d4ed8;
+  border-radius: 5px;
+  padding: 8px 10px;
+}
+
 @media (max-width: 900px) {
   .fhre-grid-2,
   .fhre-grid-3 {
