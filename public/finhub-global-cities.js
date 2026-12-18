@@ -391,76 +391,66 @@
     return list.sort(sortFns[state.sortBy] || sortFns.gdp26);
   }
 
-  // ==================== SVG CHART BUILDERS ====================
-  function buildQuadrantSvg(cities) {
-    const W = 760, H = 290, pL = 56, pR = 24, pT = 26, pB = 38;
-    const plotW = W - pL - pR, plotH = H - pT - pB;
-    // X: log scale per-capita GDP ($4k .. $200k), threshold $35k
-    // Y: 10Y CAGR (0% .. 9.5%), threshold 4.5%
-    const minLog = Math.log10(4000), maxLog = Math.log10(200000);
-    const xOf = (pc) => pL + ((Math.log10(clamp(pc, 4000, 200000)) - minLog) / (maxLog - minLog)) * plotW;
-    const yOf = (cagr) => pT + plotH - (clamp(cagr, 0, 9.5) / 9.5) * plotH;
-    const xSplit = xOf(35000);
-    const ySplit = yOf(4.5);
-
-    const xTicks = [5000, 10000, 20000, 35000, 60000, 100000, 180000];
-    const yTicks = [0, 2, 4.5, 6, 8];
-
-    const keyLabels = new Set([
-      'new_york', 'tokyo', 'san_francisco', 'london', 'singapore', 'dubai',
-      'ho_chi_minh', 'hanoi', 'jakarta', 'bengaluru', 'munich', 'austin',
-      'warsaw', 'seoul', 'mexico_city', 'penang', 'sao_paulo', 'nairobi', state.selectedGlobalId
-    ]);
-
-    const dots = cities.map((c) => {
-      const cx = xOf(c.pcUsd[10]);
-      const cy = yOf(c.gdpCagr10y);
-      const r = clamp(Math.sqrt(c.gdpUsd[10]) * 0.24 + 3.5, 4.2, 13);
-      const isSel = c.id === state.selectedGlobalId;
-      const fill = c.economyType === 'developed' ? '#2A5282' : '#A17A38';
-      const label = keyLabels.has(c.id)
-        ? `<text x="${(cx + r + 3).toFixed(1)}" y="${(cy + 3).toFixed(1)}" font-size="${isSel ? 11 : 9.5}" font-weight="${isSel ? 700 : 600}" fill="currentColor">${esc(c.zh)}</text>`
-        : '';
-      return `
-        <g style="cursor:pointer" onclick="FinHubGlobalCities.openDossier('${c.id}')">
-          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" fill-opacity="${isSel ? 0.92 : 0.62}" stroke="${isSel ? '#B42318' : fill}" stroke-width="${isSel ? 2.2 : 1}">
-            <title>${esc(c.zh)} (${esc(c.countryZh)})｜2026E GDP ${fmtUsdBn(c.gdpUsd[10])}｜人均 ${fmtUsdInt(c.pcUsd[10])}｜10Y CAGR ${c.gdpCagr10y}%</title>
-          </circle>
-          ${label}
-        </g>`;
-    }).join('');
-
+  // ==================== STRICT 2x2 EQUAL-SIZE QUADRANT MATRIX ====================
+  function buildCityQuadrantMatrix(cities) {
+    const boxes = [
+      {
+        key: 'emerging_boom', cls: 'q-em-boom',
+        pos: '左上象限 · 人均 < $3.5万 × 10年 CAGR ≥ 4.5%',
+        title: '🟡 新兴高增引擎（供应链与年轻人口红利）',
+        desc: '承接制造转移与内需爆发，过去十年增速领跑全球，重在把握出海增量与本土合规。'
+      },
+      {
+        key: 'innovation_surge', cls: 'q-hi-surge',
+        pos: '右上象限 · 人均 ≥ $3.5万 × 10年 CAGR ≥ 4.5%',
+        title: '🟢 高收入跃升极（AI 科创 / 财富总部赢家）',
+        desc: '既已跨入高收入门槛又维持高复合增速，靠 AI 算力、研发壁垒或低税枢纽虹吸全球资本。'
+      },
+      {
+        key: 'bottleneck_watch', cls: 'q-watch',
+        pos: '左下象限 · 人均 < $3.5万 × 10年 CAGR < 4.5%',
+        title: '🔴 转型瓶颈观察（警惕基建 / 老龄化 / 周期约束）',
+        desc: '尚未进入高收入梯队但增速放缓，反映电力基建、老龄化或汇率通胀对增长的刚性拖累。'
+      },
+      {
+        key: 'mature_steady', cls: 'q-mature',
+        pos: '右下象限 · 人均 ≥ $3.5万 × 10年 CAGR < 4.5%',
+        title: '🔵 成熟稳健核心（存量高附加值与资产沉淀）',
+        desc: '发达经济体传统金融与精密制造枢纽，增速温和但定价权、法治与品牌溢价深厚。'
+      }
+    ];
     return `
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="全球50城人均GDP与10年增速四象限图">
-        <rect x="${pL}" y="${pT}" width="${xSplit - pL}" height="${ySplit - pT}" fill="rgba(161,122,56,0.06)"/>
-        <rect x="${xSplit}" y="${pT}" width="${pL + plotW - xSplit}" height="${ySplit - pT}" fill="rgba(22,101,52,0.06)"/>
-        <rect x="${pL}" y="${ySplit}" width="${xSplit - pL}" height="${pT + plotH - ySplit}" fill="rgba(180,35,24,0.04)"/>
-        <rect x="${xSplit}" y="${ySplit}" width="${pL + plotW - xSplit}" height="${pT + plotH - ySplit}" fill="rgba(42,82,130,0.04)"/>
-
-        <line x1="${xSplit.toFixed(1)}" y1="${pT}" x2="${xSplit.toFixed(1)}" y2="${pT + plotH}" stroke="currentColor" stroke-opacity="0.32" stroke-dasharray="4 3"/>
-        <line x1="${pL}" y1="${ySplit.toFixed(1)}" x2="${pL + plotW}" y2="${ySplit.toFixed(1)}" stroke="currentColor" stroke-opacity="0.32" stroke-dasharray="4 3"/>
-
-        <text x="${pL + 8}" y="${pT + 14}" font-size="10" font-weight="700" fill="#8C6322">新兴高增引擎 (CAGR ≥ 4.5%)</text>
-        <text x="${pL + plotW - 8}" y="${pT + 14}" text-anchor="end" font-size="10" font-weight="700" fill="#166534">高收入跃升极 (人均 ≥ $3.5万)</text>
-        <text x="${pL + 8}" y="${pT + plotH - 8}" font-size="10" fill="#991B1B" opacity="0.85">转型瓶颈观察</text>
-        <text x="${pL + plotW - 8}" y="${pT + plotH - 8}" text-anchor="end" font-size="10" fill="#2A5282" opacity="0.85">成熟稳健核心</text>
-
-        ${yTicks.map((v) => {
-          const yy = yOf(v);
-          return `<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${pL + plotW}" y2="${yy.toFixed(1)}" stroke="currentColor" stroke-opacity="0.08"/>
-            <text x="${pL - 6}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.65">${v}%</text>`;
-        }).join('')}
-        ${xTicks.map((v) => {
-          const xx = xOf(v);
-          return `<line x1="${xx.toFixed(1)}" y1="${pT}" x2="${xx.toFixed(1)}" y2="${pT + plotH}" stroke="currentColor" stroke-opacity="0.08"/>
-            <text x="${xx.toFixed(1)}" y="${pT + plotH + 15}" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.65">$${v >= 1000 ? (v / 1000) + 'k' : v}</text>`;
-        }).join('')}
-
-        <text x="${pL + plotW / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.7">2026E 人均 GDP（美元，对数坐标）· 气泡大小 = 城市 GDP 体量 · 点击气泡直达城市档案</text>
-        <text x="13" y="${pT + plotH / 2}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.7" transform="rotate(-90 13 ${pT + plotH / 2})">2016–2026 十年 CAGR</text>
-
-        ${dots}
-      </svg>`;
+      <div class="fhgc-quad-shell">
+        <div class="fhgc-quad-axis-y">▲ 纵轴上方：2016–2026E 十年高复合增速（CAGR ≥ 4.5%）</div>
+        <div class="fhgc-quad-axis-x">
+          <span>◀ 横轴左侧：发展中 / 追赶梯队（人均 GDP &lt; $3.5万）</span>
+          <span>横轴右侧：发达高收入梯队（人均 GDP ≥ $3.5万）▶</span>
+        </div>
+        <div class="fhgc-quad-grid">
+          ${boxes.map((b) => {
+            const list = cities.filter((c) => c.quadrant === b.key).sort((a, d) => d.gdpCagr10y - a.gdpCagr10y);
+            return `
+              <div class="fhgc-quad-box ${b.cls}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                  <div>
+                    <div style="font-size:10.5px;font-weight:700;color:var(--ink-secondary);margin-bottom:2px;">${b.pos}</div>
+                    <div class="fhgc-quad-title">${b.title}</div>
+                    <div class="fhgc-quad-desc">${b.desc}</div>
+                  </div>
+                  <span class="fhgc-tag" style="white-space:nowrap;">${list.length} 城</span>
+                </div>
+                <div class="fhgc-quad-pills">
+                  ${list.map((c) => `
+                    <button class="fhgc-city-pill ${c.id === state.selectedGlobalId ? 'active' : ''}" title="${esc(c.zh)} (${esc(c.countryZh)})｜2026E GDP ${fmtUsdBn(c.gdpUsd[10])}｜人均 ${fmtUsdInt(c.pcUsd[10])}｜10Y CAGR ${c.gdpCagr10y}%" onclick="FinHubGlobalCities.openDossier('${c.id}')">
+                      <strong>${esc(c.zh)}</strong>
+                      <span class="c-meta">${c.gdpCagr10y}% · $${Math.round(c.pcUsd[10] / 1000)}k</span>
+                    </button>`).join('') || '<span style="font-size:11.5px;color:var(--ink-secondary);">当前筛选条件下暂无城市</span>'}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+        <div class="fhgc-quad-axis-y">▼ 纵轴下方：2016–2026E 十年温和或低速增长（CAGR &lt; 4.5%）· 点击任意城市胶囊直达独立经济档案</div>
+      </div>`;
   }
 
   function buildCitySeriesSvg(city) {
@@ -580,10 +570,10 @@
 
       <div class="fhgc-panel">
         <div class="fhgc-panel-head">
-          <h3 class="fhgc-panel-title">全球 50 城十年格局四象限（2016 起点 → 2026E）</h3>
-          <span class="fhgc-panel-sub">蓝点 = 发达经济体 (29) · 金点 = 发展中/新兴经济体 (21) · 点击任意气泡打开城市档案</span>
+          <h3 class="fhgc-panel-title">全球 50 城十年格局四象限矩阵（等分 2×2 · 2016 → 2026E）</h3>
+          <span class="fhgc-panel-sub">每个胶囊标注「10Y CAGR · 人均 GDP」｜点击任意城市直达独立档案</span>
         </div>
-        <div class="fhgc-svg-wrap">${buildQuadrantSvg(filtered)}</div>
+        ${buildCityQuadrantMatrix(filtered)}
       </div>
 
       <div class="fhgc-filters">
@@ -1192,7 +1182,7 @@
     if (field === 'globalCityId') state.selectedGlobalId = value;
     if (field === 'cnCityId') state.selectedCnId = value;
     renderPosterControls();
-    if (typeof window.drawPoster === 'function') window.drawPoster();
+    if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas();
   }
 
   function getPosterFilenameSlug() {
@@ -1256,7 +1246,7 @@
       ctx.textAlign = 'center';
       ctx.fillText('正在加载全球 50 城数据...', W / 2, H / 2);
       ctx.textAlign = 'left';
-      ensureLoaded().then(() => { if (typeof window.drawPoster === 'function') window.drawPoster(); });
+      ensureLoaded().then(() => { if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas(); });
       return;
     }
 

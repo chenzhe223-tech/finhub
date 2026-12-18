@@ -396,43 +396,83 @@
     return 'high-risk';
   }
 
-  // ==================== SVG QUADRANT CHART FOR 48 MAJORS ====================
-  function buildMajorQuadrantSvg(majors) {
-    const W = 760, H = 280, pL = 54, pR = 24, pT = 24, pB = 36;
-    const plotW = W - pL - pR, plotH = H - pT - pB;
-    const xOf = (risk) => pL + (clamp(risk, 0, 100) / 100) * plotW;
-    const yOf = (gr) => pT + plotH - ((clamp(gr, 25, 100) - 25) / 75) * plotH;
-    const xSplit = xOf(40), ySplit = yOf(72);
-
-    const keyShow = new Set(['ai_eng', 'ic_micro', 'cs_sys', 'electrical_grid', 'robotics', 'clinical_med', 'elder_nursing', 'law_intl', 'finance', 'architecture', 'civil_eng', 'education_normal', 'pure_lang', 'basic_graphic', 'tourism_hotel', 'secretarial']);
-    const colorMap = { ai_dividend: '#166534', moat_steady: '#2A5282', red_ocean: '#A17A38', high_risk: '#B42318' };
+  // ==================== STRICT 2x2 EQUAL-SIZE QUADRANT MATRIX ====================
+  function buildMajorQuadrantMatrix(allMajors) {
+    // 4 equal-sized 50%x50% boxes mapped 1-to-1 to orthogonal AI-era forces:
+    // Vertical: Top = High Moat / Low AI Replace Risk | Bottom = Low Moat / Red Ocean or High AI Replace Risk
+    // Horizontal: Left = Offline/License/Traditional | Right = High AI Leverage / Tech Synergy
+    const boxes = [
+      {
+        key: 'moat_steady',
+        cls: 'q-moat',
+        pos: '左上象限 · 高壁垒 × 线下/执照刚需',
+        title: '🔵 强刚需护城河（稳健抗周期）',
+        action: '稳健优选',
+        desc: '靠执业执照、临床手法、人类信任或基础数理吃饭；AI 只能辅助提效，无法替代执业主体。'
+      },
+      {
+        key: 'ai_dividend',
+        cls: 'q-dividend',
+        pos: '右上象限 · 高壁垒 × 强 AI 乘数放大',
+        title: '🟢 AI 乘数红利（值得重仓）',
+        action: '强烈推荐',
+        desc: 'AI 算力、芯片、电网与智能硬件直接放大产值与个人杠杆，2026–2035 岗位增长最确定。'
+      },
+      {
+        key: 'high_risk',
+        cls: 'q-high-risk',
+        pos: '左下象限 · 低壁垒 × 高 AI 直接替代',
+        title: '🔴 高 AI 替代避坑（红牌慎选）',
+        action: '明确避坑',
+        desc: '标准化文字/翻译/基础绘图/事务管理正被大模型低成本接管，或本科投入产出严重倒挂。'
+      },
+      {
+        key: 'red_ocean',
+        cls: 'q-red-ocean',
+        pos: '右下象限 · 红海供给过剩 × 必须靠 AI/顶校分化',
+        title: '🟡 红海分化转型（严看门槛）',
+        action: '慎选转型',
+        desc: '行业周期收缩或毕业生严重过剩；仅顶校光环或主动叠加“AI 工具链 + 出海”才能突围。'
+      }
+    ];
 
     return `
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="AI时代48专业替代风险与增长四象限图">
-        <rect x="${pL}" y="${pT}" width="${xSplit - pL}" height="${ySplit - pT}" fill="rgba(22,101,52,0.06)"/>
-        <rect x="${xSplit}" y="${pT}" width="${pL + plotW - xSplit}" height="${ySplit - pT}" fill="rgba(161,122,56,0.05)"/>
-        <rect x="${pL}" y="${ySplit}" width="${xSplit - pL}" height="${pT + plotH - ySplit}" fill="rgba(42,82,130,0.04)"/>
-        <rect x="${xSplit}" y="${ySplit}" width="${pL + plotW - xSplit}" height="${pT + plotH - ySplit}" fill="rgba(180,35,24,0.06)"/>
-
-        <line x1="${xSplit}" y1="${pT}" x2="${xSplit}" y2="${pT + plotH}" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="4 3"/>
-        <line x1="${pL}" y1="${ySplit}" x2="${pL + plotW}" y2="${ySplit}" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="4 3"/>
-
-        <text x="${pL + 8}" y="${pT + 14}" font-size="10" font-weight="700" fill="#166534">AI 乘数红利 + 强护城河（低替代 · 高增长）</text>
-        <text x="${pL + plotW - 8}" y="${pT + plotH - 8}" text-anchor="end" font-size="10" font-weight="700" fill="#B42318">高 AI 替代避坑区（高替代 · 低增长）</text>
-
-        ${[0, 20, 40, 60, 80, 100].map((v) => `<text x="${xOf(v)}" y="${pT + plotH + 15}" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.65">${v}%</text>`).join('')}
-        ${[30, 50, 72, 90].map((v) => `<text x="${pL - 6}" y="${yOf(v) + 3}" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.65">${v}</text>`).join('')}
-        <text x="${pL + plotW / 2}" y="${H - 5}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.7">AI 替代风险指数（越靠左越安全）· 气泡大小 = 5 年参考月薪</text>
-        <text x="13" y="${pT + plotH / 2}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.7" transform="rotate(-90 13 ${pT + plotH / 2})">2026–2035 岗位景气度</text>
-
-        ${majors.map((m) => {
-          const cx = xOf(m.aiReplaceRisk), cy = yOf(m.growth2035);
-          const r = clamp(m.y5SalaryK * 0.24 + 2.5, 4, 11.5);
-          const col = colorMap[m.quadrant] || '#555';
-          const lbl = keyShow.has(m.id) ? `<text x="${(cx + r + 3).toFixed(1)}" y="${(cy + 3).toFixed(1)}" font-size="9.5" font-weight="600" fill="currentColor">${esc(m.zh.replace(/（.*）/g, ''))}</text>` : '';
-          return `<g><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.68" stroke="${col}" stroke-width="1"><title>${esc(m.zh)}｜AI替代风险 ${m.aiReplaceRisk}%｜5年月薪 ${m.y5SalaryK}k｜${esc(m.verdict)}</title></circle>${lbl}</g>`;
-        }).join('')}
-      </svg>`;
+      <div class="fhec-quad-shell">
+        <div class="fhec-quad-axis-top">▲ 纵轴上方：高职业壁垒 · 抗 AI 替代（安全稳健区）</div>
+        <div class="fhec-quad-axis-x">
+          <span>◀ 横轴左侧：线下现场 / 执照 / 传统路径</span>
+          <span>横轴右侧：AI 协同放大 / 数字化转型压力 ▶</span>
+        </div>
+        <div class="fhec-quad-grid">
+          ${boxes.map((b) => {
+            const list = allMajors
+              .filter((m) => m.quadrant === b.key)
+              .sort((a, c) => (a.aiReplaceRisk - c.aiReplaceRisk) || (c.y5SalaryK - a.y5SalaryK));
+            const isSel = state.quadFilter === b.key;
+            return `
+              <div class="fhec-quad-box ${b.cls} ${isSel ? 'is-selected' : ''}">
+                <div class="fhec-quad-head" onclick="FinHubEduCompass.setFilter('quadFilter','${isSel ? 'all' : b.key}')">
+                  <div>
+                    <div style="font-size:10.5px;font-weight:700;color:var(--ink-secondary);margin-bottom:2px;">${b.pos}</div>
+                    <div class="fhec-quad-title">${b.title}</div>
+                    <div class="fhec-quad-desc">${b.desc}</div>
+                  </div>
+                  <span class="fhec-tag ${quadTagClass(b.key)}" style="white-space:nowrap;">${b.action} · ${list.length}</span>
+                </div>
+                <div class="fhec-quad-pills">
+                  ${list.map((m) => {
+                    const shortName = m.zh.replace(/（.*）/g, '');
+                    return `<button class="fhec-major-pill" title="${esc(m.zh)}｜AI替代风险 ${m.aiReplaceRisk}%｜5年月薪 ${m.y5SalaryK}k｜${esc(m.verdict)}" onclick="FinHubEduCompass.focusMajor('${esc(shortName)}','${b.key}')">
+                      <strong>${esc(shortName)}</strong>
+                      <span class="m-meta">${m.aiReplaceRisk}% · ${m.y5SalaryK}k</span>
+                    </button>`;
+                  }).join('')}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+        <div class="fhec-quad-axis-bottom">▼ 纵轴下方：低壁垒 / 供给过剩或高 AI 替代（警戒与避坑区）· 点击象限标题或任意专业胶囊可即时筛选下表</div>
+      </div>`;
   }
 
   // ==================== VIEW RENDERERS ====================
@@ -674,12 +714,12 @@
       <div class="fhec-panel">
         <div class="fhec-panel-head">
           <div>
-            <h3 class="fhec-panel-title">AI 时代 48 核心专业四象限图（替代风险 × 2035 岗位景气度）</h3>
-            <div class="fhec-panel-sub">绿 = AI 乘数红利(14) · 蓝 = 强刚需护城河(14) · 金 = 红海内卷预警(11) · 红 = 高 AI 替代避坑(9)</div>
+            <h3 class="fhec-panel-title">AI 时代 48 核心专业四象限矩阵（等分 2×2 格局）</h3>
+            <div class="fhec-panel-sub">每个胶囊标注「AI 替代风险% · 5 年参考月薪」｜点击象限或专业即可定位下方详表</div>
           </div>
           <button class="fhec-btn primary" onclick="FinHubEduCompass.openPoster('major_red_black')">🖼 导出专业红黑榜海报</button>
         </div>
-        <div class="fhec-svg-wrap">${buildMajorQuadrantSvg(filtered)}</div>
+        ${buildMajorQuadrantMatrix(all)}
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
@@ -999,7 +1039,7 @@
   function updatePosterField(field, val) {
     state.poster[field] = val;
     renderPosterControls();
-    if (typeof window.drawPoster === 'function') window.drawPoster();
+    if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas();
   }
 
   function getPosterFilenameSlug() {
@@ -1049,7 +1089,7 @@
       ctx.fillStyle = ink; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('正在加载「学峰智脑」升学数据...', W / 2, H / 2);
       ctx.textAlign = 'left';
-      ensureLoaded().then(() => { if (typeof window.drawPoster === 'function') window.drawPoster(); });
+      ensureLoaded().then(() => { if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas(); });
       return;
     }
 
@@ -1379,6 +1419,12 @@
     },
     setFilter(key, val) {
       state[key] = val;
+      if (key === 'quadFilter' && val === 'all') state.majorQuery = '';
+      render();
+    },
+    focusMajor(shortName, quadKey) {
+      state.quadFilter = quadKey;
+      state.majorQuery = state.majorQuery === shortName ? '' : shortName;
       render();
     },
     updateProfile(key, val, deferRender) {

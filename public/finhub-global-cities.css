@@ -483,6 +483,35 @@
   height: auto;
 }
 
+/* Strict 2x2 Equal-Size Global Cities Quadrant Matrix */
+.fhgc-quad-shell { display: flex; flex-direction: column; gap: 8px; }
+.fhgc-quad-axis-y { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--ink-secondary, #5C5750); }
+.fhgc-quad-axis-x { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--ink-secondary, #6B655D); padding: 0 4px; }
+.fhgc-quad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
+.fhgc-quad-box {
+  display: flex; flex-direction: column; gap: 8px; padding: 12px 14px;
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.14));
+  border-top: 3px solid var(--border-strong, #23211E);
+  border-radius: 5px; background: var(--bg-card, #FCFBF8); min-height: 185px;
+}
+.fhgc-quad-box.q-em-boom { border-top-color: #A17A38; background: rgba(161, 122, 56, 0.045); }
+.fhgc-quad-box.q-hi-surge { border-top-color: #166534; background: rgba(22, 101, 52, 0.04); }
+.fhgc-quad-box.q-watch { border-top-color: #B42318; background: rgba(180, 35, 24, 0.035); }
+.fhgc-quad-box.q-mature { border-top-color: #2A5282; background: rgba(42, 82, 130, 0.035); }
+.fhgc-quad-title { font-family: var(--font-serif, "Noto Serif SC", Georgia, serif); font-size: 14px; font-weight: 700; }
+.fhgc-quad-desc { font-size: 11.2px; color: var(--ink-secondary, #5C5750); line-height: 1.45; }
+.fhgc-quad-pills { display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; }
+.fhgc-city-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3.5px 7.5px;
+  border-radius: 4px; border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.14));
+  background: var(--bg-card, #FCFBF8); color: var(--ink-primary, #1A1918);
+  font-size: 11.2px; cursor: pointer;
+}
+.fhgc-city-pill:hover { border-color: var(--border-strong, #23211E); }
+.fhgc-city-pill.active { border-color: var(--accent-gold, #A17A38); box-shadow: inset 0 0 0 1px var(--accent-gold, #A17A38); }
+.fhgc-city-pill .c-meta { font-size: 10.2px; color: var(--ink-secondary, #6B655D); }
+@media (max-width: 820px) { .fhgc-quad-grid { grid-template-columns: 1fr; grid-auto-rows: auto; } .fhgc-quad-box { min-height: 0; } }
+
 /* Report Export Modal */
 .fhgc-modal-backdrop {
   position: fixed;
