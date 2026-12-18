@@ -2640,12 +2640,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <link rel="stylesheet" href="/finhub-user-center.css" />
   <link rel="stylesheet" href="/finhub-realestate.css" />
   <link rel="stylesheet" href="/finhub-global-cities.css" />
+  <link rel="stylesheet" href="/finhub-edu-compass.css" />
   <link rel="stylesheet" href="/finhub-editorial.css" />
   <script src="/finhub-billing.js"></script>
   <script src="/finhub-history.js"></script>
   <script src="/finhub-user-center.js"></script>
   <script src="/finhub-realestate.js"></script>
   <script src="/finhub-global-cities.js"></script>
+  <script src="/finhub-edu-compass.js"></script>
   <script src="/davylab-media-exporter.js"></script>
   <script src="/finhub-editorial.js"></script>
 </head>
@@ -4672,6 +4674,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       { id: "sec-macro-trade", group: "macro",   zh: "世界贸易往来格局",   en: "Global Trade Flows", visible: true },
       { id: "sec-macro-fx",    group: "macro",   zh: "世界货币与储备",     en: "World Currencies",   visible: true },
       { id: "sec-poster-hub",  group: "studio",  zh: "全站海报管控中心",     en: "Poster Control Hub",   visible: true },
+      { id: "sec-studio-edu-compass", group: "studio", zh: "学峰智脑 · AI升学罗盘", en: "XueFeng AI Edu Compass", visible: true },
       { id: "sec-magazines",   group: "studio",  zh: "世界财经商业杂志雷达", en: "Global Business Mags", visible: true },
       { id: "sec-wechat-col",  group: "studio",  zh: "微信全量制片工坊",     en: "WeChat Studio Pro",    visible: true },
       { id: "sec-topics",      group: "studio",  zh: "资讯集采与12选题池",   en: "Intel & 12 Topics",    visible: true },
@@ -5609,6 +5612,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           { id: "my_stock_overview", enabled: false },
           { id: "china_34_map",      enabled: false },
           { id: "global_cities",     enabled: false },
+          { id: "edu_compass",       enabled: false },
           { id: "real_estate",       enabled: false },
           { id: "world_trade",       enabled: false },
           { id: "corp_filing",       enabled: false },
@@ -6334,6 +6338,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <div class="card">
               <div class="scroll-strip" id="china-tabs"></div>
               <div id="china-tab-content"></div>
+            </div>
+          </section>`,
+        "sec-studio-edu-compass": `
+          <section class="section" id="sec-studio-edu-compass">
+            <div class="section-head">
+              <div class="sec-title-box">
+                <span class="sec-tag">XUEFENG AI · EDUCATION &amp; CAREER COMPASS</span>
+                <h2 class="sec-title">${isZh ? "学峰智脑 · AI 时代大学、专业与城市规划罗盘" : "XueFeng AI · Education, Majors & City Compass"}</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="sec-sub mono mobile-hide">48 AI-Era Majors · 52 CN Unis · 30 Global ROI Unis · FinHub City Linked</span>
+                <button class="btn" onclick="if(window.FinHubEduCompass) FinHubEduCompass.exportPersonalReport('pdf')">📄 ${isZh ? "个人诊断研报" : "Personal Report"}</button>
+                <button class="btn primary" onclick="if(window.FinHubEduCompass) FinHubEduCompass.openPoster()">🖼 ${isZh ? "升学专题海报" : "Edu Poster"}</button>
+              </div>
+            </div>
+            <div class="card">
+              <div id="edu-compass-module-root"></div>
             </div>
           </section>`,
         "sec-macro-global-cities": `
@@ -15283,6 +15304,16 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         if (btnCopy) btnCopy.style.display = "none";
         if (animBar) animBar.style.display = "none";
         if (window.FinHubGlobalCities) window.FinHubGlobalCities.renderPosterControls();
+      } else if (state.posterMode === "edu_compass_full") {
+        stopPosterAnimation();
+        if (dialog) dialog.style.maxWidth = "1220px";
+        if (body) body.classList.add("with-custom");
+        if (panel) panel.style.display = "block";
+        if (btnVid) btnVid.style.display = "none";
+        if (btnGif) btnGif.style.display = "none";
+        if (btnCopy) btnCopy.style.display = "none";
+        if (animBar) animBar.style.display = "none";
+        if (window.FinHubEduCompass) window.FinHubEduCompass.renderPosterControls();
       } else if (state.posterMode === "p2_inclusive_card") {
         stopPosterAnimation();
         if (dialog) dialog.style.maxWidth = "1220px";
@@ -21920,6 +21951,11 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         return;
       }
 
+      if (state.posterMode === "edu_compass_full") {
+        if (window.FinHubEduCompass) window.FinHubEduCompass.drawPosterCanvas(canvas, st);
+        return;
+      }
+
       if (state.posterMode === "p2_inclusive_card") {
         drawP2PosterCanvas(canvas, st);
         return;
@@ -22322,6 +22358,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         corp: state.selectedComp.ticker,
         realestate_full: window.FinHubRealEstate ? window.FinHubRealEstate.getPosterFilenameSlug() : "REAL-ESTATE-PANORAMA",
         global_cities_full: window.FinHubGlobalCities ? window.FinHubGlobalCities.getPosterFilenameSlug() : "GLOBAL-50-CITIES",
+        edu_compass_full: window.FinHubEduCompass ? window.FinHubEduCompass.getPosterFilenameSlug() : "XUEFENG-AI-COMPASS",
         mfg_quarterly_full: `MFG-US-CN-QUARTERLY-${state.mfgPoster.format.toUpperCase()}`,
         p2_inclusive_card: `INCLUSIVE-${state.p2Poster.mode.toUpperCase()}-WECHAT-34`,
         inclusive_radar_full: `INCLUSIVE-VALUATION-YIELD-${state.inclusivePoster.format.toUpperCase()}`,
@@ -28978,6 +29015,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       world_macro_kpi:   { icon: "🌐", zh: "世界经济 58 国宏观格局",      tag: "WORLD",     desc: "全球GDP KPI + 世界地图/五强10年线 + 全球城市五强" },
       real_estate:       { icon: "🏠", zh: "全球与中国房地产全景",        tag: "PROPERTY",  desc: "全球20国/23城结构与现金流 + 中日30年周期对照 + 2016起10年开工/投资/销售/土拍/Top10" },
       global_cities:     { icon: "🏙", zh: "全球50城经济与中外对标",      tag: "CITIES",    desc: "2016–2026E 发达29城+新兴21城档案、亚洲高增带、中国36城健康度测评与双城对标" },
+      edu_compass:       { icon: "🎓", zh: "学峰智脑 · AI升学与专业罗盘", tag: "EDUCATION", desc: "48专业AI替代风险红黑榜、82中外高校×城市健康度联动与个人定制升学诊断书" },
       world_trade:       { icon: "🚢", zh: "世界贸易往来与核心走廊",      tag: "TRADE",     desc: "WTO商品/服务贸易总盘 + 5大双边核心贸易走廊" },
       china_34_map:      { icon: "🇨🇳", zh: "中国 34 省地图与城市档案",   tag: "CHINA",     desc: "含港澳台34省GDP地图 + 焦点省/市产业/人口/地理" },
       china_ownership:   { icon: "🏢", zh: "经济成分与全球 9,200 上市",   tag: "OWNERSHIP", desc: "1.89亿主体/所有制份额 + 5交易所 + 城市Top8堆叠" },
@@ -29039,6 +29077,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     ];
 
     const POSTER_HUB_SINGLE_CATALOG = [
+      { id: "edu_compass_full",     kind: "static", badge: "4专题 · 可脱敏 · 2×", icon: "🎓", zh: "学峰智脑 · AI升学与专业红黑榜海报", desc: "支持个人定制升学AI诊断书（可脱敏）、AI时代48专业红黑避坑榜、中国高校×城市健康度三角及全球高ROI留学榜", action: "launchHubSingle('edu_compass_full')" },
       { id: "global_cities_full",   kind: "static", badge: "50城档案 · 对标 · 健康度", icon: "🏙", zh: "全球50城单城档案与中外对标海报", desc: "支持全50座国际城市独立2016–2026E经济档案海报、中外双城产业/普通人建议对标海报及中国36城健康度榜", action: "launchHubSingle('global_cities_full')" },
       { id: "realestate_full",      kind: "static", badge: "11专题 · 3画幅 · 2×", icon: "🏠", zh: "全球与中国房地产全景专题海报", desc: "涵盖全球20国房产结构与金融税制、全球23城房价与现金流对比、中日30年周期对照、2016起10年基本面/房价/土拍及各城Top10榜", action: "launchHubSingle('realestate_full')" },
       { id: "mfg_quarterly_full",   kind: "static", badge: "微信3:4 / 2×全景", icon: "🏭", zh: "全球与中国制造业及中美季报图",desc: "国家统计局季报/PMI × 美联储FRED季度GDP与产能利用率，四维制造业兴旺度全景", action: "launchHubSingle('mfg_quarterly_full')" },
@@ -29065,6 +29104,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       state.posterStyle = state.posterHub.style || state.posterStyle;
       if (mode === "realestate_full") { if (window.FinHubRealEstate) window.FinHubRealEstate.openPoster("overview"); }
       else if (mode === "global_cities_full") { if (window.FinHubGlobalCities) window.FinHubGlobalCities.openPoster("city_dossier"); }
+      else if (mode === "edu_compass_full") { if (window.FinHubEduCompass) window.FinHubEduCompass.openPoster("personal_diag"); }
       else if (mode === "mfg_quarterly_full") openMfgPoster("wechat_34");
       else if (mode === "p2_inclusive_card") openP2Poster("calendar");
       else if (mode === "inclusive_radar_full") openInclusivePoster("wechat_34");
@@ -29549,6 +29589,13 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       if (blockId === "global_cities") {
         if (window.FinHubGlobalCities && typeof window.FinHubGlobalCities.drawHubBlock === "function") {
           return window.FinHubGlobalCities.drawHubBlock(ctx, st, numStr, padX, innerW, y, lineCol, subtleBg, draw, renderHubChapterHeader);
+        }
+        return 0;
+      }
+
+      if (blockId === "edu_compass") {
+        if (window.FinHubEduCompass && typeof window.FinHubEduCompass.drawHubBlock === "function") {
+          return window.FinHubEduCompass.drawHubBlock(ctx, st, numStr, padX, innerW, y, lineCol, subtleBg, draw, renderHubChapterHeader);
         }
         return 0;
       }
@@ -30243,6 +30290,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       renderChinaMacro();
       if (window.FinHubGlobalCities) window.FinHubGlobalCities.render();
       if (window.FinHubRealEstate) window.FinHubRealEstate.render();
+      if (window.FinHubEduCompass) window.FinHubEduCompass.render();
       renderMacroTradeTab();
       renderCurrencyReserves();
       renderPosterHubSection();
@@ -30308,6 +30356,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       if (window.FinHubUserCenter) window.FinHubUserCenter.init();
       if (window.FinHubRealEstate) window.FinHubRealEstate.init();
       if (window.FinHubGlobalCities) window.FinHubGlobalCities.init();
+      if (window.FinHubEduCompass) window.FinHubEduCompass.init();
     };
   </script>
 

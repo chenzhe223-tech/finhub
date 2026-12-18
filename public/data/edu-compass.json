@@ -1,0 +1,3789 @@
+{
+  "meta": {
+    "brandZh": "学峰智脑 · AI 升学与专业罗盘",
+    "brandEn": "XueFeng AI · Education & Career Compass",
+    "version": "1.0.0",
+    "updatedAt": "2026-12-18",
+    "majorCount": 48,
+    "cnUniCount": 52,
+    "globalUniCount": 30,
+    "disclaimerZh": "本引擎基于 FinHub 全球 50 城 2016–2026E 经济档案、中国 36 城发展健康度测评及中美 AI 产业格局进行客观量化推演，分数线区间与薪酬为近三年综合参考，不替代各省教育考试院官方招生章程。"
+  },
+  "quadrants": {
+    "ai_dividend": {
+      "zh": "AI 乘数红利（值得重仓）",
+      "badge": "强烈推荐",
+      "desc": "AI 替代风险低、AI 协同杠杆高，2026–2035 产业资本开支与岗位扩张最明确"
+    },
+    "moat_steady": {
+      "zh": "强刚需护城河（稳健抗周期）",
+      "badge": "稳健优选",
+      "desc": "老龄化医疗、电网能源、法治合规与底层数理，具备执照或物理现场硬壁垒"
+    },
+    "red_ocean": {
+      "zh": "红海内卷预警（严看学校/门槛）",
+      "badge": "慎选分化",
+      "desc": "头部名校仍有回报，但普通院校供给严重过剩，必须叠加 AI/出海/硬技能破局"
+    },
+    "high_risk": {
+      "zh": "高 AI 替代坑位（明确避坑）",
+      "badge": "红牌避坑",
+      "desc": "核心工作已被大模型与自动化工具显著替代，或学历投入产出比严重倒挂"
+    }
+  },
+  "majors": [
+    {
+      "id": "ai_eng",
+      "zh": "人工智能与大模型工程",
+      "en": "AI & Foundation Model Eng",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 12,
+      "aiSynergy": 98,
+      "growth2035": 96,
+      "startSalaryK": 18.5,
+      "y5SalaryK": 38,
+      "degreeNeed": "建议硕士/强本科",
+      "examTags": [
+        "大厂研发",
+        "硬科技创业",
+        "出海高薪"
+      ],
+      "fitSubjects": [
+        "数学",
+        "物理",
+        "英语"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "跨国视野"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "shenzhen",
+        "hangzhou",
+        "shanghai"
+      ],
+      "globalCityIds": [
+        "san_francisco",
+        "seattle",
+        "london",
+        "singapore"
+      ],
+      "verdict": "AI 时代核心造水人，但只奖赏懂数学与系统工程的实战派",
+      "whyGood": "算力、智能体（Agent）与垂类模型落地进入十年长景气周期，头部起薪与股权弹性断层领先。",
+      "pitfalls": "双非院校“拼凑型”人工智能本科课程空洞，若无扎实代码与开源项目，易沦为调包侠。",
+      "aiEraPath": "本科夯实数学+C++/Python+系统架构，尽早参与开源 Agent 或多模态工程部署，避免纯背理论。"
+    },
+    {
+      "id": "ic_micro",
+      "zh": "微电子与集成电路工程",
+      "en": "Microelectronics & IC Design",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 14,
+      "aiSynergy": 90,
+      "growth2035": 93,
+      "startSalaryK": 16.5,
+      "y5SalaryK": 34,
+      "degreeNeed": "建议硕士",
+      "examTags": [
+        "芯片大厂",
+        "国产替代",
+        "出海槟城/硅谷"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学",
+        "化学"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "shenzhen",
+        "suzhou",
+        "wuxi",
+        "hefei"
+      ],
+      "globalCityIds": [
+        "san_francisco",
+        "munich",
+        "penang",
+        "seoul"
+      ],
+      "verdict": "中美博弈与 AI 算力硬约束下的超级护城河工科",
+      "whyGood": "从 AI 芯片设计、EDA 到先进封装测试全链条人才紧缺，技术生命周期长，越老越值钱。",
+      "pitfalls": "学习难度极高、实验室/流片资源高度依赖头部高校（如清北复交成电西电东南），读研门槛高。",
+      "aiEraPath": "优先选微电子国家示范学院，方向紧盯模拟 IC、高速接口、车规芯片或 AI 加速卡底层设计。"
+    },
+    {
+      "id": "cs_sys",
+      "zh": "计算机科学与技术（系统/架构）",
+      "en": "Computer Science (Systems)",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 28,
+      "aiSynergy": 95,
+      "growth2035": 88,
+      "startSalaryK": 15,
+      "y5SalaryK": 32,
+      "degreeNeed": "本科直出/硕士更佳",
+      "examTags": [
+        "互联网/AI大厂",
+        "央国企数科",
+        "远程出海"
+      ],
+      "fitSubjects": [
+        "数学",
+        "物理",
+        "英语"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "shenzhen",
+        "hangzhou",
+        "shanghai",
+        "chengdu"
+      ],
+      "globalCityIds": [
+        "san_francisco",
+        "seattle",
+        "austin",
+        "singapore"
+      ],
+      "verdict": "依然是普通家庭容错率最高、跨界迁移能力最强的第一工科",
+      "whyGood": "AI 虽替代基础 CRUD 写代码，但大幅放大懂分布式架构、云原生、数据工程与产品闭环工程师的产出。",
+      "pitfalls": "纯靠刷八股文进大厂的时代已结束，低水平外包编码岗位正在被 AI 编程工具快速压缩。",
+      "aiEraPath": "大二起把 AI 编程当标配工具，转向系统设计、并发架构、AI 应用集成或垂直行业 SaaS 交付。"
+    },
+    {
+      "id": "robotics",
+      "zh": "机器人工程与具身智能",
+      "en": "Robotics & Embodied AI",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 11,
+      "aiSynergy": 94,
+      "growth2035": 95,
+      "startSalaryK": 14.5,
+      "y5SalaryK": 30,
+      "degreeNeed": "建议硕士",
+      "examTags": [
+        "具身智能",
+        "高端装备",
+        "深圳/长三角链主"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学"
+      ],
+      "fitTraits": [
+        "动手实操",
+        "逻辑推演"
+      ],
+      "targetCityIds": [
+        "shenzhen",
+        "shanghai",
+        "hangzhou",
+        "suzhou",
+        "hefei"
+      ],
+      "globalCityIds": [
+        "tokyo",
+        "munich",
+        "san_francisco",
+        "zurich"
+      ],
+      "verdict": "软件 AI 走向物理世界的下一代万亿级硬件载体",
+      "whyGood": "中国拥有全球最完整电机、传感器与精密制造链，人形机器人、工业自动化与特种机器人爆发在即。",
+      "pitfalls": "多学科交叉极容易学杂而不精（机械+电子+控制+算法样样沾边样样不深）。",
+      "aiEraPath": "明确锁定一条硬核主线：运动控制算法、视觉感知或精密机电一体化结构设计。"
+    },
+    {
+      "id": "electrical_grid",
+      "zh": "电气工程及其自动化",
+      "en": "Electrical Engineering & Smart Grid",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 15,
+      "aiSynergy": 80,
+      "growth2035": 91,
+      "startSalaryK": 11.5,
+      "y5SalaryK": 22,
+      "degreeNeed": "本科直出/电网硕士",
+      "examTags": [
+        "国家电网/南网",
+        "新能源储能",
+        "AI算力电力"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学"
+      ],
+      "fitTraits": [
+        "稳健体制",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "shanghai",
+        "nanjing",
+        "wuhan",
+        "chengdu"
+      ],
+      "globalCityIds": [
+        "munich",
+        "seattle",
+        "riyadh",
+        "tokyo"
+      ],
+      "verdict": "AI 尽头是电力——进可攻新能源大厂、退可守国家电网的六边形神专业",
+      "whyGood": "AI 数据中心耗电激增叠加特高压、虚拟电厂与储能出海，体制内电网+头部电力设备商双保险。",
+      "pitfalls": "一线运检岗位需倒班或下基层；想进省会级电力设计院/经研院通常需要电气强校硕士。",
+      "aiEraPath": "优先盯紧“电气二龙四虎”及电力直属高校，掌握电力电子、BMS 储能或智能电网调度。"
+    },
+    {
+      "id": "new_energy",
+      "zh": "新能源科学与储能工程",
+      "en": "New Energy & Energy Storage",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 16,
+      "aiSynergy": 82,
+      "growth2035": 90,
+      "startSalaryK": 12,
+      "y5SalaryK": 24,
+      "degreeNeed": "本科/硕士皆可",
+      "examTags": [
+        "宁德/比亚迪链",
+        "出海沙特/欧洲",
+        "发电央企"
+      ],
+      "fitSubjects": [
+        "物理",
+        "化学",
+        "数学"
+      ],
+      "fitTraits": [
+        "动手实操",
+        "跨国视野"
+      ],
+      "targetCityIds": [
+        "ningbo",
+        "hefei",
+        "shenzhen",
+        "xian",
+        "changzhou"
+      ],
+      "globalCityIds": [
+        "riyadh",
+        "munich",
+        "austin",
+        "santiago"
+      ],
+      "verdict": "中国具备全球绝对统治力的出海王牌赛道",
+      "whyGood": "光伏、锂电、氢能与户用储能成为中东、欧洲、非洲能源转型刚需，出海工程师与技术销售紧缺。",
+      "pitfalls": "行业具有明显产能过剩周期波动，纯车间工艺岗加班重、薪酬弹性不如研发与海外工程岗。",
+      "aiEraPath": "结合“电化学/热管理 + 英语或西语”，瞄准海外电站交付、储能系统集成与碳资产管理。"
+    },
+    {
+      "id": "cybersec",
+      "zh": "网络空间安全与信息安全",
+      "en": "Cybersecurity",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 14,
+      "aiSynergy": 92,
+      "growth2035": 91,
+      "startSalaryK": 14,
+      "y5SalaryK": 29,
+      "degreeNeed": "本科直出",
+      "examTags": [
+        "网安大厂",
+        "政企安全官",
+        "出海合规"
+      ],
+      "fitSubjects": [
+        "数学",
+        "物理",
+        "英语"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "shenzhen",
+        "chengdu",
+        "shanghai",
+        "wuhan"
+      ],
+      "globalCityIds": [
+        "tel_aviv",
+        "san_francisco",
+        "london",
+        "singapore"
+      ],
+      "verdict": "AI 攻击自动化时代，攻防合规是永不萎缩的刚性预算",
+      "whyGood": "AI 深度伪造与自动化漏洞挖掘倒逼金融、政务与跨境企业大幅加码安全预算，极难被 AI 替代。",
+      "pitfalls": "入门需大量实战 CTF/渗透与底层协议积累，纯看课本无法胜任真实攻防。",
+      "aiEraPath": "瞄准 AI 安全治理、云原生安全与企业跨境数据合规（GDPR/等保），越资深越不可替代。"
+    },
+    {
+      "id": "bme_medtech",
+      "zh": "生物医学工程（高端医疗器械）",
+      "en": "Biomedical Engineering (MedTech)",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 15,
+      "aiSynergy": 88,
+      "growth2035": 92,
+      "startSalaryK": 12.5,
+      "y5SalaryK": 26.5,
+      "degreeNeed": "建议硕士",
+      "examTags": [
+        "迈瑞/联影链",
+        "AI影像诊断",
+        "医院设备科"
+      ],
+      "fitSubjects": [
+        "物理",
+        "生物",
+        "数学"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "shenzhen",
+        "shanghai",
+        "suzhou",
+        "beijing",
+        "wuhan"
+      ],
+      "globalCityIds": [
+        "boston",
+        "munich",
+        "zurich",
+        "tokyo"
+      ],
+      "verdict": "工科内核 + 医疗老龄化刚需，避开传统“生化环材”内卷的黄金交叉",
+      "whyGood": "老龄化叠加高端影像/手术机器人国产替代，医疗器械毛利率高、抗宏观周期能力极强。",
+      "pitfalls": "注意区分偏“电子/软件/影像算法”与偏“纯生物材料”方向，后者就业面明显偏窄。",
+      "aiEraPath": "死磕医学影像 AI、嵌入式医疗硬件或临床注册法规（FDA/NMPA），兼顾高薪与出海。"
+    },
+    {
+      "id": "automation",
+      "zh": "自动化与智能控制",
+      "en": "Automation & Control Systems",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 17,
+      "aiSynergy": 86,
+      "growth2035": 87,
+      "startSalaryK": 11.5,
+      "y5SalaryK": 24.5,
+      "degreeNeed": "本科/硕士皆可",
+      "examTags": [
+        "工业自动化",
+        "大厂算法",
+        "航天军工"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "suzhou",
+        "shenzhen",
+        "hangzhou",
+        "wuhan"
+      ],
+      "globalCityIds": [
+        "munich",
+        "tokyo",
+        "seattle",
+        "singapore"
+      ],
+      "verdict": "万金油工科之王：上能转 AI 控制算法，下能做工厂产线自动化",
+      "whyGood": "制造业智能化改造与出海建厂（越南/墨西哥/欧洲）带来海量 PLC、视觉检测与控制工程师刚需。",
+      "pitfalls": "本科课程覆盖面极广，若不提前聚焦嵌入式/视觉/运动控制方向，易沦为普通现场调试员。",
+      "aiEraPath": "以控制理论为底，结合工业软件、机器视觉或无人系统控制，跨行业容错率极高。"
+    },
+    {
+      "id": "smart_ev",
+      "zh": "车辆工程（智能驾驶与三电）",
+      "en": "Vehicle Eng (EV & Autonomous)",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 18,
+      "aiSynergy": 87,
+      "growth2035": 86,
+      "startSalaryK": 12.5,
+      "y5SalaryK": 25.5,
+      "degreeNeed": "建议硕士",
+      "examTags": [
+        "新能源车企",
+        "智驾供应商",
+        "出海欧洲/东盟"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学"
+      ],
+      "fitTraits": [
+        "动手实操",
+        "逻辑推演"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "shenzhen",
+        "hefei",
+        "chongqing",
+        "wuhan"
+      ],
+      "globalCityIds": [
+        "munich",
+        "austin",
+        "tokyo",
+        "bangkok"
+      ],
+      "verdict": "燃油时代已翻篇，智能座舱、智驾与三电系统仍是高薪制造主阵地",
+      "whyGood": "中国新能源汽车全球市占率持续攀升，海外建厂与软件定义汽车创造大批跨国工程岗位。",
+      "pitfalls": "行业价格战激烈、车企加班节奏快，传统内燃机/纯冲压结构方向已明显萎缩。",
+      "aiEraPath": "果断放弃传统机械底盘旧路径，全力切入智能驾驶感知规控、域控制器或热管理三电。"
+    },
+    {
+      "id": "aerospace",
+      "zh": "航空航天与低空飞行器工程",
+      "en": "Aerospace & Low-Altitude Eng",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 13,
+      "aiSynergy": 84,
+      "growth2035": 88,
+      "startSalaryK": 12,
+      "y5SalaryK": 24,
+      "degreeNeed": "强需硕士",
+      "examTags": [
+        "军工院所",
+        "商业航天",
+        "低空经济eVTOL"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学"
+      ],
+      "fitTraits": [
+        "稳健体制",
+        "逻辑推演"
+      ],
+      "targetCityIds": [
+        "xian",
+        "beijing",
+        "chengdu",
+        "nanjing",
+        "shenzhen"
+      ],
+      "globalCityIds": [
+        "los_angeles",
+        "seattle",
+        "munich",
+        "tokyo"
+      ],
+      "verdict": "国家战略安全 + 商业航天/无人机双轮驱动，体制稳与商业弹兼得",
+      "whyGood": "低空经济（eVTOL/工业无人机）与商业卫星组网打破过去纯靠军工院所的单一出路。",
+      "pitfalls": "本科直接进核心研究所较难，且部分涉密岗位有出国限制，需提前评估职业偏好。",
+      "aiEraPath": "国防七子为首选梯队，民用方向聚焦飞控算法、复合材料或无人机系统集成。"
+    },
+    {
+      "id": "optoelectronics",
+      "zh": "光电信息科学与工程",
+      "en": "Optoelectronic Information Eng",
+      "category": "工学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 15,
+      "aiSynergy": 85,
+      "growth2035": 88,
+      "startSalaryK": 12,
+      "y5SalaryK": 25.5,
+      "degreeNeed": "建议硕士",
+      "examTags": [
+        "光模块/算力互联",
+        "激光制造",
+        "半导体光刻"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "wuhan",
+        "shenzhen",
+        "suzhou",
+        "shanghai",
+        "xian"
+      ],
+      "globalCityIds": [
+        "munich",
+        "tokyo",
+        "san_francisco",
+        "amsterdam"
+      ],
+      "verdict": "AI 算力光模块（CPO）与激光雷达爆发的隐形大赢家",
+      "whyGood": "AI 集群高速光互联、AR/VR 光学显示与精密激光装备需求暴涨，专业壁垒高且外行难切入。",
+      "pitfalls": "偏光学物理基础，本科阶段若未深入光通信/光电子器件实验，较难拿到研发高薪。",
+      "aiEraPath": "紧盯华科、浙大、北理、长春理工等光电强校，聚焦高速光通信、硅光芯片与精密传感。"
+    },
+    {
+      "id": "data_science",
+      "zh": "数据科学与商业智能（垂类建模）",
+      "en": "Data Science & Vertical Analytics",
+      "category": "理学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 34,
+      "aiSynergy": 93,
+      "growth2035": 83,
+      "startSalaryK": 13,
+      "y5SalaryK": 26.5,
+      "degreeNeed": "建议硕士",
+      "examTags": [
+        "科技大厂",
+        "金融风控",
+        "跨境电商增长"
+      ],
+      "fitSubjects": [
+        "数学",
+        "英语"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "跨国视野"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "hangzhou",
+        "shenzhen"
+      ],
+      "globalCityIds": [
+        "new_york",
+        "san_francisco",
+        "singapore",
+        "london"
+      ],
+      "verdict": "基础取数报表已被 AI 接管，但“懂业务+因果推断+风控建模”仍值高薪",
+      "whyGood": "企业数字化进入深水区，供应链定价、量化风控与 AI 数据治理人才长期稀缺。",
+      "pitfalls": "仅会 SQL/Python 画图的数据分析师正在快速贬值，切忌选无数学与业务深度的水课项目。",
+      "aiEraPath": "辅修金融风控、供应链运筹或医疗生物统计，把自己塑造成“行业专家+AI 数据建模师”。"
+    },
+    {
+      "id": "quantum_info",
+      "zh": "量子信息与前沿物理（强基向）",
+      "en": "Quantum Information & Physics",
+      "category": "理学",
+      "quadrant": "ai_dividend",
+      "aiReplaceRisk": 8,
+      "aiSynergy": 86,
+      "growth2035": 89,
+      "startSalaryK": 15,
+      "y5SalaryK": 34,
+      "degreeNeed": "强需硕博",
+      "examTags": [
+        "国家实验室",
+        "科技巨头研究院",
+        "顶尖高校"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学"
+      ],
+      "fitTraits": [
+        "逻辑推演"
+      ],
+      "targetCityIds": [
+        "hefei",
+        "beijing",
+        "shanghai",
+        "shenzhen"
+      ],
+      "globalCityIds": [
+        "zurich",
+        "boston",
+        "san_francisco",
+        "munich"
+      ],
+      "verdict": "顶级学霸专属赛道：极高门槛换取 10 年后不可替代的前沿定价权",
+      "whyGood": "全球主权与巨头重金押注量子计算与量子通信，博士毕业生在科研与大厂实验室供不应求。",
+      "pitfalls": "商业化周期长，本科或普通硕士几乎无法对口高薪就业，不适合求稳急需变现的普通家庭。",
+      "aiEraPath": "仅建议物理/数学天赋极强且规划直博的学生，优先中科大、清华、北大、南大等顶校。"
+    },
+    {
+      "id": "clinical_med",
+      "zh": "临床医学（5+3 / 长学制）",
+      "en": "Clinical Medicine",
+      "category": "医学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 14,
+      "aiSynergy": 84,
+      "growth2035": 90,
+      "startSalaryK": 10.5,
+      "y5SalaryK": 25,
+      "degreeNeed": "强需硕博/规培",
+      "examTags": [
+        "三甲医院",
+        "医疗AI顾问",
+        "终身职业壁垒"
+      ],
+      "fitSubjects": [
+        "生物",
+        "化学",
+        "物理"
+      ],
+      "fitTraits": [
+        "稳健体制",
+        "人际沟通"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "shanghai",
+        "guangzhou",
+        "chengdu",
+        "wuhan"
+      ],
+      "globalCityIds": [
+        "boston",
+        "tokyo",
+        "london",
+        "singapore"
+      ],
+      "verdict": "最典型“前期苦 10 年、后期稳 30 年”的老龄化超级刚需护城河",
+      "whyGood": "AI 是医生的超级听诊器而非替代者；中国进入深度老龄化周期，高水平专科医师永久稀缺。",
+      "pitfalls": "学制极长（本科 5 年+规培/硕博 3–6 年）、夜班强度大，普通医学院本科已极难进地市三甲。",
+      "aiEraPath": "分数够尽量冲 5+3 一体化或八年制，家境需支撑 8–10 年培养周期；慎选低分民办/专科临床。"
+    },
+    {
+      "id": "stomatology",
+      "zh": "口腔医学",
+      "en": "Stomatology & Dentistry",
+      "category": "医学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 10,
+      "aiSynergy": 72,
+      "growth2035": 87,
+      "startSalaryK": 11.5,
+      "y5SalaryK": 28,
+      "degreeNeed": "本科/硕士皆可",
+      "examTags": [
+        "公立口腔",
+        "高端私立诊所",
+        "独立执业"
+      ],
+      "fitSubjects": [
+        "生物",
+        "化学",
+        "物理"
+      ],
+      "fitTraits": [
+        "动手实操",
+        "人际沟通"
+      ],
+      "targetCityIds": [
+        "chengdu",
+        "beijing",
+        "shanghai",
+        "wuhan",
+        "xian"
+      ],
+      "globalCityIds": [
+        "tokyo",
+        "sydney",
+        "zurich",
+        "new_york"
+      ],
+      "verdict": "医科中少有“无夜班、强动手、可市场化独立执业”的高回报赛道",
+      "whyGood": "种植牙/正畸消费普及叠加极高精细手部操作壁垒，AI 与机器人短期完全无法独立替代。",
+      "pitfalls": "口腔连锁机构内卷导致初阶医生提成下降，极度依赖临床操作技术与个人口碑积累。",
+      "aiEraPath": "首选华西、北大、上交九院、武大、空军军医大等老牌口腔强校，早进诊室练精细临床手艺。"
+    },
+    {
+      "id": "elder_nursing",
+      "zh": "护理学与老年健康管理",
+      "en": "Nursing & Geriatric Care",
+      "category": "医学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 9,
+      "aiSynergy": 68,
+      "growth2035": 92,
+      "startSalaryK": 7.5,
+      "y5SalaryK": 14.5,
+      "degreeNeed": "本科直出",
+      "examTags": [
+        "三甲编制",
+        "高端康养管理",
+        "出海德/日/澳高薪"
+      ],
+      "fitSubjects": [
+        "生物",
+        "化学"
+      ],
+      "fitTraits": [
+        "动手实操",
+        "人际沟通",
+        "跨国视野"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "hangzhou",
+        "chengdu",
+        "guangzhou"
+      ],
+      "globalCityIds": [
+        "tokyo",
+        "sydney",
+        "munich",
+        "singapore"
+      ],
+      "verdict": "被严重低估的普通家庭“低分逆袭+全球通吃”超级刚需专业",
+      "whyGood": "中、日、德、澳全面老龄化导致专业护理与康复管理人才缺口数百万，澳大利亚/德国注册护士年薪极可观。",
+      "pitfalls": "国内公立医院临床倒班辛苦，若无外语或向专科护理/康养运营升级，薪资天花板偏低。",
+      "aiEraPath": "英语/德语/日语加持考取海外注册护士执照，或在国内转向康复治疗、高端康养机构管理。"
+    },
+    {
+      "id": "law_intl",
+      "zh": "法学（涉外/知产/AI合规）",
+      "en": "Law (Cross-Border & Tech Compliance)",
+      "category": "法学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 24,
+      "aiSynergy": 83,
+      "growth2035": 81,
+      "startSalaryK": 10.5,
+      "y5SalaryK": 25,
+      "degreeNeed": "本科过法考/建议硕士",
+      "examTags": [
+        "红圈律所",
+        "企业出海法务",
+        "公检法考公"
+      ],
+      "fitSubjects": [
+        "历史",
+        "政治",
+        "英语"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "人际沟通",
+        "稳健体制"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "shanghai",
+        "shenzhen",
+        "guangzhou",
+        "chengdu"
+      ],
+      "globalCityIds": [
+        "london",
+        "singapore",
+        "new_york"
+      ],
+      "verdict": "文科生考公、进大厂合规与出海高薪的终极压舱石，但头部效应极强",
+      "whyGood": "中企大航海叠加全球数据/反垄断/知产监管升级，涉外法务与科技合规供不应求；且考公岗位最多。",
+      "pitfalls": "普通文书检索已被 AI 替代，双非无特色法学院竞争惨烈，通过法考只是最低入场券。",
+      "aiEraPath": "优先“五院四系”及顶校法学院，本科即辅修英语+国际商法/数据合规，切忌死背法条。"
+    },
+    {
+      "id": "math_base",
+      "zh": "数学与应用数学",
+      "en": "Mathematics & Applied Math",
+      "category": "理学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 10,
+      "aiSynergy": 96,
+      "growth2035": 87,
+      "startSalaryK": 13,
+      "y5SalaryK": 29,
+      "degreeNeed": "强烈建议跨考/硕博",
+      "examTags": [
+        "AI算法底座",
+        "量化金融",
+        "精算与科研"
+      ],
+      "fitSubjects": [
+        "数学",
+        "物理"
+      ],
+      "fitTraits": [
+        "逻辑推演"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "shanghai",
+        "hangzhou",
+        "shenzhen",
+        "hefei"
+      ],
+      "globalCityIds": [
+        "new_york",
+        "london",
+        "san_francisco",
+        "zurich"
+      ],
+      "verdict": "一切 AI 算法、密码学与量化金融的终极底层母学科",
+      "whyGood": "数学强校出身在研究生阶段转 AI 算法、量化私募、数据科学或密码安全具降维打击优势。",
+      "pitfalls": "极度吃天赋且枯燥，若本科在普通学校仅读纯数又不读研，直接就业面反而偏窄（多去教培/中学）。",
+      "aiEraPath": "大二即搭配 Python/C++ 与统计建模项目，明确“纯数深造”或“计算数学→AI/量化”双路径。"
+    },
+    {
+      "id": "stat_actuary",
+      "zh": "统计学与精算学",
+      "en": "Statistics & Actuarial Science",
+      "category": "理学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 22,
+      "aiSynergy": 91,
+      "growth2035": 84,
+      "startSalaryK": 12,
+      "y5SalaryK": 26,
+      "degreeNeed": "建议硕士",
+      "examTags": [
+        "保险精算",
+        "生物统计CRO",
+        "银行风控"
+      ],
+      "fitSubjects": [
+        "数学",
+        "英语"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "稳健体制"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "shenzhen",
+        "xiamen"
+      ],
+      "globalCityIds": [
+        "london",
+        "new_york",
+        "singapore",
+        "sydney"
+      ],
+      "verdict": "比纯金融更硬核、比纯数学更贴近商业变现的隐形高薪宝藏",
+      "whyGood": "保险定价、医药临床生物统计与大模型评测全靠统计学底座，考出精算师具强持证壁垒。",
+      "pitfalls": "纯描述性统计易被工具取代，需要过硬的概率论、随机过程与编程实现能力。",
+      "aiEraPath": "重点关注生物统计（进药企/CRO）、金融风控与保险精算三大细分高薪口。"
+    },
+    {
+      "id": "pharmacy_bio",
+      "zh": "药学与创新生物制药",
+      "en": "Pharmacy & Biopharma",
+      "category": "医学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 16,
+      "aiSynergy": 86,
+      "growth2035": 85,
+      "startSalaryK": 10,
+      "y5SalaryK": 22,
+      "degreeNeed": "建议硕士",
+      "examTags": [
+        "创新药企研发",
+        "临床CRA/医学事务",
+        "药监体制"
+      ],
+      "fitSubjects": [
+        "化学",
+        "生物"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "稳健体制"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "suzhou",
+        "beijing",
+        "nanjing",
+        "hangzhou"
+      ],
+      "globalCityIds": [
+        "boston",
+        "zurich",
+        "osaka",
+        "singapore"
+      ],
+      "verdict": "AI 加速新药研发（AI4Science）的直接受益实体行业",
+      "whyGood": "长三角（张江/苏州生物医药港）形成世界级创新药出海授权生态，临床试验与医学事务需求稳。",
+      "pitfalls": "本科进药厂质检/销售起步薪资一般，创新药研发岗高度看重硕士以上学历与名校药学院背景。",
+      "aiEraPath": "优先中国药科大、沈阳药科大及顶校药学院，瞄准临床研究（CRA/CRC）、药政注册或计算化学。"
+    },
+    {
+      "id": "energy_power",
+      "zh": "能源与动力工程（核电/燃机）",
+      "en": "Energy & Power Engineering",
+      "category": "工学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 15,
+      "aiSynergy": 76,
+      "growth2035": 84,
+      "startSalaryK": 10.5,
+      "y5SalaryK": 20.5,
+      "degreeNeed": "本科直出",
+      "examTags": [
+        "核电央企",
+        "燃气轮机",
+        "数据中心液冷"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学"
+      ],
+      "fitTraits": [
+        "稳健体制",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "xian",
+        "wuhan",
+        "shenzhen"
+      ],
+      "globalCityIds": [
+        "paris",
+        "tokyo",
+        "munich",
+        "riyadh"
+      ],
+      "verdict": "双碳核电重启 + AI 算力机房液冷散热带来的经典工科第二春",
+      "whyGood": "中广核/中核等能源央企待遇稳健，且 AI 芯片功耗暴涨让液冷热管理成为意想不到的高薪风口。",
+      "pitfalls": "传统火电厂偏远且增长见顶，选校与选方向需避开陈旧煤电路径。",
+      "aiEraPath": "紧盯西交大、清华、上交、华科等能动强校，聚焦核能、燃气轮机或 AI 服务器液冷散热。"
+    },
+    {
+      "id": "mech_precision",
+      "zh": "机械设计制造（精密装备/半导体设备）",
+      "en": "Precision Mechanical Engineering",
+      "category": "工学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 18,
+      "aiSynergy": 78,
+      "growth2035": 83,
+      "startSalaryK": 10,
+      "y5SalaryK": 21,
+      "degreeNeed": "本科/硕士皆可",
+      "examTags": [
+        "半导体设备",
+        "工业母机",
+        "出海工厂管理"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学"
+      ],
+      "fitTraits": [
+        "动手实操",
+        "逻辑推演"
+      ],
+      "targetCityIds": [
+        "suzhou",
+        "shanghai",
+        "shenzhen",
+        "wuhan",
+        "ningbo"
+      ],
+      "globalCityIds": [
+        "munich",
+        "tokyo",
+        "penang",
+        "mexico_city"
+      ],
+      "verdict": "千万别被旧刻板印象误导：精密制造与自动化设备永远是工业国底盘",
+      "whyGood": "半导体光刻/刻蚀设备结构、高端医疗精密件与新能源装备出海，让好机械工程师极度抢手。",
+      "pitfalls": "普通传统机械厂画 CAD 工资涨幅慢、工作环境一般，分化极大。",
+      "aiEraPath": "远离纯传统加工厂，结合仿真 CAE、机电一体化或精密光学结构切入高端装备头部企业。"
+    },
+    {
+      "id": "marine_ocean",
+      "zh": "船舶与海洋工程",
+      "en": "Naval Architecture & Ocean Eng",
+      "category": "工学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 14,
+      "aiSynergy": 72,
+      "growth2035": 83,
+      "startSalaryK": 10.5,
+      "y5SalaryK": 20,
+      "degreeNeed": "本科直出",
+      "examTags": [
+        "中船央企",
+        "海工能源",
+        "绿色甲醇/LNG船"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学"
+      ],
+      "fitTraits": [
+        "稳健体制",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "qingdao",
+        "dalian",
+        "guangzhou",
+        "ningbo"
+      ],
+      "globalCityIds": [
+        "singapore",
+        "tokyo",
+        "amsterdam",
+        "seoul"
+      ],
+      "verdict": "中国造船市占率全球断层第一 + 绿色换船大周期的稳健央企通道",
+      "whyGood": "全球 LNG 船、绿色甲醇船与海上风电安装船订单排至 2030 年，头部船厂与设计院招录稳。",
+      "pitfalls": "部分造船基地在海滨新区，工作周期受全球航运景气长波影响。",
+      "aiEraPath": "首选上交、哈工程、武汉理工、大连理工，瞄准海洋新能源装备与智能船舶设计。"
+    },
+    {
+      "id": "vet_pet",
+      "zh": "动物医学（伴侣宠物医疗向）",
+      "en": "Veterinary Medicine (Pet Healthcare)",
+      "category": "农学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 8,
+      "aiSynergy": 66,
+      "growth2035": 86,
+      "startSalaryK": 8.5,
+      "y5SalaryK": 19,
+      "degreeNeed": "本科直出/执业兽医",
+      "examTags": [
+        "连锁宠物医院",
+        "宠物营养研发",
+        "独立诊所"
+      ],
+      "fitSubjects": [
+        "生物",
+        "化学"
+      ],
+      "fitTraits": [
+        "动手实操",
+        "人际沟通"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "chengdu",
+        "hangzhou",
+        "shenzhen"
+      ],
+      "globalCityIds": [
+        "tokyo",
+        "new_york",
+        "london",
+        "sydney"
+      ],
+      "verdict": "少子老龄化与独居潮下，对标日本爆发的“情绪陪伴+高客单刚需”",
+      "whyGood": "宠物医疗与处方粮市场连续两位数增长，临床手术与专科兽医极难被 AI 替代，具备独立开店路径。",
+      "pitfalls": "前期实习脏累、客户情绪沟通压力大，且需考取执业兽医师资格证。",
+      "aiEraPath": "选中国农大、南农、华农等老牌强校，专注伴侣动物骨科、皮肤/眼科或宠物营养品研发。"
+    },
+    {
+      "id": "psychology_hci",
+      "zh": "心理学（临床咨询 / 人机交互 UX）",
+      "en": "Psychology (Clinical & HCI)",
+      "category": "理学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 19,
+      "aiSynergy": 79,
+      "growth2035": 80,
+      "startSalaryK": 9,
+      "y5SalaryK": 20,
+      "degreeNeed": "强烈建议硕士",
+      "examTags": [
+        "AI产品人机交互",
+        "医院心理科",
+        "专业心理咨询"
+      ],
+      "fitSubjects": [
+        "生物",
+        "数学",
+        "英语"
+      ],
+      "fitTraits": [
+        "人际沟通",
+        "逻辑推演"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "shanghai",
+        "hangzhou",
+        "guangzhou",
+        "chengdu"
+      ],
+      "globalCityIds": [
+        "san_francisco",
+        "london",
+        "tokyo",
+        "new_york"
+      ],
+      "verdict": "高压力社会的情绪刚需 + AI 产品的用户体验桥梁，但纯本科难变现",
+      "whyGood": "AI 时代人类情绪疗愈需求激增，同时人机交互（HCI/UX Research）在大厂极具差异化价值。",
+      "pitfalls": "本科几乎无法独立接咨询变现，市面上伪心理培训证书泛滥，专业临床培训周期与金钱成本高。",
+      "aiEraPath": "走两条硬核路径之一：理学背景转科技大厂 HCI/用户研究，或考顶校应用心理硕博深耕临床。"
+    },
+    {
+      "id": "rehab_tcm",
+      "zh": "康复治疗学与运动医学",
+      "en": "Rehabilitation & Sports Medicine",
+      "category": "医学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 9,
+      "aiSynergy": 70,
+      "growth2035": 84,
+      "startSalaryK": 8,
+      "y5SalaryK": 16.5,
+      "degreeNeed": "本科/硕士皆可",
+      "examTags": [
+        "三甲康复科",
+        "运动康复中心",
+        "银发康养"
+      ],
+      "fitSubjects": [
+        "生物",
+        "化学"
+      ],
+      "fitTraits": [
+        "动手实操",
+        "人际沟通"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "chengdu",
+        "guangzhou",
+        "nanjing"
+      ],
+      "globalCityIds": [
+        "tokyo",
+        "sydney",
+        "munich",
+        "new_york"
+      ],
+      "verdict": "银发术后康复 + 都市运动人群激增的双重线下不可替代服务",
+      "whyGood": "高度依赖手法评估与个性化运动处方，AI 可辅助动作捕捉但无法替代物理治疗师现场干预。",
+      "pitfalls": "国内公立医院康复技师编少且起步薪资不高，晋升医疗主治路径不如临床医学。",
+      "aiEraPath": "瞄准高端运动康复、外骨骼康复器械企业临床支持，或考取国际物理治疗认证。"
+    },
+    {
+      "id": "audit_tax",
+      "zh": "审计与国际税务合规",
+      "en": "Audit & Tax Compliance",
+      "category": "管理学",
+      "quadrant": "moat_steady",
+      "aiReplaceRisk": 32,
+      "aiSynergy": 82,
+      "growth2035": 76,
+      "startSalaryK": 9.5,
+      "y5SalaryK": 21,
+      "degreeNeed": "本科+CPA/ACCA",
+      "examTags": [
+        "四大/内资大所",
+        "企业出海税务",
+        "考公财税"
+      ],
+      "fitSubjects": [
+        "数学",
+        "英语",
+        "政治"
+      ],
+      "fitTraits": [
+        "稳健体制",
+        "逻辑推演"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "shenzhen",
+        "guangzhou",
+        "suzhou"
+      ],
+      "globalCityIds": [
+        "singapore",
+        "dubai",
+        "amsterdam",
+        "london"
+      ],
+      "verdict": "基础记账已死，但“跨境税务筹划 + ESG 鉴证 + 合规审计”依然稳健",
+      "whyGood": "企业出海面临全球 15% 最低税率、转让定价与欧盟碳关税（CBAM），高阶税务与合规人才紧缺。",
+      "pitfalls": "四大旺季加班极重，基础凭证抽查正被 AI 自动化接管，不考 CPA/税务师极易卡在中低层。",
+      "aiEraPath": "尽早攻克 CPA + 国际税务/ESG 鉴证知识，向企业财务 BP、出海税务经理或体制内审计过渡。"
+    },
+    {
+      "id": "finance",
+      "zh": "金融学 / 金融工程",
+      "en": "Finance & Financial Engineering",
+      "category": "经济学",
+      "quadrant": "red_ocean",
+      "aiReplaceRisk": 48,
+      "aiSynergy": 76,
+      "growth2035": 60,
+      "startSalaryK": 10.5,
+      "y5SalaryK": 24,
+      "degreeNeed": "强看顶校/硕士",
+      "examTags": [
+        "投行/公私募(极卷)",
+        "银行管培",
+        "央国企资金"
+      ],
+      "fitSubjects": [
+        "数学",
+        "英语"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "人际沟通"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "shenzhen",
+        "hongkong"
+      ],
+      "globalCityIds": [
+        "new_york",
+        "london",
+        "singapore",
+        "zurich"
+      ],
+      "verdict": "光环最盛、现实分层最残酷：顶校+强数理仍吃香，普通校慎入",
+      "whyGood": "清北复交两财一贸的数理金融/量化方向依然具高薪与全球通行度（香港/新加坡/伦敦）。",
+      "pitfalls": "券商降薪裁员、银行网点缩编，普通本科金融无资源无硬数理技能，大概率沦为高强度拉存款/销售。",
+      "aiEraPath": "非顶校慎选纯金融；已入读则必须叠加量化编程、CFA/CPA 或转向产业研究/企业出海财资。"
+    },
+    {
+      "id": "biz_mgmt",
+      "zh": "工商管理 / 市场营销",
+      "en": "Business Admin & Marketing",
+      "category": "管理学",
+      "quadrant": "red_ocean",
+      "aiReplaceRisk": 54,
+      "aiSynergy": 72,
+      "growth2035": 56,
+      "startSalaryK": 7.5,
+      "y5SalaryK": 16,
+      "degreeNeed": "本科直出/重实习",
+      "examTags": [
+        "品牌出海运营",
+        "消费品管培",
+        "自主创业"
+      ],
+      "fitSubjects": [
+        "英语",
+        "历史"
+      ],
+      "fitTraits": [
+        "人际沟通",
+        "创意表达"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "guangzhou",
+        "hangzhou",
+        "shenzhen"
+      ],
+      "globalCityIds": [
+        "new_york",
+        "london",
+        "singapore",
+        "dubai"
+      ],
+      "verdict": "万金油的反面是“没有硬技能护城河”，极度依赖个人实操与资源",
+      "whyGood": "顶校商学院提供优质商业视野与校友网络，在快消、跨境 DTC 品牌增长中仍有舞台。",
+      "pitfalls": "课程极度宽泛空洞，缺乏技术壁垒，普通院校毕业生极易陷入低薪电话销售或高流动性客服。",
+      "aiEraPath": "大学四年绝不能只上课：必须拿下真实商业实习、掌握 AI 内容增长与跨境电商独立站实战。"
+    },
+    {
+      "id": "architecture",
+      "zh": "建筑学与城乡规划",
+      "en": "Architecture & Urban Planning",
+      "category": "工学",
+      "quadrant": "red_ocean",
+      "aiReplaceRisk": 42,
+      "aiSynergy": 74,
+      "growth2035": 46,
+      "startSalaryK": 7.5,
+      "y5SalaryK": 14.5,
+      "degreeNeed": "本科5年/建议转赛道",
+      "examTags": [
+        "城市更新设计",
+        "中东/海外工程",
+        "体制规划院"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学",
+        "历史"
+      ],
+      "fitTraits": [
+        "创意表达",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "shenzhen",
+        "chengdu"
+      ],
+      "globalCityIds": [
+        "dubai",
+        "riyadh",
+        "tokyo",
+        "milan"
+      ],
+      "verdict": "国内地产大开发周期落幕，昔日王牌已全面转入存量收缩期",
+      "whyGood": "老八校背景在城市更新、文旅改造、绿色低碳建筑及中东（沙特/迪拜）大型项目中仍有机会。",
+      "pitfalls": "学制 5 年成本高，国内设计院普遍降薪欠薪、通宵画图内卷，且 AI 方案生成进一步压缩初级绘图岗。",
+      "aiEraPath": "除非有极强热爱或家族工程资源，否则谨慎报考；在读者尽早结合 BIM/绿色能源或瞄准海外工程。"
+    },
+    {
+      "id": "civil_eng",
+      "zh": "土木工程（传统建筑向）",
+      "en": "Civil Engineering",
+      "category": "工学",
+      "quadrant": "red_ocean",
+      "aiReplaceRisk": 26,
+      "aiSynergy": 62,
+      "growth2035": 48,
+      "startSalaryK": 7.5,
+      "y5SalaryK": 14,
+      "degreeNeed": "本科直出",
+      "examTags": [
+        "中建/中铁出海",
+        "基建运维检测",
+        "体制住建"
+      ],
+      "fitSubjects": [
+        "物理",
+        "数学"
+      ],
+      "fitTraits": [
+        "动手实操",
+        "稳健体制"
+      ],
+      "targetCityIds": [
+        "wuhan",
+        "changsha",
+        "chengdu",
+        "chongqing"
+      ],
+      "globalCityIds": [
+        "riyadh",
+        "jakarta",
+        "nairobi",
+        "dubai"
+      ],
+      "verdict": "国内新建潮退去，只剩“海外一带一路总包”与“存量桥隧运维”两道窄门",
+      "whyGood": "中资基建在沙特、东南亚、非洲具极强竞争力，外派工程管理综合年包依然远超国内工地。",
+      "pitfalls": "国内工地常年驻场、回款周期长、职业生活平衡度差，近三年分数线与就业满意度双双下探。",
+      "aiEraPath": "不建议高分冲土木；若已就读，果断结合智慧运维检测、新能源电站土建或英语外派国际工程。"
+    },
+    {
+      "id": "chinese_media",
+      "zh": "汉语言文学 / 新闻传播",
+      "en": "Literature & Journalism",
+      "category": "文学",
+      "quadrant": "red_ocean",
+      "aiReplaceRisk": 62,
+      "aiSynergy": 74,
+      "growth2035": 54,
+      "startSalaryK": 7,
+      "y5SalaryK": 14,
+      "degreeNeed": "本科考公/转型",
+      "examTags": [
+        "考公体制内",
+        "AI内容策略",
+        "品牌公关"
+      ],
+      "fitSubjects": [
+        "历史",
+        "政治",
+        "英语"
+      ],
+      "fitTraits": [
+        "创意表达",
+        "人际沟通",
+        "稳健体制"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "shanghai",
+        "hangzhou",
+        "changsha"
+      ],
+      "globalCityIds": [
+        "london",
+        "new_york",
+        "tokyo",
+        "seoul"
+      ],
+      "verdict": "汉语言靠考公托底，新闻传播在 AI 生成内容时代必须从“写稿”升维为“策划”",
+      "whyGood": "汉语言仍是文科考公招录大户；懂传播心理学、会用 AI 多模态制作爆款内容的复合运营仍有需求。",
+      "pitfalls": "基础文案、通稿与洗稿编辑已被大模型近乎免费替代，传统媒体与纯内容岗薪酬停滞。",
+      "aiEraPath": "把 AI 变成个人一人媒体团队，聚焦垂直行业 IP 策划、跨境社媒操盘或目标明确备战省考/国考。"
+    },
+    {
+      "id": "accounting",
+      "zh": "会计学（传统核算向）",
+      "en": "Accounting",
+      "category": "管理学",
+      "quadrant": "red_ocean",
+      "aiReplaceRisk": 64,
+      "aiSynergy": 70,
+      "growth2035": 58,
+      "startSalaryK": 7,
+      "y5SalaryK": 15,
+      "degreeNeed": "本科+考证",
+      "examTags": [
+        "企业财务BP",
+        "央国企财务",
+        "考公财税"
+      ],
+      "fitSubjects": [
+        "数学",
+        "政治"
+      ],
+      "fitTraits": [
+        "稳健体制",
+        "逻辑推演"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "guangzhou",
+        "chengdu"
+      ],
+      "globalCityIds": [
+        "singapore",
+        "london",
+        "sydney"
+      ],
+      "verdict": "基础做账报税正被 RPA 与 AI 加速消灭，必须尽早向业财融合升级",
+      "whyGood": "所有企业都离不开财务与风控，考出 CPA/中级并懂业务成本拆解后，职业下限依然很稳。",
+      "pitfalls": "毕业生供给严重过剩，中小企业出纳/基础会计工资常年停留在低位且极易被共享中心替代。",
+      "aiEraPath": "大学阶段直接对标财务数据分析（Python/BI）+ 税务合规 + CPA，拒绝只停留在手算分录。"
+    },
+    {
+      "id": "bio_science",
+      "zh": "传统生物科学（非医药转化向）",
+      "en": "Biological Sciences",
+      "category": "理学",
+      "quadrant": "red_ocean",
+      "aiReplaceRisk": 22,
+      "aiSynergy": 84,
+      "growth2035": 68,
+      "startSalaryK": 7.5,
+      "y5SalaryK": 16,
+      "degreeNeed": "强需硕博",
+      "examTags": [
+        "生物信息AI",
+        "合成生物学",
+        "高校科研"
+      ],
+      "fitSubjects": [
+        "生物",
+        "化学"
+      ],
+      "fitTraits": [
+        "逻辑推演"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "suzhou",
+        "shenzhen"
+      ],
+      "globalCityIds": [
+        "boston",
+        "san_francisco",
+        "zurich",
+        "melbourne"
+      ],
+      "verdict": "纯实验“搬砖”红海依旧，唯一破局口是“计算生物/AI 制药/合成生物”",
+      "whyGood": "AlphaFold 等 AI 蛋白质工具引爆计算生物学，结合代码与湿实验的复合博士具极高国际认可度。",
+      "pitfalls": "本科直接就业极难对口，大量普通硕博困在低薪实验室技术员或试剂销售岗位。",
+      "aiEraPath": "若无读博决心请慎选；在读者尽早切入生物信息学（Bioinformatics）、数据编程或临床药研。"
+    },
+    {
+      "id": "chem_eng",
+      "zh": "化学工程与工艺",
+      "en": "Chemical Engineering",
+      "category": "工学",
+      "quadrant": "red_ocean",
+      "aiReplaceRisk": 20,
+      "aiSynergy": 70,
+      "growth2035": 65,
+      "startSalaryK": 8.5,
+      "y5SalaryK": 17.5,
+      "degreeNeed": "建议硕士",
+      "examTags": [
+        "半导体电子特气",
+        "新能源材料",
+        "石化央企"
+      ],
+      "fitSubjects": [
+        "化学",
+        "物理"
+      ],
+      "fitTraits": [
+        "动手实操",
+        "稳健体制"
+      ],
+      "targetCityIds": [
+        "ningbo",
+        "shanghai",
+        "nanjing",
+        "qingdao"
+      ],
+      "globalCityIds": [
+        "munich",
+        "tokyo",
+        "singapore",
+        "frankfurt"
+      ],
+      "verdict": "传统大化工苦累周期强，但“电子化学品/光刻胶/锂电材料”暗藏高薪",
+      "whyGood": "高端精细化工与芯片材料仍是卡脖子环节，头部外企与国有大型化工研发中心待遇不俗。",
+      "pitfalls": "普通化工厂倒班、偏远园区与职业健康顾虑劝退大量本科生。",
+      "aiEraPath": "死磕精细化工、新能源电解液/隔膜或半导体电子材料方向，尽量避开基础大宗化工一线车间。"
+    },
+    {
+      "id": "logistics_sc",
+      "zh": "物流管理与供应链",
+      "en": "Supply Chain & Logistics",
+      "category": "管理学",
+      "quadrant": "red_ocean",
+      "aiReplaceRisk": 46,
+      "aiSynergy": 80,
+      "growth2035": 72,
+      "startSalaryK": 8,
+      "y5SalaryK": 18,
+      "degreeNeed": "本科直出",
+      "examTags": [
+        "跨境海外仓",
+        "制造大厂采购",
+        "航运港口"
+      ],
+      "fitSubjects": [
+        "数学",
+        "英语"
+      ],
+      "fitTraits": [
+        "逻辑推演",
+        "跨国视野"
+      ],
+      "targetCityIds": [
+        "shenzhen",
+        "shanghai",
+        "ningbo",
+        "guangzhou"
+      ],
+      "globalCityIds": [
+        "singapore",
+        "los_angeles",
+        "amsterdam",
+        "ho_chi_minh"
+      ],
+      "verdict": "国内快递调度卷成红海，但“跨境全球供应链 + 运筹算法”是出海稀缺金矿",
+      "whyGood": "中国制造全球布局（越南/墨西哥/欧洲海外仓）急需懂关务、海运定价、ERP 与库存优化的实战派。",
+      "pitfalls": "普通院校纯理论物流管理课程陈旧，毕业易沦为低薪仓库文员或货代地推。",
+      "aiEraPath": "强化英语/小语种 + 供应链运筹优化（SAP/Python），直接瞄准跨境电商大卖或跨国制造企业。"
+    },
+    {
+      "id": "industrial_design",
+      "zh": "工业设计 / 交互设计",
+      "en": "Industrial & Product Design",
+      "category": "工学/艺术",
+      "quadrant": "red_ocean",
+      "aiReplaceRisk": 52,
+      "aiSynergy": 84,
+      "growth2035": 64,
+      "startSalaryK": 9,
+      "y5SalaryK": 19.5,
+      "degreeNeed": "本科直出看作品集",
+      "examTags": [
+        "AI硬件交互",
+        "新能源车企造型",
+        "出海消费品牌"
+      ],
+      "fitSubjects": [
+        "物理",
+        "历史"
+      ],
+      "fitTraits": [
+        "创意表达",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "shenzhen",
+        "shanghai",
+        "hangzhou",
+        "guangzhou"
+      ],
+      "globalCityIds": [
+        "milan",
+        "stockholm",
+        "san_francisco",
+        "tokyo"
+      ],
+      "verdict": "纯画外观效果图已被 AI 秒杀，懂结构工程+AI交互体验的资深设计师反升值",
+      "whyGood": "深圳硬件出海与新能源车企对高美学、懂 CMF 工艺与 AI 交互定义的产品设计师需求稳健。",
+      "pitfalls": "初级 UI/画图岗位断崖式缩减，缺乏工程落地与商业洞察的设计师极难突破薪资瓶颈。",
+      "aiEraPath": "把 Midjourney/AI 3D 纳入工作流，向产品定义（PM）、智能硬件交互与品牌全案升级。"
+    },
+    {
+      "id": "education_normal",
+      "zh": "教育学 / 普通师范（非紧缺学科）",
+      "en": "Education & Teaching",
+      "category": "教育学",
+      "quadrant": "red_ocean",
+      "aiReplaceRisk": 38,
+      "aiSynergy": 65,
+      "growth2035": 50,
+      "startSalaryK": 6.8,
+      "y5SalaryK": 12.5,
+      "degreeNeed": "公费师范/强校硕士",
+      "examTags": [
+        "公办教师编制",
+        "AI教育产品",
+        "国际学校"
+      ],
+      "fitSubjects": [
+        "历史",
+        "政治",
+        "英语"
+      ],
+      "fitTraits": [
+        "稳健体制",
+        "人际沟通"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "shanghai",
+        "wuhan",
+        "chengdu",
+        "nanjing"
+      ],
+      "globalCityIds": [
+        "singapore",
+        "london",
+        "melbourne",
+        "toronto"
+      ],
+      "verdict": "受出生人口曲线滞后冲击最直接的专业：小学岗急速收缩，唯保“公费/高中强学科”",
+      "whyGood": "部属六所公费师范、物理/数学/信息竞赛强学科与国际课程教师依然具备稳定体面回报。",
+      "pitfalls": "2017 年后出生人口大幅下滑正从幼儿园向小学、初中传导，非公费普通师范入编竞争惨烈。",
+      "aiEraPath": "非公费慎选文科小学师范；建议锁定数理化生/AI 信息科技教育方向，或转向终身职业/银发教育。"
+    },
+    {
+      "id": "pure_lang",
+      "zh": "纯翻译 / 单一外语（无复合技能）",
+      "en": "Pure Translation & Foreign Languages",
+      "category": "文学",
+      "quadrant": "high_risk",
+      "aiReplaceRisk": 88,
+      "aiSynergy": 52,
+      "growth2035": 34,
+      "startSalaryK": 6.5,
+      "y5SalaryK": 11.5,
+      "degreeNeed": "必须辅修硬核第二专业",
+      "examTags": [
+        "出海商务(需转型)",
+        "外事考公"
+      ],
+      "fitSubjects": [
+        "英语",
+        "历史"
+      ],
+      "fitTraits": [
+        "人际沟通",
+        "跨国视野"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "guangzhou",
+        "shenzhen"
+      ],
+      "globalCityIds": [
+        "london",
+        "tokyo",
+        "madrid",
+        "ho_chi_minh"
+      ],
+      "verdict": "AI 实时同传与多语种大模型降维打击的首当其冲重灾区",
+      "whyGood": "仅当作为工具叠加“法律、工业销售、跨境供应链、财务”时，语言才保留溢价。",
+      "pitfalls": "笔译、基础字幕、常规口译市场已被 AI 压缩超 70%，单一语言专业几乎失去独立职业壁垒。",
+      "aiEraPath": "绝对不要只学语言！已入读立刻辅修国际商法、跨境电商或工程项目管理，切入越南/中东/拉美出海一线。"
+    },
+    {
+      "id": "basic_graphic",
+      "zh": "传统平面设计 / 基础美工",
+      "en": "Traditional Graphic Design",
+      "category": "艺术学",
+      "quadrant": "high_risk",
+      "aiReplaceRisk": 84,
+      "aiSynergy": 68,
+      "growth2035": 38,
+      "startSalaryK": 6.2,
+      "y5SalaryK": 11.5,
+      "degreeNeed": "必须升级AI视觉导演",
+      "examTags": [
+        "AI品牌视觉(转型)",
+        "电商全案"
+      ],
+      "fitSubjects": [
+        "历史",
+        "英语"
+      ],
+      "fitTraits": [
+        "创意表达"
+      ],
+      "targetCityIds": [
+        "hangzhou",
+        "shenzhen",
+        "guangzhou",
+        "shanghai"
+      ],
+      "globalCityIds": [
+        "milan",
+        "tokyo",
+        "london",
+        "seoul"
+      ],
+      "verdict": "海报抠图、电商详情页与套模板排版已全面进入 AI 秒级生成时代",
+      "whyGood": "仅顶层品牌美学总监与能驾驭 AI 生成工作流+商业转化的创意策划能拿到高回报。",
+      "pitfalls": "基础美工岗位大幅裁撤、外包单价雪崩，艺考高投入与低就业产出严重倒挂。",
+      "aiEraPath": "放弃纯手工作图思维，转向 AI 视频/商业广告生成工作流、品牌策略或 3D 交互体验设计。"
+    },
+    {
+      "id": "tourism_hotel",
+      "zh": "旅游管理 / 酒店管理",
+      "en": "Tourism & Hospitality Management",
+      "category": "管理学",
+      "quadrant": "high_risk",
+      "aiReplaceRisk": 58,
+      "aiSynergy": 50,
+      "growth2035": 44,
+      "startSalaryK": 5.8,
+      "y5SalaryK": 10.5,
+      "degreeNeed": "极低学历门槛(不值四年本科)",
+      "examTags": [
+        "高端康养文旅",
+        "海外邮轮/酒店"
+      ],
+      "fitSubjects": [
+        "历史",
+        "英语"
+      ],
+      "fitTraits": [
+        "人际沟通",
+        "跨国视野"
+      ],
+      "targetCityIds": [
+        "chengdu",
+        "hangzhou",
+        "xiamen",
+        "shanghai"
+      ],
+      "globalCityIds": [
+        "dubai",
+        "bangkok",
+        "zurich",
+        "tokyo"
+      ],
+      "verdict": "典型“花四年本科学费、毕业从端盘子前台起步”的低壁垒误区专业",
+      "whyGood": "瑞士洛桑等顶级酒店管理学院配合全球高端酒店管培/迪拜文旅项目尚有特定圈层价值。",
+      "pitfalls": "国内绝大多数院校旅游管理与一线服务业脱节，起薪低、晋升慢、极易被专科或社会人员替代。",
+      "aiEraPath": "如真心热爱文旅，不如学“商科/数据运营/康养管理”，毕业用数字化操盘切入高端度假与入境游。"
+    },
+    {
+      "id": "hollow_ecom",
+      "zh": "电子商务（空泛通识型）",
+      "en": "General E-Commerce",
+      "category": "管理学",
+      "quadrant": "high_risk",
+      "aiReplaceRisk": 72,
+      "aiSynergy": 66,
+      "growth2035": 46,
+      "startSalaryK": 6.8,
+      "y5SalaryK": 13,
+      "degreeNeed": "重实战不看学历",
+      "examTags": [
+        "跨境TikTok/独立站",
+        "AI增长操盘"
+      ],
+      "fitSubjects": [
+        "英语",
+        "数学"
+      ],
+      "fitTraits": [
+        "创意表达",
+        "跨国视野"
+      ],
+      "targetCityIds": [
+        "hangzhou",
+        "shenzhen",
+        "guangzhou",
+        "ningbo"
+      ],
+      "globalCityIds": [
+        "singapore",
+        "los_angeles",
+        "ho_chi_minh",
+        "jakarta"
+      ],
+      "verdict": "教材落后行业 5 年的典型伪风口：电商很赚钱，但“电商专业课”不教真本事",
+      "whyGood": "中国跨境电商出海（TikTok/Temu/独立站）仍是万亿级增量，但企业看的是实战 ROI 而非专业名。",
+      "pitfalls": "课程多为陈旧网页制作+浅层管理学，技术不如计算机、商业不如财会、数据不如统计学。",
+      "aiEraPath": "想干电商建议读计算机、统计、供应链或外语+商科，课余直接实操跨境选品与 AI 投放。"
+    },
+    {
+      "id": "public_admin",
+      "zh": "公共事业管理 / 行政管理",
+      "en": "Public & General Administration",
+      "category": "管理学",
+      "quadrant": "high_risk",
+      "aiReplaceRisk": 70,
+      "aiSynergy": 48,
+      "growth2035": 38,
+      "startSalaryK": 6,
+      "y5SalaryK": 10.8,
+      "degreeNeed": "高度绑定考公",
+      "examTags": [
+        "考公三不限(极卷)",
+        "企业综合行政"
+      ],
+      "fitSubjects": [
+        "政治",
+        "历史"
+      ],
+      "fitTraits": [
+        "稳健体制",
+        "人际沟通"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "nanjing",
+        "chengdu",
+        "wuhan"
+      ],
+      "globalCityIds": [
+        "london",
+        "singapore",
+        "tokyo",
+        "berlin"
+      ],
+      "verdict": "就业市场最模糊的“考公幻觉”专业：民企嫌没技能，考公岗位远不如法学/财会",
+      "whyGood": "仅顶校（北大/人大/复旦）公共政策方向适合走选调生与智库研究路线。",
+      "pitfalls": "企业行政/文秘岗位正被 AI 办公自动化剧烈精简，普通本科几乎没有不可替代的专业技能。",
+      "aiEraPath": "想走体制内优先选法学、会计、汉语言或计算机；已就读者尽早考财会/法考或补强数据分析能力。"
+    },
+    {
+      "id": "intl_trade",
+      "zh": "国际经济与贸易（纯理论型）",
+      "en": "International Trade (Theory)",
+      "category": "经济学",
+      "quadrant": "high_risk",
+      "aiReplaceRisk": 66,
+      "aiSynergy": 64,
+      "growth2035": 48,
+      "startSalaryK": 7.2,
+      "y5SalaryK": 14.5,
+      "degreeNeed": "必须叠加小语种/供应链",
+      "examTags": [
+        "出海B2B业务",
+        "跨境合规"
+      ],
+      "fitSubjects": [
+        "英语",
+        "数学"
+      ],
+      "fitTraits": [
+        "人际沟通",
+        "跨国视野"
+      ],
+      "targetCityIds": [
+        "shenzhen",
+        "ningbo",
+        "guangzhou",
+        "shanghai"
+      ],
+      "globalCityIds": [
+        "singapore",
+        "dubai",
+        "mexico_city",
+        "ho_chi_minh"
+      ],
+      "verdict": "单证/报关/询盘翻译已高度 AI 自动化，纯理论国贸竞争力大幅衰退",
+      "whyGood": "外贸行业依然庞大，但高薪外贸业务员靠的是“懂产品技术+懂海外本土渠道+会谈判”。",
+      "pitfalls": "高校课程偏宏观贸易理论，缺乏真实外贸工厂产品认知与社媒获客能力，本科起薪偏低。",
+      "aiEraPath": "要么结合工科产品知识做技术型海外销售，要么主攻西语/阿语/越语区域大客户开拓。"
+    },
+    {
+      "id": "basic_hr",
+      "zh": "人力资源管理（基础事务型）",
+      "en": "Human Resources (General)",
+      "category": "管理学",
+      "quadrant": "high_risk",
+      "aiReplaceRisk": 74,
+      "aiSynergy": 62,
+      "growth2035": 42,
+      "startSalaryK": 6.5,
+      "y5SalaryK": 13,
+      "degreeNeed": "本科直出",
+      "examTags": [
+        "科技企业HRBP",
+        "组织发展OD"
+      ],
+      "fitSubjects": [
+        "历史",
+        "政治"
+      ],
+      "fitTraits": [
+        "人际沟通",
+        "稳健体制"
+      ],
+      "targetCityIds": [
+        "shanghai",
+        "beijing",
+        "shenzhen",
+        "hangzhou"
+      ],
+      "globalCityIds": [
+        "singapore",
+        "london",
+        "new_york",
+        "dubai"
+      ],
+      "verdict": "简历初筛、考勤薪酬核算已被 AI HR 系统全面接管，初级岗急速萎缩",
+      "whyGood": "只有深入理解核心业务、能帮高管做组织激励与核心人才猎聘的资深 HRBP/OD 才具高价值。",
+      "pitfalls": "几乎所有文商科都能跨行做 HR，导致本专业壁垒极低、晋升周期漫长。",
+      "aiEraPath": "如果对组织与人感兴趣，建议读心理学、法学（劳动法合规）或主业行业背景后再转高阶 HRBP。"
+    },
+    {
+      "id": "basic_anim",
+      "zh": "传统影视动画基础制作",
+      "en": "Basic Animation & VFX Production",
+      "category": "艺术学",
+      "quadrant": "high_risk",
+      "aiReplaceRisk": 82,
+      "aiSynergy": 76,
+      "growth2035": 46,
+      "startSalaryK": 6.8,
+      "y5SalaryK": 14,
+      "degreeNeed": "必须转型AI导演/游戏引擎",
+      "examTags": [
+        "AI短剧/游戏引擎",
+        "IP导演策划"
+      ],
+      "fitSubjects": [
+        "历史",
+        "英语"
+      ],
+      "fitTraits": [
+        "创意表达",
+        "动手实操"
+      ],
+      "targetCityIds": [
+        "chengdu",
+        "hangzhou",
+        "beijing",
+        "shanghai"
+      ],
+      "globalCityIds": [
+        "los_angeles",
+        "tokyo",
+        "vancouver",
+        "seoul"
+      ],
+      "verdict": "视频大模型（Sora/可灵/Omni）正在重写整个影视与动画中游外包生产链",
+      "whyGood": "AI 把单人制作电影级短片变为现实，顶级叙事导演、游戏引擎技术美术（TA）反而迎爆发。",
+      "pitfalls": "传统逐帧外包、基础建模与常规剪辑岗面临惨烈降价与裁员，加班极重。",
+      "aiEraPath": "彻底拥抱 AI 视频生成工作流 + Unreal/Unity 技术美术（TA）+ 全球化 IP 叙事能力。"
+    },
+    {
+      "id": "secretarial",
+      "zh": "文秘 / 档案 / 纯信息录入类",
+      "en": "Secretarial & Archival Studies",
+      "category": "文学/管理",
+      "quadrant": "high_risk",
+      "aiReplaceRisk": 91,
+      "aiSynergy": 45,
+      "growth2035": 30,
+      "startSalaryK": 5.5,
+      "y5SalaryK": 9.8,
+      "degreeNeed": "强烈建议避坑/跨转",
+      "examTags": [
+        "档案考公(极窄)",
+        "AI知识库运维"
+      ],
+      "fitSubjects": [
+        "历史",
+        "政治"
+      ],
+      "fitTraits": [
+        "稳健体制"
+      ],
+      "targetCityIds": [
+        "beijing",
+        "nanjing",
+        "wuhan",
+        "xian"
+      ],
+      "globalCityIds": [
+        "tokyo",
+        "london",
+        "singapore",
+        "berlin"
+      ],
+      "verdict": "被 AI 办公 Agent 替代概率最高的红牌警戒类别，高考生应坚决避坑",
+      "whyGood": "除极少数重点高校“电子政务/企业知识图谱与数据治理”升级方向外，传统需求已见底。",
+      "pitfalls": "会议纪要、公文起草、日程安排与档案归类已是大模型最成熟的免费标配能力。",
+      "aiEraPath": "若已就读，立刻向企业级 AI 知识库搭建、政企数字化档案合规或考公专项转型。"
+    }
+  ],
+  "cnUniversities": [
+    {
+      "id": "tsinghua",
+      "zh": "清华大学",
+      "tier": "C9 · 顶985",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "690+",
+      "topPctMax": 0.05,
+      "tuitionK": 0.5,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "ic_micro",
+        "electrical_grid",
+        "robotics",
+        "quantum_info"
+      ],
+      "highlight": "中国工科与 AI 创新绝对灯塔，全球科研与创投顶级通票",
+      "watchOut": "竞争极度激烈，院系内卷强度全网最高"
+    },
+    {
+      "id": "pku",
+      "zh": "北京大学",
+      "tier": "C9 · 顶985",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "690+",
+      "topPctMax": 0.05,
+      "tuitionK": 0.5,
+      "strongMajors": [
+        "ai_eng",
+        "math_base",
+        "clinical_med",
+        "law_intl",
+        "finance",
+        "stat_actuary"
+      ],
+      "highlight": "基础理学、医学、法学与金融顶级平台，跨学科保研与出海无上限",
+      "watchOut": "基础学科多需硕博深造兑现价值"
+    },
+    {
+      "id": "sjtu",
+      "zh": "上海交通大学",
+      "tier": "C9 · 顶985",
+      "cityId": "shanghai",
+      "cityZh": "上海",
+      "scoreBand": "680+",
+      "topPctMax": 0.12,
+      "tuitionK": 0.65,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "ic_micro",
+        "robotics",
+        "clinical_med",
+        "marine_ocean",
+        "smart_ev"
+      ],
+      "highlight": "新工科+交医+上海金融产业结合最丝滑的就业王者",
+      "watchOut": "热门工科试验班分流竞争大，需看清专业组"
+    },
+    {
+      "id": "fudan",
+      "zh": "复旦大学",
+      "tier": "C9 · 顶985",
+      "cityId": "shanghai",
+      "cityZh": "上海",
+      "scoreBand": "680+",
+      "topPctMax": 0.12,
+      "tuitionK": 0.65,
+      "strongMajors": [
+        "ic_micro",
+        "ai_eng",
+        "clinical_med",
+        "math_base",
+        "finance",
+        "pharmacy_bio"
+      ],
+      "highlight": "微电子、上医与人文社科全能顶校，上海国际视野首屈一指",
+      "watchOut": "纯文商科占比不低，报考须防止被调剂进冷门"
+    },
+    {
+      "id": "zju",
+      "zh": "浙江大学",
+      "tier": "C9 · 顶985",
+      "cityId": "hangzhou",
+      "cityZh": "杭州",
+      "scoreBand": "672+",
+      "topPctMax": 0.25,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "robotics",
+        "optoelectronics",
+        "bme_medtech",
+        "clinical_med"
+      ],
+      "highlight": "杭州 AI 与数字创业生态（六小龙底座）转化率全国第一",
+      "watchOut": "大类培养分流规则需提前研读，避开农环冷门大类"
+    },
+    {
+      "id": "ustc",
+      "zh": "中国科学技术大学",
+      "tier": "C9 · 顶985",
+      "cityId": "hefei",
+      "cityZh": "合肥",
+      "scoreBand": "672+",
+      "topPctMax": 0.22,
+      "tuitionK": 0.5,
+      "strongMajors": [
+        "quantum_info",
+        "ai_eng",
+        "math_base",
+        "cs_sys",
+        "ic_micro"
+      ],
+      "highlight": "科研纯度最高、出国深造与量子/AI 算力口碑封神，100% 自由转专业",
+      "watchOut": "合肥偏科研氛围，纯本科直接求职商科不如北上"
+    },
+    {
+      "id": "nju",
+      "zh": "南京大学",
+      "tier": "C9 · 顶985",
+      "cityId": "nanjing",
+      "cityZh": "南京",
+      "scoreBand": "665+",
+      "topPctMax": 0.35,
+      "tuitionK": 0.55,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "math_base",
+        "ic_micro",
+        "law_intl"
+      ],
+      "highlight": "国内最早独立建 AI 学院的 C9，数理化生与计算机底座极厚",
+      "watchOut": "传统文理强项偏学术，重就业须锚定计算机/软件/微电子"
+    },
+    {
+      "id": "hit",
+      "zh": "哈尔滨工业大学（含深圳/威海）",
+      "tier": "C9 · 顶985",
+      "cityId": "shenzhen",
+      "cityZh": "深圳",
+      "scoreBand": "655–675",
+      "topPctMax": 0.6,
+      "tuitionK": 0.55,
+      "strongMajors": [
+        "robotics",
+        "aerospace",
+        "cs_sys",
+        "ai_eng",
+        "automation",
+        "mech_precision"
+      ],
+      "highlight": "航天机器人与硬核工科天花板，深圳校区更是“985牌子+湾区大厂直通车”",
+      "watchOut": "哈尔滨本部气候寒冷，偏好南方就业优先报深圳校区"
+    },
+    {
+      "id": "xjtu",
+      "zh": "西安交通大学",
+      "tier": "C9 · 顶985",
+      "cityId": "xian",
+      "cityZh": "西安",
+      "scoreBand": "652–670",
+      "topPctMax": 0.7,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "electrical_grid",
+        "energy_power",
+        "ic_micro",
+        "ai_eng",
+        "automation",
+        "mech_precision"
+      ],
+      "highlight": "电气+能动+芯片三强护体，中西部高性价比 C9 标杆",
+      "watchOut": "城市薪资中枢略低于京沪深，毕业生多流向长三角/大湾区"
+    },
+    {
+      "id": "buaa",
+      "zh": "北京航空航天大学",
+      "tier": "强985 · 国防",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "662–675",
+      "topPctMax": 0.45,
+      "tuitionK": 0.55,
+      "strongMajors": [
+        "aerospace",
+        "cs_sys",
+        "ai_eng",
+        "robotics",
+        "cybersec",
+        "ic_micro"
+      ],
+      "highlight": "航空航天+计算机双王牌，军工院所与北京互联网大厂双吃",
+      "watchOut": "部分涉密方向有赴美深造限制"
+    },
+    {
+      "id": "bit",
+      "zh": "北京理工大学",
+      "tier": "强985 · 国防",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "655–668",
+      "topPctMax": 0.65,
+      "tuitionK": 0.55,
+      "strongMajors": [
+        "ai_eng",
+        "smart_ev",
+        "robotics",
+        "cybersec",
+        "optoelectronics",
+        "aerospace"
+      ],
+      "highlight": "智能车辆、特种机器人与网安突飞猛进，北京工科性价比极高",
+      "watchOut": "部分校区在良乡，注重通勤体验需了解校区分布"
+    },
+    {
+      "id": "seu",
+      "zh": "东南大学",
+      "tier": "强985 · 电子建筑",
+      "cityId": "nanjing",
+      "cityZh": "南京",
+      "scoreBand": "652–668",
+      "topPctMax": 0.7,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "ic_micro",
+        "cs_sys",
+        "bme_medtech",
+        "electrical_grid",
+        "automation",
+        "ai_eng"
+      ],
+      "highlight": "芯片通信、生物医学工程与工科底座极稳，长三角就业认可度极高",
+      "watchOut": "慎选其昔日王牌传统建筑/土木大类，全力锚定电子信息/芯片"
+    },
+    {
+      "id": "tongji",
+      "zh": "同济大学",
+      "tier": "强985 · 智驾设计",
+      "cityId": "shanghai",
+      "cityZh": "上海",
+      "scoreBand": "655–668",
+      "topPctMax": 0.65,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "smart_ev",
+        "ai_eng",
+        "cs_sys",
+        "robotics",
+        "industrial_design",
+        "clinical_med"
+      ],
+      "highlight": "成功从土木转型智能汽车+AI+上海国际交流（中德学院优势显著）",
+      "watchOut": "务必避开传统土木/建筑调剂，紧盯智能网联汽车与计算机"
+    },
+    {
+      "id": "hust",
+      "zh": "华中科技大学",
+      "tier": "强985 · 理工医",
+      "cityId": "wuhan",
+      "cityZh": "武汉",
+      "scoreBand": "645–662",
+      "topPctMax": 0.9,
+      "tuitionK": 0.58,
+      "strongMajors": [
+        "optoelectronics",
+        "cs_sys",
+        "electrical_grid",
+        "clinical_med",
+        "bme_medtech",
+        "mech_precision"
+      ],
+      "highlight": "光电+计算机+电气+同济医学院四强并立，华为/大厂第一生源大户",
+      "watchOut": "工科学风极硬核，选专业避开非优势文科"
+    },
+    {
+      "id": "whu",
+      "zh": "武汉大学",
+      "tier": "强985 · 综合",
+      "cityId": "wuhan",
+      "cityZh": "武汉",
+      "scoreBand": "645–662",
+      "topPctMax": 0.9,
+      "tuitionK": 0.58,
+      "strongMajors": [
+        "cybersec",
+        "cs_sys",
+        "law_intl",
+        "stomatology",
+        "data_science"
+      ],
+      "highlight": "国家网安基地核心+五院四系法学+顶尖口腔，综合美誉度极高",
+      "watchOut": "热门工科与口腔分数远高于校线，切忌只冲校名进冷门"
+    },
+    {
+      "id": "sysu",
+      "zh": "中山大学",
+      "tier": "强985 · 华南第一",
+      "cityId": "guangzhou",
+      "cityZh": "广州",
+      "scoreBand": "640–658",
+      "topPctMax": 1.1,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "clinical_med",
+        "cs_sys",
+        "ai_eng",
+        "ic_micro",
+        "pharmacy_bio"
+      ],
+      "highlight": "华南绝对龙头，中山医+珠海/深圳校区新工科直连大湾区就业",
+      "watchOut": "多校区分布（广州/珠海/深圳），报考前查清专业所在校区"
+    },
+    {
+      "id": "scut",
+      "zh": "华南理工大学",
+      "tier": "强985 · 华南工科",
+      "cityId": "guangzhou",
+      "cityZh": "广州",
+      "scoreBand": "635–652",
+      "topPctMax": 1.4,
+      "tuitionK": 0.68,
+      "strongMajors": [
+        "cs_sys",
+        "ai_eng",
+        "electrical_grid",
+        "new_energy",
+        "smart_ev",
+        "automation"
+      ],
+      "highlight": "珠三角制造业与新能源企业家摇篮，本科就业务实度全国前列",
+      "watchOut": "轻工/传统化工占比高，坚决锁定电子/计算机/电气/新能源"
+    },
+    {
+      "id": "uestc",
+      "zh": "电子科技大学",
+      "tier": "强985 · 两电一邮",
+      "cityId": "chengdu",
+      "cityZh": "成都",
+      "scoreBand": "645–660",
+      "topPctMax": 0.95,
+      "tuitionK": 0.65,
+      "strongMajors": [
+        "ic_micro",
+        "cs_sys",
+        "ai_eng",
+        "cybersec",
+        "optoelectronics",
+        "automation"
+      ],
+      "highlight": "纯度最高的电子信息 985，几乎无雷坑专业，大厂与华为校招直通",
+      "watchOut": "男女比悬殊、学科极度聚焦电子信息，不适合偏文科学生"
+    },
+    {
+      "id": "nwpu",
+      "zh": "西北工业大学",
+      "tier": "强985 · 三航",
+      "cityId": "xian",
+      "cityZh": "西安",
+      "scoreBand": "638–655",
+      "topPctMax": 1.2,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "aerospace",
+        "robotics",
+        "cs_sys",
+        "cybersec",
+        "mech_precision",
+        "new_energy"
+      ],
+      "highlight": "航空/航天/航海三航齐聚，近年无人机与商业航天就业起飞",
+      "watchOut": "同样具国防属性，出国欧美敏感专业需留意签证政策"
+    },
+    {
+      "id": "scu",
+      "zh": "四川大学",
+      "tier": "强985 · 华西医",
+      "cityId": "chengdu",
+      "cityZh": "成都",
+      "scoreBand": "628–648",
+      "topPctMax": 1.8,
+      "tuitionK": 0.58,
+      "strongMajors": [
+        "stomatology",
+        "clinical_med",
+        "bme_medtech",
+        "cybersec",
+        "cs_sys"
+      ],
+      "highlight": "华西口腔全国第一、华西临床顶级，叠加成都极高宜居性价比",
+      "watchOut": "校内专业跨度极大，非医/非网安/非计算机冷门调剂风险高"
+    },
+    {
+      "id": "tju",
+      "zh": "天津大学",
+      "tier": "强985 · 新工科",
+      "cityId": "tianjin",
+      "cityZh": "天津",
+      "scoreBand": "636–652",
+      "topPctMax": 1.3,
+      "tuitionK": 0.58,
+      "strongMajors": [
+        "electrical_grid",
+        "automation",
+        "bme_medtech",
+        "ic_micro",
+        "new_energy",
+        "chem_eng"
+      ],
+      "highlight": "北方工科务实典范，智能医学/电气/精仪实力雄厚且环京津位置佳",
+      "watchOut": "传统化工与建筑规模仍大，填报需聚焦智能/电气/芯片"
+    },
+    {
+      "id": "nankai",
+      "zh": "南开大学",
+      "tier": "强985 · 数理经法",
+      "cityId": "tianjin",
+      "cityZh": "天津",
+      "scoreBand": "638–654",
+      "topPctMax": 1.25,
+      "tuitionK": 0.58,
+      "strongMajors": [
+        "math_base",
+        "stat_actuary",
+        "ai_eng",
+        "finance",
+        "law_intl"
+      ],
+      "highlight": "数学、精算与金融底蕴深厚，近年 AI 与密码学发力迅速",
+      "watchOut": "工科体量偏小，纯文史哲就业需靠深造或考公"
+    },
+    {
+      "id": "xmu",
+      "zh": "厦门大学",
+      "tier": "强985 · 财会海工",
+      "cityId": "xiamen",
+      "cityZh": "厦门",
+      "scoreBand": "632–648",
+      "topPctMax": 1.5,
+      "tuitionK": 0.55,
+      "strongMajors": [
+        "audit_tax",
+        "stat_actuary",
+        "finance",
+        "ic_micro",
+        "marine_ocean"
+      ],
+      "highlight": "会计审计/精算全国前三，厦门健康度高、东南沿海就业极佳",
+      "watchOut": "非王牌工科较弱，选商科注意叠加数据/CPA/出海能力"
+    },
+    {
+      "id": "ruc",
+      "zh": "中国人民大学",
+      "tier": "顶985 · 人文社科",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "665+",
+      "topPctMax": 0.3,
+      "tuitionK": 0.5,
+      "strongMajors": [
+        "law_intl",
+        "stat_actuary",
+        "finance",
+        "data_science",
+        "ai_eng"
+      ],
+      "highlight": "法学、统计与经管文科殿堂，央部委选调与顶级金融核心入场券",
+      "watchOut": "高分文科首选，但普通家庭需评估北京生活成本"
+    },
+    {
+      "id": "bnu",
+      "zh": "北京师范大学",
+      "tier": "强985 · 师范心理",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "648–665",
+      "topPctMax": 0.8,
+      "tuitionK": 0.5,
+      "strongMajors": [
+        "psychology_hci",
+        "math_base",
+        "education_normal",
+        "ai_eng",
+        "stat_actuary"
+      ],
+      "highlight": "心理学全国第一、数学与教育科技顶尖，公费与顶尖中学通吃",
+      "watchOut": "非师范普通就业面较窄，建议走顶校心理 HCI/数学/强学科路线"
+    },
+    {
+      "id": "sdu",
+      "zh": "山东大学",
+      "tier": "综合985 · 齐鲁",
+      "cityId": "qingdao",
+      "cityZh": "青岛",
+      "scoreBand": "620–640",
+      "topPctMax": 2.2,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "math_base",
+        "clinical_med",
+        "electrical_grid",
+        "cybersec",
+        "ic_micro"
+      ],
+      "highlight": "数学与密码学全国前列，青岛校区专注芯片/计算机/网安环境极佳",
+      "watchOut": "专业体量庞大，优先锁定青岛校区信息类或济南齐鲁医/电气"
+    },
+    {
+      "id": "csu",
+      "zh": "中南大学",
+      "tier": "强985 · 湘雅工科",
+      "cityId": "changsha",
+      "cityZh": "长沙",
+      "scoreBand": "622–642",
+      "topPctMax": 2,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "clinical_med",
+        "cs_sys",
+        "automation",
+        "new_energy",
+        "mech_precision"
+      ],
+      "highlight": "湘雅医学+新能源材料+轨交自动化强强联合，长沙超低房价性价比无敌",
+      "watchOut": "冶金矿业等传统大类需结合新能源锂电材料方向看"
+    },
+    {
+      "id": "jlu",
+      "zh": "吉林大学",
+      "tier": "综合985 · 低分捡漏",
+      "cityId": "shenyang",
+      "cityZh": "沈阳",
+      "scoreBand": "602–625",
+      "topPctMax": 3.5,
+      "tuitionK": 0.55,
+      "strongMajors": [
+        "smart_ev",
+        "law_intl",
+        "clinical_med",
+        "cs_sys",
+        "mech_precision"
+      ],
+      "highlight": "985 门槛最低之一，车辆工程、五院四系法学与临床医学性价比突出",
+      "watchOut": "地理位置偏北，多数毕业生需跨省赴长三角/京津就业"
+    },
+    {
+      "id": "bupt",
+      "zh": "北京邮电大学",
+      "tier": "行业王牌211 · 两电一邮",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "638–655",
+      "topPctMax": 1.3,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "cs_sys",
+        "ai_eng",
+        "cybersec",
+        "ic_micro",
+        "data_science"
+      ],
+      "highlight": "互联网与 AI 通信界“小清华”，就业薪资常年力压一大批中下游 985",
+      "watchOut": "学科极度单一，几乎全靠 ICT 行业景气度"
+    },
+    {
+      "id": "xidian",
+      "zh": "西安电子科技大学",
+      "tier": "行业王牌211 · 两电一邮",
+      "cityId": "xian",
+      "cityZh": "西安",
+      "scoreBand": "625–645",
+      "topPctMax": 1.9,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "ic_micro",
+        "cybersec",
+        "cs_sys",
+        "ai_eng",
+        "optoelectronics"
+      ],
+      "highlight": "国家示范微电子+一流网安+雷达通信硬核底座，华为/芯片大厂最爱",
+      "watchOut": "西安本地薪资低于一线，但全国电子圈通行度极高"
+    },
+    {
+      "id": "ncepu",
+      "zh": "华北电力大学（北京/保定）",
+      "tier": "行业王牌211 · 电力黄埔",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "612–635",
+      "topPctMax": 2.8,
+      "tuitionK": 0.55,
+      "strongMajors": [
+        "electrical_grid",
+        "new_energy",
+        "energy_power",
+        "automation"
+      ],
+      "highlight": "国家电网与五大发电集团第一校招大户，普通工薪家庭最稳“铁饭碗”工科",
+      "watchOut": "保定校区性价比极高，但非电力/能动专业溢价一般"
+    },
+    {
+      "id": "nuaa",
+      "zh": "南京航空航天大学",
+      "tier": "行业王牌211 · 国防",
+      "cityId": "nanjing",
+      "cityZh": "南京",
+      "scoreBand": "622–640",
+      "topPctMax": 2.1,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "aerospace",
+        "robotics",
+        "cs_sys",
+        "electrical_grid",
+        "automation"
+      ],
+      "highlight": "民航/无人机/低空经济与长三角制造深度绑定，南京区位极优",
+      "watchOut": "部分航空方向偏院所科研，本科就业瞄准飞控/电气/软件"
+    },
+    {
+      "id": "njust",
+      "zh": "南京理工大学",
+      "tier": "行业王牌211 · 国防",
+      "cityId": "nanjing",
+      "cityZh": "南京",
+      "scoreBand": "620–638",
+      "topPctMax": 2.2,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "optoelectronics",
+        "ai_eng",
+        "automation",
+        "mech_precision",
+        "cybersec"
+      ],
+      "highlight": "机器视觉、光电与智能武器装备硬核强校，长三角制造业极度认可",
+      "watchOut": "传统化工兵器类偏小众，优先冲光电/计算机/自动化"
+    },
+    {
+      "id": "sufe",
+      "zh": "上海财经大学",
+      "tier": "行业王牌211 · 财经天花板",
+      "cityId": "shanghai",
+      "cityZh": "上海",
+      "scoreBand": "635–652",
+      "topPctMax": 1.4,
+      "tuitionK": 0.55,
+      "strongMajors": [
+        "audit_tax",
+        "stat_actuary",
+        "finance",
+        "data_science"
+      ],
+      "highlight": "上海陆家嘴与四大/外资财税绝对地头蛇，统计与会计抗周期性极强",
+      "watchOut": "受金融周期影响分数略有回调，优先选数理统计/审计税务而非纯金融"
+    },
+    {
+      "id": "cupl",
+      "zh": "中国政法大学",
+      "tier": "行业王牌211 · 法学圣地",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "630–648",
+      "topPctMax": 1.6,
+      "tuitionK": 0.5,
+      "strongMajors": [
+        "law_intl"
+      ],
+      "highlight": "法学就业与公检法/红圈律所第一品牌，文科生最稳高护城河之选",
+      "watchOut": "除核心法学外，其余小专业平台红利有限"
+    },
+    {
+      "id": "hfut",
+      "zh": "合肥工业大学",
+      "tier": "行业王牌211 · 汽车电气",
+      "cityId": "hefei",
+      "cityZh": "合肥",
+      "scoreBand": "600–622",
+      "topPctMax": 3.8,
+      "tuitionK": 0.55,
+      "strongMajors": [
+        "smart_ev",
+        "electrical_grid",
+        "ic_micro",
+        "mech_precision",
+        "cs_sys"
+      ],
+      "highlight": "深度绑定合肥新能源汽车（蔚来/比亚迪/大众）与存储芯片集群，性价比爆表",
+      "watchOut": "宣城校区分数更低但资源略逊本部，填报须看清校区"
+    },
+    {
+      "id": "suda",
+      "zh": "苏州大学",
+      "tier": "强211 · 长三角产教",
+      "cityId": "suzhou",
+      "cityZh": "苏州",
+      "scoreBand": "605–628",
+      "topPctMax": 3.2,
+      "tuitionK": 0.58,
+      "strongMajors": [
+        "clinical_med",
+        "pharmacy_bio",
+        "ic_micro",
+        "cs_sys",
+        "law_intl"
+      ],
+      "highlight": "坐拥全国健康度前五的苏州工业园，生物医药、芯片与临床就业丝滑",
+      "watchOut": "热门专业分数直逼中档 985，须防调剂至纺织/冷门文科"
+    },
+    {
+      "id": "whut",
+      "zh": "武汉理工大学",
+      "tier": "行业王牌211 · 汽车建材船海",
+      "cityId": "wuhan",
+      "cityZh": "武汉",
+      "scoreBand": "600–622",
+      "topPctMax": 3.8,
+      "tuitionK": 0.58,
+      "strongMajors": [
+        "smart_ev",
+        "marine_ocean",
+        "new_energy",
+        "automation",
+        "cs_sys"
+      ],
+      "highlight": "汽车、船海与新能源材料三大行业协会共建，央企与车企校招稳健",
+      "watchOut": "本科招生体量大，务必避开传统水泥建材老方向"
+    },
+    {
+      "id": "bjtu",
+      "zh": "北京交通大学",
+      "tier": "行业王牌211 · 轨交信息",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "620–638",
+      "topPctMax": 2.2,
+      "tuitionK": 0.58,
+      "strongMajors": [
+        "cs_sys",
+        "electrical_grid",
+        "automation",
+        "logistics_sc",
+        "ai_eng"
+      ],
+      "highlight": "北京三环核心区位+计算机/电气/智慧交通强项，进国铁与互联网双轨顺畅",
+      "watchOut": "传统土建/运输管理薪资偏平，锚定信息类与电气"
+    },
+    {
+      "id": "cufe",
+      "zh": "中央财经大学",
+      "tier": "行业王牌211 · 京城财经",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "628–645",
+      "topPctMax": 1.7,
+      "tuitionK": 0.55,
+      "strongMajors": [
+        "stat_actuary",
+        "audit_tax",
+        "finance",
+        "data_science"
+      ],
+      "highlight": "精算、财政税务与央国企金融总部核心生源地，考公/央行通道极顺",
+      "watchOut": "远离无数据技能的传统商科，死磕精算/税务/金融科技"
+    },
+    {
+      "id": "swufe",
+      "zh": "西南财经大学",
+      "tier": "行业王牌211 · 西部财经",
+      "cityId": "chengdu",
+      "cityZh": "成都",
+      "scoreBand": "602–622",
+      "topPctMax": 3.6,
+      "tuitionK": 0.52,
+      "strongMajors": [
+        "stat_actuary",
+        "audit_tax",
+        "finance",
+        "data_science"
+      ],
+      "highlight": "西部银行/监管/财税系统第一金字招牌，叠加成都低房价高幸福感",
+      "watchOut": "跨省赴沪深竞争烈度高于上财，更适合扎根成渝/西南"
+    },
+    {
+      "id": "cau",
+      "zh": "中国农业大学",
+      "tier": "985 · 动医生物",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "620–638",
+      "topPctMax": 2.2,
+      "tuitionK": 0.5,
+      "strongMajors": [
+        "vet_pet",
+        "bio_science",
+        "ai_eng",
+        "data_science"
+      ],
+      "highlight": "985 性价比隐藏彩蛋：动物医学（宠物医疗）全国第一，农业 AI 与食品强",
+      "watchOut": "非动物医学/信息类传统农学专业需谨慎评估个人兴趣"
+    },
+    {
+      "id": "sustech",
+      "zh": "南方科技大学",
+      "tier": "新锐双一流 · 科研",
+      "cityId": "shenzhen",
+      "cityZh": "深圳",
+      "scoreBand": "645–662",
+      "topPctMax": 0.9,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "ai_eng",
+        "ic_micro",
+        "robotics",
+        "bme_medtech",
+        "math_base"
+      ],
+      "highlight": "全英文小班+教授 1 对 1 进组，深圳顶级产学研与海外名校直博跳板",
+      "watchOut": "主要走综合评价提前批，大一二课业压力极大"
+    },
+    {
+      "id": "shanghaitech",
+      "zh": "上海科技大学",
+      "tier": "新锐双一流 · 张江",
+      "cityId": "shanghai",
+      "cityZh": "上海",
+      "scoreBand": "642–660",
+      "topPctMax": 1,
+      "tuitionK": 0.5,
+      "strongMajors": [
+        "ic_micro",
+        "ai_eng",
+        "pharmacy_bio",
+        "bme_medtech",
+        "cs_sys"
+      ],
+      "highlight": "坐落上海张江科学城核心，芯片/AI/创新药深造率与海外名校录取率惊人",
+      "watchOut": "招生规模极小且强科研导向，适合有读研深造规划学生"
+    },
+    {
+      "id": "szu",
+      "zh": "深圳大学",
+      "tier": "高性价比双非王牌 · 湾区",
+      "cityId": "shenzhen",
+      "cityZh": "深圳",
+      "scoreBand": "595–620",
+      "topPctMax": 4.5,
+      "tuitionK": 0.68,
+      "strongMajors": [
+        "cs_sys",
+        "ai_eng",
+        "ic_micro",
+        "optoelectronics",
+        "bme_medtech"
+      ],
+      "highlight": "腾讯/大疆/迈瑞隔壁的“城市红利天花板”，实习与就业秒杀大量偏远 211",
+      "watchOut": "省外分数不低，且无 985/211 体制选调标签（体制控慎选）"
+    },
+    {
+      "id": "hdu",
+      "zh": "杭州电子科技大学",
+      "tier": "高性价比双非王牌 · 浙企",
+      "cityId": "hangzhou",
+      "cityZh": "杭州",
+      "scoreBand": "585–612",
+      "topPctMax": 5.5,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "cs_sys",
+        "ic_micro",
+        "cybersec",
+        "automation",
+        "audit_tax"
+      ],
+      "highlight": "“IT 企业家摇篮”+ 杭州数字经济大本营，计算机与芯片就业吊打诸多 211",
+      "watchOut": "强势仅集中在电子/计算机/会计，其余边缘专业慎选"
+    },
+    {
+      "id": "njupt",
+      "zh": "南京邮电大学",
+      "tier": "双一流 · 邮电王牌",
+      "cityId": "nanjing",
+      "cityZh": "南京",
+      "scoreBand": "590–615",
+      "topPctMax": 5,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "ic_micro",
+        "cs_sys",
+        "cybersec",
+        "optoelectronics",
+        "automation"
+      ],
+      "highlight": "双一流邮电强校，通信/微电子/计算机在长三角大厂与运营商认可度极高",
+      "watchOut": "偏文商科竞争力一般，死盯电子/通信/计算机"
+    },
+    {
+      "id": "cqupt",
+      "zh": "重庆邮电大学",
+      "tier": "高性价比双非王牌 · 西南ICT",
+      "cityId": "chongqing",
+      "cityZh": "重庆",
+      "scoreBand": "565–595",
+      "topPctMax": 8.5,
+      "tuitionK": 0.62,
+      "strongMajors": [
+        "cs_sys",
+        "cybersec",
+        "ic_micro",
+        "automation",
+        "ai_eng"
+      ],
+      "highlight": "570 分段普通家庭工科神校，通信与计算机进大厂/运营商性价比极高",
+      "watchOut": "地处重庆南山，追求一线实习需寒暑假主动走出去"
+    },
+    {
+      "id": "ccmu",
+      "zh": "首都医科大学",
+      "tier": "双非医学天花板",
+      "cityId": "beijing",
+      "cityZh": "北京",
+      "scoreBand": "625–650",
+      "topPctMax": 1.8,
+      "tuitionK": 0.6,
+      "strongMajors": [
+        "clinical_med",
+        "stomatology",
+        "rehab_tcm",
+        "bme_medtech",
+        "elder_nursing"
+      ],
+      "highlight": "坐拥北京 20+ 顶级三甲附属医院（宣武/天坛/同仁），医学圈含金量堪比顶 985",
+      "watchOut": "纯医学赛道且京内生源竞争激烈"
+    },
+    {
+      "id": "gdut",
+      "zh": "广东工业大学",
+      "tier": "高性价比双非王牌 · 珠三角",
+      "cityId": "guangzhou",
+      "cityZh": "广州",
+      "scoreBand": "565–595",
+      "topPctMax": 8.5,
+      "tuitionK": 0.68,
+      "strongMajors": [
+        "ic_micro",
+        "automation",
+        "mech_precision",
+        "electrical_grid",
+        "cs_sys"
+      ],
+      "highlight": "珠三角芯片/自动化/机电就业王牌，工业界口碑极佳、分数极其亲民",
+      "watchOut": "省外知名度低于真实就业实力，非常适合务实扎根大湾区的工薪学子"
+    },
+    {
+      "id": "ysu",
+      "zh": "燕山大学",
+      "tier": "高性价比双非王牌 · 重装机械",
+      "cityId": "tianjin",
+      "cityZh": "天津",
+      "scoreBand": "560–588",
+      "topPctMax": 9.5,
+      "tuitionK": 0.55,
+      "strongMajors": [
+        "mech_precision",
+        "automation",
+        "electrical_grid",
+        "robotics",
+        "smart_ev"
+      ],
+      "highlight": "“机械四小龙”之首，高端装备与自动化底蕴碾压一批末流 211",
+      "watchOut": "地处秦皇岛，非顶层信息类方向更偏重装备制造业"
+    },
+    {
+      "id": "ujs",
+      "zh": "江苏大学",
+      "tier": "高性价比双非王牌 · 农机车辆",
+      "cityId": "nanjing",
+      "cityZh": "南京",
+      "scoreBand": "558–585",
+      "topPctMax": 10,
+      "tuitionK": 0.58,
+      "strongMajors": [
+        "smart_ev",
+        "mech_precision",
+        "electrical_grid",
+        "clinical_med",
+        "energy_power"
+      ],
+      "highlight": "车辆工程、流体机械与医学在苏南制造业就业极其扎实，中分段工薪稳选",
+      "watchOut": "位于镇江，借力宁镇扬同城化瞄准南京/苏州就业"
+    }
+  ],
+  "globalUniversities": [
+    {
+      "id": "mit",
+      "zh": "麻省理工学院",
+      "en": "MIT",
+      "countryZh": "美国",
+      "region": "北美",
+      "globalCityId": "boston",
+      "globalCityZh": "波士顿",
+      "budgetWanPerYr": 68,
+      "visaScore": 72,
+      "roiScore": 95,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "robotics",
+        "ic_micro",
+        "quantum_info",
+        "bme_medtech"
+      ],
+      "entryReq": "顶配 GPA + 顶级科研/竞赛",
+      "highlight": "全球硬核工程与 AI 创新第一殿堂，硅谷/波士顿创业直通",
+      "watchOut": "本科录取极难且学费高，美签抽签（H1B）仍存制度不确定性"
+    },
+    {
+      "id": "stanford",
+      "zh": "斯坦福大学",
+      "en": "Stanford University",
+      "countryZh": "美国",
+      "region": "北美",
+      "globalCityId": "san_francisco",
+      "globalCityZh": "旧金山湾区",
+      "budgetWanPerYr": 70,
+      "visaScore": 72,
+      "roiScore": 96,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "data_science",
+        "bme_medtech",
+        "finance"
+      ],
+      "entryReq": "顶配背景 + 创新领导力",
+      "highlight": "硅谷心脏与全球 VC 校友网络无敌，AI 时代最大造富引擎",
+      "watchOut": "生活成本极高，敏感学科硕博签证审查周期长"
+    },
+    {
+      "id": "cmu",
+      "zh": "卡内基梅隆大学",
+      "en": "Carnegie Mellon (CMU)",
+      "countryZh": "美国",
+      "region": "北美",
+      "globalCityId": "new_york",
+      "globalCityZh": "纽约",
+      "budgetWanPerYr": 65,
+      "visaScore": 74,
+      "roiScore": 93,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "robotics",
+        "cybersec",
+        "data_science"
+      ],
+      "entryReq": "强代码工程项目 + GPA 3.7+",
+      "highlight": "全球计算机与机器人就业第一硬通货，北美科技大厂最高起薪源头",
+      "watchOut": "课业强度地狱级，学费昂贵，适合纯硬核技术路线"
+    },
+    {
+      "id": "ucb",
+      "zh": "加州大学伯克利分校",
+      "en": "UC Berkeley",
+      "countryZh": "美国",
+      "region": "北美",
+      "globalCityId": "san_francisco",
+      "globalCityZh": "旧金山湾区",
+      "budgetWanPerYr": 56,
+      "visaScore": 72,
+      "roiScore": 92,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "ic_micro",
+        "data_science",
+        "math_base"
+      ],
+      "entryReq": "高 GPA + 强数理背景",
+      "highlight": "开源 AI 与芯片架构发源地，公立属性学费低于私立藤校",
+      "watchOut": "本科大课人数多、选课竞争惨烈，需强自律性"
+    },
+    {
+      "id": "ut_austin",
+      "zh": "德克萨斯大学奥斯汀分校",
+      "en": "UT Austin",
+      "countryZh": "美国",
+      "region": "北美",
+      "globalCityId": "austin",
+      "globalCityZh": "奥斯汀",
+      "budgetWanPerYr": 44,
+      "visaScore": 75,
+      "roiScore": 91,
+      "strongMajors": [
+        "cs_sys",
+        "ai_eng",
+        "ic_micro",
+        "new_energy",
+        "smart_ev"
+      ],
+      "entryReq": "GPA 3.6+ · 理工强项",
+      "highlight": "坐落“硅丘”奥斯汀（零州个税+特斯拉/三星集群），全美顶级公立性价比之王",
+      "watchOut": "国际生本科录取率偏紧，研究生工科项目极具性价比"
+    },
+    {
+      "id": "uiuc",
+      "zh": "伊利诺伊大学香槟分校",
+      "en": "UIUC",
+      "countryZh": "美国",
+      "region": "北美",
+      "globalCityId": "chicago",
+      "globalCityZh": "芝加哥",
+      "budgetWanPerYr": 45,
+      "visaScore": 72,
+      "roiScore": 89,
+      "strongMajors": [
+        "cs_sys",
+        "ic_micro",
+        "electrical_grid",
+        "mech_precision",
+        "audit_tax"
+      ],
+      "entryReq": "GPA 3.5+ · 工科/会计",
+      "highlight": "全美前五 CS/ECE + 顶级会计，中国工薪中产赴美读工科最务实跳板",
+      "watchOut": "地理位置偏玉米地，找实习需主动辐射芝加哥与东西海岸"
+    },
+    {
+      "id": "gatech",
+      "zh": "佐治亚理工学院",
+      "en": "Georgia Tech",
+      "countryZh": "美国",
+      "region": "北美",
+      "globalCityId": "austin",
+      "globalCityZh": "奥斯汀",
+      "budgetWanPerYr": 42,
+      "visaScore": 74,
+      "roiScore": 92,
+      "strongMajors": [
+        "cs_sys",
+        "robotics",
+        "aerospace",
+        "cybersec",
+        "automation"
+      ],
+      "entryReq": "GPA 3.6+ · 强工程",
+      "highlight": "美国理工科性价比天花板（含超低学费 OMSCS 硕士项目），大厂认可度极高",
+      "watchOut": "课业压分较狠，商科与纯文科非其主战场"
+    },
+    {
+      "id": "columbia",
+      "zh": "哥伦比亚大学",
+      "en": "Columbia University",
+      "countryZh": "美国",
+      "region": "北美",
+      "globalCityId": "new_york",
+      "globalCityZh": "纽约",
+      "budgetWanPerYr": 72,
+      "visaScore": 70,
+      "roiScore": 82,
+      "strongMajors": [
+        "finance",
+        "stat_actuary",
+        "data_science",
+        "law_intl",
+        "ai_eng"
+      ],
+      "entryReq": "高 GPA + 实习背景",
+      "highlight": "纽约曼哈顿区位+常春藤金字招牌，金融、法学与数据科学校友密度极高",
+      "watchOut": "一年制部分硕士费用超 70 万且扩招偏水，普通家庭严防 ROI 倒挂"
+    },
+    {
+      "id": "oxford",
+      "zh": "牛津大学",
+      "en": "University of Oxford",
+      "countryZh": "英国",
+      "region": "欧洲",
+      "globalCityId": "london",
+      "globalCityZh": "伦敦",
+      "budgetWanPerYr": 52,
+      "visaScore": 70,
+      "roiScore": 91,
+      "strongMajors": [
+        "ai_eng",
+        "math_base",
+        "law_intl",
+        "clinical_med",
+        "finance"
+      ],
+      "entryReq": "A-Level A*A*A / 985高均分",
+      "highlight": "全球学术声誉顶峰，AI 安全/数学/法学/金融全球通吃",
+      "watchOut": "英国本地薪资低于美国，需规划伦敦或香港/新加坡/回国多线"
+    },
+    {
+      "id": "imperial",
+      "zh": "帝国理工学院",
+      "en": "Imperial College London",
+      "countryZh": "英国",
+      "region": "欧洲",
+      "globalCityId": "london",
+      "globalCityZh": "伦敦",
+      "budgetWanPerYr": 54,
+      "visaScore": 72,
+      "roiScore": 90,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "bme_medtech",
+        "new_energy",
+        "stat_actuary"
+      ],
+      "entryReq": "985/211 85%+ 强数理",
+      "highlight": "纯理工医商“英国 MIT”，伦敦核心区位，量化/AI/医疗科技起薪全英第一",
+      "watchOut": "伦敦生活费昂贵，工签门槛近年上调至较高年薪标准"
+    },
+    {
+      "id": "ucl",
+      "zh": "伦敦大学学院",
+      "en": "UCL",
+      "countryZh": "英国",
+      "region": "欧洲",
+      "globalCityId": "london",
+      "globalCityZh": "伦敦",
+      "budgetWanPerYr": 50,
+      "visaScore": 70,
+      "roiScore": 84,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "bme_medtech",
+        "psychology_hci",
+        "law_intl"
+      ],
+      "entryReq": "高均分 + 匹配专业背景",
+      "highlight": "QS 全球前十光环强，DeepMind 生态邻近，AI 与医学交叉极强",
+      "watchOut": "泛商科/教育/建筑类扩招严重，慎选水项目，死盯 CS/AI/医学工程"
+    },
+    {
+      "id": "edinburgh",
+      "zh": "爱丁堡大学",
+      "en": "University of Edinburgh",
+      "countryZh": "英国",
+      "region": "欧洲",
+      "globalCityId": "london",
+      "globalCityZh": "伦敦",
+      "budgetWanPerYr": 42,
+      "visaScore": 70,
+      "roiScore": 84,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "robotics",
+        "data_science",
+        "vet_pet"
+      ],
+      "entryReq": "85%+ 均分 · 强信息学院",
+      "highlight": "欧洲最早且最强的 AI/信息学院之一，兽医与机器人享誉全球，生活费低于伦敦",
+      "watchOut": "英国工签收紧后留英竞争加剧，回国认可度依然坚挺"
+    },
+    {
+      "id": "nus",
+      "zh": "新加坡国立大学",
+      "en": "NUS",
+      "countryZh": "新加坡",
+      "region": "亚太",
+      "globalCityId": "singapore",
+      "globalCityZh": "新加坡",
+      "budgetWanPerYr": 36,
+      "visaScore": 86,
+      "roiScore": 95,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "ic_micro",
+        "law_intl",
+        "finance",
+        "pharmacy_bio"
+      ],
+      "entryReq": "985/强211 85%+ · 极卷",
+      "highlight": "亚洲第一学府+新加坡中立财富与科技枢纽，低税留新与回国双轨最优解",
+      "watchOut": "近年中国申请者暴增极度内卷，新加坡房租上涨显著"
+    },
+    {
+      "id": "ntu",
+      "zh": "南洋理工大学",
+      "en": "NTU",
+      "countryZh": "新加坡",
+      "region": "亚太",
+      "globalCityId": "singapore",
+      "globalCityZh": "新加坡",
+      "budgetWanPerYr": 35,
+      "visaScore": 86,
+      "roiScore": 94,
+      "strongMajors": [
+        "ai_eng",
+        "ic_micro",
+        "robotics",
+        "new_energy",
+        "cybersec"
+      ],
+      "entryReq": "985/211 83%+ · 工科强",
+      "highlight": "半导体、人工智能与新能源材料全球前十，毕业拿新加坡 EP 工签路径清晰",
+      "watchOut": "校区略偏西，部分授课型硕士扩招需甄别硬核工科方向"
+    },
+    {
+      "id": "hku",
+      "zh": "香港大学",
+      "en": "HKU",
+      "countryZh": "中国香港",
+      "region": "亚太",
+      "globalCityId": "singapore",
+      "globalCityZh": "新加坡",
+      "budgetWanPerYr": 34,
+      "visaScore": 88,
+      "roiScore": 92,
+      "strongMajors": [
+        "clinical_med",
+        "stomatology",
+        "law_intl",
+        "finance",
+        "ai_eng"
+      ],
+      "entryReq": "高高考分 / 985 85%+",
+      "highlight": "IANG 签证无门槛留港 2 年，金融、法学、牙医与 AI 具大湾区+国际双重溢价",
+      "watchOut": "香港居住空间逼仄且租金高，纯文商非顶配易内卷"
+    },
+    {
+      "id": "hkust",
+      "zh": "香港科技大学",
+      "en": "HKUST",
+      "countryZh": "中国香港",
+      "region": "亚太",
+      "globalCityId": "singapore",
+      "globalCityZh": "新加坡",
+      "budgetWanPerYr": 34,
+      "visaScore": 88,
+      "roiScore": 92,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "ic_micro",
+        "robotics",
+        "data_science"
+      ],
+      "entryReq": "强数理背景 + 英语",
+      "highlight": "大湾区硬科技与机器人创业“大疆摇篮”，与深圳产业零距离无缝衔接",
+      "watchOut": "压力大（Stress & Tension），偏商科不如硬工科抗周期"
+    },
+    {
+      "id": "eth",
+      "zh": "苏黎世联邦理工学院",
+      "en": "ETH Zurich",
+      "countryZh": "瑞士",
+      "region": "欧洲",
+      "globalCityId": "zurich",
+      "globalCityZh": "苏黎世",
+      "budgetWanPerYr": 22,
+      "visaScore": 76,
+      "roiScore": 97,
+      "strongMajors": [
+        "robotics",
+        "ai_eng",
+        "quantum_info",
+        "cs_sys",
+        "bme_medtech"
+      ],
+      "entryReq": "985 顶配均分 + 强科研",
+      "highlight": "欧陆工科第一神校，年学费仅约 1.2 万人民币！Google 欧洲最大 AI 中心就在隔壁",
+      "watchOut": "非欧盟公民在瑞士拿工签配额极严，但拿其文凭去德/英/新/美/回国降维打击"
+    },
+    {
+      "id": "tum",
+      "zh": "慕尼黑工业大学",
+      "en": "TU Munich (TUM)",
+      "countryZh": "德国",
+      "region": "欧洲",
+      "globalCityId": "munich",
+      "globalCityZh": "慕尼黑",
+      "budgetWanPerYr": 18,
+      "visaScore": 90,
+      "roiScore": 96,
+      "strongMajors": [
+        "robotics",
+        "smart_ev",
+        "ic_micro",
+        "mech_precision",
+        "ai_eng",
+        "automation"
+      ],
+      "entryReq": "APS 审核 + 课程高度匹配",
+      "highlight": "工薪中产留学性价比天花板！毗邻西门子/宝马/英飞凌，毕业 18 个月找工签极友好",
+      "watchOut": "2024 起对非欧盟收适度学费（仍远低于英美），且进易出难、挂科率高"
+    },
+    {
+      "id": "rwth",
+      "zh": "亚琛工业大学",
+      "en": "RWTH Aachen",
+      "countryZh": "德国",
+      "region": "欧洲",
+      "globalCityId": "frankfurt",
+      "globalCityZh": "法兰克福",
+      "budgetWanPerYr": 13,
+      "visaScore": 90,
+      "roiScore": 95,
+      "strongMajors": [
+        "mech_precision",
+        "electrical_grid",
+        "smart_ev",
+        "automation",
+        "new_energy"
+      ],
+      "entryReq": "APS 审核 + 工科课程严匹配",
+      "highlight": "免学费神校！年均总生活费仅 12–14 万，德国制造与汽车电气绝对王牌",
+      "watchOut": "毕业难度极大、平均延毕常见，需学基础德语提升留德上限"
+    },
+    {
+      "id": "tudelft",
+      "zh": "代尔夫特理工大学",
+      "en": "TU Delft",
+      "countryZh": "荷兰",
+      "region": "欧洲",
+      "globalCityId": "amsterdam",
+      "globalCityZh": "阿姆斯特丹",
+      "budgetWanPerYr": 28,
+      "visaScore": 88,
+      "roiScore": 93,
+      "strongMajors": [
+        "ic_micro",
+        "aerospace",
+        "new_energy",
+        "marine_ocean",
+        "robotics"
+      ],
+      "entryReq": "211/985 80%+ 英文直申",
+      "highlight": "全英文授课+辐射 ASML 光刻机走廊，毕业给 1 年 Search Year 签证且荷兰英语全覆盖",
+      "watchOut": "荷兰住房极度紧张，务必提前半年抢学生宿舍"
+    },
+    {
+      "id": "kth",
+      "zh": "皇家理工学院",
+      "en": "KTH Royal Institute",
+      "countryZh": "瑞典",
+      "region": "欧洲",
+      "globalCityId": "stockholm",
+      "globalCityZh": "斯德哥尔摩",
+      "budgetWanPerYr": 24,
+      "visaScore": 84,
+      "roiScore": 90,
+      "strongMajors": [
+        "ai_eng",
+        "new_energy",
+        "electrical_grid",
+        "robotics",
+        "cybersec"
+      ],
+      "entryReq": "英文授课 · 工科 80%+",
+      "highlight": "北欧绿色科技与独角兽生态核心，学费生活费可控，毕业享高福利工作平衡",
+      "watchOut": "瑞典就业市场体量较小，寒冬漫长，宜早做实习"
+    },
+    {
+      "id": "uva",
+      "zh": "阿姆斯特丹大学",
+      "en": "Univ. of Amsterdam",
+      "countryZh": "荷兰",
+      "region": "欧洲",
+      "globalCityId": "amsterdam",
+      "globalCityZh": "阿姆斯特丹",
+      "budgetWanPerYr": 27,
+      "visaScore": 88,
+      "roiScore": 88,
+      "strongMajors": [
+        "ai_eng",
+        "data_science",
+        "law_intl",
+        "psychology_hci",
+        "audit_tax"
+      ],
+      "entryReq": "英语授课 · 匹配课程",
+      "highlight": "欧洲 AI 研发重镇+全英文商业生态，适合数据/AI/跨国商法学子低成本赴欧",
+      "watchOut": "同样受限于阿姆斯特丹严峻租房压力"
+    },
+    {
+      "id": "utokyo",
+      "zh": "东京大学",
+      "en": "University of Tokyo",
+      "countryZh": "日本",
+      "region": "亚太",
+      "globalCityId": "tokyo",
+      "globalCityZh": "东京",
+      "budgetWanPerYr": 16,
+      "visaScore": 92,
+      "roiScore": 93,
+      "strongMajors": [
+        "robotics",
+        "ai_eng",
+        "ic_micro",
+        "mech_precision",
+        "pharmacy_bio"
+      ],
+      "entryReq": "日语 N1 或英文 SGU + 笔面试",
+      "highlight": "年总花费仅 15–18 万！高度人才签证 1 年可拿永驻，安全且老龄化带来极高就业率",
+      "watchOut": "日元偏弱影响折算美元薪资，科技互联网薪资天花板低于美中"
+    },
+    {
+      "id": "utoronto",
+      "zh": "多伦多大学",
+      "en": "Univ. of Toronto",
+      "countryZh": "加拿大",
+      "region": "北美",
+      "globalCityId": "toronto",
+      "globalCityZh": "多伦多",
+      "budgetWanPerYr": 46,
+      "visaScore": 84,
+      "roiScore": 84,
+      "strongMajors": [
+        "ai_eng",
+        "cs_sys",
+        "stat_actuary",
+        "bme_medtech",
+        "clinical_med"
+      ],
+      "entryReq": "高 GPA · 英语",
+      "highlight": "深度学习发源地之一，毕业工签与北美身份通道清晰",
+      "watchOut": "加拿大近年生活/租房成本暴涨且本地高薪岗位竞争加剧，学费对国际生偏贵"
+    },
+    {
+      "id": "waterloo",
+      "zh": "滑铁卢大学",
+      "en": "Univ. of Waterloo",
+      "countryZh": "加拿大",
+      "region": "北美",
+      "globalCityId": "toronto",
+      "globalCityZh": "多伦多",
+      "budgetWanPerYr": 42,
+      "visaScore": 88,
+      "roiScore": 92,
+      "strongMajors": [
+        "cs_sys",
+        "ai_eng",
+        "ic_micro",
+        "stat_actuary",
+        "cybersec"
+      ],
+      "entryReq": "强数学竞赛/代码背景",
+      "highlight": "北美最强带薪实习（Co-op）神校，大批学生直接拿硅谷/西雅图大厂 Offer，工科 ROI 极高",
+      "watchOut": "QS 综合排名不高，回国进体制/看排名的国企不占优势，最适合立志北美就业者"
+    },
+    {
+      "id": "unsw",
+      "zh": "新南威尔士大学",
+      "en": "UNSW Sydney",
+      "countryZh": "澳大利亚",
+      "region": "亚太",
+      "globalCityId": "sydney",
+      "globalCityZh": "悉尼",
+      "budgetWanPerYr": 40,
+      "visaScore": 82,
+      "roiScore": 85,
+      "strongMajors": [
+        "new_energy",
+        "cs_sys",
+        "electrical_grid",
+        "ai_eng",
+        "stat_actuary"
+      ],
+      "entryReq": "双非友好 · 均分达标",
+      "highlight": "全球光伏新能源圣地+全澳工程/计算机就业第一，QS 排名前 20 兼具回国与留澳双选",
+      "watchOut": "悉尼房租极贵，普通商科留澳移民极难，必须选工程/IT/医疗紧缺专业"
+    },
+    {
+      "id": "unimelb",
+      "zh": "墨尔本大学",
+      "en": "Univ. of Melbourne",
+      "countryZh": "澳大利亚",
+      "region": "亚太",
+      "globalCityId": "melbourne",
+      "globalCityZh": "墨尔本",
+      "budgetWanPerYr": 40,
+      "visaScore": 80,
+      "roiScore": 83,
+      "strongMajors": [
+        "bme_medtech",
+        "clinical_med",
+        "data_science",
+        "elder_nursing",
+        "law_intl"
+      ],
+      "entryReq": "211/985 均分友好",
+      "highlight": "南半球生物医学与科研第一，QS 排名前 20 回国落户/选调友好",
+      "watchOut": "墨尔本泛商科扎堆内卷严重，护理/医学/工程才是留澳正道"
+    },
+    {
+      "id": "um_my",
+      "zh": "马来亚大学 / 莫纳什马来分校",
+      "en": "UM / Monash Malaysia",
+      "countryZh": "马来西亚",
+      "region": "亚太",
+      "globalCityId": "kuala_lumpur",
+      "globalCityZh": "吉隆坡",
+      "budgetWanPerYr": 10,
+      "visaScore": 82,
+      "roiScore": 88,
+      "strongMajors": [
+        "cs_sys",
+        "ic_micro",
+        "audit_tax",
+        "logistics_sc",
+        "ai_eng"
+      ],
+      "entryReq": "高中/本科均分达标 · 英文",
+      "highlight": "年花费仅 8–12 万！QS 前 65 + 华语零障碍 + 直连新加坡/槟城半导体与数据中心就业",
+      "watchOut": "本土起薪低于发达国家，定位应为“低成本英语跳板→进跨国共享中心或赴新加坡”"
+    },
+    {
+      "id": "kaist",
+      "zh": "韩国科学技术院",
+      "en": "KAIST",
+      "countryZh": "韩国",
+      "region": "亚太",
+      "globalCityId": "seoul",
+      "globalCityZh": "首尔",
+      "budgetWanPerYr": 15,
+      "visaScore": 80,
+      "roiScore": 91,
+      "strongMajors": [
+        "ic_micro",
+        "ai_eng",
+        "robotics",
+        "new_energy",
+        "cs_sys"
+      ],
+      "entryReq": "强理工背景 · 全英文授课",
+      "highlight": "全英文理工名校+丰厚奖学金，存储芯片/机器人实力世界一流",
+      "watchOut": "韩国本土非韩语岗位有限，更适合芯片研发深造或回国进头部半导体厂"
+    },
+    {
+      "id": "epfl",
+      "zh": "洛桑联邦理工学院",
+      "en": "EPFL",
+      "countryZh": "瑞士",
+      "region": "欧洲",
+      "globalCityId": "zurich",
+      "globalCityZh": "苏黎世",
+      "budgetWanPerYr": 22,
+      "visaScore": 76,
+      "roiScore": 95,
+      "strongMajors": [
+        "ai_eng",
+        "robotics",
+        "bme_medtech",
+        "quantum_info",
+        "cs_sys"
+      ],
+      "entryReq": "强数理科研背景",
+      "highlight": "与 ETH 并称瑞士双雄，超低学费+顶级 AI/脑机接口/机器人实验平台",
+      "watchOut": "同 ETH，留瑞工签门槛高，重在全球顶尖学术与产业跳板价值"
+    }
+  ],
+  "familyProfiles": [
+    {
+      "id": "working_class",
+      "title": "普通工薪家庭（年预算 ≤ 5 万 · 现金流与就业底线优先）",
+      "formula": "专业壁垒 (45%) ＞ 城市产业机会 (35%) ＞ 院校名气 (20%)",
+      "coreRule": "绝对不要为了虚名去读末流 985/211 的天坑冷门专业；优先选“本科即有饭碗、有技能或行业直通车”的硬核工科、电力、护理/口腔或高性价比双非王牌。",
+      "doList": [
+        "中分段（560–615）优先锁定行业王牌（华北电力/重邮/杭电/广工/合工大）+ 电气、自动化、芯片、计算机或医学刚需",
+        "文科生坚定走“法学/审计税务/汉语言考公”或“外语+跨境实操”，避开纯管理与空泛商科",
+        "想留学则坚决避开年花 60 万的英美水硕，改看德国（TUM/亚琛）、日本（东大）或马来西亚低成本英语跳板"
+      ],
+      "avoidList": [
+        "掏空全家积蓄去读高学费中外合办或一年制泛商科海外水硕",
+        "盲目报考学制 8–10 年且需家庭持续供养的非顶尖纯基础科研/低分临床",
+        "只看学校排名服从调剂到土木、旅游、纯文秘等高萎缩赛道"
+      ]
+    },
+    {
+      "id": "middle_class",
+      "title": "中产家庭（年预算 10–30 万 · 平台上限与抗风险兼顾）",
+      "formula": "城市产业圈 (38%) ≈ 院校与硕博平台 (32%) ＞ 专业细分 (30%)",
+      "coreRule": "利用一定容错空间，把孩子送进“高健康度城市 + 强产学研高校”，用 4+2 年完成“硬核底座 + AI 工具链 + 头部实习”的复利组合。",
+      "doList": [
+        "国内优先长三角（上海/杭州/苏州/南京）、大湾区（深圳/广州）与北京/成都强 985/行业 211",
+        "允许适度“强基础专业（数学/物理/统计）+ 硕士转 AI/芯片/生物医药/量化”的二段跃迁",
+        "留学优选高 ROI 组合：新加坡（NUS/NTU）、香港（HKU/HKUST）、瑞士/德国/荷兰顶校或美国顶级公立工科（UT Austin/Gatech）"
+      ],
+      "avoidList": [
+        "用十年前的认知盲目扎堆传统金融、建筑设计与普通师范",
+        "忽略城市居住成本（房价收入比），毕业后被迫背负过高家庭杠杆留在一线",
+        "本科四年“只刷绩点不实习”，导致硕士毕业仍缺乏真实行业交付能力"
+      ]
+    },
+    {
+      "id": "global_family",
+      "title": "国际出海家庭（年预算 35 万+ · 全球流动性与多币种收入优先）",
+      "formula": "全球通行硬技能 (40%) ＞ 目标国工签与产业景气 (35%) ＞ 名校圈层 (25%)",
+      "coreRule": "把视野拉到 FinHub 全球 50 城维度：锚定硅谷/西雅图/奥斯汀、新加坡、伦敦、苏黎世/慕尼黑与东京，打造“不受单一周期绑定的跨国人才”。",
+      "doList": [
+        "聚焦全球硬通货专业：AI/CS、芯片、机器人、生物医学工程、精算/跨境法务、医疗护理",
+        "重视目标国真实工签与净储蓄（如滑铁卢 Co-op、新加坡 EP、德国蓝卡、日本高度人才），而非只看 QS 榜单",
+        "构建“中文供应链背景 + 欧美/亚太技术标准”双语复合护城河，承接中企全球化最高溢价岗位"
+      ],
+      "avoidList": [
+        "把出国当成逃避国内竞争的“避风港”——海外低技能岗位同样惨烈内卷且面临签证淘汰",
+        "在美加澳盲目读难以留下的泛文商科，毕业即被迫回流且丧失国内校招黄金期"
+      ]
+    }
+  ]
+}

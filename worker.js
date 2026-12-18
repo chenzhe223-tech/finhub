@@ -5,6 +5,7 @@ import { archiveDailySnapshot, ensureTodayArchived, handleHistoryRequest } from 
 import { handleUserRequest } from './user-api.js';
 import { handleRealEstateRequest, refreshRealEstateLiveData } from './realestate-api.js';
 import { handleGlobalCitiesRequest } from './global-cities-api.js';
+import { handleEduCompassRequest } from './edu-compass-api.js';
 const SYMBOLS = [
   // 贵金属
   { id: 'gold',      ticker: 'GC=F' },
@@ -3078,6 +3079,8 @@ export default {
     if (realEstateResp) return realEstateResp;
     const globalCitiesResp = await handleGlobalCitiesRequest(request, env, url);
     if (globalCitiesResp) return globalCitiesResp;
+    const eduCompassResp = await handleEduCompassRequest(request, env, url);
+    if (eduCompassResp) return eduCompassResp;
     if (url.pathname === '/api/market') {
       const force = url.searchParams.get('force') === '1';
       let data = null;
