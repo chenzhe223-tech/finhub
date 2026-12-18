@@ -11,10 +11,11 @@
   const TRAIT_OPTIONS = ['逻辑推演', '动手实操', '人际沟通', '稳健体制', '创意表达', '跨国视野'];
 
   const POSTER_TOPICS = {
-    personal_diag:   { zh: '个人定制升学诊断书 (可脱敏)', en: 'Personal AI Diagnosis' },
-    major_red_black: { zh: 'AI时代专业红黑避坑榜',       en: 'AI-Era Majors Red & Black List' },
-    cn_uni_triangle: { zh: '中国高校×专业×城市黄金三角',   en: 'China University-City Triangle' },
-    global_roi:      { zh: '全球高ROI留学名校与预算榜',    en: 'Global High-ROI Study Abroad' }
+    personal_diag:      { zh: '个人定制升学诊断书 (可脱敏)', en: 'Personal AI Diagnosis' },
+    major_full_catalog: { zh: '48专业全量详表 (无截断长图)', en: 'All 48 Majors Full Catalog' },
+    major_red_black:    { zh: 'AI时代专业红黑避坑榜',       en: 'AI-Era Majors Red & Black List' },
+    cn_uni_triangle:    { zh: '中国高校×专业×城市黄金三角',   en: 'China University-City Triangle' },
+    global_roi:         { zh: '全球高ROI留学名校与预算榜',    en: 'Global High-ROI Study Abroad' }
   };
 
   const SCORE_BAND_PCT = {
@@ -50,7 +51,8 @@
     poster: {
       topic: 'personal_diag',
       format: 'long_2x', // long_2x | wechat_34 | slide_169
-      anonymize: true
+      anonymize: true,
+      catalogScope: 'all48' // all48 | current_filter | safe28 | warn20
     }
   };
 
@@ -717,24 +719,30 @@
             <h3 class="fhec-panel-title">AI 时代 48 核心专业四象限矩阵（等分 2×2 格局）</h3>
             <div class="fhec-panel-sub">每个胶囊标注「AI 替代风险% · 5 年参考月薪」｜点击象限或专业即可定位下方详表</div>
           </div>
-          <button class="fhec-btn primary" onclick="FinHubEduCompass.openPoster('major_red_black')">🖼 导出专业红黑榜海报</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="fhec-btn gold" onclick="FinHubEduCompass.openPoster('major_full_catalog')">📜 全量 48 专业详表海报</button>
+            <button class="fhec-btn primary" onclick="FinHubEduCompass.openPoster('major_red_black')">🖼 红黑对比海报</button>
+          </div>
         </div>
         ${buildMajorQuadrantMatrix(all)}
       </div>
 
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <div class="fhec-chip-row">
-          <button class="fhec-chip ${state.quadFilter === 'all' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('quadFilter','all')">全部 (48)</button>
-          <button class="fhec-chip ${state.quadFilter === 'ai_dividend' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('quadFilter','ai_dividend')">🟢 AI乘数红利 (14)</button>
-          <button class="fhec-chip ${state.quadFilter === 'moat_steady' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('quadFilter','moat_steady')">🔵 强刚需护城河 (14)</button>
-          <button class="fhec-chip ${state.quadFilter === 'red_ocean' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('quadFilter','red_ocean')">🟡 红海内卷预警 (11)</button>
-          <button class="fhec-chip ${state.quadFilter === 'high_risk' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('quadFilter','high_risk')">🔴 高AI替代避坑 (9)</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <div class="fhec-chip-row">
+              <button class="fhec-chip ${state.quadFilter === 'all' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('quadFilter','all')">全部 (48)</button>
+              <button class="fhec-chip ${state.quadFilter === 'ai_dividend' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('quadFilter','ai_dividend')">🟢 AI乘数红利 (14)</button>
+              <button class="fhec-chip ${state.quadFilter === 'moat_steady' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('quadFilter','moat_steady')">🔵 强刚需护城河 (14)</button>
+              <button class="fhec-chip ${state.quadFilter === 'red_ocean' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('quadFilter','red_ocean')">🟡 红海内卷预警 (11)</button>
+              <button class="fhec-chip ${state.quadFilter === 'high_risk' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('quadFilter','high_risk')">🔴 高AI替代避坑 (9)</button>
+            </div>
+            <select class="fhec-select" onchange="FinHubEduCompass.setFilter('majorCat',this.value)">
+              ${cats.map((c) => `<option value="${c}" ${state.majorCat === c ? 'selected' : ''}>${c === 'all' ? '全部学科门类' : c}</option>`).join('')}
+            </select>
+            <input class="fhec-input" type="text" placeholder="搜索专业/出路关键词..." value="${esc(state.majorQuery)}" oninput="FinHubEduCompass.setFilter('majorQuery',this.value)" />
+          </div>
+          <button class="fhec-btn mini gold" onclick="FinHubEduCompass.openPoster('major_full_catalog','current_filter')">🖼 导出当前列表海报 (${filtered.length}项)</button>
         </div>
-        <select class="fhec-select" onchange="FinHubEduCompass.setFilter('majorCat',this.value)">
-          ${cats.map((c) => `<option value="${c}" ${state.majorCat === c ? 'selected' : ''}>${c === 'all' ? '全部学科门类' : c}</option>`).join('')}
-        </select>
-        <input class="fhec-input" type="text" placeholder="搜索专业/出路关键词..." value="${esc(state.majorQuery)}" oninput="FinHubEduCompass.setFilter('majorQuery',this.value)" />
-      </div>
 
       <div class="fhec-table-wrap">
         <table class="fhec-table">
@@ -755,7 +763,7 @@
                   <strong>${esc(m.zh)}</strong>
                   <div style="font-size:10.5px;color:var(--ink-secondary);">${esc(m.category)} · ${esc(m.degreeNeed)}</div>
                 </td>
-                <td><span class="fhec-tag ${quadTagClass(m.quadrant)}">${esc(state.eduData.quadrants[m.quadrant].badge)}</span></td>
+                <td style="white-space:nowrap;width:92px;"><span class="fhec-tag ${quadTagClass(m.quadrant)}">${esc(state.eduData.quadrants[m.quadrant].badge)}</span></td>
                 <td class="fhec-num" style="font-weight:700;color:${m.aiReplaceRisk >= 60 ? '#B42318' : (m.aiReplaceRisk <= 20 ? '#166534' : 'inherit')};">${m.aiReplaceRisk}%</td>
                 <td class="fhec-num">${m.startSalaryK}k → <strong>${m.y5SalaryK}k</strong></td>
                 <td style="min-width:230px;font-size:11.8px;line-height:1.5;">
@@ -990,13 +998,16 @@
   }
 
   // ==================== POSTER STUDIO & POSTER HUB BLOCK #17 ====================
-  function openPoster(explicitTopic) {
+  function openPoster(explicitTopic, explicitCatalogScope) {
     if (explicitTopic && POSTER_TOPICS[explicitTopic]) {
       state.poster.topic = explicitTopic;
-    } else if (state.activeTab === 'red_black') state.poster.topic = 'major_red_black';
+    } else if (state.activeTab === 'red_black') state.poster.topic = 'major_full_catalog';
     else if (state.activeTab === 'cn_unis') state.poster.topic = 'cn_uni_triangle';
     else if (state.activeTab === 'global_unis') state.poster.topic = 'global_roi';
     else state.poster.topic = 'personal_diag';
+
+    if (explicitCatalogScope) state.poster.catalogScope = explicitCatalogScope;
+    else if (explicitTopic === 'major_full_catalog') state.poster.catalogScope = 'all48';
 
     ensureLoaded().then(() => {
       if (typeof window.openPosterModal === 'function') {
@@ -1020,11 +1031,24 @@
       <button class="btn-mini" style="${cfg.format === f.id ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}"
         onclick="FinHubEduCompass.updatePosterField('format','${f.id}')">${esc(f.lbl)}</button>`).join('');
 
+    const scopeBtns = [
+      { id: 'all48',          lbl: '全量 48 专业' },
+      { id: 'current_filter', lbl: '按当前页面筛选' },
+      { id: 'safe28',         lbl: '仅安全优选 (28项)' },
+      { id: 'warn20',         lbl: '仅红海与避坑 (20项)' }
+    ].map((s) => `
+      <button class="btn-mini" style="${cfg.catalogScope === s.id ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}"
+        onclick="FinHubEduCompass.updatePosterField('catalogScope','${s.id}')">${esc(s.lbl)}</button>`).join('');
+
     panel.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <span style="font-size:11.5px;font-weight:700;">学峰智脑海报专题：</span>${topicBtns}
         </div>
+        ${cfg.topic === 'major_full_catalog' ? `
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <span style="font-size:11.5px;font-weight:700;">导出范围：</span>${scopeBtns}
+        </div>` : `
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <span style="font-size:11.5px;font-weight:700;">画幅规格：</span>${fmtBtns}
           ${cfg.topic === 'personal_diag' ? `
@@ -1032,7 +1056,7 @@
               <input type="checkbox" ${cfg.anonymize ? 'checked' : ''} onchange="FinHubEduCompass.updatePosterField('anonymize',this.checked)" />
               脱敏隐藏称呼（适合公开分享）
             </label>` : ''}
-        </div>
+        </div>`}
       </div>`;
   }
 
@@ -1071,12 +1095,6 @@
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const cfg = state.poster;
-    const dpr = 2;
-    const [W, H] = cfg.format === 'slide_169' ? [1600, 900] : (cfg.format === 'wechat_34' ? [1080, 1440] : [1080, 1920]);
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
     const bg = st?.bg || '#FAF8F4';
     const card = st?.card || '#FFFFFF';
     const ink = st?.ink || '#1A1918';
@@ -1084,14 +1102,171 @@
     const gold = st?.gold || st?.accent || '#A17A38';
     const border = st?.line || 'rgba(26,25,24,0.14)';
 
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     if (!state.loaded || !state.eduData) {
+      const W0 = 1080, H0 = 640, dpr0 = 2;
+      canvas.width = W0 * dpr0; canvas.height = H0 * dpr0;
+      ctx.setTransform(dpr0, 0, 0, dpr0, 0, 0);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W0, H0);
       ctx.fillStyle = ink; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('正在加载「学峰智脑」升学数据...', W / 2, H / 2);
+      ctx.fillText('正在加载「学峰智脑」升学数据...', W0 / 2, H0 / 2);
       ctx.textAlign = 'left';
       ensureLoaded().then(() => { if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas(); });
       return;
     }
+
+    // Dynamic full-length high-res poster for All 48 Majors / Filtered Catalog (zero truncation!)
+    if (cfg.topic === 'major_full_catalog') {
+      const all = state.eduData.majors;
+      let list = all;
+      let scopeLabel = '全量 48 核心专业（按四大象限分组 · 无截断）';
+      if (cfg.catalogScope === 'current_filter') {
+        list = all.filter((m) => {
+          if (state.quadFilter !== 'all' && m.quadrant !== state.quadFilter) return false;
+          if (state.majorCat !== 'all' && m.category !== state.majorCat) return false;
+          if (state.majorQuery.trim()) {
+            const q = state.majorQuery.trim().toLowerCase();
+            if (!`${m.zh} ${m.en} ${m.verdict} ${m.examTags.join(' ')}`.toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+        scopeLabel = `当前页面筛选详表（共 ${list.length} 项专业）`;
+      } else if (cfg.catalogScope === 'safe28') {
+        list = all.filter((m) => m.quadrant === 'ai_dividend' || m.quadrant === 'moat_steady');
+        scopeLabel = `AI 时代安全优选专业全集（红利 + 护城河共 ${list.length} 项）`;
+      } else if (cfg.catalogScope === 'warn20') {
+        list = all.filter((m) => m.quadrant === 'red_ocean' || m.quadrant === 'high_risk');
+        scopeLabel = `红海内卷与高 AI 替代避坑全集（共 ${list.length} 项）`;
+      }
+
+      const groupDefs = [
+        { key: 'ai_dividend', title: '🟢 AI 乘数红利（强烈推荐 · 值得重仓）', badge: '强烈推荐', color: '#166534' },
+        { key: 'moat_steady', title: '🔵 强刚需护城河（稳健优选 · 长期抗周期）', badge: '稳健优选', color: '#2A5282' },
+        { key: 'red_ocean',   title: '🟡 红海分化转型（慎选分化 · 严看名校与转型）', badge: '慎选分化', color: '#8C6322' },
+        { key: 'high_risk',   title: '🔴 高 AI 替代坑位（红牌避坑 · 坚决慎选）', badge: '红牌避坑', color: '#B42318' }
+      ];
+      const groups = groupDefs.map((g) => ({
+        ...g,
+        items: list.filter((m) => m.quadrant === g.key).sort((a, b) => (a.aiReplaceRisk - b.aiReplaceRisk) || (b.y5SalaryK - a.y5SalaryK))
+      })).filter((g) => g.items.length > 0);
+
+      const W = 1200, pad = 48, innerW = W - pad * 2;
+      const rowH = 78, grpHeadH = 44, colHeadH = 34;
+      const totalRows = groups.reduce((s, g) => s + g.items.length, 0);
+      const H = Math.max(900, 232 + groups.length * (grpHeadH + colHeadH + 14) + totalRows * rowH + 84);
+      const dpr = (H * 2 > 14000) ? 1.5 : 2;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = ink; ctx.fillRect(pad, 34, innerW, 3);
+      ctx.fillStyle = gold; ctx.fillRect(pad, 40, 130, 2);
+      ctx.fillStyle = sub; ctx.font = '700 13.5px sans-serif';
+      ctx.fillText('FINHUB · 学峰智脑 AI 升学与专业罗盘 · 全量专业红黑详表长图', pad, 64);
+      ctx.textAlign = 'right';
+      ctx.fillText(`共收录 ${totalRows} 项专业 · 2× RETINA EDITION`, W - pad, 64);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = ink; ctx.font = 'bold 40px "Noto Serif SC", Georgia, serif';
+      ctx.fillText('AI 时代大学专业全景详表（替代风险 × 5年月薪 × 读法）', pad, 112);
+      ctx.fillStyle = sub; ctx.font = '600 17px sans-serif';
+      ctx.fillText(scopeLabel, pad, 144);
+
+      // Summary 4-pill strip
+      const statItems = [
+        ['AI乘数红利', all.filter((m) => m.quadrant === 'ai_dividend').length + '项', '#166534'],
+        ['强刚需护城河', all.filter((m) => m.quadrant === 'moat_steady').length + '项', '#2A5282'],
+        ['红海内卷预警', all.filter((m) => m.quadrant === 'red_ocean').length + '项', '#8C6322'],
+        ['高AI替代避坑', all.filter((m) => m.quadrant === 'high_risk').length + '项', '#B42318']
+      ];
+      const sw = (innerW - 36) / 4;
+      statItems.forEach((si, idx) => {
+        const sx = pad + idx * (sw + 12);
+        ctx.fillStyle = card; ctx.fillRect(sx, 162, sw, 46);
+        ctx.strokeStyle = border; ctx.strokeRect(sx, 162, sw, 46);
+        ctx.fillStyle = si[2]; ctx.fillRect(sx, 162, 4, 46);
+        ctx.fillStyle = sub; ctx.font = '600 13px sans-serif';
+        ctx.fillText(si[0], sx + 14, 190);
+        ctx.textAlign = 'right'; ctx.fillStyle = si[2]; ctx.font = 'bold 18px Georgia, serif';
+        ctx.fillText(si[1], sx + sw - 14, 191);
+        ctx.textAlign = 'left';
+      });
+
+      let y = 228;
+      let seq = 1;
+      groups.forEach((g) => {
+        // Group banner
+        ctx.fillStyle = g.color; ctx.fillRect(pad, y, innerW, grpHeadH);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 17px "Noto Serif SC", sans-serif';
+        ctx.fillText(`${g.title}（${g.items.length} 项）`, pad + 16, y + 28);
+        y += grpHeadH;
+
+        // Column headers
+        ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, colHeadH);
+        ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, colHeadH);
+        ctx.fillStyle = sub; ctx.font = '700 12.5px sans-serif';
+        ctx.fillText('专业名称 / 类别与学历', pad + 14, y + 22);
+        ctx.fillText('评级象限', pad + 266, y + 22);
+        ctx.fillText('AI风险', pad + 368, y + 22);
+        ctx.fillText('起薪→5年', pad + 442, y + 22);
+        ctx.fillText('核心定性与 AI 时代读法', pad + 556, y + 22);
+        y += colHeadH;
+
+        g.items.forEach((m, idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? card : bg;
+          ctx.fillRect(pad, y, innerW, rowH);
+          ctx.strokeStyle = border;
+          ctx.strokeRect(pad, y, innerW, rowH);
+
+          // Col 1: Name + category/degree
+          ctx.fillStyle = ink; ctx.font = 'bold 15px sans-serif';
+          const shortTitle = `${String(seq).padStart(2, '0')}. ${m.zh}`;
+          wrapCanvas(ctx, shortTitle, pad + 14, y + 26, 244, 19, 1);
+          ctx.fillStyle = sub; ctx.font = '500 12px sans-serif';
+          ctx.fillText(`${m.category} · ${m.degreeNeed}`, pad + 14, y + 52);
+
+          // Col 2: Single-line crisp badge
+          ctx.strokeStyle = g.color; ctx.lineWidth = 1.2;
+          ctx.strokeRect(pad + 264, y + 20, 82, 26);
+          ctx.fillStyle = g.color; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(g.badge, pad + 305, y + 38);
+          ctx.textAlign = 'left';
+
+          // Col 3: AI Replace Risk
+          ctx.fillStyle = m.aiReplaceRisk >= 60 ? '#B42318' : (m.aiReplaceRisk <= 20 ? '#166534' : ink);
+          ctx.font = 'bold 16px Georgia, serif';
+          ctx.fillText(`${m.aiReplaceRisk}%`, pad + 368, y + 39);
+
+          // Col 4: Salary
+          ctx.fillStyle = ink; ctx.font = 'bold 14px sans-serif';
+          ctx.fillText(`${m.startSalaryK}k→${m.y5SalaryK}k`, pad + 442, y + 39);
+
+          // Col 5: Verdict + AI era path (2 crisp lines)
+          ctx.fillStyle = ink; ctx.font = '600 13px sans-serif';
+          wrapCanvas(ctx, m.verdict, pad + 556, y + 26, innerW - 570, 18, 1);
+          ctx.fillStyle = sub; ctx.font = '500 12px sans-serif';
+          wrapCanvas(ctx, `读法/提示：${m.aiEraPath}`, pad + 556, y + 50, innerW - 570, 17, 1);
+
+          y += rowH;
+          seq++;
+        });
+        y += 14;
+      });
+
+      ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(pad, H - 52); ctx.lineTo(W - pad, H - 52); ctx.stroke();
+      ctx.fillStyle = sub; ctx.font = '500 13px sans-serif';
+      ctx.fillText('学峰智脑 · 基于 FinHub 全球 50 城与中国 36 城经济中枢量化生成 · 仅供理性选科与职业参考', pad, H - 26);
+      ctx.textAlign = 'right'; ctx.fillText('finhub.chenzhe223.workers.dev', W - pad, H - 26); ctx.textAlign = 'left';
+      return;
+    }
+
+    const dpr = 2;
+    const [W, H] = cfg.format === 'slide_169' ? [1600, 900] : (cfg.format === 'wechat_34' ? [1080, 1440] : [1080, 1920]);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
     const pad = 54, innerW = W - pad * 2;
     ctx.fillStyle = ink; ctx.fillRect(pad, 36, innerW, 3);
