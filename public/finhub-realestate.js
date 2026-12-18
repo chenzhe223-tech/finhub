@@ -851,7 +851,16 @@
           <div class="fhre-panel-head">
             <div>
               <div class="fhre-panel-title">${zh ? '20 国房产结构、杠杆与持有税制全景对照' : '20-Nation Housing Structure, Leverage & Tax Regimes'}</div>
-              <div class="fhre-panel-sub">${zh ? '图例 — 产权条：蓝=自有 / 橙=市场租 / 绿=保障房；形态条：青=独栋 / 紫=联排 / 红=公寓' : 'Legend — Tenure: Blue=Own / Amber=Private Rent / Green=Social; Dwelling: Teal=Detached / Purple=Townhouse / Red=Apt'}</div>
+              <div class="fhre-panel-sub" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:3px;">
+                <span>${zh ? '产权条：' : 'Tenure:'}</span>
+                <span><i class="fhre-own-dot" style="background:#1D4ED8;"></i>${zh ? '自有' : 'Own'}</span>
+                <span><i class="fhre-own-dot" style="background:#D97706;"></i>${zh ? '市场租' : 'Private'}</span>
+                <span><i class="fhre-own-dot" style="background:#059669;"></i>${zh ? '保障房' : 'Social'}</span>
+                <span style="margin-left:6px;">${zh ? '形态条：' : 'Dwelling:'}</span>
+                <span><i class="fhre-own-dot" style="background:#0891B2;"></i>${zh ? '独栋' : 'Detached'}</span>
+                <span><i class="fhre-own-dot" style="background:#7C3AED;"></i>${zh ? '联排' : 'Townhouse'}</span>
+                <span><i class="fhre-own-dot" style="background:#B42318;"></i>${zh ? '公寓' : 'Apt'}</span>
+              </div>
             </div>
             <button class="btn-mini" onclick="FinHubRealEstate.openPoster('global_structure_tax')">🖼 ${zh ? '导出房产结构与金融税制海报' : 'Export Structure & Tax Poster'}</button>
           </div>
@@ -2869,11 +2878,39 @@
         ctx.fillText(fmtSigned(p.v, 0), p.x, p.y - 8);
       });
     }
-    ctx.textAlign = 'left';
-    ctx.fillStyle = st.sub;
-    ctx.font = '600 10.5px -apple-system, sans-serif';
-    ctx.fillText('■ 挂拍量(红)   ■ 成交量(蓝)   ● 同比增速%(橙)', x + pad.left, y + 16);
+    drawCanvasLegendItems(ctx, st, x + pad.left, y + 16, [
+      { label: '挂拍量', color: '#DC2626', shape: 'rect' },
+      { label: '成交量', color: '#2563EB', shape: 'rect' },
+      { label: '同比增速%', color: '#D97706', shape: 'circle' }
+    ]);
     return y + h + 14;
+  }
+
+  function drawCanvasLegendItems(ctx, st, startX, baselineY, items, prefix = '') {
+    let cx = startX;
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    if (prefix) {
+      ctx.fillStyle = st.sub;
+      ctx.fillText(prefix, cx, baselineY);
+      cx += (ctx.measureText ? ctx.measureText(prefix).width : prefix.length * 11) + 6;
+    }
+    items.forEach((it) => {
+      ctx.fillStyle = it.color;
+      if (it.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(cx + 4.5, baselineY - 3.5, 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(cx, baselineY - 8.5, 9, 9);
+      }
+      cx += 13;
+      ctx.fillStyle = st.ink;
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.fillText(it.label, cx, baselineY);
+      cx += (ctx.measureText ? ctx.measureText(it.label).width : it.label.length * 11) + 14;
+    });
+    return cx;
   }
 
   function drawCanvasLandStacked(ctx, st, x, y, w, h, landList) {
@@ -3027,67 +3064,152 @@
     return y + h + 14;
   }
 
-  function drawCanvasStructureBars(ctx, st, x, y, w, h, countries) {
+  function drawCanvasStructureTable(ctx, st, x, y, w, countries, rowH = 40) {
     const dark = isDarkPalette(st);
-    const borderCol = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
-    cRoundRect(ctx, x, y, w, h, 6);
+    const borderCol = dark ? 'rgba(255,255,255,0.13)' : 'rgba(0,0,0,0.11)';
+    const zebraCol = dark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.024)';
+    const headBg = dark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.045)';
+    const legendH = 30;
+    const headH = 32;
+    const totalH = legendH + headH + countries.length * rowH + 6;
+
+    cRoundRect(ctx, x, y, w, totalH, 6);
     ctx.fillStyle = st.card;
     ctx.fill();
     ctx.strokeStyle = borderCol;
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    const sampleCodes = ['CN', 'US', 'JP', 'GB', 'DE', 'SG', 'HK', 'CH', 'AU', 'KR'];
-    const picked = sampleCodes.map((cd) => countries.find((c) => c.code === cd)).filter(Boolean);
-    const colW = (w - 36 - 18) / 2;
-    const leftX = x + 18;
-    const rightX = leftX + colW + 18;
+    // Real colored swatches legend row
+    const afterTenure = drawCanvasLegendItems(ctx, st, x + 14, y + 20, [
+      { label: '自有', color: '#1D4ED8' },
+      { label: '市场租', color: '#D97706' },
+      { label: '保障房', color: '#059669' }
+    ], '产权结构：');
+    drawCanvasLegendItems(ctx, st, Math.max(afterTenure + 16, x + 310), y + 20, [
+      { label: '独栋', color: '#0891B2' },
+      { label: '联排', color: '#7C3AED' },
+      { label: '公寓', color: '#B42318' }
+    ], '住宅形态：');
 
-    ctx.font = 'bold 11px -apple-system, sans-serif';
+    const hy = y + legendH;
+    ctx.fillStyle = headBg;
+    ctx.fillRect(x + 1, hy, w - 2, headH);
+
+    const cols = [
+      { label: '经济体',       x: 12,  w: 80,  align: 'left' },
+      { label: '居住产权结构', x: 96,  w: 142, align: 'left' },
+      { label: '住宅形态结构', x: 250, w: 142, align: 'left' },
+      { label: '二手占比',     x: 400, w: 56,  align: 'right' },
+      { label: '财富比',       x: 460, w: 54,  align: 'right' },
+      { label: '固息%',        x: 518, w: 48,  align: 'right' },
+      { label: '居民债/GDP',   x: 570, w: 72,  align: 'right' },
+      { label: '房产税/交易税', x: 646, w: 94, align: 'right' },
+      { label: '空置率',       x: 744, w: 54,  align: 'right' },
+      { label: '产权制度特征', x: 808, w: w - 820, align: 'left' }
+    ];
+
     ctx.fillStyle = st.sub;
-    ctx.textAlign = 'left';
-    ctx.fillText('产权结构：■ 自有(蓝)  ■ 市场租(橙)  ■ 保障房(绿)', leftX, y + 20);
-    ctx.fillText('建筑形态：■ 独栋(青)  ■ 联排(紫)  ■ 公寓(红)', rightX, y + 20);
-
-    const rowStep = Math.max(20, (h - 36) / Math.max(1, picked.length));
-    picked.forEach((c, idx) => {
-      const ry = y + 32 + idx * rowStep;
-      const barH = 12;
-      const lblW = 68;
-      const bw = colW - lblW - 44;
-
-      // Left: Tenure Split
-      ctx.fillStyle = st.ink; ctx.font = 'bold 10.5px -apple-system, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(c.zh, leftX, ry + 10);
-      let bx = leftX + lblW;
-      [
-        { pct: c.structure.homeownershipPct, col: '#1D4ED8' },
-        { pct: c.structure.privateRentPct, col: '#D97706' },
-        { pct: c.structure.socialHousingPct, col: '#059669' }
-      ].forEach((sg) => {
-        const sw = (bw * sg.pct) / 100;
-        if (sw > 0.5) { ctx.fillStyle = sg.col; ctx.fillRect(bx, ry, sw, barH); bx += sw; }
-      });
-      ctx.fillStyle = st.sub; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'right';
-      ctx.fillText(`${c.structure.homeownershipPct}%`, leftX + colW, ry + 10);
-
-      // Right: Dwelling Split
-      ctx.fillStyle = st.ink; ctx.font = 'bold 10.5px -apple-system, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(c.zh, rightX, ry + 10);
-      let rx = rightX + lblW;
-      [
-        { pct: c.structure.detachedPct, col: '#0891B2' },
-        { pct: c.structure.townhousePct, col: '#7C3AED' },
-        { pct: c.structure.apartmentPct, col: '#B42318' }
-      ].forEach((sg) => {
-        const sw = (bw * sg.pct) / 100;
-        if (sw > 0.5) { ctx.fillStyle = sg.col; ctx.fillRect(rx, ry, sw, barH); rx += sw; }
-      });
-      ctx.fillStyle = st.sub; ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'right';
-      ctx.fillText(`公${c.structure.apartmentPct}%`, rightX + colW, ry + 10);
+    ctx.font = 'bold 10.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    cols.forEach((col) => {
+      ctx.textAlign = col.align || 'left';
+      const tx = col.align === 'right' ? (x + col.x + col.w) : (x + col.x);
+      ctx.fillText(col.label, tx, hy + 20, col.w);
     });
+
+    const drawMiniStack = (bx, by, bw, bh, segs) => {
+      let cx = bx;
+      segs.forEach((sg) => {
+        const sw = (bw * Math.max(0, Number(sg.pct) || 0)) / 100;
+        if (sw > 0.4) {
+          ctx.fillStyle = sg.col;
+          ctx.fillRect(cx, by, sw, bh);
+          cx += sw;
+        }
+      });
+    };
+
+    countries.forEach((c, rIdx) => {
+      const ry = hy + headH + rIdx * rowH;
+      if (rIdx % 2 === 1) {
+        ctx.fillStyle = zebraCol;
+        ctx.fillRect(x + 1, ry, w - 2, rowH);
+      }
+      if (rIdx > 0) {
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+        ctx.beginPath(); ctx.moveTo(x + 8, ry); ctx.lineTo(x + w - 8, ry); ctx.stroke();
+      }
+
+      const s = c.structure;
+      const f = c.financeAndTax;
+      const midTextY = ry + rowH * 0.58;
+
+      // Col 0: Country name
+      ctx.textAlign = 'left';
+      ctx.fillStyle = st.ink;
+      ctx.font = 'bold 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.fillText(c.zh, x + cols[0].x, midTextY, cols[0].w);
+
+      // Col 1: Tenure Split embedded bar
+      const tX = x + cols[1].x;
+      const tW = cols[1].w;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = st.ink;
+      ctx.font = 'bold 10px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillText(`自有 ${s.homeownershipPct}%`, tX, ry + 15, tW * 0.62);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = st.sub;
+      ctx.font = '500 9.5px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillText(`租 ${(s.privateRentPct + s.socialHousingPct).toFixed(0)}%`, tX + tW, ry + 15, tW * 0.42);
+      drawMiniStack(tX, ry + 22, tW, 8, [
+        { pct: s.homeownershipPct, col: '#1D4ED8' },
+        { pct: s.privateRentPct, col: '#D97706' },
+        { pct: s.socialHousingPct, col: '#059669' }
+      ]);
+
+      // Col 2: Dwelling Split embedded bar
+      const dX = x + cols[2].x;
+      const dW = cols[2].w;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = st.ink;
+      ctx.font = 'bold 10px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillText(`独栋 ${s.detachedPct}%`, dX, ry + 15, dW * 0.55);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = st.sub;
+      ctx.font = '500 9.5px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillText(`公寓 ${s.apartmentPct}%`, dX + dW, ry + 15, dW * 0.48);
+      drawMiniStack(dX, ry + 22, dW, 8, [
+        { pct: s.detachedPct, col: '#0891B2' },
+        { pct: s.townhousePct, col: '#7C3AED' },
+        { pct: s.apartmentPct, col: '#B42318' }
+      ]);
+
+      // Numeric columns 3..8
+      const nums = [
+        `${s.resaleSharePct}%`,
+        `${s.housingWealthSharePct}%`,
+        `${f.fixedRateSharePct}%`,
+        `${f.householdDebtGdpPct}%`,
+        `${f.propertyTaxPct}% / ${f.stampDutyPct}%`,
+        `${f.vacancyRatePct}%`
+      ];
+      ctx.fillStyle = st.ink;
+      ctx.font = '500 10.5px ui-monospace, SFMono-Regular, monospace';
+      nums.forEach((val, ni) => {
+        const col = cols[3 + ni];
+        ctx.textAlign = 'right';
+        ctx.fillText(val, x + col.x + col.w, midTextY, col.w);
+      });
+
+      // Col 9: Tenure regime feature
+      ctx.textAlign = 'left';
+      ctx.fillStyle = st.sub;
+      ctx.font = '500 10px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.fillText(f.tenureZh || '', x + cols[9].x, midTextY, cols[9].w);
+    });
+
     ctx.textAlign = 'left';
-    return y + h + 14;
+    return y + totalH + 14;
   }
 
   function drawCanvasTable(ctx, st, x, y, w, columns, rows, rowH = 30) {
@@ -3525,45 +3647,12 @@
       ];
       y = dryRun ? y + 98 : drawCanvasKpiRow(ctx, st, padX, y, innerW, kpis);
 
-      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, '01 全球 10 大代表经济体产权结构与住宅形态对比', '自有/租赁/保障房 × 独栋/联排/公寓');
-      else y += 28;
-      const barH = compact ? 220 : 265;
-      if (!dryRun) y = drawCanvasStructureBars(ctx, st, padX, y, innerW, barH, countries);
-      else y += barH + 14;
-
       const showCountries = compact ? countries.slice(0, 10) : countries;
-      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, `02 全球 ${showCountries.length} 国金融杠杆、房贷结构与持有/交易税制全景表`, '按揭利率 · 固息占比 · 杠杆率 · 房产税/印花税');
+      if (!dryRun) y = drawCanvasSectionTitle(ctx, st, padX, y, innerW, `01 全球 ${showCountries.length} 国房产结构、杠杆与持有税制全景对照`, '与网页视图 1:1 同步 · 嵌入式双色结构条 + 金融税制');
       else y += 28;
-      const sCols = [
-        { label: '经济体', x: 14, w: 96, align: 'left' },
-        { label: '自有率', x: 114, w: 62, align: 'right' },
-        { label: '公寓%', x: 182, w: 58, align: 'right' },
-        { label: '二手%', x: 246, w: 58, align: 'right' },
-        { label: '按揭利率', x: 310, w: 72, align: 'right' },
-        { label: '固息比', x: 388, w: 60, align: 'right' },
-        { label: '居民杠杆', x: 454, w: 68, align: 'right' },
-        { label: '房产税/契税', x: 530, w: 96, align: 'right' },
-        { label: '空置率', x: 634, w: 60, align: 'right' },
-        { label: '土地与产权制度', x: 706, w: innerW - 720, align: 'left' }
-      ];
-      const sRows = showCountries.map((c) => {
-        const s = c.structure;
-        const f = c.financeAndTax;
-        return [
-          { text: c.zh, bold: true },
-          `${s.homeownershipPct}%`,
-          `${s.apartmentPct}%`,
-          `${s.resaleSharePct}%`,
-          { text: `${f.mortgageRatePct.toFixed(2)}%`, bold: true, color: f.mortgageRatePct <= 2 ? posCol : (f.mortgageRatePct >= 6 ? negCol : st.ink) },
-          `${f.fixedRateSharePct}%`,
-          `${f.householdDebtGdpPct}%`,
-          `${f.propertyTaxPct}% / ${f.stampDutyPct}%`,
-          `${f.vacancyRatePct}%`,
-          f.tenureZh
-        ];
-      });
-      const rH = compact ? 26 : 27;
-      y = dryRun ? y + 36 + sRows.length * rH + 14 : drawCanvasTable(ctx, st, padX, y, innerW, sCols, sRows, rH);
+      const rH = compact ? 38 : 40;
+      const tableH = 30 + 32 + showCountries.length * rH + 6 + 14;
+      y = dryRun ? y + tableH : drawCanvasStructureTable(ctx, st, padX, y, innerW, showCountries, rH);
     } else if (cfg.topic === 'global_cities_cashflow') {
       const sortedGC = gCities.slice().sort((a, b) => (b.corePriceUsdSqm || 0) - (a.corePriceUsdSqm || 0));
       const posCarryCnt = gCities.filter((c) => c.yieldSpreadPct > 0).length;
