@@ -123,14 +123,17 @@
       const incomePart = clamp((latestPcUsd / 34000) * 88 + 10, 28, 98);
       const reCity = reMap.get(cnCity.id);
       let estPti = 11.5;
+      const resaleSqm = reCity?.price5y?.currentResale
+        || (Array.isArray(reCity?.price5y?.resalePrice) ? reCity.price5y.resalePrice[reCity.price5y.resalePrice.length - 1] : null);
+      const tierStr = cnCity.tier || '';
+      const isStrictTier1 = !tierStr.includes('新一线') && /一线|特区|香港|澳门/.test(tierStr);
       if (reCity && Number.isFinite(reCity.priceToIncome)) estPti = reCity.priceToIncome;
-      else if (reCity && Array.isArray(reCity.resalePrice) && reCity.resalePrice.length) {
-        const sqm = reCity.resalePrice[reCity.resalePrice.length - 1];
+      else if (Number.isFinite(resaleSqm) && resaleSqm > 0) {
         const pcCny = (cnCity.pcCny?.[cnCity.pcCny.length - 1] || 12) * 10000;
-        estPti = clamp((sqm * 90) / Math.max(100000, pcCny * 0.65), 6.5, 30);
-      } else if (/一线|特区|香港|澳门/.test(cnCity.tier || '')) estPti = 21.5;
-      else if (/新一线|省会/.test(cnCity.tier || '')) estPti = 11.8;
-      else estPti = 9.2;
+        estPti = clamp((resaleSqm * 90) / Math.max(110000, pcCny * 0.88), 6.5, 32);
+      } else if (isStrictTier1) estPti = 22.0;
+      else if (/新一线|省会/.test(tierStr)) estPti = 11.8;
+      else estPti = 9.0;
       const affordPart = clamp(104 - (estPti - 6) * 3.1, 30, 96);
       const incomeLivingScore = clamp(incomePart * 0.56 + affordPart * 0.44, 30, 96);
 

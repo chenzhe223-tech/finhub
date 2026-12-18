@@ -52,12 +52,18 @@ for (const h of healthList) {
 }
 assert.equal(healthList[0].rank, 1);
 assert.ok(healthList[0].totalScore >= healthList[healthList.length - 1].totalScore);
-console.log(`PASS: Top 3 China Health -> ${healthList.slice(0, 3).map(x => `${x.zh}(${x.totalScore}/${x.grade})`).join(', ')}`);
+const szhHealth = healthList.find(h => h.id === 'suzhou');
+const shHealth = healthList.find(h => h.id === 'shanghai');
+assert.ok(szhHealth.estPriceToIncome >= 8 && szhHealth.estPriceToIncome <= 14.5, `Suzhou PTI must reflect real price5y (got ${szhHealth.estPriceToIncome})`);
+assert.ok(shHealth.estPriceToIncome >= 20, `Shanghai PTI must reflect Tier-1 price5y (got ${shHealth.estPriceToIncome})`);
+console.log(`PASS: Top 3 China Health -> ${healthList.slice(0, 3).map(x => `${x.zh}(${x.totalScore}/${x.grade})`).join(', ')} | Suzhou PTI=${szhHealth.estPriceToIncome}x, Shanghai PTI=${shHealth.estPriceToIncome}x`);
 
-console.log('--- Suite 3: Twin-City Benchmark Comparison (Preset + Dynamic) ---');
+console.log('--- Suite 3: Twin-City Benchmark Comparison (Preset + Dynamic Contextual) ---');
 const sz = cnMacro.cities.find(c => c.id === 'shenzhen');
+const suzhou = cnMacro.cities.find(c => c.id === 'suzhou');
 const sf = globalData.cities.find(c => c.id === 'san_francisco');
 const hcm = globalData.cities.find(c => c.id === 'ho_chi_minh');
+const seoul = globalData.cities.find(c => c.id === 'seoul');
 const szHealth = healthList.find(h => h.id === 'shenzhen');
 
 const presetCmp = buildTwinCityComparison(sz, sf, szHealth, globalData.twinBenchmarks);
@@ -69,7 +75,12 @@ const dynCmp = buildTwinCityComparison(sz, hcm, szHealth, globalData.twinBenchma
 assert.equal(dynCmp.isPreset, false);
 assert.ok(dynCmp.industryCompare.includes('深圳') && dynCmp.industryCompare.includes('胡志明市'));
 assert.ok(dynCmp.ordinaryPerson.career && dynCmp.ordinaryPerson.asset);
-console.log('PASS: Preset & dynamic twin-city comparisons verified');
+
+const szSeoul = buildTwinCityComparison(suzhou, seoul, szhHealth, globalData.twinBenchmarks);
+assert.equal(szSeoul.isPreset, false);
+assert.ok(!szSeoul.opportunities.join(' ').includes('居住成本平衡'), 'High-PTI Seoul (22.4x) must NOT say 居住成本平衡');
+assert.ok(szSeoul.opportunities.join(' ').includes('4.9%') || szSeoul.opportunities.join(' ').includes('老龄化'), 'Seoul dynamic diagnosis must cite R&D or aging');
+console.log('PASS: Preset & contextual dynamic twin-city comparisons verified');
 
 console.log('--- Suite 4: /api/global-cities Worker Handler ---');
 const mockEnv = {

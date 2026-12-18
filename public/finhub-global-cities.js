@@ -97,6 +97,7 @@
     selectedGlobalId: 'ho_chi_minh',
     selectedCnId: 'shenzhen',
     trendView: 'top',      // top | watch
+    twinChartMode: 'gdp',  // gdp | perCapita | growth
 
     poster: {
       topic: 'city_dossier', // city_dossier | twin_benchmark | china_health
@@ -202,18 +203,21 @@
     const latestPcUsd = pcUsd[pcUsd.length - 1] || 18000;
     const incomePart = clamp((latestPcUsd / 34000) * 88 + 10, 28, 98);
     let estPti = 11.5;
+    const resaleSqm = reCity?.price5y?.currentResale
+      || (Array.isArray(reCity?.price5y?.resalePrice) ? reCity.price5y.resalePrice[reCity.price5y.resalePrice.length - 1] : null);
+    const tierStr = cnCity.tier || '';
+    const isStrictTier1 = !tierStr.includes('新一线') && /一线|特区|香港|澳门/.test(tierStr);
     if (reCity && Number.isFinite(reCity.priceToIncome)) {
       estPti = reCity.priceToIncome;
-    } else if (reCity && Array.isArray(reCity.resalePrice) && reCity.resalePrice.length) {
-      const sqm = reCity.resalePrice[reCity.resalePrice.length - 1];
+    } else if (Number.isFinite(resaleSqm) && resaleSqm > 0) {
       const pcCny = (cnCity.pcCny?.[cnCity.pcCny.length - 1] || 12) * 10000;
-      estPti = clamp((sqm * 90) / Math.max(100000, pcCny * 0.65), 6.5, 30);
-    } else if (/一线|特区|香港|澳门/.test(cnCity.tier || '')) {
-      estPti = 21.5;
-    } else if (/新一线|省会/.test(cnCity.tier || '')) {
+      estPti = clamp((resaleSqm * 90) / Math.max(110000, pcCny * 0.88), 6.5, 32);
+    } else if (isStrictTier1) {
+      estPti = 22.0;
+    } else if (/新一线|省会/.test(tierStr)) {
       estPti = 11.8;
     } else {
-      estPti = 9.2;
+      estPti = 9.0;
     }
     const affordPart = clamp(104 - (estPti - 6) * 3.1, 30, 96);
     const incomeLivingScore = clamp(incomePart * 0.56 + affordPart * 0.44, 30, 96);
@@ -292,48 +296,94 @@
     const glSec = glCity.industry2026?.secondary ?? 20;
     const glTert = glCity.industry2026?.tertiary ?? 75;
     const pcRatio = glPc > 0 ? r1((cnPc / glPc) * 100) : 0;
+    const glPti = glCity.micro?.priceToIncome ?? 12;
+    const cnPti = cnHealth?.estPriceToIncome ?? 12;
+    const glAge = glCity.demographics?.medianAge ?? 36;
+    const glRd = glCity.competitiveness?.rdPct ?? 1.5;
+    const glWage = glCity.micro?.medianWageUsd ?? 20000;
+    const glCol = glCity.micro?.costOfLivingIndex ?? 60;
+    const cnListed = cnCity.listed?.total ?? 0;
+    const cnPriv = cnCity.ownership?.privatePct ?? 50;
+    const reMatch = (state.reChina?.cities || []).find((x) => x.id === cnCity.id) || null;
+
+    // Data-driven contextual diagnosis (zero generic filler for any 36 x 50 pair)
+    const dynOpps = [];
+    if (glRd >= 4.0) {
+      dynOpps.push(`高研发密度对标：${glCity.zh}研发投入达 ${glRd}%（锚定${glCity.pillars?.[0] || '前沿科创'}），${cnCity.zh}可聚焦工业软件、高端元器件与专利国产替代以抬升毛利`);
+    } else if (glCity.economyType === 'emerging' && glAge <= 33) {
+      dynOpps.push(`年轻市场出海增量：${glCity.zh}中位年龄仅 ${glAge} 岁、10 年增速 ${glCity.gdpCagr10y}%，适合${cnCity.zh}优势制造与消费品牌输出供应链及本地化渠道`);
+    } else {
+      dynOpps.push(`错位互补机会：依托${cnCity.zh}「${cnCity.geo?.pillars?.[0] || '支柱产业'}」制造效率，切入${glCity.zh}「${glCity.pillars?.[0] || '现代服务'}」高附加值协同环节`);
+    }
+    if (glAge >= 43) {
+      dynOpps.push(`老龄化先导周期镜鉴：${glCity.zh}中位年龄已达 ${glAge} 岁，可提前 10 年把其验证成熟的银发康养、医疗器械与高质价比存量服务模式引入${cnCity.zh}`);
+    } else {
+      dynOpps.push(`AI 与数字效率放大：将${cnCity.zh}完整产业链（${cnListed} 家上市集群）与 AI 质检、跨境数字营销结合，拉高单位人力产值`);
+    }
+    if (glPti >= 16) {
+      dynOpps.push(`居住成本剪刀差红利：${glCity.zh}房价收入比高达 ${glPti}×（青年置业承压），${cnPti < glPti ? `${cnCity.zh}约 ${cnPti}× 的相对可控居住成本恰是争夺高端研发人才的核心护城河` : '两地均需重视保障房/租购并举对青年留存的托底作用'}`);
+    } else {
+      dynOpps.push(`低制度/居住成本启示：${glCity.zh}房价收入比控制在 ${glPti}×、营商评分 ${glCity.competitiveness?.taxBizScore || 80}，提示${cnCity.zh}以低生活门槛与产业配套留住青年工程师`);
+    }
 
     return {
       title: preset?.title || `${cnCity.zh} ↔ ${glCity.zh}｜中外双城宏微观对照`,
       isPreset: Boolean(preset),
+      cnRaw: cnCity,
+      glRaw: glCity,
+      reMatch,
       cn: {
-        id: cnCity.id, zh: cnCity.zh, tier: cnCity.tier, gdpUsd: cnGdp, pcUsd: cnPc,
+        id: cnCity.id, zh: cnCity.zh, tier: cnCity.tier, beltZh: cnCity.geo?.beltZh || '',
+        gdpUsd: cnGdp, pcUsd: cnPc,
         cagr10y: cnHealth?.cagrUsd10y ?? 0, popWan: cnHealth?.popEndWan ?? 0,
         popChg10yPct: cnHealth?.popChg10yPct ?? 0, sec: cnSec, tert: cnTert,
-        pti: cnHealth?.estPriceToIncome ?? 12, healthScore: cnHealth?.totalScore ?? 70,
-        healthGrade: cnHealth?.grade ?? 'B+', pillars: cnCity.geo?.pillars || []
+        pti: cnPti, healthScore: cnHealth?.totalScore ?? 70,
+        healthGrade: cnHealth?.grade ?? 'B+', pillars: cnCity.geo?.pillars || [],
+        ownership: cnCity.ownership || { privatePct: 50, soePct: 30, foreignPct: 15, otherPct: 5 },
+        composition: cnCity.composition || { consumption: 50, investment: 40, netExport: 10 },
+        listed: cnCity.listed || { total: 0, aShare: 0, hkShare: 0, usShare: 0, topListed: [] },
+        entitiesWan: cnCity.enterprises?.totalEntitiesWan || 0
       },
       gl: {
         id: glCity.id, zh: glCity.zh, countryZh: glCity.countryZh, economyType: glCity.economyType,
         gawc: glCity.gawc, gdpUsd: glGdp, pcUsd: glPc, cagr10y: glCity.gdpCagr10y,
         popWan: glCity.popWan?.[glCity.popWan.length - 1] || 0, popChg10yPct: glCity.popChg10yPct,
-        sec: glSec, tert: glTert, pti: glCity.micro?.priceToIncome ?? 12,
-        wage: glCity.micro?.medianWageUsd ?? 0, rdPct: glCity.competitiveness?.rdPct ?? 0,
-        medianAge: glCity.demographics?.medianAge ?? 36, momentum: glCity.forecast?.momentumScore ?? 70,
+        sec: glSec, tert: glTert, pti: glPti,
+        wage: glWage, rdPct: glRd, hqCount: glCity.competitiveness?.hqCount ?? 0,
+        fdiScore: glCity.competitiveness?.fdiScore ?? 75, taxBizScore: glCity.competitiveness?.taxBizScore ?? 80,
+        collegePct: glCity.demographics?.collegePct ?? 45, expatPct: glCity.demographics?.expatPct ?? 10,
+        colIndex: glCol, unempPct: glCity.micro?.unemploymentPct ?? 4,
+        rentBurdenPct: glCity.micro?.rentBurdenPct ?? 30,
+        forecastLow: glCity.forecast?.cagr2026_2030Low ?? 2.0,
+        forecastHigh: glCity.forecast?.cagr2026_2030High ?? 3.0,
+        keyword: glCity.dossier?.keyword || '',
+        medianAge: glAge, momentum: glCity.forecast?.momentumScore ?? 70,
         pillars: glCity.pillars || []
       },
       pcRatio,
       industryCompare: preset?.industryCompare || (
-        `${cnCity.zh}二产 ${cnSec}% / 三产 ${cnTert}%，主导赛道「${(cnCity.geo?.pillars || []).slice(0, 3).join('、')}」；` +
-        `对标${glCity.zh}（${glCity.countryZh}，${glCity.economyType === 'developed' ? '发达' : '新兴'}）二产 ${glSec}% / 三产 ${glTert}%，支柱为「${(glCity.pillars || []).slice(0, 3).join('、')}」。` +
+        `${cnCity.zh}二产 ${cnSec}% / 三产 ${cnTert}%（境内外上市 ${cnListed} 家、民企占比 ${cnPriv}%），主导赛道「${(cnCity.geo?.pillars || []).slice(0, 3).join('、')}」；` +
+        `对标${glCity.zh}（${glCity.countryZh}，${glCity.economyType === 'developed' ? '发达经济体' : '新兴高增'}）二产 ${glSec}% / 三产 ${glTert}%（研发强度 ${glRd}%、跨国总部 ${glCity.competitiveness?.hqCount || 0} 家），支柱为「${(glCity.pillars || []).slice(0, 3).join('、')}」。` +
         (glPc > cnPc
-          ? `${cnCity.zh}人均 GDP 约为${glCity.zh}的 ${pcRatio}%，制造效率与基建突出，高端服务与研发溢价存在可观跃迁空间。`
+          ? `${cnCity.zh}人均 GDP 约为${glCity.zh}的 ${pcRatio}%，${cnSec > glSec ? '制造规模与基建效率占优，研发密度与品牌溢价具追赶空间' : '高端服务与研发转化正处在跃迁窗口'}。`
           : `${cnCity.zh}人均产值与工业配套已领先${glCity.zh}，具备向其所在区域反向输出装备、品牌与数字化运营的先发优势。`)
       ),
-      opportunities: preset?.opportunities || [
-        glCity.economyType === 'developed'
-          ? `对标${glCity.zh}「${glCity.pillars?.[0] || '高端服务'}」，推动${cnCity.zh}向工业软件、研发设计与高毛利专业服务延伸`
-          : `依托${cnCity.zh}制造与数字底座，面向${glCity.zh}区域输出性价比设备、消费品牌与跨境运营服务`,
-        `结合${cnCity.zh}「${cnCity.geo?.pillars?.[0] || '优势产业'}」与 AI 工作流提效，提高全球化交付毛利率`,
-        `借鉴${glCity.zh}营商与居住成本平衡机制，深耕本地细分消费、银发健康或青年新服务`
-      ],
+      opportunities: preset?.opportunities || dynOpps,
       ordinaryPerson: preset?.ordinaryPerson || {
-        career: glCity.economyType === 'developed'
-          ? `对标${glCity.zh}中位年薪 ${fmtUsdInt(glCity.micro?.medianWageUsd)}，主动向高研发密度、跨国可交易技能（AI 工具链、精密工程、合规服务）迁移。`
-          : `对标${glCity.zh}年轻人口（中位年龄 ${glCity.demographics?.medianAge} 岁）与 ${glCity.gdpCagr10y}% 十年增速，跨境供应链、外语商拓与海外电商具明确增量。`,
-        asset: `参照两地房价收入比（${cnCity.zh} ${cnHealth?.estPriceToIncome || 12}× vs ${glCity.zh} ${glCity.micro?.priceToIncome}×），严控高杠杆单一地产风险，重视流动性与分散配置。`,
-        sideBusiness: `围绕${cnCity.zh}产业带与${glCity.zh}市场差，切入轻资产外贸选品、AI 多语种内容运营或垂直专业咨询。`,
-        avoid: `理性穿透高增速或高福利叙事，先做小额验证，远离非正规跨境资金盘与高杠杆远郊置业。`
+        career: glRd >= 4.0
+          ? `对照${glCity.zh}（研发 ${glRd}%、中位年薪 ${fmtUsdInt(glWage)}），优先向 AI 工程、精密装备、芯片/医药研发或跨国技术服务迁移，远离纯重复岗位。`
+          : (glCity.economyType === 'emerging'
+            ? `对照${glCity.zh}（中位年龄 ${glAge} 岁、10 年增速 ${glCity.gdpCagr10y}%），跨境供应链、外语商拓与海外电商操盘能直接分享新兴增长红利。`
+            : `对照${glCity.zh}（三产占比 ${glTert}%、中位薪 ${fmtUsdInt(glWage)}），尽早转向高粘性专业服务、合规顾问或 AI 提效复合岗。`),
+        asset: glPti >= 16
+          ? `高房价警示：${glCity.zh}房价收入比高达 ${glPti}×（物价指数 ${glCol}），严重透支青年现金流；在${cnCity.zh}（约 ${cnPti}×）同样严控单一房产杠杆，重视流动性与跨市场分散。`
+          : `参照两地房价收入比（${cnCity.zh} ${cnPti}× vs ${glCity.zh} ${glPti}×），善用可控居住成本提高家庭可投资净资产比例，配置现金垫+稳健生息资产。`,
+        sideBusiness: glAge >= 43
+          ? `提前卡位“存量刚需”：参考${glCity.zh}老龄化周期，切入银发适老服务、宠物健康、情绪消费或面向${cnCity.zh}中小企业的 AI 降本服务。`
+          : `围绕${cnCity.zh}产业带与${glCity.zh}市场差，切入轻资产外贸选品、AI 多语种内容运营或垂直行业技术咨询。`,
+        avoid: glPti >= 16 || glAge >= 43
+          ? `吸取高房价/老龄化都市教训：绝不用高增长期的高负债习惯应对存量精细化周期，远离高息非正规理财与盲目跟风置业。`
+          : `理性穿透高增速叙事：任何海外市场均伴随汇率与合规成本，未经小单闭环验证切忌重金建厂或合伙开实体店。`
       }
     };
   }
@@ -933,7 +983,7 @@
           }).join('')}
         </div>
 
-        <div class="fhgc-filters" style="margin-bottom:12px;">
+        <div class="fhgc-filters" style="margin-bottom:14px;">
           <strong style="font-size:12px;">自由配对：</strong>
           <select class="fhgc-select" onchange="FinHubGlobalCities.selectCnCity(this.value)">
             ${(state.chinaMacro.cities || []).map((c) => `<option value="${c.id}" ${c.id === state.selectedCnId ? 'selected' : ''}>🇨🇳 ${esc(c.zh)} (${esc(c.tier)})</option>`).join('')}
@@ -942,99 +992,383 @@
           <select class="fhgc-select" onchange="FinHubGlobalCities.selectGlobalCity(this.value, true)">
             ${(state.globalData.cities || []).map((c) => `<option value="${c.id}" ${c.id === state.selectedGlobalId ? 'selected' : ''}>🌐 ${esc(c.zh)} · ${esc(c.countryZh)}</option>`).join('')}
           </select>
+          <span style="margin-left:auto;font-size:11.5px;color:var(--ink-secondary);">${cmp.isPreset ? '★ 深度预设经典对标' : '⚡ 实时量化情境推演 (36×50全覆盖)'}</span>
         </div>
 
-        <div class="fhgc-table-wrap" style="margin-bottom:14px;">
-          <table class="fhgc-table">
-            <thead>
-              <tr>
-                <th>核心对比维度</th>
-                <th class="fhgc-num">🇨🇳 ${esc(cmp.cn.zh)}</th>
-                <th class="fhgc-num">🌐 ${esc(cmp.gl.zh)} (${esc(cmp.gl.countryZh)})</th>
-                <th>客观结构读数</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>GDP 总量 (美元口径)</td>
-                <td class="fhgc-num"><strong>${fmtUsdBn(cmp.cn.gdpUsd)}</strong></td>
-                <td class="fhgc-num"><strong>${fmtUsdBn(cmp.gl.gdpUsd)}</strong></td>
-                <td>${cmp.cn.zh}体量为${cmp.gl.zh}的 ${cmp.gl.gdpUsd ? r1((cmp.cn.gdpUsd / cmp.gl.gdpUsd) * 100) : 0}%</td>
-              </tr>
-              <tr>
-                <td>人均 GDP (美元)</td>
-                <td class="fhgc-num">${fmtUsdInt(cmp.cn.pcUsd)}</td>
-                <td class="fhgc-num">${fmtUsdInt(cmp.gl.pcUsd)}</td>
-                <td>${cmp.cn.zh}约为${cmp.gl.zh}的 ${cmp.pcRatio}%</td>
-              </tr>
-              <tr>
-                <td>近 10 年美元 CAGR</td>
-                <td class="fhgc-num">${cmp.cn.cagr10y}%</td>
-                <td class="fhgc-num">${cmp.gl.cagr10y}%</td>
-                <td>${cmp.cn.cagr10y >= cmp.gl.cagr10y ? cmp.cn.zh + '十年增速占优' : cmp.gl.zh + '十年增速占优'}</td>
-              </tr>
-              <tr>
-                <td>二产 / 三产占比</td>
-                <td class="fhgc-num">${cmp.cn.sec}% / ${cmp.cn.tert}%</td>
-                <td class="fhgc-num">${cmp.gl.sec}% / ${cmp.gl.tert}%</td>
-                <td>${cmp.cn.sec > cmp.gl.sec ? '中国城制造底座更厚' : '国际城制造业占比更高'}</td>
-              </tr>
-              <tr>
-                <td>房价收入比 (居住负担)</td>
-                <td class="fhgc-num">${cmp.cn.pti}×</td>
-                <td class="fhgc-num">${cmp.gl.pti}×</td>
-                <td>${cmp.cn.pti <= cmp.gl.pti ? cmp.cn.zh + '居住负担更温和' : cmp.gl.zh + '居住性价比更高'}</td>
-              </tr>
-              <tr>
-                <td>健康度 / 动能评分</td>
-                <td class="fhgc-num"><strong>${cmp.cn.healthScore} (${cmp.cn.healthGrade})</strong></td>
-                <td class="fhgc-num"><strong>${cmp.gl.momentum} 分</strong> (中位龄 ${cmp.gl.medianAge}岁)</td>
-                <td>双库透明量化基准对照</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="fhgc-grid-2" style="margin-bottom:14px;">
-          <div class="fhgc-card-editorial">
-            <h4>产业结构现状与差距诊断</h4>
-            <p>${esc(cmp.industryCompare)}</p>
-            <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:4px;">
-              <strong>${esc(cmp.cn.zh)}支柱：</strong>${esc(cmp.cn.pillars.join(' · '))}<br/>
-              <strong>${esc(cmp.gl.zh)}支柱：</strong>${esc(cmp.gl.pillars.join(' · '))}
-            </div>
-          </div>
-          <div class="fhgc-card-editorial">
-            <h4>可落地的产业与商业机会</h4>
-            <ul class="fhgc-list">${cmp.opportunities.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
-          </div>
-        </div>
-
-        <div class="fhgc-panel" style="background:var(--bg-paper,rgba(0,0,0,0.018));">
-          <div class="fhgc-panel-head" style="margin-bottom:10px;">
-            <h4 class="fhgc-panel-title">普通人能做什么？｜${esc(cmp.cn.zh)} ↔ ${esc(cmp.gl.zh)} 理性行动框架</h4>
-            <span class="fhgc-panel-sub">宏观落到微观 · 拒绝情绪化与焦虑贩卖</span>
-          </div>
-          <div class="fhgc-grid-4">
-            <div class="fhgc-card-editorial">
-              <span class="fhgc-tag dev">01 职业与技能</span>
-              <p>${esc(cmp.ordinaryPerson.career)}</p>
-            </div>
-            <div class="fhgc-card-editorial">
-              <span class="fhgc-tag em">02 地域与资产</span>
-              <p>${esc(cmp.ordinaryPerson.asset)}</p>
-            </div>
-            <div class="fhgc-card-editorial">
-              <span class="fhgc-tag up">03 务实小微机会</span>
-              <p>${esc(cmp.ordinaryPerson.sideBusiness)}</p>
-            </div>
-            <div class="fhgc-card-editorial">
-              <span class="fhgc-tag warn">04 理性避坑清单</span>
-              <p>${esc(cmp.ordinaryPerson.avoid)}</p>
-            </div>
-          </div>
-        </div>
+        ${renderTwinTerminalBody(cmp)}
       </div>` : ''}`;
+  }
+
+  // ==================== 6-LAYER TWIN-CITY TERMINAL RENDERER ====================
+  function buildDuelDonutSvg(score, color, subLbl) {
+    const r = 27, c = 2 * Math.PI * r;
+    const dash = (clamp(score, 5, 100) / 100) * c;
+    return `
+      <svg width="68" height="68" viewBox="0 0 68 68" style="flex-shrink:0;">
+        <circle cx="34" cy="34" r="${r}" fill="none" stroke="currentColor" stroke-opacity="0.1" stroke-width="6"/>
+        <circle cx="34" cy="34" r="${r}" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round"
+          stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 34 34)"/>
+        <text x="34" y="34" text-anchor="middle" font-size="15" font-weight="700" font-family="Georgia,serif" fill="currentColor">${score}</text>
+        <text x="34" y="47" text-anchor="middle" font-size="9" font-weight="600" fill="currentColor" opacity="0.65">${esc(subLbl)}</text>
+      </svg>`;
+  }
+
+  function buildTwinTrendSvg(cmp) {
+    const mode = state.twinChartMode || 'gdp';
+    const years = ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025'];
+    let s1 = [], s2 = [], fmtVal = fmtUsdBn, unitLbl = '名义 GDP (十亿美元)';
+    if (mode === 'perCapita') {
+      s1 = (cmp.cnRaw?.pcUsd || []).slice(0, 10);
+      s2 = (cmp.glRaw?.pcUsd || []).slice(0, 10);
+      fmtVal = (v) => `$${Math.round(v / 1000)}k`;
+      unitLbl = '人均 GDP (美元)';
+    } else if (mode === 'growth') {
+      s1 = (cmp.cnRaw?.growth || []).slice(0, 10);
+      s2 = (cmp.glRaw?.gdpGrowth || []).slice(0, 10);
+      fmtVal = (v) => `${v}%`;
+      unitLbl = '年度实际 GDP 增速 (%)';
+    } else {
+      s1 = (cmp.cnRaw?.gdpUsd || []).slice(0, 10);
+      s2 = (cmp.glRaw?.gdpUsd || []).slice(0, 10);
+    }
+
+    const W = 540, H = 225, pL = 52, pR = 24, pT = 26, pB = 28;
+    const pw = W - pL - pR, ph = H - pT - pB;
+    const all = [...s1, ...s2].filter(Number.isFinite);
+    const minV = mode === 'growth' ? Math.min(-4, Math.min(...all) - 1) : 0;
+    const maxV = Math.max(...all, 10) * (mode === 'growth' ? 1.18 : 1.14);
+    const stepX = pw / Math.max(1, years.length - 1);
+    const yOf = (v) => pT + ph - ((v - minV) / Math.max(1, maxV - minV)) * ph;
+
+    const pts1 = s1.map((v, i) => `${(pL + i * stepX).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+    const pts2 = s2.map((v, i) => `${(pL + i * stepX).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+    const area1 = `${pts1} ${(pL + (s1.length - 1) * stepX).toFixed(1)},${(pT + ph).toFixed(1)} ${pL},${(pT + ph).toFixed(1)}`;
+    const area2 = `${pts2} ${(pL + (s2.length - 1) * stepX).toFixed(1)},${(pT + ph).toFixed(1)} ${pL},${(pT + ph).toFixed(1)}`;
+
+    const ticks = [0, 0.33, 0.66, 1].map((t) => minV + (maxV - minV) * t);
+    const zeroLine = mode === 'growth' ? `<line x1="${pL}" y1="${yOf(0).toFixed(1)}" x2="${pL + pw}" y2="${yOf(0).toFixed(1)}" stroke="currentColor" stroke-opacity="0.28" stroke-dasharray="3 3"/>` : '';
+
+    return `
+      <svg viewBox="0 0 ${W} ${H}">
+        ${ticks.map((v) => {
+          const yy = yOf(v);
+          return `<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${pL + pw}" y2="${yy.toFixed(1)}" stroke="currentColor" stroke-opacity="0.08"/>
+            <text x="${pL - 6}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.6">${fmtVal(v)}</text>`;
+        }).join('')}
+        ${zeroLine}
+        ${years.map((yr, i) => (i % 2 === 0 || i === 9) ? `<text x="${(pL + i * stepX).toFixed(1)}" y="${pT + ph + 16}" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.65">${yr}</text>` : '').join('')}
+        ${mode !== 'growth' ? `<polygon points="${area2}" fill="rgba(161,122,56,0.11)"/><polygon points="${area1}" fill="rgba(42,82,130,0.12)"/>` : ''}
+        <polyline fill="none" stroke="#A17A38" stroke-width="2.4" points="${pts2}"/>
+        <polyline fill="none" stroke="#2A5282" stroke-width="2.6" points="${pts1}"/>
+        ${s2.length ? `<circle cx="${(pL + (s2.length - 1) * stepX).toFixed(1)}" cy="${yOf(s2[s2.length - 1]).toFixed(1)}" r="4" fill="#A17A38"/><text x="${(pL + (s2.length - 1) * stepX).toFixed(1)}" y="${(yOf(s2[s2.length - 1]) - 8).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#8C6322">${fmtVal(s2[s2.length - 1])}</text>` : ''}
+        ${s1.length ? `<circle cx="${(pL + (s1.length - 1) * stepX).toFixed(1)}" cy="${yOf(s1[s1.length - 1]).toFixed(1)}" r="4" fill="#2A5282"/><text x="${(pL + (s1.length - 1) * stepX).toFixed(1)}" y="${(yOf(s1[s1.length - 1]) - 8).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#2A5282">${fmtVal(s1[s1.length - 1])}</text>` : ''}
+        <text x="${pL}" y="14" font-size="10" font-weight="700" fill="currentColor" opacity="0.72">${unitLbl}</text>
+        <rect x="${W - 188}" y="6" width="10" height="3.5" fill="#2A5282"/><text x="${W - 174}" y="12" font-size="10.5" font-weight="700" fill="currentColor">${esc(cmp.cn.zh)}</text>
+        <rect x="${W - 96}" y="6" width="10" height="3.5" fill="#A17A38"/><text x="${W - 82}" y="12" font-size="10.5" font-weight="700" fill="currentColor">${esc(cmp.gl.zh)}</text>
+      </svg>`;
+  }
+
+  function buildTwinRadarSvg(cmp) {
+    const W = 340, H = 225, cx = 170, cy = 118, R = 74;
+    const labels = ['经济体量', '人均产值', '十年增速', '三产高度', '人口活力', '居住友好'];
+    const norm = (v, max) => clamp((v / max) * 100, 14, 98);
+    const cnV = [
+      norm(Math.sqrt(cmp.cn.gdpUsd), 45),
+      norm(cmp.cn.pcUsd, 80000),
+      norm(Math.max(1, cmp.cn.cagr10y), 8.5),
+      norm(cmp.cn.tert, 95),
+      norm(cmp.cn.popChg10yPct + 15, 50),
+      clamp(112 - cmp.cn.pti * 3.6, 18, 96)
+    ];
+    const glV = [
+      norm(Math.sqrt(cmp.gl.gdpUsd), 45),
+      norm(cmp.gl.pcUsd, 80000),
+      norm(Math.max(1, cmp.gl.cagr10y), 8.5),
+      norm(cmp.gl.tert, 95),
+      norm(cmp.gl.popChg10yPct + 15, 50),
+      clamp(112 - cmp.gl.pti * 3.6, 18, 96)
+    ];
+    const pt = (i, pct) => {
+      const a = -Math.PI / 2 + (Math.PI * 2 * i) / 6;
+      const rr = R * (pct / 100);
+      return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
+    };
+    const poly = (vals) => vals.map((v, i) => pt(i, v).map((n) => n.toFixed(1)).join(',')).join(' ');
+
+    return `
+      <svg viewBox="0 0 ${W} ${H}">
+        ${[25, 50, 75, 100].map((lv) => `<polygon points="${labels.map((_, i) => pt(i, lv).map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-opacity="${lv === 100 ? 0.22 : 0.1}"/>`).join('')}
+        ${labels.map((lbl, i) => {
+          const [ex, ey] = pt(i, 100);
+          const [lx, ly] = pt(i, 126);
+          const anchor = lx > cx + 10 ? 'start' : (lx < cx - 10 ? 'end' : 'middle');
+          return `<line x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="currentColor" stroke-opacity="0.1"/>
+            <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.78">${lbl}</text>`;
+        }).join('')}
+        <polygon points="${poly(glV)}" fill="rgba(161,122,56,0.22)" stroke="#A17A38" stroke-width="2"/>
+        <polygon points="${poly(cnV)}" fill="rgba(42,82,130,0.22)" stroke="#2A5282" stroke-width="2.2"/>
+        <rect x="14" y="8" width="10" height="4" fill="#2A5282"/><text x="28" y="14" font-size="10.5" font-weight="700" fill="currentColor">${esc(cmp.cn.zh)}</text>
+        <rect x="106" y="8" width="10" height="4" fill="#A17A38"/><text x="120" y="14" font-size="10.5" font-weight="700" fill="currentColor">${esc(cmp.gl.zh)}</text>
+      </svg>`;
+  }
+
+  function renderTwinTerminalBody(cmp) {
+    // Compute 10Y Catch-Up Trajectory (2016 vs 2025 ratio + pace estimate)
+    const cn16 = cmp.cnRaw?.gdpUsd?.[0] || 1;
+    const gl16 = cmp.glRaw?.gdpUsd?.[0] || 1;
+    const cn25 = cmp.cnRaw?.gdpUsd?.[9] || cmp.cn.gdpUsd;
+    const gl25 = cmp.glRaw?.gdpUsd?.[9] || cmp.gl.gdpUsd;
+    const ratio16 = r1((cn16 / gl16) * 100);
+    const ratio25 = r1((cn25 / gl25) * 100);
+    const pc16Ratio = cmp.glRaw?.pcUsd?.[0] ? r1(((cmp.cnRaw?.pcUsd?.[0] || 0) / cmp.glRaw.pcUsd[0]) * 100) : 0;
+    const cagrSpread = r1(cmp.cn.cagr10y - cmp.gl.cagr10y);
+    let catchupText = `2016→2025 体量比从 ${ratio16}% 演进至 ${ratio25}%（人均比 ${pc16Ratio}% → ${cmp.pcRatio}%）`;
+    if (cmp.cn.pcUsd < cmp.gl.pcUsd && cagrSpread > 0.6) {
+      const yrsEst = Math.min(35, Math.max(1, Math.round(Math.log(cmp.gl.pcUsd / Math.max(1, cmp.cn.pcUsd)) / Math.log((1 + cmp.cn.cagr10y / 100) / Math.max(0.95, 1 + cmp.gl.cagr10y / 100)))));
+      catchupText += ` · 按近十年增速差 (+${cagrSpread}pct) 线性推演，人均 GDP 追平约需 ${yrsEst} 年（受汇率与基数收敛影响）。`;
+    } else if (cmp.cn.pcUsd >= cmp.gl.pcUsd) {
+      catchupText += ` · ${cmp.cn.zh}当前人均 GDP 已领先${cmp.gl.zh} ${r1((cmp.cn.pcUsd / Math.max(1, cmp.gl.pcUsd) - 1) * 100)}%。`;
+    } else {
+      catchupText += ` · ${cmp.gl.zh}近十年增速更占优（差值 ${cagrSpread}pct），反映新兴高增或强科创溢价。`;
+    }
+
+    const bfRows = [
+      { lbl: 'GDP 总量', lv: cmp.cn.gdpUsd, rv: cmp.gl.gdpUsd, lt: fmtUsdBn(cmp.cn.gdpUsd), rt: fmtUsdBn(cmp.gl.gdpUsd) },
+      { lbl: '人均 GDP', lv: cmp.cn.pcUsd, rv: cmp.gl.pcUsd, lt: fmtUsdInt(cmp.cn.pcUsd), rt: fmtUsdInt(cmp.gl.pcUsd) },
+      { lbl: '10Y CAGR', lv: Math.max(0.3, cmp.cn.cagr10y), rv: Math.max(0.3, cmp.gl.cagr10y), lt: `${cmp.cn.cagr10y}%`, rt: `${cmp.gl.cagr10y}%`, max: 9 },
+      { lbl: '人口规模', lv: cmp.cn.popWan, rv: cmp.gl.popWan, lt: `${cmp.cn.popWan}万`, rt: `${cmp.gl.popWan}万` },
+      { lbl: '房价收入比', lv: cmp.cn.pti, rv: cmp.gl.pti, lt: `${cmp.cn.pti}×`, rt: `${cmp.gl.pti}×`, max: 28 },
+      { lbl: '三产占比', lv: cmp.cn.tert, rv: cmp.gl.tert, lt: `${cmp.cn.tert}%`, rt: `${cmp.gl.tert}%`, max: 100 }
+    ];
+
+    const rePrice = cmp.reMatch?.price5y;
+    const own = cmp.cn.ownership;
+    const comp = cmp.cn.composition;
+    const listed = cmp.cn.listed;
+
+    return `
+      <!-- Band 1: Hero Duel Banner -->
+      <div class="fhgc-duel-hero">
+        <div class="fhgc-duel-card">
+          ${buildDuelDonutSvg(cmp.cn.healthScore, '#2A5282', `健康 ${cmp.cn.healthGrade}`)}
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="fhgc-duel-city">🇨🇳 ${esc(cmp.cn.zh)}</span>
+              <span class="fhgc-tag dev">${esc(cmp.cn.tier)}</span>
+              ${cmp.cn.beltZh ? `<span class="fhgc-tag">${esc(cmp.cn.beltZh)}</span>` : ''}
+            </div>
+            <div class="fhgc-duel-nums">
+              <span>GDP <strong>${fmtUsdBn(cmp.cn.gdpUsd)}</strong></span>
+              <span>人均 <strong>${fmtUsdInt(cmp.cn.pcUsd)}</strong></span>
+              <span>10Y <strong>${cmp.cn.cagr10y}%</strong></span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+              ${cmp.cn.pillars.slice(0, 4).map((p) => `<span class="fhgc-tag">${esc(p)}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="fhgc-duel-vs"><span class="fhgc-duel-vs-badge">VS</span></div>
+
+        <div class="fhgc-duel-card is-global">
+          ${buildDuelDonutSvg(cmp.gl.momentum, '#A17A38', '动能分')}
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="fhgc-duel-city">🌐 ${esc(cmp.gl.zh)}</span>
+              <span class="fhgc-tag em">${esc(cmp.gl.countryZh)} · ${esc(cmp.gl.gawc)}</span>
+              <span class="fhgc-tag">${cmp.gl.economyType === 'developed' ? '发达经济体' : '新兴高增'}</span>
+            </div>
+            <div class="fhgc-duel-nums">
+              <span>GDP <strong>${fmtUsdBn(cmp.gl.gdpUsd)}</strong></span>
+              <span>人均 <strong>${fmtUsdInt(cmp.gl.pcUsd)}</strong></span>
+              <span>10Y <strong>${cmp.gl.cagr10y}%</strong></span>
+            </div>
+            <div class="fhgc-duel-meta" style="margin-top:5px;">${esc(cmp.gl.keyword)}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Band 2: Interactive 10Y Dual Trend Chart + 6-Dimension Radar -->
+      <div class="fhgc-duel-charts">
+        <div class="fhgc-panel" style="padding:12px 14px;">
+          <div class="fhgc-panel-head" style="margin-bottom:8px;padding-bottom:7px;">
+            <h4 class="fhgc-panel-title" style="font-size:14px;">2016–2025 十年轨迹双折线对照</h4>
+            <div class="fhgc-pill-group">
+              <button class="fhgc-pill ${state.twinChartMode === 'gdp' ? 'active' : ''}" onclick="FinHubGlobalCities.setTwinChartMode('gdp')">GDP 总量</button>
+              <button class="fhgc-pill ${state.twinChartMode === 'perCapita' ? 'active' : ''}" onclick="FinHubGlobalCities.setTwinChartMode('perCapita')">人均 GDP</button>
+              <button class="fhgc-pill ${state.twinChartMode === 'growth' ? 'active' : ''}" onclick="FinHubGlobalCities.setTwinChartMode('growth')">实际增速</button>
+            </div>
+          </div>
+          <div class="fhgc-svg-wrap">${buildTwinTrendSvg(cmp)}</div>
+          <div class="fhgc-catchup-strip">
+            <span><strong>📈 十年追赶轨迹：</strong>${esc(catchupText)}</span>
+          </div>
+        </div>
+
+        <div class="fhgc-panel" style="padding:12px 14px;">
+          <div class="fhgc-panel-head" style="margin-bottom:6px;padding-bottom:7px;">
+            <h4 class="fhgc-panel-title" style="font-size:14px;">六维竞争力雷达 (0–100)</h4>
+            <span class="fhgc-panel-sub">蓝 = ${esc(cmp.cn.zh)} · 金 = ${esc(cmp.gl.zh)}</span>
+          </div>
+          <div class="fhgc-svg-wrap">${buildTwinRadarSvg(cmp)}</div>
+        </div>
+      </div>
+
+      <!-- Band 3: Mirrored Butterfly Bars + Hardcore Corporate & Innovation Base -->
+      <div class="fhgc-grid-2" style="margin-bottom:14px;">
+        <div class="fhgc-panel" style="padding:12px 14px;">
+          <div class="fhgc-panel-head" style="margin-bottom:10px;padding-bottom:7px;">
+            <h4 class="fhgc-panel-title" style="font-size:14px;">核心指标镜像蝴蝶对比</h4>
+            <span class="fhgc-panel-sub">左：${esc(cmp.cn.zh)}（蓝） vs 右：${esc(cmp.gl.zh)}（金）</span>
+          </div>
+          <div class="fhgc-bf-list">
+            ${bfRows.map((r) => {
+              const mx = Math.max(r.max || 1, r.lv, r.rv);
+              const lw = clamp((r.lv / mx) * 100, 5, 100).toFixed(1);
+              const rw = clamp((r.rv / mx) * 100, 5, 100).toFixed(1);
+              return `
+                <div class="fhgc-bf-row">
+                  <div class="fhgc-bf-val-l">${esc(r.lt)}</div>
+                  <div class="fhgc-bf-track-l"><div class="fhgc-bf-bar-l" style="width:${lw}%;"></div></div>
+                  <div class="fhgc-bf-lbl">${esc(r.lbl)}</div>
+                  <div class="fhgc-bf-track-r"><div class="fhgc-bf-bar-r" style="width:${rw}%;"></div></div>
+                  <div class="fhgc-bf-val-r">${esc(r.rt)}</div>
+                </div>`;
+            }).join('')}
+          </div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-hairline);">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+              <span><strong>${esc(cmp.cn.zh)} 三产结构</strong></span>
+              <span>二产 ${cmp.cn.sec}% · 三产 ${cmp.cn.tert}%</span>
+            </div>
+            <div class="fhgc-stacked-bar" style="margin-bottom:8px;">
+              <div style="width:${Math.max(0, 100 - cmp.cn.sec - cmp.cn.tert)}%;background:#94A3B8;"></div>
+              <div style="width:${cmp.cn.sec}%;background:#2A5282;"></div>
+              <div style="width:${cmp.cn.tert}%;background:#3F6E5C;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+              <span><strong>${esc(cmp.gl.zh)} 三产结构</strong></span>
+              <span>二产 ${cmp.gl.sec}% · 三产 ${cmp.gl.tert}%</span>
+            </div>
+            <div class="fhgc-stacked-bar">
+              <div style="width:${Math.max(0, 100 - cmp.gl.sec - cmp.gl.tert)}%;background:#94A3B8;"></div>
+              <div style="width:${cmp.gl.sec}%;background:#64748B;"></div>
+              <div style="width:${cmp.gl.tert}%;background:#A17A38;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fhgc-panel" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+          <div class="fhgc-panel-head" style="margin-bottom:0;padding-bottom:7px;">
+            <h4 class="fhgc-panel-title" style="font-size:14px;">企业资本、研发与创新硬核家底</h4>
+            <span class="fhgc-panel-sub">双库深层微观指标联动</span>
+          </div>
+
+          <div class="fhgc-base-sub">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+              <strong>🇨🇳 ${esc(cmp.cn.zh)} · 资本与所有制底座</strong>
+              <span class="fhgc-tag dev">上市 ${listed.total} 家 (A${listed.aShare}/港${listed.hkShare}/美${listed.usShare})</span>
+            </div>
+            <div style="font-size:11px;color:var(--ink-secondary);display:flex;justify-content:space-between;">
+              <span>所有制：民企 ${own.privatePct}% · 国企 ${own.soePct}% · 外资 ${own.foreignPct}%</span>
+              <span>三驾马车：消费 ${comp.consumption}% / 投资 ${comp.investment}%</span>
+            </div>
+            <div class="fhgc-stacked-bar" style="height:9px;">
+              <div style="width:${own.privatePct}%;background:#2A5282;" title="民企"></div>
+              <div style="width:${own.soePct}%;background:#64748B;" title="国企"></div>
+              <div style="width:${own.foreignPct}%;background:#A17A38;" title="外资"></div>
+            </div>
+            ${listed.topListed?.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;font-size:11px;align-items:center;"><span style="color:var(--ink-secondary);">代表龙头：</span>${listed.topListed.slice(0, 5).map((nm) => `<span class="fhgc-tag">${esc(nm)}</span>`).join('')}</div>` : ''}
+          </div>
+
+          <div class="fhgc-base-sub">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+              <strong>🌐 ${esc(cmp.gl.zh)} · 研发总部与人口素质</strong>
+              <span class="fhgc-tag em">26–30 预测 ${cmp.gl.forecastLow}%–${cmp.gl.forecastHigh}%/年</span>
+            </div>
+            <div class="fhgc-mini-kv">
+              <div class="fhgc-mini-kv-item"><div class="k">R&D 研发强度</div><div class="v">${cmp.gl.rdPct}%</div></div>
+              <div class="fhgc-mini-kv-item"><div class="k">跨国/大型总部</div><div class="v">${cmp.gl.hqCount} 家</div></div>
+              <div class="fhgc-mini-kv-item"><div class="k">营商 / FDI 评分</div><div class="v">${cmp.gl.taxBizScore} / ${cmp.gl.fdiScore}</div></div>
+              <div class="fhgc-mini-kv-item"><div class="k">中位年龄</div><div class="v">${cmp.gl.medianAge} 岁</div></div>
+              <div class="fhgc-mini-kv-item"><div class="k">高教 / 外籍占比</div><div class="v">${cmp.gl.collegePct}% / ${cmp.gl.expatPct}%</div></div>
+              <div class="fhgc-mini-kv-item"><div class="k">失业率 / 物价</div><div class="v">${cmp.gl.unempPct}% / ${cmp.gl.colIndex}</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Band 4: Micro Living Ledger (4 Tangible Individual-Level Cards) -->
+      <div class="fhgc-ledger-grid">
+        <div class="fhgc-ledger-card accent-navy">
+          <div class="fhgc-ledger-title">① 收入与购买力落差</div>
+          <div class="fhgc-ledger-val">${cmp.pcRatio}% <span style="font-size:11.5px;font-weight:500;">(人均比)</span></div>
+          <div class="fhgc-ledger-sub">${esc(cmp.cn.zh)}人均 ${fmtUsdInt(cmp.cn.pcUsd)} vs ${esc(cmp.gl.zh)}中位年薪 ${fmtUsdInt(cmp.gl.wage)}（物价指数 ${cmp.gl.colIndex}）</div>
+        </div>
+        <div class="fhgc-ledger-card ${cmp.cn.pti <= cmp.gl.pti ? 'accent-green' : 'accent-red'}">
+          <div class="fhgc-ledger-title">② 真实置业与租住压力</div>
+          <div class="fhgc-ledger-val">${cmp.cn.pti}× vs ${cmp.gl.pti}×</div>
+          <div class="fhgc-ledger-sub">${rePrice ? `${esc(cmp.cn.zh)}二手均价 ¥${rePrice.currentResale.toLocaleString()}/㎡（租售比 ${rePrice.rentalYieldPct}%）` : `${esc(cmp.cn.zh)}估算房价收入比 ${cmp.cn.pti}×`} · ${esc(cmp.gl.zh)}房租占收 ${cmp.gl.rentBurdenPct}%</div>
+        </div>
+        <div class="fhgc-ledger-card accent-gold">
+          <div class="fhgc-ledger-title">③ 人口代际与吸引力</div>
+          <div class="fhgc-ledger-val">${cmp.cn.popChg10yPct >= 0 ? '+' : ''}${cmp.cn.popChg10yPct}% vs ${cmp.gl.medianAge}岁</div>
+          <div class="fhgc-ledger-sub">${esc(cmp.cn.zh)}十年人口变动 ${cmp.cn.popChg10yPct >= 0 ? '+' : ''}${cmp.cn.popChg10yPct}%；${esc(cmp.gl.zh)}中位龄 ${cmp.gl.medianAge} 岁（${cmp.gl.medianAge >= 43 ? '深度老龄化周期' : (cmp.gl.medianAge <= 33 ? '年轻人口红利期' : '成熟壮年结构')}）</div>
+        </div>
+        <div class="fhgc-ledger-card accent-navy">
+          <div class="fhgc-ledger-title">④ 研发与资本活跃度</div>
+          <div class="fhgc-ledger-val">${listed.total}家 vs ${cmp.gl.rdPct}% R&D</div>
+          <div class="fhgc-ledger-sub">${esc(cmp.cn.zh)}市场主体 ${cmp.cn.entitiesWan} 万户（民企 ${own.privatePct}%）对标${esc(cmp.gl.zh)} ${cmp.gl.hqCount} 家跨国总部与 ${cmp.gl.collegePct}% 高教池</div>
+        </div>
+      </div>
+
+      <!-- Band 5: Contextual Deep Diagnosis + Actionable Industrial Opportunities -->
+      <div class="fhgc-grid-2" style="margin-bottom:14px;">
+        <div class="fhgc-card-editorial" style="border-top:3px solid #2A5282;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h4>产业结构现状与差距深度诊断</h4>
+            <span class="fhgc-tag dev">数据驱动诊断</span>
+          </div>
+          <p style="color:var(--ink-primary);">${esc(cmp.industryCompare)}</p>
+          <div class="fhgc-callout">
+            <div><strong>${esc(cmp.cn.zh)}支柱赛道：</strong>${esc(cmp.cn.pillars.join(' · '))}</div>
+            <div style="margin-top:3px;"><strong>${esc(cmp.gl.zh)}支柱赛道：</strong>${esc(cmp.gl.pillars.join(' · '))}</div>
+          </div>
+        </div>
+        <div class="fhgc-card-editorial" style="border-top:3px solid var(--accent-gold,#A17A38);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h4>基于差距推导的可落地产业与商业机会</h4>
+            <span class="fhgc-tag em">结构性机会</span>
+          </div>
+          <ul class="fhgc-list">${cmp.opportunities.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
+        </div>
+      </div>
+
+      <!-- Band 6: Ordinary Person 4-Pillar Rational Action Framework -->
+      <div class="fhgc-panel" style="background:var(--bg-paper,rgba(0,0,0,0.018));">
+        <div class="fhgc-panel-head" style="margin-bottom:10px;">
+          <h4 class="fhgc-panel-title">普通人能做什么？｜${esc(cmp.cn.zh)} ↔ ${esc(cmp.gl.zh)} 理性行动清单</h4>
+          <span class="fhgc-panel-sub">穿透宏微观指标 · 拒绝情绪化与焦虑贩卖</span>
+        </div>
+        <div class="fhgc-grid-4">
+          <div class="fhgc-action-card">
+            <span class="fhgc-tag dev" style="align-self:flex-start;">01 职业与技能迁移</span>
+            <p>${esc(cmp.ordinaryPerson.career)}</p>
+          </div>
+          <div class="fhgc-action-card c-gold">
+            <span class="fhgc-tag em" style="align-self:flex-start;">02 地域与资产防线</span>
+            <p>${esc(cmp.ordinaryPerson.asset)}</p>
+          </div>
+          <div class="fhgc-action-card c-green">
+            <span class="fhgc-tag up" style="align-self:flex-start;">03 务实小微机会</span>
+            <p>${esc(cmp.ordinaryPerson.sideBusiness)}</p>
+          </div>
+          <div class="fhgc-action-card c-red">
+            <span class="fhgc-tag warn" style="align-self:flex-start;">04 理性避坑红线</span>
+            <p>${esc(cmp.ordinaryPerson.avoid)}</p>
+          </div>
+        </div>
+      </div>`;
   }
 
   function renderGuide() {
@@ -2564,6 +2898,10 @@
     },
     setTrendView(v) {
       state.trendView = v;
+      render();
+    },
+    setTwinChartMode(mode) {
+      state.twinChartMode = mode;
       render();
     },
     openDossier(cityId) {

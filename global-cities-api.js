@@ -73,21 +73,24 @@ export function computeChinaCityHealth(cnCity, reCity = null) {
   // 4. Income & Living Affordability (16%)
   const latestPcUsd = pcUsd[pcUsd.length - 1] || 18000;
   const incomePart = clamp((latestPcUsd / 34000) * 88 + 10, 28, 98);
-  // Estimate price-to-income: prefer realestate-china.json price if matched, else proxy by tier/per-capita
+  // Estimate price-to-income: prefer realestate-china.json price5y.currentResale if matched, else clean tier proxy
   let estPti = 11.5;
+  const resaleSqm = reCity?.price5y?.currentResale
+    || (Array.isArray(reCity?.price5y?.resalePrice) ? reCity.price5y.resalePrice[reCity.price5y.resalePrice.length - 1] : null);
+  const tierStr = cnCity.tier || '';
+  const isStrictTier1 = !tierStr.includes('新一线') && /一线|特区|香港|澳门/.test(tierStr);
   if (reCity && Number.isFinite(reCity.priceToIncome)) {
     estPti = reCity.priceToIncome;
-  } else if (reCity && Array.isArray(reCity.resalePrice) && reCity.resalePrice.length) {
-    const sqm = reCity.resalePrice[reCity.resalePrice.length - 1];
+  } else if (Number.isFinite(resaleSqm) && resaleSqm > 0) {
     const pcCny = (cnCity.pcCny?.[cnCity.pcCny.length - 1] || 12) * 10000;
-    // 90sqm household vs ~1.45x per-capita disposable proxy
-    estPti = clamp((sqm * 90) / Math.max(100000, pcCny * 0.65), 6.5, 30);
-  } else if (/一线|特区|香港|澳门/.test(cnCity.tier || '')) {
-    estPti = 21.5;
-  } else if (/新一线|省会/.test(cnCity.tier || '')) {
+    // 90sqm home / 2-earner household disposable income proxy (~0.88x GDP per capita, floor 110k CNY)
+    estPti = clamp((resaleSqm * 90) / Math.max(110000, pcCny * 0.88), 6.5, 32);
+  } else if (isStrictTier1) {
+    estPti = 22.0;
+  } else if (/新一线|省会/.test(tierStr)) {
     estPti = 11.8;
   } else {
-    estPti = 9.2;
+    estPti = 9.0;
   }
   const affordPart = clamp(104 - (estPti - 6) * 3.1, 30, 96);
   const incomeLivingScore = clamp(incomePart * 0.56 + affordPart * 0.44, 30, 96);
@@ -202,30 +205,59 @@ export function buildTwinCityComparison(cnCity, globalCity, cnHealth, presetBenc
   const gdpRatio = glGdpUsd > 0 ? r1((cnGdpUsd / glGdpUsd) * 100) : 0;
   const pcRatio = glPcUsd > 0 ? r1((cnPcUsd / glPcUsd) * 100) : 0;
 
+  const glPti = globalCity.micro?.priceToIncome ?? 12;
+  const cnPti = cnHealth?.estPriceToIncome ?? 12;
+  const glAge = globalCity.demographics?.medianAge ?? 36;
+  const glRd = globalCity.competitiveness?.rdPct ?? 1.5;
+  const glWage = globalCity.micro?.medianWageUsd ?? 20000;
+  const glCol = globalCity.micro?.costOfLivingIndex ?? 60;
+  const cnListed = cnCity.listed?.total ?? 0;
+  const cnPriv = cnCity.ownership?.privatePct ?? 50;
+
+  // Data-driven contextual diagnosis (zero generic filler for any 36 x 50 dynamic pair)
   const autoIndustryCompare = preset?.industryCompare || (
-    `${cnCity.zh}二产占比 ${cnSec}%、三产 ${cnTert}%，主导赛道为「${(cnCity.geo?.pillars || []).slice(0, 3).join('、')}」；` +
-    `对标${globalCity.zh}（${globalCity.countryZh}，${globalCity.economyType === 'developed' ? '发达经济体' : '新兴经济体'}）二产 ${glSec}%、三产 ${glTert}%，` +
-    `核心优势集中在「${(globalCity.pillars || []).slice(0, 3).join('、')}」。` +
+    `${cnCity.zh}二产 ${cnSec}% / 三产 ${cnTert}%（境内外上市 ${cnListed} 家、民企占比 ${cnPriv}%），主导赛道为「${(cnCity.geo?.pillars || []).slice(0, 3).join('、')}」；` +
+    `对标${globalCity.zh}（${globalCity.countryZh}，${globalCity.economyType === 'developed' ? '发达经济体' : '新兴高增经济体'}）二产 ${glSec}% / 三产 ${glTert}%（研发强度 ${glRd}%、跨国总部 ${globalCity.competitiveness?.hqCount || 0} 家），核心强项在「${(globalCity.pillars || []).slice(0, 3).join('、')}」。` +
     (glPcUsd > cnPcUsd
-      ? `${cnCity.zh}当前人均 GDP 约为${globalCity.zh}的 ${pcRatio}%，制造与规模效率占优，但在高毛利研发与全球专业服务溢价上仍有较大追赶红利。`
-      : `${cnCity.zh}当前人均 GDP 与基础设施综合效率已领先${globalCity.zh}，可反向向其输出供应链管理、数字基建与品牌标准。`)
+      ? `${cnCity.zh}人均 GDP 约为${globalCity.zh}的 ${pcRatio}%（近 10 年增速 ${cnHealth?.cagrUsd10y ?? 0}% vs ${globalCity.gdpCagr10y}%），${cnSec > glSec ? '制造规模与供应链响应占优，但研发密度与品牌定价权仍存在可观追赶溢价' : '正处在向高端专业服务与原始创新跃迁的关键窗口'}。`
+      : `${cnCity.zh}人均产值与综合基建效率已领先${globalCity.zh}，具备向其所在区域反向输出装备、消费品牌与数字化运营标准的先发优势。`)
   );
 
-  const autoOpportunities = preset?.opportunities || [
-    globalCity.economyType === 'developed'
-      ? `对标${globalCity.zh}高附加值三产（${globalCity.pillars?.[0] || '现代服务'}），推动${cnCity.zh}本土产业向研发设计、工业软件与品牌溢价延伸`
-      : `依托${cnCity.zh}完整制造与数字生态，面向${globalCity.zh}所在区域输出高性价比设备、消费品牌与数字化运营方案`,
-    `结合${cnCity.zh}「${cnCity.geo?.pillars?.[0] || '支柱制造'}」与 AI 工具链提效，提升单位人力产值与出海毛利`,
-    `借鉴${globalCity.zh}在营商效率（${globalCity.competitiveness?.taxBizScore || 80}分）或居住成本平衡上的经验，挖掘本地细分服务与银发/青年新消费`
-  ];
+  const dynOpps = [];
+  if (glRd >= 4.0) {
+    dynOpps.push(`高研发密度对标：${globalCity.zh}研发投入达 ${glRd}%（锚定${globalCity.pillars?.[0] || '前沿科创'}），${cnCity.zh}可聚焦工业软件、高端元器件与专利国产替代以抬升毛利`);
+  } else if (globalCity.economyType === 'emerging' && glAge <= 33) {
+    dynOpps.push(`年轻市场出海增量：${globalCity.zh}中位年龄仅 ${glAge} 岁、10 年增速 ${globalCity.gdpCagr10y}%，适合${cnCity.zh}优势制造与消费品牌输出供应链及本地化渠道`);
+  } else {
+    dynOpps.push(`错位互补机会：依托${cnCity.zh}「${cnCity.geo?.pillars?.[0] || '支柱产业'}」制造效率，切入${globalCity.zh}「${globalCity.pillars?.[0] || '现代服务'}」高附加值协同环节`);
+  }
+  if (glAge >= 43) {
+    dynOpps.push(`老龄化先导周期镜鉴：${globalCity.zh}中位年龄已达 ${glAge} 岁，可提前 10 年把其验证成熟的银发康养、医疗器械与高质价比存量服务模式引入${cnCity.zh}`);
+  } else {
+    dynOpps.push(`AI 与数字效率放大：将${cnCity.zh}完整产业链（${cnListed} 家上市集群）与 AI 质检、跨境数字营销结合，拉高单位人力产值`);
+  }
+  if (glPti >= 16) {
+    dynOpps.push(`居住成本剪刀差红利：${globalCity.zh}房价收入比高达 ${glPti}×（青年置业承压），${cnPti < glPti ? `${cnCity.zh}约 ${cnPti}× 的相对可控居住成本恰是争夺高端研发人才的核心护城河` : '两地均需重视保障房/租购并举对青年留存的托底作用'}`);
+  } else {
+    dynOpps.push(`低制度/居住成本启示：${globalCity.zh}房价收入比控制在 ${glPti}×、营商评分 ${globalCity.competitiveness?.taxBizScore || 80}，提示${cnCity.zh}以低生活门槛与产业配套留住青年工程师`);
+  }
+  const autoOpportunities = preset?.opportunities || dynOpps;
 
   const autoOrdinaryPerson = preset?.ordinaryPerson || {
-    career: globalCity.economyType === 'developed'
-      ? `对照${globalCity.zh}（中位年薪约 $${globalCity.micro?.medianWageUsd?.toLocaleString()}），普通职场人应主动向高研发密度、跨国可交易技能（AI 工程、精密制造、专业服务）跃迁。`
-      : `对照${globalCity.zh}（中位年龄 ${globalCity.demographics?.medianAge} 岁、10年增速 ${globalCity.gdpCagr10y}%），掌握跨境供应链、多语种市场拓展或海外电商运营能直接分享新兴增长红利。`,
-    asset: `参考两地房价收入比（${cnCity.zh} 约 ${cnHealth?.estPriceToIncome || 12}× vs ${globalCity.zh} ${globalCity.micro?.priceToIncome}×），严控高杠杆单一房产敞口，保留流动性现金与跨市场稳健配置。`,
-    sideBusiness: `围绕${cnCity.zh}优势产业带与${globalCity.zh}市场差，切入轻资产 B2B 选品、AI 多语种内容代运营、垂直技术咨询或本地精细化生活服务。`,
-    avoid: `客观评估汇率、合规与本地税负，不盲目高杠杆追涨高房价都市房产，也不轻信脱离真实订单的“快速出海致富”故事。`
+    career: glRd >= 4.0
+      ? `对照${globalCity.zh}（研发 ${glRd}%、中位年薪 ${glWage.toLocaleString()} 美元），普通人切忌停留在纯重复岗位，优先向 AI 工程、精密装备、芯片/医药研发或跨国技术服务迁移。`
+      : (globalCity.economyType === 'emerging'
+        ? `对照${globalCity.zh}（中位年龄 ${glAge} 岁、10 年增速 ${globalCity.gdpCagr10y}%），掌握跨境供应链、外语商拓与海外电商操盘能直接分享新兴增长溢价。`
+        : `对照${globalCity.zh}（三产占比 ${glTert}%、中位薪 ${glWage.toLocaleString()} 美元），尽早从纯规模扩张岗转向高粘性专业服务、合规顾问或 AI 提效复合岗。`),
+    asset: glPti >= 16
+      ? `警示信号：${globalCity.zh}房价收入比高达 ${glPti}×（生活成本指数 ${glCol}），高房价严重透支青年现金流；在${cnCity.zh}（约 ${cnPti}×）同样应严控单一房产杠杆，坚持流动性+跨市场分散配置。`
+      : `两地对比：${cnCity.zh}房价收入比约 ${cnPti}× vs ${globalCity.zh} ${glPti}×；优先用可控居住成本提高家庭可投资净资产比例，配置现金垫+稳健生息资产。`,
+    sideBusiness: glAge >= 43
+      ? `提前卡位“低增速存量刚需”：参考${globalCity.zh}老龄化市场，切入银发适老服务、宠物健康、情绪消费小众品牌或面向${cnCity.zh}中小企业的 AI 降本服务。`
+      : `围绕${cnCity.zh}优势产业带（${cnCity.geo?.pillars?.[0] || '制造/数字'}）与${globalCity.zh}市场差，做轻资产外贸选品、多语种独立站运营或垂直行业技术咨询。`,
+    avoid: glPti >= 16 || glAge >= 43
+      ? `深刻吸取高房价/老龄化都市教训：绝不用高增长时代的杠杆习惯应对存量精细化周期，远离高息非正规理财与盲目跨国跟风买房。`
+      : `理性穿透高增速叙事：任何海外新兴市场均伴随汇率折损与合规门槛，未经小单闭环验证切忌重金建厂或合伙开实体店。`
   };
 
   return {
