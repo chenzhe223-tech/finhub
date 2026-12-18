@@ -1219,13 +1219,246 @@
     return y + lines * lineH;
   }
 
+  // ==================== INFOGRAPHIC CANVAS DATA-VIZ HELPERS ====================
+  function drawDonutRing(ctx, cx, cy, r, pct, valText, labelText, color, trackCol, inkCol, subCol) {
+    const start = -Math.PI / 2;
+    const end = start + Math.PI * 2 * clamp(pct / 100, 0.02, 1);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = trackCol;
+    ctx.lineWidth = Math.max(6, r * 0.22);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, start, end);
+    ctx.strokeStyle = color;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+
+    ctx.fillStyle = inkCol;
+    ctx.font = `bold ${Math.round(r * 0.54)}px Georgia, serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(valText, cx, cy + r * 0.18);
+    if (labelText) {
+      ctx.fillStyle = subCol;
+      ctx.font = `600 ${Math.max(11, Math.round(r * 0.34))}px sans-serif`;
+      ctx.fillText(labelText, cx, cy + r + 18);
+    }
+    ctx.textAlign = 'left';
+  }
+
+  function drawHexRadar(ctx, cx, cy, radius, labels, seriesList, gridCol, inkCol, subCol) {
+    const n = labels.length;
+    const angleOf = (i) => -Math.PI / 2 + (Math.PI * 2 * i) / n;
+    // Concentric rings
+    [0.25, 0.5, 0.75, 1].forEach((lvl) => {
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const a = angleOf(i);
+        const px = cx + Math.cos(a) * radius * lvl;
+        const py = cy + Math.sin(a) * radius * lvl;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = gridCol;
+      ctx.lineWidth = lvl === 1 ? 1.2 : 0.8;
+      ctx.stroke();
+    });
+    // Spokes + axis labels
+    for (let i = 0; i < n; i++) {
+      const a = angleOf(i);
+      const ex = cx + Math.cos(a) * radius;
+      const ey = cy + Math.sin(a) * radius;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(ex, ey);
+      ctx.strokeStyle = gridCol;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      const lx = cx + Math.cos(a) * (radius + 20);
+      const ly = cy + Math.sin(a) * (radius + 18);
+      ctx.fillStyle = subCol;
+      ctx.font = '700 12px sans-serif';
+      ctx.textAlign = Math.cos(a) > 0.25 ? 'left' : (Math.cos(a) < -0.25 ? 'right' : 'center');
+      ctx.fillText(labels[i], lx, ly + 4);
+    }
+    ctx.textAlign = 'left';
+
+    // Polygons
+    seriesList.forEach((s) => {
+      ctx.beginPath();
+      s.values.forEach((v, i) => {
+        const a = angleOf(i);
+        const rr = radius * clamp(v / 100, 0.08, 1);
+        const px = cx + Math.cos(a) * rr;
+        const py = cy + Math.sin(a) * rr;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fillStyle = s.fill;
+      ctx.fill();
+      ctx.strokeStyle = s.stroke;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      s.values.forEach((v, i) => {
+        const a = angleOf(i);
+        const rr = radius * clamp(v / 100, 0.08, 1);
+        ctx.fillStyle = s.stroke;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    });
+  }
+
+  function drawStackedBar(ctx, x, y, w, h, segs) {
+    let cx = x;
+    segs.forEach((s) => {
+      const sw = Math.max(0, (s.pct / 100) * w);
+      ctx.fillStyle = s.color;
+      ctx.fillRect(cx, y, sw, h);
+      if (sw > 38 && s.label) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(s.label, cx + sw / 2, y + h * 0.72);
+        ctx.textAlign = 'left';
+      }
+      cx += sw;
+    });
+  }
+
+  function drawDualTrendChart(ctx, x, y, w, h, labels, s1, s2, inkCol, subCol, gridCol) {
+    const pL = 48, pR = 22, pT = 32, pB = 28;
+    const pw = w - pL - pR, ph = h - pT - pB;
+    const allVals = [...s1.values, ...s2.values].filter(Number.isFinite);
+    const maxV = Math.max(...allVals, 10) * 1.15;
+    const minV = 0;
+    const stepX = pw / Math.max(1, labels.length - 1);
+    const yOf = (v) => y + pT + ph - ((v - minV) / (maxV - minV)) * ph;
+
+    // Horizontal grid
+    [0, 0.33, 0.66, 1].forEach((t) => {
+      const v = maxV * t;
+      const gy = yOf(v);
+      ctx.strokeStyle = gridCol;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(x + pL, gy); ctx.lineTo(x + pL + pw, gy); ctx.stroke();
+      ctx.fillStyle = subCol;
+      ctx.font = '500 10.5px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(v >= 1000 ? `$${(v / 1000).toFixed(1)}T` : `$${Math.round(v)}B`, x + pL - 6, gy + 3);
+    });
+    ctx.textAlign = 'left';
+
+    // X labels (every 2 years + end)
+    labels.forEach((lbl, i) => {
+      if (i % 2 === 0 || i === labels.length - 1) {
+        const lx = x + pL + i * stepX;
+        ctx.fillStyle = subCol;
+        ctx.font = '600 10.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(lbl, lx, y + pT + ph + 16);
+      }
+    });
+    ctx.textAlign = 'left';
+
+    // Series areas & lines
+    [s2, s1].forEach((s) => {
+      ctx.beginPath();
+      s.values.forEach((v, i) => {
+        const px = x + pL + i * stepX;
+        const py = yOf(v);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      // Subtle area fill
+      ctx.lineTo(x + pL + (s.values.length - 1) * stepX, y + pT + ph);
+      ctx.lineTo(x + pL, y + pT + ph);
+      ctx.closePath();
+      ctx.fillStyle = s.area;
+      ctx.fill();
+
+      // Start & end value dots
+      [0, s.values.length - 1].forEach((idx) => {
+        const px = x + pL + idx * stepX;
+        const py = yOf(s.values[idx]);
+        ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill();
+        if (idx === s.values.length - 1) {
+          ctx.fillStyle = s.color;
+          ctx.font = 'bold 11.5px Georgia, serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(fmtUsdBn(s.values[idx]), px, py - 8);
+          ctx.textAlign = 'left';
+        }
+      });
+    });
+
+    // Legend top-right
+    ctx.fillStyle = s1.color; ctx.fillRect(x + w - 210, y + 10, 12, 4);
+    ctx.fillStyle = inkCol; ctx.font = '700 11.5px sans-serif'; ctx.fillText(s1.name, x + w - 192, y + 16);
+    ctx.fillStyle = s2.color; ctx.fillRect(x + w - 108, y + 10, 12, 4);
+    ctx.fillStyle = inkCol; ctx.fillText(s2.name, x + w - 90, y + 16);
+  }
+
+  function drawButterflyBars(ctx, x, y, w, rows, leftCol, rightCol, inkCol, subCol, trackCol) {
+    const midLabelW = 148;
+    const halfW = (w - midLabelW) / 2;
+    const rowH = 38;
+    rows.forEach((r, idx) => {
+      const ry = y + idx * rowH;
+      const maxVal = Math.max(r.max || 1, r.leftVal, r.rightVal);
+      const lBar = clamp(r.leftVal / maxVal, 0.06, 1) * (halfW - 76);
+      const rBar = clamp(r.rightVal / maxVal, 0.06, 1) * (halfW - 76);
+      const midL = x + halfW;
+      const midR = x + halfW + midLabelW;
+
+      // Center label pill
+      ctx.fillStyle = trackCol;
+      ctx.fillRect(midL + 6, ry + 5, midLabelW - 12, 24);
+      ctx.fillStyle = inkCol;
+      ctx.font = '700 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(r.label, midL + midLabelW / 2, ry + 21);
+
+      // Left track + bar (grows right-to-left)
+      ctx.fillStyle = trackCol;
+      ctx.fillRect(x + 70, ry + 10, halfW - 76, 14);
+      ctx.fillStyle = leftCol;
+      ctx.fillRect(midL - 6 - lBar, ry + 10, lBar, 14);
+      ctx.fillStyle = inkCol;
+      ctx.font = 'bold 12.5px Georgia, serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(r.leftText, x + 64, ry + 21);
+
+      // Right track + bar (grows left-to-right)
+      ctx.fillStyle = trackCol;
+      ctx.fillRect(midR + 6, ry + 10, halfW - 76, 14);
+      ctx.fillStyle = rightCol;
+      ctx.fillRect(midR + 6, ry + 10, rBar, 14);
+      ctx.fillStyle = rightCol;
+      ctx.textAlign = 'left';
+      ctx.fillText(r.rightText, midR + 12 + (halfW - 76), ry + 21);
+    });
+    ctx.textAlign = 'left';
+    return rows.length * rowH;
+  }
+
   function drawPosterCanvas(canvas, st) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const cfg = state.poster;
     const dpr = 2;
-    const dims = cfg.format === 'slide_169' ? [1600, 900] : (cfg.format === 'wechat_34' ? [1080, 1440] : [1080, 1920]);
-    const [W, H] = dims;
+    const isSlide = cfg.format === 'slide_169';
+    const is34 = cfg.format === 'wechat_34';
+    const [W, H] = isSlide ? [1600, 900] : (is34 ? [1080, 1440] : [1080, 1920]);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1235,7 +1468,11 @@
     const ink = st?.ink || '#1A1918';
     const sub = st?.sub || '#5F5A52';
     const gold = st?.gold || st?.accent || '#A17A38';
+    const navy = st?.isDark ? '#60A5FA' : '#2A5282';
+    const green = st?.isDark ? '#34D399' : '#166534';
+    const red = st?.isDark ? '#F87171' : '#B42318';
     const border = st?.line || 'rgba(26,25,24,0.14)';
+    const track = st?.isDark ? 'rgba(255,255,255,0.09)' : 'rgba(26,25,24,0.07)';
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
@@ -1250,279 +1487,540 @@
       return;
     }
 
-    const pad = cfg.format === 'slide_169' ? 54 : 56;
+    const pad = isSlide ? 46 : 44;
     const innerW = W - pad * 2;
 
-    // Editorial Top Rule & Masthead
-    ctx.fillStyle = ink;
-    ctx.fillRect(pad, 36, innerW, 3);
-    ctx.fillStyle = gold;
-    ctx.fillRect(pad, 42, 110, 2);
-
-    ctx.fillStyle = sub;
-    ctx.font = '700 14px sans-serif';
-    ctx.fillText('FINHUB · GLOBAL 50 CITIES ECONOMIC ARCHIVE · BASELINE 2016 → 2026E', pad, 66);
+    // Editorial Masthead Rule
+    ctx.fillStyle = ink; ctx.fillRect(pad, 28, innerW, 3);
+    ctx.fillStyle = gold; ctx.fillRect(pad, 34, 120, 2);
+    ctx.fillStyle = sub; ctx.font = '700 13px sans-serif';
+    ctx.fillText('FINHUB · GLOBAL 50 CITIES ECONOMIC ARCHIVE · 2016 → 2026E', pad, 56);
     ctx.textAlign = 'right';
-    ctx.fillText('DAVYLAB RESEARCH EDITION', W - pad, 66);
+    ctx.fillText('DAVYLAB DATA JOURNALISM EDITION', W - pad, 56);
     ctx.textAlign = 'left';
 
-    let y = 108;
+    let y = 94;
 
-    if (cfg.topic === 'city_dossier') {
+    // ==================== TOPIC 1: TWIN-CITY INFOGRAPHIC ====================
+    if (cfg.topic === 'twin_benchmark') {
+      const cmp = buildTwinComparison(cfg.cnCityId, cfg.globalCityId);
+      const cnRaw = state.chinaMacro.cities.find((c) => c.id === cfg.cnCityId) || state.chinaMacro.cities[0];
+      const glRaw = state.globalData.cities.find((c) => c.id === cfg.globalCityId) || state.globalData.cities[0];
+      if (!cmp) return;
+
+      ctx.fillStyle = ink; ctx.font = `bold ${isSlide ? 34 : 38}px "Noto Serif SC", Georgia, serif`;
+      ctx.fillText(`${cmp.cn.zh} ↔ ${cmp.gl.zh} · 双城多维对标信息图`, pad, y);
+      ctx.fillStyle = sub; ctx.font = '600 15.5px sans-serif';
+      ctx.fillText(`2016 基准起算十年演进 × 六维能力雷达 × 镜像结构柱图 × 普通人行动框架`, pad, y + 28);
+      y += 46;
+
+      // BAND 1: Dual Hero Versus Cards with Donut Rings
+      const heroH = isSlide ? 112 : 124;
+      const halfHeroW = (innerW - 44) / 2;
+      // Left CN Card
+      ctx.fillStyle = card; ctx.fillRect(pad, y, halfHeroW, heroH);
+      ctx.strokeStyle = border; ctx.strokeRect(pad, y, halfHeroW, heroH);
+      ctx.fillStyle = navy; ctx.fillRect(pad, y, halfHeroW, 4);
+      drawDonutRing(ctx, pad + 56, y + heroH / 2 + 2, 34, cmp.cn.healthScore, `${cmp.cn.healthScore}`, '', navy, track, ink, sub);
+      ctx.fillStyle = ink; ctx.font = 'bold 24px "Noto Serif SC", serif';
+      ctx.fillText(`🇨🇳 ${cmp.cn.zh}`, pad + 106, y + 40);
+      ctx.fillStyle = navy; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(`健康度 ${cmp.cn.healthGrade} · ${cmp.cn.tier}`, pad + 106, y + 63);
+      ctx.fillStyle = sub; ctx.font = '600 13px sans-serif';
+      ctx.fillText(`GDP ${fmtUsdBn(cmp.cn.gdpUsd)} · 人均 ${fmtUsdInt(cmp.cn.pcUsd)}`, pad + 106, y + 86);
+      ctx.fillText(`人口 ${cmp.cn.popWan}万 (10Y ${cmp.cn.popChg10yPct >= 0 ? '+' : ''}${cmp.cn.popChg10yPct}%)`, pad + 106, y + 106);
+
+      // Center VS Medallion
+      const vsX = pad + halfHeroW + 22, vsY = y + heroH / 2;
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(vsX, vsY, 19, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = card; ctx.font = 'bold 13px Georgia, serif'; ctx.textAlign = 'center';
+      ctx.fillText('VS', vsX, vsY + 5); ctx.textAlign = 'left';
+
+      // Right Global Card
+      const rHeroX = pad + halfHeroW + 44;
+      ctx.fillStyle = card; ctx.fillRect(rHeroX, y, halfHeroW, heroH);
+      ctx.strokeStyle = border; ctx.strokeRect(rHeroX, y, halfHeroW, heroH);
+      ctx.fillStyle = gold; ctx.fillRect(rHeroX, y, halfHeroW, 4);
+      drawDonutRing(ctx, rHeroX + 56, y + heroH / 2 + 2, 34, cmp.gl.momentum, `${cmp.gl.momentum}`, '', gold, track, ink, sub);
+      ctx.fillStyle = ink; ctx.font = 'bold 24px "Noto Serif SC", serif';
+      ctx.fillText(`🌐 ${cmp.gl.zh}`, rHeroX + 106, y + 40);
+      ctx.fillStyle = gold; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(`${cmp.gl.countryZh} · GaWC ${cmp.gl.gawc} · 动能分`, rHeroX + 106, y + 63);
+      ctx.fillStyle = sub; ctx.font = '600 13px sans-serif';
+      ctx.fillText(`GDP ${fmtUsdBn(cmp.gl.gdpUsd)} · 人均 ${fmtUsdInt(cmp.gl.pcUsd)}`, rHeroX + 106, y + 86);
+      ctx.fillText(`中位薪 ${fmtUsdInt(cmp.gl.wage)} · 中位龄 ${cmp.gl.medianAge}岁`, rHeroX + 106, y + 106);
+      y += heroH + 16;
+
+      // BAND 2: Dual-Line 10Y GDP Trend Chart (Left) + 6-Dimension Radar Chart (Right)
+      const chartBandH = isSlide ? 268 : (is34 ? 305 : 370);
+      const trendW = Math.round(innerW * 0.56);
+      const radarW = innerW - trendW - 14;
+
+      // Left: 2016-2025/26 10Y GDP Dual Line
+      ctx.fillStyle = card; ctx.fillRect(pad, y, trendW, chartBandH);
+      ctx.strokeStyle = border; ctx.strokeRect(pad, y, trendW, chartBandH);
+      ctx.fillStyle = ink; ctx.font = 'bold 15px sans-serif';
+      ctx.fillText('2016–2025 十年美元 GDP 演进对照', pad + 14, y + 24);
+      const cnSeries10 = (cnRaw?.gdpUsd || []).slice(0, 10);
+      const glSeries10 = (glRaw?.gdpUsd || []).slice(0, 10);
+      const yrs10 = ['16', '17', '18', '19', '20', '21', '22', '23', '24', '25'];
+      drawDualTrendChart(
+        ctx, pad + 6, y + 26, trendW - 12, chartBandH - 34, yrs10,
+        { name: cmp.cn.zh, values: cnSeries10, color: navy, area: 'rgba(42,82,130,0.12)' },
+        { name: cmp.gl.zh, values: glSeries10, color: gold, area: 'rgba(161,122,56,0.12)' },
+        ink, sub, border
+      );
+
+      // Right: 6-Dimension Normalized Capability Radar
+      const radX = pad + trendW + 14;
+      ctx.fillStyle = card; ctx.fillRect(radX, y, radarW, chartBandH);
+      ctx.strokeStyle = border; ctx.strokeRect(radX, y, radarW, chartBandH);
+      ctx.fillStyle = ink; ctx.font = 'bold 15px sans-serif';
+      ctx.fillText('六维竞争力雷达对比 (0–100)', radX + 14, y + 24);
+      const norm = (v, max) => clamp((v / max) * 100, 14, 98);
+      const radAxes = ['经济体量', '人均产值', '十年增速', '三产高度', '人口活力', '居住友好'];
+      const cnRadVals = [
+        norm(Math.sqrt(cmp.cn.gdpUsd), 45),
+        norm(cmp.cn.pcUsd, 80000),
+        norm(Math.max(1, cmp.cn.cagr10y), 8.5),
+        norm(cmp.cn.tert, 95),
+        norm(cmp.cn.popChg10yPct + 15, 50),
+        clamp(112 - cmp.cn.pti * 3.6, 18, 96)
+      ];
+      const glRadVals = [
+        norm(Math.sqrt(cmp.gl.gdpUsd), 45),
+        norm(cmp.gl.pcUsd, 80000),
+        norm(Math.max(1, cmp.gl.cagr10y), 8.5),
+        norm(cmp.gl.tert, 95),
+        norm(cmp.gl.popChg10yPct + 15, 50),
+        clamp(112 - cmp.gl.pti * 3.6, 18, 96)
+      ];
+      const radR = isSlide ? 76 : (is34 ? 90 : 112);
+      drawHexRadar(
+        ctx, radX + radarW / 2, y + chartBandH / 2 + 12, radR, radAxes,
+        [
+          { values: cnRadVals, stroke: navy, fill: 'rgba(42,82,130,0.22)' },
+          { values: glRadVals, stroke: gold, fill: 'rgba(161,122,56,0.22)' }
+        ],
+        border, ink, sub
+      );
+      y += chartBandH + 16;
+
+      // BAND 3: Butterfly Mirrored Comparison Bars + Industry Stacked Composition
+      if (!isSlide) {
+        const bfCardH = is34 ? 320 : 374;
+        ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, bfCardH);
+        ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, bfCardH);
+        ctx.fillStyle = ink; ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(`宏微观核心指标镜像对比（左：${cmp.cn.zh}  vs  右：${cmp.gl.zh}）`, pad + 16, y + 26);
+
+        const bfRows = [
+          { label: 'GDP 总量 (USD)', leftVal: cmp.cn.gdpUsd, rightVal: cmp.gl.gdpUsd, leftText: fmtUsdBn(cmp.cn.gdpUsd), rightText: fmtUsdBn(cmp.gl.gdpUsd) },
+          { label: '人均 GDP (USD)', leftVal: cmp.cn.pcUsd, rightVal: cmp.gl.pcUsd, leftText: fmtUsdInt(cmp.cn.pcUsd), rightText: fmtUsdInt(cmp.gl.pcUsd) },
+          { label: '10 年复合增速', leftVal: Math.max(0.4, cmp.cn.cagr10y), rightVal: Math.max(0.4, cmp.gl.cagr10y), leftText: `${cmp.cn.cagr10y}%`, rightText: `${cmp.gl.cagr10y}%`, max: 9 },
+          { label: '都市圈人口规模', leftVal: cmp.cn.popWan, rightVal: cmp.gl.popWan, leftText: `${cmp.cn.popWan}万`, rightText: `${cmp.gl.popWan}万` },
+          { label: '房价收入比 (低更优)', leftVal: cmp.cn.pti, rightVal: cmp.gl.pti, leftText: `${cmp.cn.pti}×`, rightText: `${cmp.gl.pti}×`, max: 28 }
+        ];
+        const bfUsed = drawButterflyBars(ctx, pad + 16, y + 40, innerW - 32, bfRows, navy, gold, ink, sub, track);
+
+        // Industry Stacked Bars right below butterfly
+        const indY = y + 46 + bfUsed;
+        const barW2 = (innerW - 56) / 2;
+        ctx.fillStyle = sub; ctx.font = '700 12px sans-serif';
+        ctx.fillText(`${cmp.cn.zh} 产业结构（二产 ${cmp.cn.sec}% · 三产 ${cmp.cn.tert}%）`, pad + 16, indY + 12);
+        drawStackedBar(ctx, pad + 16, indY + 18, barW2, 20, [
+          { pct: Math.max(0, 100 - cmp.cn.sec - cmp.cn.tert), color: '#94A3B8' },
+          { pct: cmp.cn.sec, color: navy, label: `二产 ${cmp.cn.sec}%` },
+          { pct: cmp.cn.tert, color: '#3F6E5C', label: `三产 ${cmp.cn.tert}%` }
+        ]);
+        ctx.fillStyle = sub; ctx.font = '500 11.5px sans-serif';
+        wrapCanvasText(ctx, `支柱：${cmp.cn.pillars.slice(0, 4).join(' · ')}`, pad + 16, indY + 56, barW2, 16, 1);
+
+        const rx2 = pad + 40 + barW2;
+        ctx.fillStyle = sub; ctx.font = '700 12px sans-serif';
+        ctx.fillText(`${cmp.gl.zh} 产业结构（二产 ${cmp.gl.sec}% · 三产 ${cmp.gl.tert}%）`, rx2, indY + 12);
+        drawStackedBar(ctx, rx2, indY + 18, barW2, 20, [
+          { pct: Math.max(0, 100 - cmp.gl.sec - cmp.gl.tert), color: '#94A3B8' },
+          { pct: cmp.gl.sec, color: '#64748B', label: `二产 ${cmp.gl.sec}%` },
+          { pct: cmp.gl.tert, color: gold, label: `三产 ${cmp.gl.tert}%` }
+        ]);
+        ctx.fillStyle = sub; ctx.font = '500 11.5px sans-serif';
+        wrapCanvasText(ctx, `支柱：${cmp.gl.pillars.slice(0, 4).join(' · ')}`, rx2, indY + 56, barW2, 16, 1);
+        y += bfCardH + 16;
+
+        // Extra chart band on 2x Long Poster (1080x1920): 2016-2025 Real GDP Growth % Dual-Line Comparison
+        if (!is34) {
+          const grH = 264;
+          ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, grH);
+          ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, grH);
+          ctx.fillStyle = ink; ctx.font = 'bold 16px sans-serif';
+          ctx.fillText(`2016–2025 年度实际 GDP 增速轨迹对照（${cmp.cn.zh} vs ${cmp.gl.zh} · 单位 %）`, pad + 16, y + 26);
+
+          const cnGr = (cnRaw?.growth || []).slice(0, 10);
+          const glGr = (glRaw?.gdpGrowth || []).slice(0, 10);
+          const allGr = [...cnGr, ...glGr].filter(Number.isFinite);
+          const minG = Math.min(-4, Math.min(...allGr) - 1);
+          const maxG = Math.max(10, Math.max(...allGr) + 1.5);
+          const gx0 = pad + 52, gy0 = y + 46, gw0 = innerW - 84, gh0 = grH - 80;
+          const stepG = gw0 / Math.max(1, yrs10.length - 1);
+          const yOfG = (v) => gy0 + gh0 - ((v - minG) / (maxG - minG)) * gh0;
+
+          // Zero baseline & grid
+          const zY = yOfG(0);
+          ctx.strokeStyle = border; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(gx0, zY); ctx.lineTo(gx0 + gw0, zY); ctx.stroke();
+          [-5, 0, 5, 10].forEach((tk) => {
+            if (tk >= minG && tk <= maxG) {
+              const ty = yOfG(tk);
+              ctx.strokeStyle = track; ctx.beginPath(); ctx.moveTo(gx0, ty); ctx.lineTo(gx0 + gw0, ty); ctx.stroke();
+              ctx.fillStyle = sub; ctx.font = '500 11px sans-serif'; ctx.textAlign = 'right';
+              ctx.fillText(`${tk}%`, gx0 - 8, ty + 4);
+            }
+          });
+          ctx.textAlign = 'left';
+
+          yrs10.forEach((yr, i) => {
+            ctx.fillStyle = sub; ctx.font = '600 11px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`20${yr}`, gx0 + i * stepG, gy0 + gh0 + 18);
+          });
+          ctx.textAlign = 'left';
+
+          [
+            { name: cmp.cn.zh, arr: cnGr, col: navy },
+            { name: cmp.gl.zh, arr: glGr, col: gold }
+          ].forEach((sr, sIdx) => {
+            ctx.beginPath();
+            sr.arr.forEach((v, i) => {
+              const px = gx0 + i * stepG, py = yOfG(v);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.strokeStyle = sr.col; ctx.lineWidth = 2.8; ctx.stroke();
+            sr.arr.forEach((v, i) => {
+              const px = gx0 + i * stepG, py = yOfG(v);
+              ctx.fillStyle = sr.col; ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
+              if (i === 0 || i === 4 || i === sr.arr.length - 1) {
+                ctx.font = 'bold 11px Georgia, serif'; ctx.textAlign = 'center';
+                ctx.fillText(`${v}%`, px, py + (sIdx === 0 ? -9 : 16));
+              }
+            });
+            ctx.textAlign = 'left';
+          });
+
+          ctx.fillStyle = navy; ctx.fillRect(pad + innerW - 210, y + 14, 14, 4);
+          ctx.fillStyle = ink; ctx.font = '700 12px sans-serif'; ctx.fillText(cmp.cn.zh, pad + innerW - 190, y + 20);
+          ctx.fillStyle = gold; ctx.fillRect(pad + innerW - 110, y + 14, 14, 4);
+          ctx.fillStyle = ink; ctx.fillText(cmp.gl.zh, pad + innerW - 90, y + 20);
+          y += grH + 16;
+        }
+      }
+
+      // BAND 4: Tight 2x2 Action & Industry Insight Cards (ZERO DEAD WHITESPACE!)
+      const remH = H - y - 62;
+      const cards4 = [
+        { tag: '01 产业错位与商业机会', color: navy, text: `${cmp.industryCompare} 机会：${cmp.opportunities.slice(0, 2).join('；')}` },
+        { tag: '02 普通人 · 职业与技能', color: green, text: cmp.ordinaryPerson.career },
+        { tag: '03 普通人 · 地域与资产', color: gold, text: cmp.ordinaryPerson.asset },
+        { tag: '04 务实机会与避坑底线', color: red, text: `机会：${cmp.ordinaryPerson.sideBusiness} 避坑：${cmp.ordinaryPerson.avoid}` }
+      ];
+      if (isSlide) {
+        const cw = (innerW - 36) / 4;
+        cards4.forEach((c4, idx) => {
+          const cx = pad + idx * (cw + 12);
+          ctx.fillStyle = card; ctx.fillRect(cx, y, cw, remH);
+          ctx.strokeStyle = border; ctx.strokeRect(cx, y, cw, remH);
+          ctx.fillStyle = c4.color; ctx.fillRect(cx, y, cw, 4);
+          ctx.fillStyle = c4.color; ctx.font = 'bold 14.5px sans-serif';
+          ctx.fillText(c4.tag, cx + 14, y + 28);
+          ctx.fillStyle = ink; ctx.font = '500 13.5px sans-serif';
+          wrapCanvasText(ctx, c4.text, cx + 14, y + 54, cw - 28, 22, 8);
+        });
+      } else {
+        const cw = (innerW - 14) / 2;
+        const ch = (remH - 12) / 2;
+        cards4.forEach((c4, idx) => {
+          const col = idx % 2, row = Math.floor(idx / 2);
+          const cx = pad + col * (cw + 14), cy = y + row * (ch + 12);
+          ctx.fillStyle = card; ctx.fillRect(cx, cy, cw, ch);
+          ctx.strokeStyle = border; ctx.strokeRect(cx, cy, cw, ch);
+          ctx.fillStyle = c4.color; ctx.fillRect(cx, cy, 4, ch);
+          ctx.fillStyle = c4.color; ctx.font = 'bold 15px "Noto Serif SC", serif';
+          ctx.fillText(c4.tag, cx + 16, cy + 28);
+          ctx.fillStyle = ink; ctx.font = '500 14px sans-serif';
+          const maxLn = ch > 220 ? 8 : 5;
+          wrapCanvasText(ctx, c4.text, cx + 16, cy + 54, cw - 30, 23, maxLn);
+        });
+      }
+
+    // ==================== TOPIC 2: SINGLE GLOBAL CITY DOSSIER INFOGRAPHIC ====================
+    } else if (cfg.topic === 'city_dossier') {
       const city = state.globalData.cities.find((c) => c.id === cfg.globalCityId) || state.globalData.cities[0];
-      ctx.fillStyle = ink;
-      ctx.font = 'bold 46px "Noto Serif SC", Georgia, serif';
-      ctx.fillText(`${city.zh} · 城市经济档案`, pad, y);
-      ctx.fillStyle = sub;
-      ctx.font = '600 20px sans-serif';
-      ctx.fillText(`${city.en} · ${city.countryZh}  |  ${city.economyType === 'developed' ? '发达经济体' : '新兴高增经济体'} · GaWC ${city.gawc} · 2026 位次 #${city.rank2026}`, pad, y + 36);
-      ctx.fillStyle = gold;
-      ctx.font = '700 18px sans-serif';
-      ctx.fillText(`“${city.dossier.keyword}”`, pad, y + 66);
-      y += 96;
+      ctx.fillStyle = ink; ctx.font = `bold ${isSlide ? 36 : 42}px "Noto Serif SC", Georgia, serif`;
+      ctx.fillText(`${city.zh} · 2016–2026E 经济档案信息图`, pad, y);
+      ctx.fillStyle = sub; ctx.font = '600 16.5px sans-serif';
+      ctx.fillText(`${city.en} · ${city.countryZh}  |  ${city.economyType === 'developed' ? '发达经济体' : '新兴高增经济体'} · GaWC ${city.gawc} · 位次 #${city.rank2026} (${city.rankDelta >= 0 ? '↑' + city.rankDelta : '↓' + Math.abs(city.rankDelta)})`, pad, y + 30);
+      ctx.fillStyle = gold; ctx.font = '700 15.5px sans-serif';
+      ctx.fillText(`“${city.dossier.keyword}”`, pad, y + 54);
+      y += 74;
 
       // 4 KPI Cards
       const kpis = [
-        ['2026E 名义 GDP', fmtUsdBn(city.gdpUsd[10]), `2016 ${fmtUsdBn(city.gdpUsd[0])} · 10Y CAGR ${city.gdpCagr10y}%`],
-        ['人均 GDP / 中位薪资', fmtUsdInt(city.pcUsd[10]), `中位年薪约 ${fmtUsdInt(city.micro.medianWageUsd)}`],
-        ['都市圈人口与年龄', `${city.popWan[10]} 万`, `10Y ${city.popChg10yPct >= 0 ? '+' : ''}${city.popChg10yPct}% · 中位龄 ${city.demographics.medianAge} 岁`],
-        ['房价收入比 / 动能分', `${city.micro.priceToIncome}× / ${city.forecast.momentumScore}分`, `26–30 预测 ${city.forecast.cagr2026_2030Low}%–${city.forecast.cagr2026_2030High}%/年`]
+        ['2026E 名义 GDP', fmtUsdBn(city.gdpUsd[10]), `2016 ${fmtUsdBn(city.gdpUsd[0])} · 10Y CAGR ${city.gdpCagr10y}%`, navy],
+        ['人均 GDP / 中位薪资', fmtUsdInt(city.pcUsd[10]), `白领中位年薪约 ${fmtUsdInt(city.micro.medianWageUsd)}`, gold],
+        ['人口与人才池', `${city.popWan[10]} 万`, `10Y ${city.popChg10yPct >= 0 ? '+' : ''}${city.popChg10yPct}% · 中位龄 ${city.demographics.medianAge}岁`, green],
+        ['居住负担 / 预测动能', `${city.micro.priceToIncome}× / ${city.forecast.momentumScore}分`, `26–30 预测 ${city.forecast.cagr2026_2030Low}%–${city.forecast.cagr2026_2030High}%/年`, city.micro.priceToIncome > 15 ? red : navy]
       ];
-      const cols = 4;
-      const gap = 14;
-      const kw = (innerW - gap * (cols - 1)) / cols;
-      const kh = 108;
+      const kw = (innerW - 36) / 4, kh = 96;
       kpis.forEach((k, i) => {
-        const kx = pad + i * (kw + gap);
-        ctx.fillStyle = card;
-        ctx.fillRect(kx, y, kw, kh);
-        ctx.strokeStyle = border;
-        ctx.strokeRect(kx, y, kw, kh);
-        ctx.fillStyle = i % 2 === 1 ? gold : ink;
-        ctx.fillRect(kx, y, kw, 3);
-        ctx.fillStyle = sub;
-        ctx.font = '600 13px sans-serif';
-        ctx.fillText(k[0], kx + 14, y + 28);
-        ctx.fillStyle = ink;
-        ctx.font = 'bold 26px Georgia, serif';
-        ctx.fillText(k[1], kx + 14, y + 64);
-        ctx.fillStyle = sub;
-        ctx.font = '500 12.5px sans-serif';
-        ctx.fillText(k[2], kx + 14, y + 90);
+        const kx = pad + i * (kw + 12);
+        ctx.fillStyle = card; ctx.fillRect(kx, y, kw, kh);
+        ctx.strokeStyle = border; ctx.strokeRect(kx, y, kw, kh);
+        ctx.fillStyle = k[3]; ctx.fillRect(kx, y, kw, 3.5);
+        ctx.fillStyle = sub; ctx.font = '600 12px sans-serif'; ctx.fillText(k[0], kx + 12, y + 24);
+        ctx.fillStyle = ink; ctx.font = 'bold 24px Georgia, serif'; ctx.fillText(k[1], kx + 12, y + 56);
+        ctx.fillStyle = sub; ctx.font = '500 11.5px sans-serif'; ctx.fillText(k[2], kx + 12, y + 80);
       });
-      y += kh + 26;
+      y += kh + 16;
 
-      // 2016-2026E GDP Chart Card
-      const chartH = cfg.format === 'slide_169' ? 235 : 270;
-      ctx.fillStyle = card;
-      ctx.fillRect(pad, y, innerW, chartH);
-      ctx.strokeStyle = border;
-      ctx.strokeRect(pad, y, innerW, chartH);
-      ctx.fillStyle = ink;
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('2016–2026E 十年名义 GDP 柱状图（十亿美元）与实际增速折线（%）', pad + 20, y + 32);
-
-      const cpX = pad + 54, cpY = y + 54, cpW = innerW - 90, cpH = chartH - 96;
+      // Dual-Axis 11Y GDP & Growth Chart
+      const chartH = isSlide ? 225 : (is34 ? 255 : 300);
+      ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, chartH);
+      ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, chartH);
+      ctx.fillStyle = ink; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('2016–2026E 十年名义 GDP 柱图（十亿美元）× 实际 GDP 增速折线（%）', pad + 18, y + 28);
+      const cpX = pad + 52, cpY = y + 48, cpW = innerW - 84, cpH = chartH - 84;
       const maxGdp = Math.max(...city.gdpUsd) * 1.16;
       const minGr = Math.min(-6, Math.min(...city.gdpGrowth) - 1);
       const maxGr = Math.max(10, Math.max(...city.gdpGrowth) + 1.5);
-      const step = cpW / 11;
-      const bw = Math.min(44, step * 0.52);
-
+      const step = cpW / 11, bw = Math.min(44, step * 0.52);
       city.gdpUsd.forEach((v, i) => {
-        const cx = cpX + step * i + step / 2;
-        const bh = (v / maxGdp) * cpH;
+        const cx = cpX + step * i + step / 2, bh = (v / maxGdp) * cpH;
         ctx.fillStyle = i === 10 ? gold : 'rgba(42,82,130,0.42)';
         ctx.fillRect(cx - bw / 2, cpY + cpH - bh, bw, bh);
-        ctx.fillStyle = sub;
-        ctx.font = '600 12px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(state.globalData.yearLabels[i], cx, cpY + cpH + 18);
+        ctx.fillStyle = sub; ctx.font = '600 11.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(state.globalData.yearLabels[i], cx, cpY + cpH + 17);
       });
-
-      ctx.beginPath();
-      ctx.strokeStyle = gold;
-      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.strokeStyle = gold; ctx.lineWidth = 3;
       city.gdpGrowth.forEach((g, i) => {
-        const cx = cpX + step * i + step / 2;
-        const gy = cpY + cpH - ((g - minGr) / (maxGr - minGr)) * cpH;
+        const cx = cpX + step * i + step / 2, gy = cpY + cpH - ((g - minGr) / (maxGr - minGr)) * cpH;
         if (i === 0) ctx.moveTo(cx, gy); else ctx.lineTo(cx, gy);
       });
       ctx.stroke();
-
       city.gdpGrowth.forEach((g, i) => {
-        const cx = cpX + step * i + step / 2;
-        const gy = cpY + cpH - ((g - minGr) / (maxGr - minGr)) * cpH;
-        ctx.fillStyle = gold;
-        ctx.beginPath();
-        ctx.arc(cx, gy, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = ink;
-        ctx.font = 'bold 12px sans-serif';
-        ctx.fillText(`${g > 0 ? '+' : ''}${g}%`, cx, gy - 10);
+        const cx = cpX + step * i + step / 2, gy = cpY + cpH - ((g - minGr) / (maxGr - minGr)) * cpH;
+        ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(cx, gy, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = ink; ctx.font = 'bold 11.5px sans-serif';
+        ctx.fillText(`${g > 0 ? '+' : ''}${g}%`, cx, gy - 9);
       });
       ctx.textAlign = 'left';
-      y += chartH + 24;
+      y += chartH + 16;
 
-      // Dossier Pillars & Strengths/Risks/Citizen Notes
-      const col2W = (innerW - 18) / 2;
-      const boxH = cfg.format === 'slide_169' ? 248 : (cfg.format === 'wechat_34' ? 360 : 540);
-      [
-        {
-          title: '核心产业支柱与优势',
-          lines: [
-            `支柱赛道：${city.pillars.join(' / ')}`,
-            `三产演进：2016(${city.industry2016.tertiary}%) → 2026E(${city.industry2026.tertiary}%) · R&D ${city.competitiveness.rdPct}%`,
-            ...city.dossier.strengths.map((s, idx) => `优势 ${idx + 1}：${s}`)
-          ]
-        },
-        {
-          title: '结构风险、2026–2030 预测与普通人建议',
-          lines: [
-            ...city.dossier.risks.slice(0, 2).map((r, idx) => `风险 ${idx + 1}：${r}`),
-            `前瞻研判：${city.dossier.outlook}`,
-            `普通人观察：${city.dossier.citizenTips[0] || ''}`
-          ]
+      // Visual Band: Left = 2016 vs 2026 Industry + 4 Momentum Factors Bars | Right = 3 Micro/Demo Donut Rings + Cost Gauge
+      const midH = isSlide ? 210 : (is34 ? 278 : 340);
+      const leftW = Math.round(innerW * 0.54), rightW = innerW - leftW - 14;
+      ctx.fillStyle = card; ctx.fillRect(pad, y, leftW, midH); ctx.strokeStyle = border; ctx.strokeRect(pad, y, leftW, midH);
+      ctx.fillStyle = ink; ctx.font = 'bold 15.5px sans-serif';
+      ctx.fillText('产业十年演进（2016 → 2026E）与四因子动能拆解', pad + 16, y + 26);
+
+      ctx.fillStyle = sub; ctx.font = '600 12px sans-serif';
+      ctx.fillText(`2016 结构：二产 ${city.industry2016.secondary}% · 三产 ${city.industry2016.tertiary}%`, pad + 16, y + 50);
+      drawStackedBar(ctx, pad + 16, y + 56, leftW - 32, 18, [
+        { pct: city.industry2016.primary, color: '#94A3B8' },
+        { pct: city.industry2016.secondary, color: navy, label: `${city.industry2016.secondary}%` },
+        { pct: city.industry2016.tertiary, color: gold, label: `${city.industry2016.tertiary}%` }
+      ]);
+      ctx.fillStyle = sub; ctx.font = '600 12px sans-serif';
+      ctx.fillText(`2026 结构：二产 ${city.industry2026.secondary}% · 三产 ${city.industry2026.tertiary}%`, pad + 16, y + 92);
+      drawStackedBar(ctx, pad + 16, y + 98, leftW - 32, 18, [
+        { pct: city.industry2026.primary, color: '#94A3B8' },
+        { pct: city.industry2026.secondary, color: navy, label: `${city.industry2026.secondary}%` },
+        { pct: city.industry2026.tertiary, color: gold, label: `${city.industry2026.tertiary}%` }
+      ]);
+
+      const f = city.forecast.factors;
+      const facRows = [
+        ['十年增速 (35%)', f.cagr, gold],
+        ['人口红利 (25%)', f.demographic, green],
+        ['研发创新 (20%)', f.innovation, navy],
+        ['FDI 开放 (20%)', f.fdi, ink]
+      ];
+      const fStep = Math.max(24, (midH - 134) / 4);
+      facRows.forEach((fr, idx) => {
+        const fy = y + 132 + idx * fStep;
+        ctx.fillStyle = sub; ctx.font = '600 12px sans-serif'; ctx.fillText(fr[0], pad + 16, fy + 11);
+        const bx = pad + 126, bw2 = leftW - 186;
+        ctx.fillStyle = track; ctx.fillRect(bx, fy + 1, bw2, 12);
+        ctx.fillStyle = fr[2]; ctx.fillRect(bx, fy + 1, bw2 * (fr[1] / 100), 12);
+        ctx.fillStyle = ink; ctx.font = 'bold 12.5px Georgia, serif'; ctx.textAlign = 'right';
+        ctx.fillText(`${fr[1]}`, pad + leftW - 16, fy + 11); ctx.textAlign = 'left';
+      });
+
+      // Right: Micro & Demographic Rings
+      const rX = pad + leftW + 14;
+      ctx.fillStyle = card; ctx.fillRect(rX, y, rightW, midH); ctx.strokeStyle = border; ctx.strokeRect(rX, y, rightW, midH);
+      ctx.fillStyle = ink; ctx.font = 'bold 15.5px sans-serif';
+      ctx.fillText('人口素质、微观体感与营商仪表', rX + 16, y + 26);
+
+      const ringR = isSlide ? 30 : 38;
+      const ringY = y + (isSlide ? 84 : 104);
+      const rGap = rightW / 3;
+      drawDonutRing(ctx, rX + rGap * 0.5, ringY, ringR, city.demographics.collegePct, `${city.demographics.collegePct}%`, '高教占比', navy, track, ink, sub);
+      drawDonutRing(ctx, rX + rGap * 1.5, ringY, ringR, city.competitiveness.taxBizScore, `${city.competitiveness.taxBizScore}`, '营商便利', green, track, ink, sub);
+      drawDonutRing(ctx, rX + rGap * 2.5, ringY, ringR, clamp(100 - city.micro.rentBurdenPct, 20, 95), `${city.micro.rentBurdenPct}%`, '房租占收入', city.micro.rentBurdenPct > 35 ? red : gold, track, ink, sub);
+
+      // Cost & R&D horizontal gauges below rings
+      const gY = ringY + ringR + 40;
+      const microBars = [
+        ['生活成本 (NY=100)', city.micro.costOfLivingIndex, 115, gold, `${city.micro.costOfLivingIndex}`],
+        ['R&D 研发强度', city.competitiveness.rdPct, 6.5, navy, `${city.competitiveness.rdPct}%`],
+        ['外籍人口占比', city.demographics.expatPct, 90, green, `${city.demographics.expatPct}%`]
+      ];
+      microBars.forEach((mb, idx) => {
+        const my = gY + idx * (isSlide ? 22 : 34);
+        if (my < y + midH - 14) {
+          ctx.fillStyle = sub; ctx.font = '600 11.5px sans-serif'; ctx.fillText(mb[0], rX + 16, my + 10);
+          const bx = rX + 136, bw3 = rightW - 202;
+          ctx.fillStyle = track; ctx.fillRect(bx, my + 1, bw3, 10);
+          ctx.fillStyle = mb[3]; ctx.fillRect(bx, my + 1, bw3 * clamp(mb[1] / mb[2], 0.04, 1), 10);
+          ctx.fillStyle = ink; ctx.font = 'bold 12px Georgia, serif'; ctx.textAlign = 'right';
+          ctx.fillText(mb[4], rX + rightW - 16, my + 10); ctx.textAlign = 'left';
         }
-      ].forEach((blk, idx) => {
-        const bx = pad + idx * (col2W + 18);
-        ctx.fillStyle = card;
-        ctx.fillRect(bx, y, col2W, boxH);
-        ctx.strokeStyle = border;
-        ctx.strokeRect(bx, y, col2W, boxH);
-        ctx.fillStyle = ink;
-        ctx.font = 'bold 19px "Noto Serif SC", Georgia, serif';
-        ctx.fillText(blk.title, bx + 20, y + 34);
-        ctx.fillStyle = sub;
-        ctx.font = '500 15px sans-serif';
-        let ty = y + 66;
-        blk.lines.forEach((ln) => {
-          if (ty < y + boxH - 22) {
-            ty = wrapCanvasText(ctx, `• ${ln}`, bx + 20, ty, col2W - 40, 24, cfg.format === 'slide_169' ? 2 : 3) + 10;
+      });
+      y += midH + 16;
+
+      // Bottom Band: 3 Tight Editorial Summary Cards filling exact remaining height
+      const remH = H - y - 62;
+      const cols3 = [
+        { title: '核心支柱与优势护城河', color: navy, lines: [`支柱：${city.pillars.join(' / ')}`, ...city.dossier.strengths.slice(0, 2)] },
+        { title: '结构性短板与风险预警', color: red, lines: city.dossier.risks.slice(0, 3) },
+        { title: '2026–2030 预测与普通人观察', color: gold, lines: [city.dossier.outlook, ...city.dossier.citizenTips.slice(0, 2)] }
+      ];
+      const cw3 = (innerW - 24) / 3;
+      cols3.forEach((c3, idx) => {
+        const bx = pad + idx * (cw3 + 12);
+        ctx.fillStyle = card; ctx.fillRect(bx, y, cw3, remH);
+        ctx.strokeStyle = border; ctx.strokeRect(bx, y, cw3, remH);
+        ctx.fillStyle = c3.color; ctx.fillRect(bx, y, cw3, 3.5);
+        ctx.fillStyle = c3.color; ctx.font = 'bold 15px "Noto Serif SC", serif';
+        ctx.fillText(c3.title, bx + 14, y + 28);
+        ctx.fillStyle = ink; ctx.font = '500 13px sans-serif';
+        let ty = y + 52;
+        c3.lines.forEach((ln) => {
+          if (ty < y + remH - 18) {
+            ty = wrapCanvasText(ctx, `• ${ln}`, bx + 14, ty, cw3 - 28, 21, remH > 320 ? 4 : 2) + 8;
           }
         });
       });
 
-    } else if (cfg.topic === 'twin_benchmark') {
-      const cmp = buildTwinComparison(cfg.cnCityId, cfg.globalCityId);
-      if (cmp) {
-        ctx.fillStyle = ink;
-        ctx.font = 'bold 42px "Noto Serif SC", Georgia, serif';
-        ctx.fillText(`${cmp.cn.zh} ↔ ${cmp.gl.zh} · 双城对标研判`, pad, y);
-        ctx.fillStyle = sub;
-        ctx.font = '600 19px sans-serif';
-        ctx.fillText(`${cmp.cn.zh} (${cmp.cn.tier} · 健康度 ${cmp.cn.healthScore}/${cmp.cn.healthGrade})  VS  ${cmp.gl.zh} (${cmp.gl.countryZh} · GaWC ${cmp.gl.gawc})`, pad, y + 34);
-        y += 66;
-
-        // Comparison Grid
-        const rows = [
-          ['GDP 总量 (USD)', fmtUsdBn(cmp.cn.gdpUsd), fmtUsdBn(cmp.gl.gdpUsd)],
-          ['人均 GDP (USD)', fmtUsdInt(cmp.cn.pcUsd), fmtUsdInt(cmp.gl.pcUsd)],
-          ['10 年 CAGR', `${cmp.cn.cagr10y}%`, `${cmp.gl.cagr10y}%`],
-          ['二产 / 三产占比', `${cmp.cn.sec}% / ${cmp.cn.tert}%`, `${cmp.gl.sec}% / ${cmp.gl.tert}%`],
-          ['房价收入比', `${cmp.cn.pti}×`, `${cmp.gl.pti}×`]
-        ];
-        const tblH = 54 + rows.length * 46;
-        ctx.fillStyle = card;
-        ctx.fillRect(pad, y, innerW, tblH);
-        ctx.strokeStyle = border;
-        ctx.strokeRect(pad, y, innerW, tblH);
-        ctx.fillStyle = ink;
-        ctx.font = 'bold 17px sans-serif';
-        ctx.fillText('核心指标', pad + 20, y + 34);
-        ctx.fillText(`🇨🇳 ${cmp.cn.zh}`, pad + innerW * 0.42, y + 34);
-        ctx.fillText(`🌐 ${cmp.gl.zh}`, pad + innerW * 0.72, y + 34);
-        rows.forEach((r, i) => {
-          const ry = y + 54 + i * 46;
-          ctx.strokeStyle = border;
-          ctx.beginPath(); ctx.moveTo(pad, ry); ctx.lineTo(pad + innerW, ry); ctx.stroke();
-          ctx.fillStyle = sub; ctx.font = '600 16px sans-serif'; ctx.fillText(r[0], pad + 20, ry + 30);
-          ctx.fillStyle = ink; ctx.font = 'bold 18px Georgia, serif'; ctx.fillText(r[1], pad + innerW * 0.42, ry + 30);
-          ctx.fillStyle = gold; ctx.fillText(r[2], pad + innerW * 0.72, ry + 30);
-        });
-        y += tblH + 24;
-
-        // Industry + Ordinary person 2 columns
-        const colW = (innerW - 18) / 2;
-        const boxH = H - y - 92;
-        [
-          {
-            title: '产业差距诊断与可落地机会',
-            items: [cmp.industryCompare, ...cmp.opportunities]
-          },
-          {
-            title: '普通人的理性行动框架（四维）',
-            items: [
-              `职业技能：${cmp.ordinaryPerson.career}`,
-              `地域资产：${cmp.ordinaryPerson.asset}`,
-              `务实机会：${cmp.ordinaryPerson.sideBusiness}`,
-              `避坑底线：${cmp.ordinaryPerson.avoid}`
-            ]
-          }
-        ].forEach((b, idx) => {
-          const bx = pad + idx * (colW + 18);
-          ctx.fillStyle = card; ctx.fillRect(bx, y, colW, boxH);
-          ctx.strokeStyle = border; ctx.strokeRect(bx, y, colW, boxH);
-          ctx.fillStyle = ink; ctx.font = 'bold 19px "Noto Serif SC", Georgia, serif';
-          ctx.fillText(b.title, bx + 20, y + 34);
-          ctx.fillStyle = sub; ctx.font = '500 15px sans-serif';
-          let ty = y + 68;
-          b.items.forEach((txt) => {
-            if (ty < y + boxH - 20) {
-              ty = wrapCanvasText(ctx, `• ${txt}`, bx + 20, ty, colW - 40, 24, cfg.format === 'slide_169' ? 2 : 4) + 12;
-            }
-          });
-        });
-      }
+    // ==================== TOPIC 3: CHINA 36-CITY HEALTH STACKED INFOGRAPHIC ====================
     } else {
-      // China 36-City Health Leaderboard Poster
-      ctx.fillStyle = ink;
-      ctx.font = 'bold 42px "Noto Serif SC", Georgia, serif';
-      ctx.fillText('中国 36 城发展健康度量化测评榜', pad, y);
-      ctx.fillStyle = sub;
-      ctx.font = '600 18px sans-serif';
-      ctx.fillText('六维公开模型：增长动能(20%) · 产业含金量(20%) · 人口吸引(18%) · 收入居住(16%) · 开放协同(14%) · 抗周期(12%)', pad, y + 34);
-      y += 66;
+      const focusCn = state.chinaHealth.find((h) => h.id === cfg.cnCityId) || state.chinaHealth[0];
+      ctx.fillStyle = ink; ctx.font = `bold ${isSlide ? 34 : 38}px "Noto Serif SC", Georgia, serif`;
+      ctx.fillText('中国 36 城发展健康度量化测评信息图', pad, y);
+      ctx.fillStyle = sub; ctx.font = '600 15.5px sans-serif';
+      ctx.fillText('六维公开模型拼接拆解：增长(20%) · 产业(20%) · 人口(18%) · 收入居住(16%) · 开放(14%) · 抗周期(12%)', pad, y + 28);
+      y += 48;
 
-      const topN = cfg.format === 'slide_169' ? 10 : 15;
+      const dimColors = [
+        { key: 'growth',       label: '增长20%', w: 0.20, color: '#166534' },
+        { key: 'industry',     label: '产业20%', w: 0.20, color: '#2A5282' },
+        { key: 'population',   label: '人口18%', w: 0.18, color: '#A17A38' },
+        { key: 'incomeLiving', label: '居住16%', w: 0.16, color: '#7C3AED' },
+        { key: 'openness',     label: '开放14%', w: 0.14, color: '#0E7490' },
+        { key: 'resilience',   label: '韧性12%', w: 0.12, color: '#64748B' }
+      ];
+
+      // Top Spotlight Card: Focus China City 6-Dimension Radar + Dimension Bars
+      if (focusCn) {
+        const spotH = isSlide ? 235 : 275;
+        ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, spotH);
+        ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, spotH);
+        ctx.fillStyle = gold; ctx.fillRect(pad, y, innerW, 3.5);
+        ctx.fillStyle = ink; ctx.font = 'bold 18px "Noto Serif SC", serif';
+        ctx.fillText(`焦点体检：${focusCn.zh}（第 #${focusCn.rank} 名 · ${focusCn.totalScore} 分 · ${focusCn.grade} 级 · ${focusCn.statusZh}）`, pad + 18, y + 30);
+
+        const radCx = pad + 165, radCy = y + spotH / 2 + 16, radR = isSlide ? 68 : 82;
+        drawHexRadar(
+          ctx, radCx, radCy, radR,
+          ['增长动能', '产业含金', '人口吸引', '收入居住', '开放协同', '抗周期'],
+          [{ values: dimColors.map((d) => focusCn.dimensions[d.key]), stroke: navy, fill: 'rgba(42,82,130,0.24)' }],
+          border, ink, sub
+        );
+
+        const barStartX = pad + 340, barAreaW = innerW - 360;
+        const stepH = (spotH - 56) / 6;
+        dimColors.forEach((d, idx) => {
+          const score = focusCn.dimensions[d.key];
+          const by = y + 46 + idx * stepH;
+          ctx.fillStyle = sub; ctx.font = '600 12.5px sans-serif';
+          ctx.fillText(d.label, barStartX, by + 13);
+          const bx = barStartX + 74, bw4 = barAreaW - 134;
+          ctx.fillStyle = track; ctx.fillRect(bx, by + 3, bw4, 13);
+          ctx.fillStyle = d.color; ctx.fillRect(bx, by + 3, bw4 * (score / 100), 13);
+          ctx.fillStyle = ink; ctx.font = 'bold 13px Georgia, serif'; ctx.textAlign = 'right';
+          ctx.fillText(`${score}`, barStartX + barAreaW, by + 14);
+          ctx.textAlign = 'left';
+        });
+        y += spotH + 14;
+      }
+
+      // Legend Strip for Stacked Leaderboard
+      ctx.fillStyle = sub; ctx.font = '600 11.5px sans-serif';
+      let lx = pad;
+      dimColors.forEach((d) => {
+        ctx.fillStyle = d.color; ctx.fillRect(lx, y + 2, 12, 10);
+        ctx.fillStyle = sub; ctx.fillText(d.label, lx + 16, y + 11);
+        lx += 86;
+      });
+      y += 22;
+
+      // Stacked 6-Dimension Horizontal Bars Leaderboard (fills exact remaining height!)
+      const remH = H - y - 62;
+      const topN = isSlide ? 9 : (is34 ? 14 : 20);
       const list = state.chinaHealth.slice(0, topN);
-      const rowH = Math.min(64, (H - y - 100) / topN);
+      const rowH = remH / list.length;
       list.forEach((h, i) => {
         const ry = y + i * rowH;
-        ctx.fillStyle = i % 2 === 0 ? card : bg;
-        ctx.fillRect(pad, ry, innerW, rowH - 4);
-        ctx.strokeStyle = border;
-        ctx.strokeRect(pad, ry, innerW, rowH - 4);
-        ctx.fillStyle = ink;
-        ctx.font = 'bold 18px Georgia, serif';
-        ctx.fillText(`#${h.rank}`, pad + 16, ry + rowH * 0.62);
-        ctx.font = 'bold 18px sans-serif';
-        ctx.fillText(`${h.zh}`, pad + 72, ry + rowH * 0.62);
-        ctx.fillStyle = sub;
-        ctx.font = '500 14px sans-serif';
-        ctx.fillText(`${h.statusZh} · 优势：${h.topStrengths[0]}`, pad + 185, ry + rowH * 0.62);
-        // Bar
-        const barX = pad + innerW - 260, barW = 150;
-        ctx.fillStyle = border;
-        ctx.fillRect(barX, ry + rowH * 0.42, barW, 10);
-        ctx.fillStyle = h.totalScore >= 80 ? gold : ink;
-        ctx.fillRect(barX, ry + rowH * 0.42, barW * (h.totalScore / 100), 10);
+        const isFocus = focusCn && h.id === focusCn.id;
+        ctx.fillStyle = isFocus ? 'rgba(161,122,56,0.12)' : (i % 2 === 0 ? card : bg);
+        ctx.fillRect(pad, ry, innerW, rowH - 3);
+        ctx.strokeStyle = isFocus ? gold : border;
+        ctx.strokeRect(pad, ry, innerW, rowH - 3);
+
+        ctx.fillStyle = ink; ctx.font = 'bold 15px Georgia, serif';
+        ctx.fillText(`#${h.rank}`, pad + 12, ry + rowH * 0.62);
+        ctx.font = 'bold 15.5px sans-serif';
+        ctx.fillText(h.zh, pad + 56, ry + rowH * 0.62);
+        ctx.fillStyle = sub; ctx.font = '500 12px sans-serif';
+        ctx.fillText(`房价收入比 ${h.estPriceToIncome}×`, pad + 138, ry + rowH * 0.62);
+
+        // 6-segment stacked score contribution bar
+        const sbX = pad + 266, sbW = innerW - 395, sbH = Math.min(18, rowH * 0.48);
+        const sbY = ry + (rowH - 3 - sbH) / 2;
+        ctx.fillStyle = track; ctx.fillRect(sbX, sbY, sbW, sbH);
+        let curX = sbX;
+        dimColors.forEach((d) => {
+          const contrib = (h.dimensions[d.key] || 0) * d.w;
+          const sw = (contrib / 100) * sbW;
+          ctx.fillStyle = d.color;
+          ctx.fillRect(curX, sbY, sw, sbH);
+          curX += sw;
+        });
+
         ctx.textAlign = 'right';
-        ctx.fillStyle = ink;
-        ctx.font = 'bold 19px Georgia, serif';
-        ctx.fillText(`${h.totalScore} (${h.grade})`, pad + innerW - 16, ry + rowH * 0.64);
+        ctx.fillStyle = h.totalScore >= 80 ? gold : ink;
+        ctx.font = 'bold 16px Georgia, serif';
+        ctx.fillText(`${h.totalScore} (${h.grade})`, pad + innerW - 14, ry + rowH * 0.64);
         ctx.textAlign = 'left';
       });
     }
 
     // Editorial Footer
     ctx.strokeStyle = border;
-    ctx.beginPath(); ctx.moveTo(pad, H - 54); ctx.lineTo(W - pad, H - 54); ctx.stroke();
-    ctx.fillStyle = sub;
-    ctx.font = '500 13px sans-serif';
-    ctx.fillText('数据来源：IMF / World Bank / OECD / 国家统计局 / FinHub 2016–2026E 量化研究库 · 仅供客观分析参考', pad, H - 28);
+    ctx.beginPath(); ctx.moveTo(pad, H - 48); ctx.lineTo(W - pad, H - 48); ctx.stroke();
+    ctx.fillStyle = sub; ctx.font = '500 12.5px sans-serif';
+    ctx.fillText('数据来源：IMF / World Bank / OECD / 国家统计局 / FinHub 2016–2026E 量化研究库 · 仅供客观分析参考', pad, H - 22);
     ctx.textAlign = 'right';
-    ctx.fillText('finhub.chenzhe223.workers.dev', W - pad, H - 28);
+    ctx.fillText('finhub.chenzhe223.workers.dev', W - pad, H - 22);
     ctx.textAlign = 'left';
   }
 

@@ -1261,186 +1261,394 @@
     }
 
     const dpr = 2;
-    const [W, H] = cfg.format === 'slide_169' ? [1600, 900] : (cfg.format === 'wechat_34' ? [1080, 1440] : [1080, 1920]);
+    const isSlide = cfg.format === 'slide_169';
+    const is34 = cfg.format === 'wechat_34';
+    const [W, H] = isSlide ? [1600, 900] : (is34 ? [1080, 1440] : [1080, 1920]);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    const navy = st?.isDark ? '#60A5FA' : '#2A5282';
+    const green = st?.isDark ? '#34D399' : '#166534';
+    const red = st?.isDark ? '#F87171' : '#B42318';
+    const track = st?.isDark ? 'rgba(255,255,255,0.09)' : 'rgba(26,25,24,0.07)';
+
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-    const pad = 54, innerW = W - pad * 2;
-    ctx.fillStyle = ink; ctx.fillRect(pad, 36, innerW, 3);
-    ctx.fillStyle = gold; ctx.fillRect(pad, 42, 120, 2);
-    ctx.fillStyle = sub; ctx.font = '700 14px sans-serif';
-    ctx.fillText('FINHUB · 学峰智脑 AI 升学与专业罗盘 · 联动全球50城与中国36城经济中枢', pad, 66);
+    const pad = isSlide ? 46 : 44, innerW = W - pad * 2;
+    ctx.fillStyle = ink; ctx.fillRect(pad, 28, innerW, 3);
+    ctx.fillStyle = gold; ctx.fillRect(pad, 34, 120, 2);
+    ctx.fillStyle = sub; ctx.font = '700 13px sans-serif';
+    ctx.fillText('FINHUB · 学峰智脑 AI 升学与专业罗盘 · 联动全球50城与中国36城经济中枢', pad, 56);
     ctx.textAlign = 'right';
-    ctx.fillText('DAVYLAB EDUCATION INTELLIGENCE', W - pad, 66);
+    ctx.fillText('DAVYLAB DATA JOURNALISM EDITION', W - pad, 56);
     ctx.textAlign = 'left';
 
-    let y = 108;
+    let y = 94;
     const d = state.diagnosis || runLocalDiagnosis();
 
+    // ==================== TOPIC 1: PERSONAL AI DIAGNOSIS INFOGRAPHIC ====================
     if (cfg.topic === 'personal_diag' && d) {
       const who = cfg.anonymize ? '学子匿名档案' : (state.profile.nickname || '考生档案');
-      ctx.fillStyle = ink; ctx.font = 'bold 42px "Noto Serif SC", Georgia, serif';
-      ctx.fillText(`个人升学 AI 诊断书 · ${who}`, pad, y);
-      ctx.fillStyle = sub; ctx.font = '600 18px sans-serif';
-      ctx.fillText(`${d.scoreBandLabel}  |  优势学科：${state.profile.subjects.join('/')}  |  家庭策略：${d.familyProfile.formula}`, pad, y + 34);
-      y += 58;
+      ctx.fillStyle = ink; ctx.font = `bold ${isSlide ? 34 : 38}px "Noto Serif SC", Georgia, serif`;
+      ctx.fillText(`个人升学 AI 诊断信息图 · ${who}`, pad, y);
+      ctx.fillStyle = sub; ctx.font = '600 15.5px sans-serif';
+      ctx.fillText(`${d.scoreBandLabel}  |  学科：${state.profile.subjects.join('/')}  |  策略：${d.familyProfile.formula}`, pad, y + 28);
+      y += 46;
 
-      // Verdict box
-      ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, 92);
-      ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, 92);
-      ctx.fillStyle = gold; ctx.fillRect(pad, y, 5, 92);
-      ctx.fillStyle = ink; ctx.font = '600 17px sans-serif';
-      wrapCanvas(ctx, d.headlineVerdict, pad + 20, y + 32, innerW - 36, 26, 3);
-      y += 110;
+      // Compact Headline Verdict Strip
+      const vH = 68;
+      ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, vH);
+      ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, vH);
+      ctx.fillStyle = gold; ctx.fillRect(pad, y, 5, vH);
+      ctx.fillStyle = ink; ctx.font = '600 14.5px sans-serif';
+      wrapCanvas(ctx, d.headlineVerdict, pad + 18, y + 26, innerW - 34, 22, 2);
+      y += vH + 14;
 
-      // 2-col: Recommended Majors vs Avoid + Cities
-      const colW = (innerW - 18) / 2;
-      const midH = cfg.format === 'slide_169' ? 280 : 410;
+      // BAND 2: Left = Top 5 Majors Dual Visual Bars (Match Score + AI Safety + 5Y Salary) | Right = Avoid Risk Bars + FinHub Linked Cities Visual Bars
+      const colW = (innerW - 14) / 2;
+      const midH = isSlide ? 305 : (is34 ? 420 : 540);
       ctx.fillStyle = card; ctx.fillRect(pad, y, colW, midH); ctx.strokeStyle = border; ctx.strokeRect(pad, y, colW, midH);
-      ctx.fillStyle = '#166534'; ctx.font = 'bold 19px "Noto Serif SC", serif';
-      ctx.fillText('✅ AI 时代首选高壁垒专业 Top 5', pad + 18, y + 32);
-      let my = y + 62;
-      d.recommendedMajors.slice(0, 5).forEach((m, i) => {
-        if (my < y + midH - 28) {
-          ctx.fillStyle = ink; ctx.font = 'bold 16px sans-serif';
-          ctx.fillText(`${i + 1}. ${m.zh}`, pad + 18, my);
-          ctx.textAlign = 'right'; ctx.fillStyle = '#166534';
-          ctx.fillText(`匹配 ${m.matchScore}`, pad + colW - 18, my);
-          ctx.textAlign = 'left'; ctx.fillStyle = sub; ctx.font = '500 13.5px sans-serif';
-          ctx.fillText(`AI替代风险 ${m.aiReplaceRisk}% · 5年月薪 ${m.y5SalaryK}k · ${m.degreeNeed}`, pad + 18, my + 22);
-          my += cfg.format === 'slide_169' ? 42 : 64;
+      ctx.fillStyle = green; ctx.fillRect(pad, y, colW, 3.5);
+      ctx.fillStyle = green; ctx.font = 'bold 17px "Noto Serif SC", serif';
+      ctx.fillText('✅ 首选高壁垒专业 Top 5（匹配度 × AI 安全度）', pad + 16, y + 28);
+
+      const mList = d.recommendedMajors.slice(0, 5);
+      const mStep = (midH - 48) / mList.length;
+      mList.forEach((m, i) => {
+        const my = y + 46 + i * mStep;
+        const safety = 100 - m.aiReplaceRisk;
+        ctx.fillStyle = ink; ctx.font = 'bold 14.5px sans-serif';
+        ctx.fillText(`${i + 1}. ${m.zh.replace(/（.*）/g, '')}`, pad + 16, my + 12);
+        ctx.textAlign = 'right'; ctx.fillStyle = gold; ctx.font = 'bold 13.5px Georgia, serif';
+        ctx.fillText(`匹配 ${m.matchScore} · 5年 ${m.y5SalaryK}k`, pad + colW - 16, my + 12);
+        ctx.textAlign = 'left';
+
+        // Visual safety bar + salary bar
+        const bx = pad + 16, bw = colW - 32;
+        const barH = Math.min(11, mStep * 0.16);
+        ctx.fillStyle = track; ctx.fillRect(bx, my + 20, bw, barH);
+        ctx.fillStyle = green; ctx.fillRect(bx, my + 20, bw * (safety / 100), barH);
+        ctx.fillStyle = sub; ctx.font = '500 11.5px sans-serif';
+        ctx.fillText(`AI 抗替代安全度 ${safety}% (替代风险 ${m.aiReplaceRisk}%) · ${m.degreeNeed}`, bx, my + 20 + barH + 14);
+      });
+
+      // Right card: Avoid Bars + Linked FinHub City Health Bars
+      const rx = pad + colW + 14;
+      ctx.fillStyle = card; ctx.fillRect(rx, y, colW, midH); ctx.strokeStyle = border; ctx.strokeRect(rx, y, colW, midH);
+      ctx.fillStyle = red; ctx.fillRect(rx, y, colW, 3.5);
+      ctx.fillStyle = red; ctx.font = 'bold 17px "Noto Serif SC", serif';
+      ctx.fillText('⛔ 高 AI 替代避坑预警（替代风险红条）', rx + 16, y + 28);
+
+      const avList = d.avoidMajors.slice(0, 3);
+      const avStep = isSlide ? 44 : 56;
+      avList.forEach((m, i) => {
+        const ay = y + 46 + i * avStep;
+        ctx.fillStyle = ink; ctx.font = 'bold 13.5px sans-serif';
+        ctx.fillText(`✕ ${m.zh.replace(/（.*）/g, '')}`, rx + 16, ay + 12);
+        ctx.textAlign = 'right'; ctx.fillStyle = red; ctx.font = 'bold 13.5px Georgia, serif';
+        ctx.fillText(`替代风险 ${m.aiReplaceRisk}%`, rx + colW - 16, ay + 12);
+        ctx.textAlign = 'left';
+        const bx = rx + 16, bw = colW - 32;
+        ctx.fillStyle = track; ctx.fillRect(bx, ay + 18, bw, 10);
+        ctx.fillStyle = red; ctx.fillRect(bx, ay + 18, bw * (m.aiReplaceRisk / 100), 10);
+        if (!isSlide) {
+          ctx.fillStyle = sub; ctx.font = '500 11px sans-serif';
+          wrapCanvas(ctx, m.verdict, bx, ay + 42, bw, 15, 1);
         }
       });
 
-      const rx = pad + colW + 18;
-      ctx.fillStyle = card; ctx.fillRect(rx, y, colW, midH); ctx.strokeStyle = border; ctx.strokeRect(rx, y, colW, midH);
-      ctx.fillStyle = '#B42318'; ctx.font = 'bold 19px "Noto Serif SC", serif';
-      ctx.fillText('⛔ 重点避坑预警 & 联动就业城市', rx + 18, y + 32);
-      let ay = y + 62;
-      d.avoidMajors.slice(0, 3).forEach((m) => {
-        ctx.fillStyle = ink; ctx.font = 'bold 15.5px sans-serif';
-        ctx.fillText(`✕ ${m.zh}（AI 替代风险 ${m.aiReplaceRisk}%）`, rx + 18, ay);
-        ctx.fillStyle = sub; ctx.font = '500 13px sans-serif';
-        ay = wrapCanvas(ctx, m.verdict, rx + 18, ay + 20, colW - 36, 20, 2) + 12;
+      // Lower part of Right Card: Linked China Cities Health Bars + Global Cities Pills
+      const cityY = y + 48 + avList.length * avStep + 10;
+      ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(rx + 16, cityY - 8); ctx.lineTo(rx + colW - 16, cityY - 8); ctx.stroke();
+      ctx.fillStyle = navy; ctx.font = 'bold 15px "Noto Serif SC", serif';
+      ctx.fillText('🏙 FinHub 联动高健康度就业城市（健康度 × 房价收入比）', rx + 16, cityY + 12);
+      const cStep = Math.max(26, (y + midH - cityY - 56) / Math.max(1, d.recommendedCnCities.length));
+      d.recommendedCnCities.forEach((c, idx) => {
+        const cy = cityY + 26 + idx * cStep;
+        ctx.fillStyle = ink; ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(c.zh, rx + 16, cy + 11);
+        const bx = rx + 76, bw = colW - 210;
+        ctx.fillStyle = track; ctx.fillRect(bx, cy + 2, bw, 11);
+        ctx.fillStyle = navy; ctx.fillRect(bx, cy + 2, bw * (c.totalScore / 100), 11);
+        ctx.textAlign = 'right'; ctx.fillStyle = ink; ctx.font = 'bold 12px Georgia, serif';
+        ctx.fillText(`${c.totalScore}/${c.grade} · ${c.estPriceToIncome}×`, rx + colW - 16, cy + 12);
+        ctx.textAlign = 'left';
       });
-      ctx.fillStyle = gold; ctx.font = 'bold 16px sans-serif';
-      ctx.fillText('FinHub 联动推荐城市', rx + 18, Math.min(y + midH - 68, ay + 10));
-      ctx.fillStyle = ink; ctx.font = '500 14px sans-serif';
-      const cnStr = '国内：' + d.recommendedCnCities.map((c) => `${c.zh}(${c.totalScore}/${c.grade})`).join(' · ');
-      const glStr = '国际：' + d.recommendedGlobalCities.map((g) => `${g.zh}($${Math.round(g.medianWageUsd / 1000)}k)`).join(' · ');
-      wrapCanvas(ctx, cnStr, rx + 18, Math.min(y + midH - 42, ay + 34), colW - 36, 20, 1);
-      wrapCanvas(ctx, glStr, rx + 18, Math.min(y + midH - 18, ay + 58), colW - 36, 20, 1);
-      y += midH + 20;
+      const glStripY = y + midH - 22;
+      ctx.fillStyle = gold; ctx.font = 'bold 12px sans-serif';
+      const glText = '🌐 国际联动：' + d.recommendedGlobalCities.map((g) => `${g.zh}(${g.gdpCagr10y}%/$${Math.round(g.medianWageUsd / 1000)}k)`).join(' · ');
+      wrapCanvas(ctx, glText, rx + 16, glStripY, colW - 32, 16, 1);
+      y += midH + 14;
 
-      // Bottom: Reach/Match/Safety + Global ROI
-      const botH = H - y - 78;
-      ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, botH); ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, botH);
-      ctx.fillStyle = ink; ctx.font = 'bold 19px "Noto Serif SC", serif';
-      ctx.fillText('🎓 国内高校「冲 / 稳 / 保」梯队 & 符合预算的全球高 ROI 留学匹配', pad + 20, y + 34);
+      // BAND 3: Reach / Match / Safety / Global ROI 4 Visual Tier Cards + 4-Year Action Timeline (ZERO DEAD SPACE!)
+      const remH = H - y - 58;
+      const tierH = isSlide ? remH : Math.round(remH * 0.56);
       const tCols = [
-        ['🚀 冲刺档', d.cnUniTiers.reach.map((u) => `${u.zh} (${u.cityZh} ${u.cityHealthGrade})`)],
-        ['🎯 稳妥核心档', d.cnUniTiers.match.map((u) => `${u.zh} (${u.cityZh} ${u.cityHealthGrade})`)],
-        ['🛡 保底档', d.cnUniTiers.safety.map((u) => `${u.zh} (${u.cityZh} ${u.cityHealthGrade})`)],
-        ['✈️ 全球高ROI', d.globalUniPicks.slice(0, 3).map((u) => `${u.zh} (¥${u.budgetWanPerYr}万/ROI ${u.roiScore})`)]
+        { title: '🚀 冲刺档院校', color: red, items: d.cnUniTiers.reach.map((u) => [u.zh, `${u.cityZh} 健康${u.cityHealthScore} · ${u.scoreBand}`]) },
+        { title: '🎯 稳妥核心档', color: navy, items: d.cnUniTiers.match.map((u) => [u.zh, `${u.cityZh} 健康${u.cityHealthScore} · ${u.scoreBand}`]) },
+        { title: '🛡 保底兜底档', color: green, items: d.cnUniTiers.safety.map((u) => [u.zh, `${u.cityZh} 健康${u.cityHealthScore} · ${u.scoreBand}`]) },
+        { title: '✈️ 全球高 ROI', color: gold, items: d.globalUniPicks.slice(0, 3).map((u) => [u.zh, `¥${u.budgetWanPerYr}万/年 · ROI ${u.roiScore}`]) }
       ];
-      const tw = (innerW - 40) / 4;
-      tCols.forEach(([hd, arr], idx) => {
-        const tx = pad + 20 + idx * tw;
-        ctx.fillStyle = gold; ctx.font = 'bold 15px sans-serif';
-        ctx.fillText(hd, tx, y + 66);
-        ctx.fillStyle = ink; ctx.font = '500 14px sans-serif';
-        arr.forEach((ln, li) => wrapCanvas(ctx, `• ${ln}`, tx, y + 92 + li * 42, tw - 14, 19, 2));
+      const tw = (innerW - 36) / 4;
+      tCols.forEach((tc, idx) => {
+        const tx = pad + idx * (tw + 12);
+        ctx.fillStyle = card; ctx.fillRect(tx, y, tw, tierH);
+        ctx.strokeStyle = border; ctx.strokeRect(tx, y, tw, tierH);
+        ctx.fillStyle = tc.color; ctx.fillRect(tx, y, tw, 3.5);
+        ctx.fillStyle = tc.color; ctx.font = 'bold 15px "Noto Serif SC", serif';
+        ctx.fillText(tc.title, tx + 12, y + 26);
+        const itemStep = (tierH - 42) / Math.max(1, tc.items.length);
+        tc.items.forEach(([nm, meta], li) => {
+          const iy = y + 44 + li * itemStep;
+          ctx.fillStyle = ink; ctx.font = 'bold 13.5px sans-serif';
+          wrapCanvas(ctx, nm, tx + 12, iy + 10, tw - 24, 17, 1);
+          ctx.fillStyle = sub; ctx.font = '500 11.5px sans-serif';
+          wrapCanvas(ctx, meta, tx + 12, iy + 29, tw - 24, 15, 1);
+          if (li < tc.items.length - 1) {
+            ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(tx + 12, iy + itemStep - 6); ctx.lineTo(tx + tw - 12, iy + itemStep - 6); ctx.stroke();
+          }
+        });
       });
-      if (botH > 260) {
-        ctx.fillStyle = sub; ctx.font = 'bold 15px sans-serif';
-        ctx.fillText('AI 时代 4 年关键行动路线：', pad + 20, y + 236);
-        ctx.font = '500 14.5px sans-serif';
-        let ry = y + 264;
-        d.fourYearRoadmap.forEach((stItem) => {
-          if (ry < y + botH - 22) ry = wrapCanvas(ctx, `▸ ${stItem}`, pad + 20, ry, innerW - 40, 23, 2) + 10;
+
+      if (!isSlide) {
+        const roadY = y + tierH + 14;
+        const roadH = H - roadY - 58;
+        ctx.fillStyle = card; ctx.fillRect(pad, roadY, innerW, roadH);
+        ctx.strokeStyle = border; ctx.strokeRect(pad, roadY, innerW, roadH);
+        ctx.fillStyle = ink; ctx.fillRect(pad, roadY, innerW, 3);
+        ctx.fillStyle = ink; ctx.font = 'bold 16px "Noto Serif SC", serif';
+        ctx.fillText('🗺 AI 时代学子 4 阶段落地路线图', pad + 16, roadY + 26);
+        const rw = (innerW - 44) / 2;
+        const rh = (roadH - 46) / 2;
+        d.fourYearRoadmap.slice(0, 4).forEach((stepTxt, idx) => {
+          const col = idx % 2, row = Math.floor(idx / 2);
+          const rx2 = pad + 16 + col * (rw + 12), ry2 = roadY + 38 + row * (rh + 6);
+          ctx.fillStyle = track; ctx.fillRect(rx2, ry2, rw, rh - 6);
+          ctx.fillStyle = idx % 2 === 0 ? navy : gold; ctx.fillRect(rx2, ry2, 4, rh - 6);
+          ctx.fillStyle = ink; ctx.font = '500 13px sans-serif';
+          wrapCanvas(ctx, stepTxt, rx2 + 12, ry2 + 22, rw - 22, 20, rh > 110 ? 4 : 3);
         });
       }
-    } else if (cfg.topic === 'major_red_black') {
-      ctx.fillStyle = ink; ctx.font = 'bold 42px "Noto Serif SC", Georgia, serif';
-      ctx.fillText('AI 时代值得上 & 红牌避坑专业红黑榜', pad, y);
-      ctx.fillStyle = sub; ctx.font = '600 18px sans-serif';
-      ctx.fillText('基于 2026–2035 AI 替代风险指数、行业资本开支与 5 年成长薪酬综合排位', pad, y + 34);
-      y += 62;
-      const colW = (innerW - 18) / 2;
-      const boxH = H - y - 82;
-      const redList = state.eduData.majors.filter((m) => m.quadrant === 'ai_dividend' || m.quadrant === 'moat_steady').slice(0, cfg.format === 'slide_169' ? 8 : 12);
-      const blkList = state.eduData.majors.filter((m) => m.quadrant === 'high_risk' || m.quadrant === 'red_ocean').sort((a, b) => b.aiReplaceRisk - a.aiReplaceRisk).slice(0, cfg.format === 'slide_169' ? 8 : 12);
 
-      [
-        { title: '🟢 红榜：AI 乘数红利与强刚需护城河', color: '#166534', list: redList, x: pad },
-        { title: '🔴 黑榜：高 AI 替代坑位与红海内卷预警', color: '#B42318', list: blkList, x: pad + colW + 18 }
-      ].forEach((col) => {
-        ctx.fillStyle = card; ctx.fillRect(col.x, y, colW, boxH); ctx.strokeStyle = border; ctx.strokeRect(col.x, y, colW, boxH);
-        ctx.fillStyle = col.color; ctx.font = 'bold 19px "Noto Serif SC", serif';
-        ctx.fillText(col.title, col.x + 18, y + 34);
-        const stepH = Math.min(82, (boxH - 60) / col.list.length);
-        col.list.forEach((m, i) => {
-          const ry = y + 60 + i * stepH;
-          ctx.fillStyle = ink; ctx.font = 'bold 15.5px sans-serif';
-          ctx.fillText(`${i + 1}. ${m.zh}`, col.x + 18, ry);
-          ctx.textAlign = 'right'; ctx.fillStyle = col.color; ctx.font = 'bold 14px sans-serif';
-          ctx.fillText(`替代风险 ${m.aiReplaceRisk}% · 5年${m.y5SalaryK}k`, col.x + colW - 16, ry);
-          ctx.textAlign = 'left'; ctx.fillStyle = sub; ctx.font = '500 13px sans-serif';
-          wrapCanvas(ctx, m.verdict, col.x + 18, ry + 20, colW - 34, 18, 2);
+    // ==================== TOPIC 2: AI MAJORS 2x2 MATRIX + BUTTERFLY RISK CHART ====================
+    } else if (cfg.topic === 'major_red_black') {
+      ctx.fillStyle = ink; ctx.font = `bold ${isSlide ? 34 : 38}px "Noto Serif SC", Georgia, serif`;
+      ctx.fillText('AI 时代 48 专业四象限与红黑风险对比图', pad, y);
+      ctx.fillStyle = sub; ctx.font = '600 15.5px sans-serif';
+      ctx.fillText('上：2×2 等分战略矩阵全景  ·  下：红榜最稳 7 专业 vs 黑榜最高危 7 专业替代风险与月薪双向条形图', pad, y + 28);
+      y += 48;
+
+      // Top Band: 2x2 Equal Quadrant Summary Matrix
+      const qH = isSlide ? 320 : (is34 ? 510 : 720);
+      const qw = (innerW - 14) / 2, qBoxH = (qH - 12) / 2;
+      const qDefs = [
+        { key: 'moat_steady', title: '🔵 左上 · 强刚需护城河（稳健优选）', color: navy },
+        { key: 'ai_dividend', title: '🟢 右上 · AI 乘数红利（值得重仓）', color: green },
+        { key: 'high_risk',   title: '🔴 左下 · 高 AI 替代避坑（红牌慎选）', color: red },
+        { key: 'red_ocean',   title: '🟡 右下 · 红海分化转型（严看名校）', color: gold }
+      ];
+      qDefs.forEach((qd, idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const qx = pad + col * (qw + 14), qy = y + row * (qBoxH + 12);
+        const items = state.eduData.majors.filter((m) => m.quadrant === qd.key)
+          .sort((a, b) => (a.aiReplaceRisk - b.aiReplaceRisk) || (b.y5SalaryK - a.y5SalaryK));
+        ctx.fillStyle = card; ctx.fillRect(qx, qy, qw, qBoxH);
+        ctx.strokeStyle = border; ctx.strokeRect(qx, qy, qw, qBoxH);
+        ctx.fillStyle = qd.color; ctx.fillRect(qx, qy, qw, 4);
+        ctx.fillStyle = qd.color; ctx.font = 'bold 15px "Noto Serif SC", serif';
+        ctx.fillText(`${qd.title} · ${items.length}项`, qx + 14, qy + 26);
+
+        // Render compact 2-column chip rows inside each equal box
+        const maxShow = isSlide ? 8 : (is34 ? 10 : 14);
+        const show = items.slice(0, maxShow);
+        const subCols = 2, subW = (qw - 34) / subCols;
+        const rowStep = Math.min(34, (qBoxH - 42) / Math.ceil(show.length / subCols));
+        show.forEach((m, mi) => {
+          const sc = mi % subCols, sr = Math.floor(mi / subCols);
+          const px = qx + 14 + sc * (subW + 6), py = qy + 38 + sr * rowStep;
+          ctx.fillStyle = track; ctx.fillRect(px, py, subW, rowStep - 5);
+          ctx.fillStyle = ink; ctx.font = '600 12px sans-serif';
+          wrapCanvas(ctx, m.zh.replace(/（.*）/g, ''), px + 6, py + (rowStep - 5) * 0.68, subW - 70, 14, 1);
+          ctx.textAlign = 'right'; ctx.fillStyle = qd.color; ctx.font = 'bold 11.5px Georgia, serif';
+          ctx.fillText(`${m.aiReplaceRisk}%·${m.y5SalaryK}k`, px + subW - 6, py + (rowStep - 5) * 0.68);
+          ctx.textAlign = 'left';
         });
       });
+      y += qH + 16;
+
+      // Bottom Band: Butterfly Red-vs-Black Visual Bar Chart filling exact remaining height!
+      const remH = H - y - 58;
+      ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, remH);
+      ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, remH);
+      ctx.fillStyle = ink; ctx.font = 'bold 16px "Noto Serif SC", serif';
+      ctx.fillText('红榜首选（5 年月薪柱）  VS  黑榜高危（AI 替代风险红柱）直观对撞', pad + 16, y + 26);
+
+      const nBars = isSlide ? 6 : (is34 ? 8 : 10);
+      const topRed = state.eduData.majors.filter((m) => m.quadrant === 'ai_dividend').sort((a, b) => b.y5SalaryK - a.y5SalaryK).slice(0, nBars);
+      const topBlk = state.eduData.majors.filter((m) => m.quadrant === 'high_risk' || m.quadrant === 'red_ocean').sort((a, b) => b.aiReplaceRisk - a.aiReplaceRisk).slice(0, nBars);
+      const bColW = (innerW - 44) / 2;
+      const bStep = (remH - 44) / nBars;
+
+      topRed.forEach((m, i) => {
+        const by = y + 40 + i * bStep;
+        ctx.fillStyle = ink; ctx.font = '600 12.5px sans-serif';
+        ctx.fillText(`${i + 1}. ${m.zh.replace(/（.*）/g, '')}`, pad + 16, by + bStep * 0.56);
+        const bx = pad + 180, bw = bColW - 235;
+        ctx.fillStyle = track; ctx.fillRect(bx, by + bStep * 0.24, bw, Math.min(16, bStep * 0.44));
+        ctx.fillStyle = green; ctx.fillRect(bx, by + bStep * 0.24, bw * clamp(m.y5SalaryK / 40, 0.1, 1), Math.min(16, bStep * 0.44));
+        ctx.textAlign = 'right'; ctx.fillStyle = green; ctx.font = 'bold 13px Georgia, serif';
+        ctx.fillText(`${m.y5SalaryK}k/月`, pad + 16 + bColW, by + bStep * 0.58);
+        ctx.textAlign = 'left';
+      });
+
+      const rxB = pad + 28 + bColW;
+      topBlk.forEach((m, i) => {
+        const by = y + 40 + i * bStep;
+        ctx.fillStyle = ink; ctx.font = '600 12.5px sans-serif';
+        ctx.fillText(`${i + 1}. ${m.zh.replace(/（.*）/g, '')}`, rxB, by + bStep * 0.56);
+        const bx = rxB + 168, bw = bColW - 224;
+        ctx.fillStyle = track; ctx.fillRect(bx, by + bStep * 0.24, bw, Math.min(16, bStep * 0.44));
+        ctx.fillStyle = red; ctx.fillRect(bx, by + bStep * 0.24, bw * clamp(m.aiReplaceRisk / 100, 0.1, 1), Math.min(16, bStep * 0.44));
+        ctx.textAlign = 'right'; ctx.fillStyle = red; ctx.font = 'bold 13px Georgia, serif';
+        ctx.fillText(`风险 ${m.aiReplaceRisk}%`, pad + innerW - 16, by + bStep * 0.58);
+        ctx.textAlign = 'left';
+      });
+
+    // ==================== TOPIC 3: CHINA UNI TRIANGLE WITH VISUAL HEALTH BARS ====================
     } else if (cfg.topic === 'cn_uni_triangle') {
-      ctx.fillStyle = ink; ctx.font = 'bold 40px "Noto Serif SC", Georgia, serif';
-      ctx.fillText('中国高校 × 专业 × 城市健康度黄金三角榜', pad, y);
-      ctx.fillStyle = sub; ctx.font = '600 18px sans-serif';
-      ctx.fillText('精选顶 985 / 行业王牌 211 / 高性价比双非强势校 · 挂载 FinHub 城市健康度评分', pad, y + 34);
-      y += 62;
-      const picks = ['tsinghua', 'sjtu', 'zju', 'hit', 'uestc', 'bupt', 'xidian', 'ncepu', 'hfut', 'suda', 'szu', 'hdu', 'cqupt', 'gdut']
+      ctx.fillStyle = ink; ctx.font = `bold ${isSlide ? 34 : 38}px "Noto Serif SC", Georgia, serif`;
+      ctx.fillText('中国高校 × 专业 × 城市健康度黄金三角信息图', pad, y);
+      ctx.fillStyle = sub; ctx.font = '600 15.5px sans-serif';
+      ctx.fillText('横向可视化对照：院校梯队 × 所在城市 FinHub 健康度进度条 × 房价收入比 × 王牌专业', pad, y + 28);
+      y += 48;
+
+      const picks = ['tsinghua', 'sjtu', 'zju', 'hit', 'uestc', 'bupt', 'xidian', 'ncepu', 'hfut', 'suda', 'szu', 'hdu', 'cqupt', 'gdut', 'ustc', 'hust']
         .map((id) => state.eduData.cnUniversities.find((u) => u.id === id)).filter(Boolean);
-      const count = cfg.format === 'slide_169' ? 10 : picks.length;
-      const rowH = Math.min(78, (H - y - 82) / count);
+      const count = isSlide ? 10 : (is34 ? 13 : 16);
+      const remH = H - y - 58;
+      const rowH = remH / count;
+
       picks.slice(0, count).forEach((u, i) => {
         const h = state.cnHealthMap.get(u.cityId);
+        const sc = h?.totalScore || 75;
         const ry = y + i * rowH;
         ctx.fillStyle = i % 2 === 0 ? card : bg; ctx.fillRect(pad, ry, innerW, rowH - 4);
         ctx.strokeStyle = border; ctx.strokeRect(pad, ry, innerW, rowH - 4);
-        ctx.fillStyle = ink; ctx.font = 'bold 17px sans-serif';
-        ctx.fillText(`${u.zh}（${u.tier}）`, pad + 16, ry + 26);
-        ctx.fillStyle = gold; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'right';
-        ctx.fillText(`${u.cityZh} 健康度 ${h?.totalScore || '—'}/${h?.grade || '—'} · 参考段 ${u.scoreBand}`, pad + innerW - 16, ry + 26);
-        ctx.textAlign = 'left'; ctx.fillStyle = sub; ctx.font = '500 13.5px sans-serif';
-        wrapCanvas(ctx, u.highlight, pad + 16, ry + 48, innerW - 32, 18, 1);
+        const tierCol = u.tier.includes('C9') ? navy : (u.tier.includes('985') ? green : (u.tier.includes('211') ? gold : '#7C3AED'));
+        ctx.fillStyle = tierCol; ctx.fillRect(pad, ry, 5, rowH - 4);
+
+        ctx.fillStyle = ink; ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(u.zh, pad + 16, ry + rowH * 0.40);
+        ctx.fillStyle = sub; ctx.font = '500 12px sans-serif';
+        ctx.fillText(`${u.tier} · 参考段 ${u.scoreBand}`, pad + 16, ry + rowH * 0.72);
+
+        // Middle Visual Bar: City Health Score
+        const barX = pad + 290, barW = isSlide ? 300 : 210;
+        ctx.fillStyle = ink; ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(`${u.cityZh} (${h?.grade || 'A'}) · 房价${h?.estPriceToIncome || '—'}×`, barX, ry + rowH * 0.38);
+        ctx.fillStyle = track; ctx.fillRect(barX, ry + rowH * 0.52, barW, 11);
+        ctx.fillStyle = tierCol; ctx.fillRect(barX, ry + rowH * 0.52, barW * (sc / 100), 11);
+        ctx.fillStyle = tierCol; ctx.font = 'bold 13px Georgia, serif';
+        ctx.fillText(`${sc}分`, barX + barW + 8, ry + rowH * 0.66);
+
+        // Right concise highlight
+        const hlX = barX + barW + 64;
+        ctx.fillStyle = sub; ctx.font = '500 12.5px sans-serif';
+        wrapCanvas(ctx, u.highlight, hlX, ry + rowH * 0.42, pad + innerW - hlX - 14, 18, 2);
       });
+
+    // ==================== TOPIC 4: GLOBAL ROI STUDY ABROAD SCATTER + VISUAL LEADERBOARD ====================
     } else {
-      ctx.fillStyle = ink; ctx.font = 'bold 40px "Noto Serif SC", Georgia, serif';
-      ctx.fillText('全球 30 所留学名校高 ROI 榜单（按性价比排序）', pad, y);
-      ctx.fillStyle = sub; ctx.font = '600 18px sans-serif';
-      ctx.fillText('直连全球 50 城当地中位年薪与工签友好度 · 穿透中介滤镜', pad, y + 34);
-      y += 62;
+      ctx.fillStyle = ink; ctx.font = `bold ${isSlide ? 34 : 38}px "Noto Serif SC", Georgia, serif`;
+      ctx.fillText('全球 30 所留学名校：年花费 × ROI 性价比可视化图谱', pad, y);
+      ctx.fillStyle = sub; ctx.font = '600 15.5px sans-serif';
+      ctx.fillText('上：花费与回报气泡图（越靠左上越具性价比） · 下：高 ROI 名校工签与薪资双条榜', pad, y + 28);
+      y += 48;
+
+      // Top Scatter Visual: Budget (X: 5..75万) vs ROI Score (Y: 78..99)
+      const scH = isSlide ? 260 : (is34 ? 320 : 410);
+      ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, scH);
+      ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, scH);
+      ctx.fillStyle = ink; ctx.font = 'bold 15px sans-serif';
+      ctx.fillText('年均总花费（万元人民币） vs 综合 ROI 评分（气泡色：绿≤22万 · 金23–46万 · 蓝英美顶校）', pad + 16, y + 24);
+
+      const pL = pad + 56, pT = y + 40, pw = innerW - 92, ph = scH - 76;
+      const xOf = (b) => pL + ((clamp(b, 8, 74) - 8) / 66) * pw;
+      const yOf = (r) => pT + ph - ((clamp(r, 80, 99) - 80) / 19) * ph;
+
+      // Highlight Sweet Spot Zone (Budget <= 26w, ROI >= 88)
+      ctx.fillStyle = 'rgba(22,101,52,0.08)';
+      ctx.fillRect(pL, pT, xOf(26) - pL, yOf(88) - pT);
+      ctx.fillStyle = green; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('💎 欧亚低学费高 ROI 黄金甜点区', pL + 8, pT + 16);
+
+      [82, 86, 90, 94, 98].forEach((rv) => {
+        const gy = yOf(rv);
+        ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(pL, gy); ctx.lineTo(pL + pw, gy); ctx.stroke();
+        ctx.fillStyle = sub; ctx.font = '500 11px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(`${rv}`, pL - 8, gy + 4);
+      });
+      [10, 20, 30, 40, 50, 60, 70].forEach((bv) => {
+        const gx = xOf(bv);
+        ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(gx, pT); ctx.lineTo(gx, pT + ph); ctx.stroke();
+        ctx.fillStyle = sub; ctx.font = '500 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`¥${bv}万`, gx, pT + ph + 16);
+      });
+      ctx.textAlign = 'left';
+
+      const keyLabelUnis = new Set(['eth', 'tum', 'rwth', 'utokyo', 'um_my', 'nus', 'ntu', 'tudelft', 'waterloo', 'ut_austin', 'mit', 'stanford', 'imperial', 'columbia', 'unsw']);
+      state.eduData.globalUniversities.forEach((u) => {
+        const cx = xOf(u.budgetWanPerYr), cy = yOf(u.roiScore);
+        const col = u.budgetWanPerYr <= 22 ? green : (u.budgetWanPerYr <= 46 ? gold : navy);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.fill();
+        if (keyLabelUnis.has(u.id)) {
+          ctx.fillStyle = ink; ctx.font = '600 11px sans-serif';
+          ctx.fillText(u.zh.replace(/学院|大学/g, '').slice(0, 6), cx + 10, cy + 4);
+        }
+      });
+      y += scH + 14;
+
+      // Bottom Visual Leaderboard filling remaining height
       const topG = [...state.eduData.globalUniversities].sort((a, b) => b.roiScore - a.roiScore);
-      const count = cfg.format === 'slide_169' ? 10 : 14;
-      const rowH = Math.min(78, (H - y - 82) / count);
+      const count = isSlide ? 7 : (is34 ? 11 : 15);
+      const remH = H - y - 58;
+      const rowH = remH / count;
       topG.slice(0, count).forEach((u, i) => {
         const gc = state.glCityMap.get(u.globalCityId);
         const ry = y + i * rowH;
-        ctx.fillStyle = i % 2 === 0 ? card : bg; ctx.fillRect(pad, ry, innerW, rowH - 4);
-        ctx.strokeStyle = border; ctx.strokeRect(pad, ry, innerW, rowH - 4);
-        ctx.fillStyle = ink; ctx.font = 'bold 17px sans-serif';
-        ctx.fillText(`#${i + 1} ${u.zh}（${u.countryZh}·${u.globalCityZh}）`, pad + 16, ry + 26);
-        ctx.textAlign = 'right'; ctx.fillStyle = u.budgetWanPerYr <= 22 ? '#166534' : gold; ctx.font = 'bold 15px sans-serif';
-        ctx.fillText(`年花费 ¥${u.budgetWanPerYr}万 · 工签 ${u.visaScore} · ROI ${u.roiScore} · 当地中位薪 $${gc ? Math.round(gc.micro.medianWageUsd / 1000) : '—'}k`, pad + innerW - 16, ry + 26);
-        ctx.textAlign = 'left'; ctx.fillStyle = sub; ctx.font = '500 13.5px sans-serif';
-        wrapCanvas(ctx, u.highlight, pad + 16, ry + 48, innerW - 32, 18, 1);
+        const col = u.budgetWanPerYr <= 22 ? green : (u.budgetWanPerYr <= 46 ? gold : navy);
+        ctx.fillStyle = i % 2 === 0 ? card : bg; ctx.fillRect(pad, ry, innerW, rowH - 3);
+        ctx.strokeStyle = border; ctx.strokeRect(pad, ry, innerW, rowH - 3);
+        ctx.fillStyle = col; ctx.fillRect(pad, ry, 4, rowH - 3);
+
+        ctx.fillStyle = ink; ctx.font = 'bold 15px sans-serif';
+        ctx.fillText(`#${i + 1} ${u.zh}`, pad + 14, ry + rowH * 0.44);
+        ctx.fillStyle = sub; ctx.font = '500 11.5px sans-serif';
+        ctx.fillText(`${u.countryZh}·${u.globalCityZh} · 当地中位薪 $${gc ? Math.round(gc.micro.medianWageUsd / 1000) : '—'}k`, pad + 14, ry + rowH * 0.78);
+
+        // Dual progress bars: ROI + Visa
+        const bx = pad + 310, bw = isSlide ? 360 : 230;
+        ctx.fillStyle = track; ctx.fillRect(bx, ry + rowH * 0.28, bw, 9);
+        ctx.fillStyle = col; ctx.fillRect(bx, ry + rowH * 0.28, bw * (u.roiScore / 100), 9);
+        ctx.fillStyle = track; ctx.fillRect(bx, ry + rowH * 0.56, bw, 9);
+        ctx.fillStyle = navy; ctx.fillRect(bx, ry + rowH * 0.56, bw * (u.visaScore / 100), 9);
+
+        ctx.fillStyle = col; ctx.font = 'bold 13.5px Georgia, serif';
+        ctx.fillText(`ROI ${u.roiScore} · 工签 ${u.visaScore}`, bx + bw + 12, ry + rowH * 0.56);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = col; ctx.font = 'bold 15px Georgia, serif';
+        ctx.fillText(`年花费 ¥${u.budgetWanPerYr}万`, pad + innerW - 14, ry + rowH * 0.58);
+        ctx.textAlign = 'left';
       });
     }
 
-    ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(pad, H - 52); ctx.lineTo(W - pad, H - 52); ctx.stroke();
-    ctx.fillStyle = sub; ctx.font = '500 13px sans-serif';
-    ctx.fillText('学峰智脑 · 基于 FinHub 宏观经济与城市健康度中枢量化生成 · 不替代官方招生章程', pad, H - 26);
-    ctx.textAlign = 'right'; ctx.fillText('finhub.chenzhe223.workers.dev', W - pad, H - 26); ctx.textAlign = 'left';
+    ctx.strokeStyle = border; ctx.beginPath(); ctx.moveTo(pad, H - 48); ctx.lineTo(W - pad, H - 48); ctx.stroke();
+    ctx.fillStyle = sub; ctx.font = '500 12.5px sans-serif';
+    ctx.fillText('学峰智脑 · 基于 FinHub 宏观经济与城市健康度中枢量化生成 · 不替代官方招生章程', pad, H - 22);
+    ctx.textAlign = 'right'; ctx.fillText('finhub.chenzhe223.workers.dev', W - pad, H - 22); ctx.textAlign = 'left';
   }
 
   // Poster Hub Block #17
