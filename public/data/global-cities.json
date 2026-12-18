@@ -1,0 +1,7317 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "baseYear": 2016,
+    "currentYear": 2026,
+    "updatedAt": "2026-12-18",
+    "cityCount": 50,
+    "developedCount": 29,
+    "emergingCount": 21,
+    "tier1Count": 32,
+    "tier2Count": 18,
+    "dataNoteZh": "固定以 2016 年为基准年，涵盖 2016–2025 实际核算/权威机构口径与 2026E 当年预测追踪（口径参考 IMF WEO、World Bank、OECD Metro、Brookings、GaWC 及各都市统计局）。",
+    "dataNoteEn": "Fixed 2016 baseline covering 2016–2025 historical statistics and 2026E tracking across 50 global metropolitan benchmarks."
+  },
+  "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "yearLabels": [
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026E"
+  ],
+  "regions": [
+    {
+      "id": "all",
+      "zh": "全部 50 城",
+      "en": "All 50 Cities"
+    },
+    {
+      "id": "sea_sa",
+      "zh": "东南亚与南亚 (11)",
+      "en": "SE & South Asia (11)"
+    },
+    {
+      "id": "apac_dev",
+      "zh": "亚太发达 (8)",
+      "en": "APAC Developed (8)"
+    },
+    {
+      "id": "north_america",
+      "zh": "北美 (10)",
+      "en": "North America (10)"
+    },
+    {
+      "id": "europe",
+      "zh": "欧洲 (12)",
+      "en": "Europe (12)"
+    },
+    {
+      "id": "me_eurasia",
+      "zh": "中东与欧亚 (5)",
+      "en": "Middle East & Eurasia (5)"
+    },
+    {
+      "id": "latam_africa",
+      "zh": "拉美与非洲 (4)",
+      "en": "LatAm & Africa (4)"
+    }
+  ],
+  "quadrants": {
+    "innovation_surge": {
+      "zh": "高收入跃升极",
+      "en": "High-Income Surge",
+      "desc": "人均 GDP ≥ $3.5万 且十年 CAGR ≥ 4.5%（科创/总部/政策红利驱动）"
+    },
+    "mature_steady": {
+      "zh": "成熟稳健核心",
+      "en": "Mature Core",
+      "desc": "人均 GDP ≥ $3.5万 且十年 CAGR < 4.5%（存量高附加值与资产沉淀）"
+    },
+    "emerging_boom": {
+      "zh": "新兴高增引擎",
+      "en": "Emerging Growth Engine",
+      "desc": "人均 GDP < $3.5万 且十年 CAGR ≥ 4.5%（人口红利+供应链承接）"
+    },
+    "bottleneck_watch": {
+      "zh": "转型瓶颈观察",
+      "en": "Transition Watch",
+      "desc": "人均 GDP < $3.5万 且十年 CAGR < 4.5%（需警惕基建/通胀/老龄化约束）"
+    }
+  },
+  "summary": {
+    "totalGdp2016UsdBn": 15625.1,
+    "totalGdp2026UsdBn": 22606,
+    "totalGdpCagr10y": 3.76,
+    "globalGdpSharePct": 24.8,
+    "avgCagrDev": 3.83,
+    "avgCagrEm": 5.69,
+    "cagrSpreadEmVsDev": 1.86,
+    "avgAgeDev": 40,
+    "avgAgeEm": 32.1
+  },
+  "trends2026_2030": [
+    {
+      "id": "supply_chain_rebalance",
+      "title": "制造业“多极近岸”与东盟/南亚承接带加速成型",
+      "tag": "供应链重构",
+      "sampleCities": [
+        "ho_chi_minh",
+        "hanoi",
+        "penang",
+        "chennai",
+        "mexico_city",
+        "warsaw"
+      ],
+      "metricLabel": "样本 6 城 10 年均值 CAGR",
+      "metricValue": "6.8%",
+      "finding": "2016–2026 十年间，胡志明市、河内、槟城、金奈、墨西哥城与华沙成为全球制造外溢最大受益者，但均呈现出“下游组装外移、核心设备与中间品仍强绑定中日韩”的真实结构。",
+      "implicationCn": "中国制造并非简单流失，而是向“核心装备+上游材料+海外管理输出”升级；长三角与珠三角企业正从单纯出口产品转为出口工厂与标准。"
+    },
+    {
+      "id": "ai_super_cluster",
+      "title": "AI 与算力资本向极少数高研发都市超级集聚",
+      "tag": "技术鸿沟",
+      "sampleCities": [
+        "san_francisco",
+        "seattle",
+        "austin",
+        "bengaluru",
+        "munich",
+        "tel_aviv"
+      ],
+      "metricLabel": "核心科创城研发强度",
+      "metricValue": "4.3%–6.4%",
+      "finding": "旧金山湾区、西雅图、奥斯汀与班加罗尔在过去十年显著拉开与其他城市的 GDP 增速差，头部 AI 算力、芯片与软件生态形成赢家通吃。",
+      "implicationCn": "对北京、深圳、杭州而言，算力基建、开源模型生态与硬软结合场景落地是守住全球第一梯队的核心胜负手。"
+    },
+    {
+      "id": "aging_vs_youth",
+      "title": "人口代际断层：东亚/西欧深度老龄化 vs 南亚/东盟/非洲青年潮",
+      "tag": "人口周期",
+      "sampleCities": [
+        "tokyo",
+        "osaka",
+        "seoul",
+        "jakarta",
+        "manila",
+        "nairobi"
+      ],
+      "metricLabel": "发达 vs 新兴中位年龄差",
+      "metricValue": "7.9 岁",
+      "finding": "东京、大阪、首尔中位年龄已达 44–48 岁，增长重心全面转向存量服务、银发康养与一极虹吸；而雅加达、胡志明、马尼拉、内罗毕处于 22–32 岁黄金消费期。",
+      "implicationCn": "中国一线与强二线已步入“向效率与服务要增长”阶段，可提前布局银发科技与存量精细化运营，同时用出海捕捉东南亚/拉美年轻人口红利。"
+    },
+    {
+      "id": "wealth_hub_shift",
+      "title": "中立财富枢纽崛起：新加坡、迪拜、阿布扎比、利雅得重塑资本流向",
+      "tag": "资本再配置",
+      "sampleCities": [
+        "singapore",
+        "dubai",
+        "abu_dhabi",
+        "riyadh",
+        "zurich"
+      ],
+      "metricLabel": "4 大新兴枢纽十年均值增长",
+      "metricValue": "+64%",
+      "finding": "地缘碎片化促使跨国总部、家办与主权财富向中立、低税、高法治透明度的枢纽集中，新加坡与海湾双核成为过去十年最大制度赢家。",
+      "implicationCn": "中国企业出海应善用“中国研发制造底座 + 新加坡/香港/迪拜资金与合规门户”双循环架构，降低单一市场地缘敞口。"
+    },
+    {
+      "id": "affordability_squeeze",
+      "title": "全球大都市“居住成本剪刀差”分化：二线低房价科创城逆袭",
+      "tag": "微观体感",
+      "sampleCities": [
+        "austin",
+        "penang",
+        "kuala_lumpur",
+        "fukuoka",
+        "chicago",
+        "vancouver"
+      ],
+      "metricLabel": "高性价比城房价收入比",
+      "metricValue": "5.8–9.8×",
+      "finding": "对比温哥华、首尔、孟买、胡志明的高房价收入比（15–27×），奥斯汀、芝加哥、吉隆坡、槟城与福冈凭借低于 10 倍的房价收入比赢得年轻人才用脚投票。",
+      "implicationCn": "对中国城市的最大启示：低居住成本不再是劣势，而是成都、合肥、西安、苏州、青岛等强二线抢夺高端青年人才的核心竞争力。"
+    }
+  ],
+  "chinaHealthModel": {
+    "version": "1.0",
+    "methodologyZh": "基于 FinHub 中国 36 城十年面板（china-macro.json）及房产模块（realestate-china.json）公开量化计算，满分 100 分，绝不掺杂主观黑箱权重。",
+    "dimensions": [
+      {
+        "key": "growth",
+        "labelZh": "增长动能",
+        "weight": 20,
+        "formulaZh": "近 10 年美元/本币 GDP 复合增速 + 近 3 年实际增速韧性"
+      },
+      {
+        "key": "industry",
+        "labelZh": "产业含金量",
+        "weight": 20,
+        "formulaZh": "三产与先进制造均衡度 + 境内外上市公司数量 + 民营企业活力占比"
+      },
+      {
+        "key": "population",
+        "labelZh": "人口吸引力",
+        "weight": 18,
+        "formulaZh": "近 10 年常住人口净增量与增幅 + 城镇化成熟度"
+      },
+      {
+        "key": "incomeLiving",
+        "labelZh": "收入与居住体感",
+        "weight": 16,
+        "formulaZh": "人均 GDP（USD）水平 + 房价收入比/居住友好度校正"
+      },
+      {
+        "key": "openness",
+        "labelZh": "开放与协同",
+        "weight": 14,
+        "formulaZh": "外资/民企多元化结构 + 净出口/消费均衡度 + 核心都市圈位势"
+      },
+      {
+        "key": "resilience",
+        "labelZh": "抗周期安全垫",
+        "weight": 12,
+        "formulaZh": "消费占比托底能力 + 市场主体密度 + 增长波动率控制"
+      }
+    ]
+  },
+  "twinBenchmarks": [
+    {
+      "cnId": "shanghai",
+      "globalId": "singapore",
+      "title": "上海 ↔ 新加坡｜亚太金融航运双雄",
+      "industryCompare": "上海兼具超大规模制造业腹地（长三角）与金融市场，三产占比约 75%；新加坡以离岸财富、航运贸易与跨国总部为核心，人均产值与法治国际定价权领先。",
+      "opportunities": [
+        "企业出海财资中心与离岸人民币/跨境结算协同",
+        "高端航运保险、绿色甲醇加注与国际仲裁服务升级",
+        "生物医药与 AI 大模型依托长三角临床与工业场景商业化"
+      ],
+      "ordinaryPerson": {
+        "career": "深耕跨境金融合规、供应链数字化、AI 垂直应用与涉外专业服务，拉升单位时间不可替代性。",
+        "asset": "注重“核心城市优质流动性资产 + 全球宽基/红利分散”，降低单一地产敞口。",
+        "sideBusiness": "围绕长三角中小企业出海提供合规、独立站内容、B2B 国际获客等轻资产专业服务。",
+        "avoid": "避免盲目高杠杆追逐远郊非核心资产，远离高息非正规跨境理财渠道。"
+      }
+    },
+    {
+      "cnId": "shanghai",
+      "globalId": "tokyo",
+      "title": "上海 ↔ 东京｜超老龄化与存量精细化镜鉴",
+      "industryCompare": "东京领先上海约 12–15 年人口老龄化周期，服务业占比近 85%，在精密材料、消费 IP 与银发护理上已跑通低增长时代的稳健盈利模式。",
+      "opportunities": [
+        "银发康养、适老化智能硬件与专业护理服务体系",
+        "高质价比消费零售、宠物经济与情绪价值 IP 品牌",
+        "存量商业更新、精细化社区物业与能源托管"
+      ],
+      "ordinaryPerson": {
+        "career": "从“规模扩张型”岗位转向“精细运营、健康照护、情绪消费、AI 提效”等耐周期技能。",
+        "asset": "提前建立应对低利率环境的稳健现金流思维（国债/高股息/稳健年金组合）。",
+        "sideBusiness": "关注社区精细化养老陪伴、小众垂类健康内容与二手循环经济。",
+        "avoid": "不要用过去 20 年高增长期的高负债消费习惯来应对存量精细化时代。"
+      }
+    },
+    {
+      "cnId": "shenzhen",
+      "globalId": "san_francisco",
+      "title": "深圳 ↔ 旧金山湾区｜硬件创新极 vs AI 软件算力极",
+      "industryCompare": "湾区研发强度 6.4%，垄断底层大模型与顶级 VC；深圳拥有全球独一无二的硬件快速原型与智造闭环，民企与上市公司活力全国第一，但基础软件与原始算法仍需追赶。",
+      "opportunities": [
+        "具身智能/人形机器人与 AI 硬件终端（端侧芯片+深圳供应链天然主场）",
+        "出海消费电子品牌化（从白牌代工跃升为高毛利 DTC 全球品牌）",
+        "低空经济、储能与新能源汽车智能化核心部件"
+      ],
+      "ordinaryPerson": {
+        "career": "成为“懂硬件/制造供应链 + 懂 AI 工具链/海外市场”的复合型产品或工程人才。",
+        "asset": "理性看待高房价都市居住成本，优先将核心积累投入个人技能与高成长权益资产。",
+        "sideBusiness": "结合深圳华强北/产业带效率与 AI 视觉/营销工具，打造细分场景出海小微产品。",
+        "avoid": "避开无壁垒纯低价内卷代工，警惕脱离真实需求的概念炒作项目。"
+      }
+    },
+    {
+      "cnId": "suzhou",
+      "globalId": "munich",
+      "title": "苏州 ↔ 慕尼黑｜制造业超级强市的“隐形冠军”跃迁",
+      "industryCompare": "慕尼黑靠 4.8% 研发强度、工业软件与车规芯片把二产毛利率做到全球顶尖；苏州制造体量庞大、外资与民企协同好，正处于从“规模制造”迈向“自主高端装备+生物医药”的关键跃迁。",
+      "opportunities": [
+        "工业母机、半导体设备零部件、精密传感器国产替代",
+        "工业软件、工厂视觉检测与智能制造系统集成",
+        "生物医药 CXO 与创新医疗器械出海授权（BD）"
+      ],
+      "ordinaryPerson": {
+        "career": "切入工业自动化、嵌入式软件、精密工艺与质量认证工程师，抗周期能力远胜纯行政岗。",
+        "asset": "苏州兼具强制造收入与相对可控居住成本，注重核心产业区通勤便利的稳健自住规划。",
+        "sideBusiness": "面向长三角中小制造厂提供 AI 质检咨询、外贸多语种技术手册与海外展会代运营。",
+        "avoid": "切忌停留在单一低端产线重复劳动，应主动向设备调试、工艺优化与客户技术支持迁移。"
+      }
+    },
+    {
+      "cnId": "suzhou",
+      "globalId": "penang",
+      "title": "苏州 ↔ 槟城｜全球半导体与电子供应链竞合对照",
+      "industryCompare": "槟城凭借英语/华语环境与欧美芯片封测回流实现高 FDI 密度，但综合配套深度与体量远不及苏州；两地正从“替代关系”走向“研发/核心件在长三角 + 后端封测/关税规避在槟城”的协同分工。",
+      "opportunities": [
+        "芯片封测设备、洁净室工程与自动化物流向东南亚输出",
+        "中资电子企业“中国总部+东南亚备份厂”双链管理服务",
+        "高阶工艺与先进封装（Chiplet/HBM 配套）留在国内升级"
+      ],
+      "ordinaryPerson": {
+        "career": "具备半导体/电子厂建厂经验+英文沟通能力的工程与供应链管理者在东南亚极具薪酬溢价。",
+        "asset": "借行业认知跟踪半导体设备与材料国产化周期，避免盲目追高单一题材股。",
+        "sideBusiness": "为出海东南亚制造企业提供跨国采购、设备维保中介或合规落地咨询。",
+        "avoid": "不要把“产业外移”误读为“全面替代”，看清核心环节仍高度锚定国内工程师红利。"
+      }
+    },
+    {
+      "cnId": "hangzhou",
+      "globalId": "seattle",
+      "title": "杭州 ↔ 西雅图｜云计算与数字电商双城记",
+      "industryCompare": "西雅图由 AWS/微软云计算与波音硬制造双轮驱动；杭州在消费电商、开源大模型与 AI 硬件新锐（六小龙生态）表现亮眼，未来跃升关键在于 B2B 企业级云与全球化软件收费能力。",
+      "opportunities": [
+        "AI Agent 企业级工作流与垂直行业 SaaS 全球化",
+        "跨境电商独立站技术服务与 AI 内容工厂",
+        "具身机器人、脑机接口与数字创意新消费"
+      ],
+      "ordinaryPerson": {
+        "career": "拥抱 AI 编程、数据分析与自动化营销工具，放大个人产出杠杆，向 B2B/出海业务靠拢。",
+        "asset": "关注核心科教/数字园区周边真实人口流入地段，保持充足应急现金流应对互联网周期。",
+        "sideBusiness": "开发解决垂直痛点的微型 AI SaaS、数字模板或面向海外创作者的工具服务。",
+        "avoid": "避免陷入纯流量内卷的同质化直播带货，重资产囤货前务必用小样本测通复购。"
+      }
+    },
+    {
+      "cnId": "chengdu",
+      "globalId": "austin",
+      "title": "成都 ↔ 奥斯汀｜低成本宜居强二线如何虹吸年轻人才",
+      "industryCompare": "奥斯汀用“低生活成本+低税+高校底座+硬制造回流”成为美国十年增长冠军；成都同样具备强高校供给、极佳生活幸福感与低房价优势，在电子信息、游戏文创与低空航空上具备相似爆发基因。",
+      "opportunities": [
+        "游戏/动漫数字内容全球化发行与 AI 互动娱乐",
+        "生物医药、核医疗与航空航天/无人机产业链",
+        "成渝双城经济圈承接东部先进制造与算力中心西迁"
+      ],
+      "ordinaryPerson": {
+        "career": "充分利用强二线“低房租+高性价比生活”的成本护城河，承接一线城市或海外远程高薪项目（地理套利）。",
+        "asset": "相比一线高负债上车，在强二线保留更高可投资净资产比例往往带来更佳长期生活质量。",
+        "sideBusiness": "数字内容创作、远程设计/开发工作室、本地细分生活方式与文旅体验服务。",
+        "avoid": "警惕脱离本地真实薪资水平的过度超前消费，守住低固定开支优势。"
+      }
+    },
+    {
+      "cnId": "chengdu",
+      "globalId": "ho_chi_minh",
+      "title": "成都/内陆强二线 ↔ 胡志明市｜消费活力与成本梯队对照",
+      "industryCompare": "胡志明市人口年轻、增速快（7%+），但基建效率与工业配套明显落后于成都；成都拥有更低房价收入比、完整工业电力网与工程师密度，体现出中国内陆枢纽的综合性价比优势。",
+      "opportunities": [
+        "把中国内陆成熟的餐饮连锁、消费电子与轻医美/零售模式复制到越南及东盟",
+        "面向东盟输出数字化 ERP、电商 SaaS 与冷链物流技术",
+        "利用西部陆海新通道扩大与东盟农产品及工业中间品双向贸易"
+      ],
+      "ordinaryPerson": {
+        "career": "掌握东南亚市场洞察、跨国渠道拓展或跨境电商运营，成为连接国内供应链与东盟消费的桥梁。",
+        "asset": "理性对比国内外城市综合成本与基建红利，不盲目神化海外新兴市场，也不低估出海增量。",
+        "sideBusiness": "轻资产切入东南亚 TikTok/Shopee 垂直细分品类选品与本土化内容运营。",
+        "avoid": "切忌不了解当地法规与结汇规则就重金赴海外买房或合伙开实体店。"
+      }
+    },
+    {
+      "cnId": "beijing",
+      "globalId": "london",
+      "title": "北京 ↔ 伦敦｜首都科创、金融与全球专业服务对照",
+      "industryCompare": "伦敦服务业超 93%，强在国际外汇、法律仲裁与 DeepMind 等 AI 基础研究；北京拥有全国最高密度的顶尖高校、国央企总部与 AI 大模型研发团队，在硬科技原始创新与数字服务国际化上潜力巨大。",
+      "opportunities": [
+        "AI 基础模型、科学智能（AI4Science）与医疗/金融垂直落地",
+        "高端知识服务、企业出海合规咨询与知识产权运营",
+        "央国企数字化转型与绿色能源碳资产管理"
+      ],
+      "ordinaryPerson": {
+        "career": "依托北京顶尖学术与行业信息密度，深耕研究、技术架构、合规风控与高客单价 B2B 顾问。",
+        "asset": "高房价城市切忌透支现金流，注重教育投入产出比与跨区域资产分散。",
+        "sideBusiness": "专业知识产品化、企业内训/AI 提效顾问与细分行业研究服务。",
+        "avoid": "避免陷入纯学历/资历内卷，注重把隐性专业经验沉淀为可复用的数字资产。"
+      }
+    },
+    {
+      "cnId": "xian",
+      "globalId": "bengaluru",
+      "title": "西安 ↔ 班加罗尔｜工科高校富矿如何转化为全球科创产值",
+      "industryCompare": "班加罗尔凭英语与跨国 GCC 把高校工程师红利直接变现为全球 SaaS 产值；西安坐拥全国顶级军工、航空航天、半导体与新能源制造底座，软硬件工程人才密集但全球化商业转化仍有巨大提升空间。",
+      "opportunities": [
+        "新能源汽车、光伏储能与航天商业化零部件集群",
+        "嵌入式软件、工业研发外包与面向中亚/中东的数字基建输出",
+        "文化科技融合（AI+沉浸式文旅 IP）"
+      ],
+      "ordinaryPerson": {
+        "career": "立足西安硬核工科与低生活成本优势，向芯片验证、新能源系统、AI 工程或跨境技术支持延伸。",
+        "asset": "利用较低居住压力提前积累第一桶金融资本，做好跨周期稳健配置。",
+        "sideBusiness": "依托中亚/一带一路商贸窗口提供机电设备外贸、技术翻译或垂直文旅体验。",
+        "avoid": "避免只盯单一编制内路径，保持市场化技术与外语能力以拓宽抗风险边界。"
+      }
+    }
+  ],
+  "ordinaryPersonFramework": {
+    "principleZh": "基于 50 座国际城市与 36 座中国城市 2016–2026 十年演化规律提炼：不贩卖焦虑、不空谈暴富，聚焦普通人可控的四个理性维度。",
+    "pillars": [
+      {
+        "id": "career",
+        "title": "职业与技能迁移",
+        "tag": "收入底座",
+        "points": [
+          "向“高研发+全球可交易”靠近：工业软件、AI 工作流集成、新能源/医疗设备维保、跨境合规与多语种技术销售，在 50 城样本中抗周期能力最强。",
+          "避开纯低端重复劳动：胡志明、金奈与 AI 自动化正在双重挤压标准化基础岗位，普通人需尽快完成“单一执行 → 懂业务+用 AI 交付结果”转型。",
+          "善用“地理套利”：借鉴奥斯汀、成都、吉隆坡案例，争取一线/海外高单价业务收入，同时享受强二线低居住成本。"
+        ]
+      },
+      {
+        "id": "asset",
+        "title": "地域选择与资产配置",
+        "tag": "守住复利",
+        "points": [
+          "盯紧“房价收入比”红线：国际样本显示，当房价收入比长期高于 15× 且人口进入老龄化后，普通住宅回归消费品属性，投资需极端审慎。",
+          "跨周期分散：吸取东京低利率与伊斯坦布尔高通胀两端教训，建立“应急现金 + 稳健固收/红利 + 全球宽基指数”防线，绝不把全家净资产押注单一高杠杆不动产。",
+          "择城看三指标：人口净流入、研发与民企活力、租售/居住负担比，优先选择“健康度评分 ≥ 72 且居住友好”的城市扎根。"
+        ]
+      },
+      {
+        "id": "opportunity",
+        "title": "小微与出海务实机会",
+        "tag": "增量破局",
+        "points": [
+          "服务出海而非盲目重资产出海：与其亲自去越南/印尼建厂，不如为出海企业提供跨境物流合规、本地化内容营销、工业设备维保与双语财务服务。",
+          "提前卡位“日本化”存量刚需：银发适老改造、健康管理、宠物经济、极简高质价比商品与精神陪伴服务，是中国一二线未来十年确定性最高的微观消费增量。",
+          "用小成本 MVP 验证全球细分需求：借助 AI 翻译与建站工具，把国内供应链或专业技能包装成面向欧美/东盟的轻资产数字产品。"
+        ]
+      },
+      {
+        "id": "risk",
+        "title": "理性避坑清单",
+        "tag": "底线风控",
+        "points": [
+          "警惕“高增速=好赚钱”幻觉：印度、越南、非洲增速快但本土合规、汇率折损与收款周期复杂，未经小单验证切忌重金投入。",
+          "警惕海外“包租高回报房产”与移民焦虑营销：曼谷、迪拜、温哥华均存在明显持有成本、税费与二手流动性折价。",
+          "守住个人现金流安全垫：任何周期下保持至少 12 个月家庭刚性支出储备，不碰高息民间借贷与非持牌跨境资金盘。"
+        ]
+      }
+    ]
+  },
+  "cities": [
+    {
+      "id": "ho_chi_minh",
+      "zh": "胡志明市",
+      "en": "Ho Chi Minh City",
+      "countryZh": "越南",
+      "countryEn": "Vietnam",
+      "cc": "VN",
+      "region": "sea_sa",
+      "economyType": "emerging",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        46.8,
+        50.8,
+        55.2,
+        60.2,
+        61.1,
+        65.2,
+        71.7,
+        78.1,
+        84.6,
+        90.5,
+        96.5
+      ],
+      "gdpGrowth": [
+        7.6,
+        7.9,
+        8,
+        7.7,
+        1.4,
+        -4.1,
+        9,
+        5.8,
+        7.2,
+        7.4,
+        7.5
+      ],
+      "gdpCagr10y": 7.5,
+      "popWan": [
+        842,
+        858,
+        873,
+        889,
+        891,
+        906,
+        922,
+        939,
+        956,
+        971,
+        985
+      ],
+      "popChg10yPct": 17,
+      "pcUsd": [
+        5558,
+        5921,
+        6323,
+        6772,
+        6857,
+        7196,
+        7777,
+        8317,
+        8849,
+        9320,
+        9797
+      ],
+      "industry2016": {
+        "primary": 0.8,
+        "secondary": 25.4,
+        "tertiary": 73.8
+      },
+      "industry2026": {
+        "primary": 0.5,
+        "secondary": 22.8,
+        "tertiary": 76.7
+      },
+      "demographics": {
+        "medianAge": 31.8,
+        "collegePct": 33,
+        "expatPct": 2.8
+      },
+      "competitiveness": {
+        "rdPct": 0.9,
+        "hqCount": 18,
+        "fdiScore": 84,
+        "taxBizScore": 71
+      },
+      "micro": {
+        "medianWageUsd": 8600,
+        "priceToIncome": 21.5,
+        "rentBurdenPct": 36,
+        "costOfLivingIndex": 41,
+        "unemploymentPct": 3.1
+      },
+      "pillars": [
+        "电子组装与出口贸易",
+        "金融与区域商业服务",
+        "软件外包与数字消费",
+        "港口物流与纺织升级"
+      ],
+      "cnBenchmarks": [
+        "shenzhen",
+        "dongguan",
+        "guangzhou"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 66.2,
+        "factors": {
+          "cagr": 83.3,
+          "demographic": 68,
+          "innovation": 16.4,
+          "fdi": 84
+        },
+        "cagr2026_2030Low": 6.9,
+        "cagr2026_2030High": 8
+      },
+      "dossier": {
+        "keyword": "越南商业引擎 · 消费与外资双驱动",
+        "strengths": [
+          "占越南全国近 1/5 GDP 与超 25% 财政贡献，私营与消费生态最成熟",
+          "年轻劳动力充沛（中位年龄 31.8 岁），数字支付与电商渗透率跃升",
+          "毗邻平阳/同奈制造走廊，形成前店后厂的供应链集群"
+        ],
+        "risks": [
+          "核心区房价收入比超 21 倍，本土白领置业压力大",
+          "轨道交通与电网基建仍滞后于经济扩张速度",
+          "上游原材料与核心元器件高度依赖中韩供应链"
+        ],
+        "outlook": "2026–2030 年保持 6.5%–7.5% 中高速增长，正从轻工/组装向跨境电商、金融科技与区域消费中心演进。",
+        "citizenTips": [
+          "跨境供应链服务、工厂自动化改造与中文/越南语双语管理岗需求旺盛",
+          "东南亚出海消费品与本土电商代运营存在 3–5 年窗口期",
+          "警惕核心区高杠杆期房，优先关注合规工业园区配套服务而非炒作土地"
+        ]
+      },
+      "rank2016": 47,
+      "rank2026": 46,
+      "rankDelta": 1
+    },
+    {
+      "id": "hanoi",
+      "zh": "河内",
+      "en": "Hanoi",
+      "countryZh": "越南",
+      "countryEn": "Vietnam",
+      "cc": "VN",
+      "region": "sea_sa",
+      "economyType": "emerging",
+      "worldTier": "tier2",
+      "gawc": "Beta",
+      "gdpUsd": [
+        31.2,
+        34,
+        37.3,
+        40.8,
+        42.4,
+        44.4,
+        49,
+        53.6,
+        58.3,
+        62.5,
+        66.8
+      ],
+      "gdpGrowth": [
+        7.1,
+        7.4,
+        7.5,
+        7.2,
+        4,
+        2.9,
+        8.9,
+        6.3,
+        6.6,
+        6.9,
+        7.1
+      ],
+      "gdpCagr10y": 7.91,
+      "popWan": [
+        752,
+        766,
+        781,
+        795,
+        796,
+        811,
+        825,
+        840,
+        856,
+        869,
+        882
+      ],
+      "popChg10yPct": 17.3,
+      "pcUsd": [
+        4149,
+        4439,
+        4776,
+        5132,
+        5327,
+        5475,
+        5939,
+        6381,
+        6811,
+        7192,
+        7574
+      ],
+      "industry2016": {
+        "primary": 3.2,
+        "secondary": 24.5,
+        "tertiary": 72.3
+      },
+      "industry2026": {
+        "primary": 1.9,
+        "secondary": 24.8,
+        "tertiary": 73.3
+      },
+      "demographics": {
+        "medianAge": 32.1,
+        "collegePct": 36,
+        "expatPct": 1.9
+      },
+      "competitiveness": {
+        "rdPct": 1.1,
+        "hqCount": 15,
+        "fdiScore": 86,
+        "taxBizScore": 70
+      },
+      "micro": {
+        "medianWageUsd": 8200,
+        "priceToIncome": 19.8,
+        "rentBurdenPct": 33,
+        "costOfLivingIndex": 39,
+        "unemploymentPct": 2.3
+      },
+      "pillars": [
+        "电子与半导体封测走廊(红河三角洲)",
+        "软件研发与IT外包",
+        "央企与金融总部",
+        "高端消费与文旅"
+      ],
+      "cnBenchmarks": [
+        "suzhou",
+        "beijing",
+        "xian"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 68.7,
+        "factors": {
+          "cagr": 87.9,
+          "demographic": 67,
+          "innovation": 20,
+          "fdi": 86
+        },
+        "cagr2026_2030Low": 6.5,
+        "cagr2026_2030High": 7.6
+      },
+      "dossier": {
+        "keyword": "北方电子制造枢纽 · 陆路承接中国供应链",
+        "strengths": [
+          "紧邻广西与广东陆路供应链，北宁/海防/太原电子产业群直接辐射",
+          "高校密度居越南之首，理工科工程师性价比突出",
+          "2020–2021 疫情期仍保持正增长，政策与基建投入稳定"
+        ],
+        "risks": [
+          "空气污染与城区拥堵制约高端外籍人才长期定居",
+          "审批流程与土地征用周期较长，影响大型项目落地节奏",
+          "出口结构对单一欧美终端市场敏感度高"
+        ],
+        "outlook": "受益于中越跨境铁路互联与电子巨头持续加码，2026–2030 年有望成为东盟最具成本竞争力的电子制造研发枢纽。",
+        "citizenTips": [
+          "精密模具、工业自动化、供应链关务与中越跨境物流是高确定性赛道",
+          "IT 软件外包与 AI 数据标注在河内具明显人力成本优势",
+          "个人出海切忌盲目重资产建厂，建议先通过轻资产贸易或代工验证订单"
+        ]
+      },
+      "rank2016": 48,
+      "rank2026": 48,
+      "rankDelta": 0
+    },
+    {
+      "id": "jakarta",
+      "zh": "雅加达",
+      "en": "Jakarta",
+      "countryZh": "印度尼西亚",
+      "countryEn": "Indonesia",
+      "cc": "ID",
+      "region": "sea_sa",
+      "economyType": "emerging",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        162.4,
+        173.2,
+        185.5,
+        199,
+        194.2,
+        212.6,
+        230.2,
+        247.8,
+        265.5,
+        281.7,
+        298
+      ],
+      "gdpGrowth": [
+        5.7,
+        6,
+        6.1,
+        5.8,
+        -2.4,
+        3.6,
+        5.3,
+        5,
+        5.1,
+        5.3,
+        5.4
+      ],
+      "gdpCagr10y": 6.26,
+      "popWan": [
+        1030,
+        1043,
+        1057,
+        1070,
+        1072,
+        1085,
+        1098,
+        1113,
+        1128,
+        1140,
+        1152
+      ],
+      "popChg10yPct": 11.8,
+      "pcUsd": [
+        15767,
+        16606,
+        17550,
+        18598,
+        18116,
+        19594,
+        20965,
+        22264,
+        23537,
+        24711,
+        25868
+      ],
+      "industry2016": {
+        "primary": 0.1,
+        "secondary": 21.8,
+        "tertiary": 78.1
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 18.6,
+        "tertiary": 81.3
+      },
+      "demographics": {
+        "medianAge": 30.9,
+        "collegePct": 29,
+        "expatPct": 1.6
+      },
+      "competitiveness": {
+        "rdPct": 0.6,
+        "hqCount": 28,
+        "fdiScore": 80,
+        "taxBizScore": 68
+      },
+      "micro": {
+        "medianWageUsd": 7800,
+        "priceToIncome": 16.4,
+        "rentBurdenPct": 31,
+        "costOfLivingIndex": 42,
+        "unemploymentPct": 6.1
+      },
+      "pillars": [
+        "东盟最大内需与金融中心",
+        "数字经济与超级应用",
+        "新能源电池/矿产资源总部",
+        "现代商贸与港口物流"
+      ],
+      "cnBenchmarks": [
+        "chengdu",
+        "chongqing",
+        "guangzhou"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 60.3,
+        "factors": {
+          "cagr": 69.6,
+          "demographic": 70.9,
+          "innovation": 10.9,
+          "fdi": 80
+        },
+        "cagr2026_2030Low": 4.8,
+        "cagr2026_2030High": 5.9
+      },
+      "dossier": {
+        "keyword": "2.8亿人口市场心脏 · 资源下游与数字消费重镇",
+        "strengths": [
+          "背靠东盟最大单一内需市场，金融与跨国区域总部高度集聚",
+          "印尼镍矿下游化与电动车产业链带动大量资本开支",
+          "年轻人口红利叠加雅万高铁等基建升级，城市圈消费潜力巨大"
+        ],
+        "risks": [
+          "地面沉降与洪涝气候风险长期存在，迁都努山塔拉带来行政分流预期",
+          "本地保护主义与清真/准入合规门槛较高",
+          "交通拥堵与中产薪资增速慢于通胀"
+        ],
+        "outlook": "即便行政职能部分外迁，雅加达仍将稳居印尼金融与商业绝对中心，2026–2030 年维持 5% 左右稳健内需增长。",
+        "citizenTips": [
+          "新能源车配套、消费电子渠道、餐饮连锁与本土化短视频电商空间大",
+          "进入印尼市场必须重视本地合规、牌照与本土合伙人治理",
+          "普通从业者关注中资出海新能源/基建企业驻外财务、工程与供应链岗位"
+        ]
+      },
+      "rank2016": 27,
+      "rank2026": 25,
+      "rankDelta": 2
+    },
+    {
+      "id": "bangkok",
+      "zh": "曼谷",
+      "en": "Bangkok",
+      "countryZh": "泰国",
+      "countryEn": "Thailand",
+      "cc": "TH",
+      "region": "sea_sa",
+      "economyType": "emerging",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        194,
+        203.7,
+        210.9,
+        216.5,
+        202.5,
+        221.4,
+        232.6,
+        243.1,
+        254.4,
+        264.8,
+        274.5
+      ],
+      "gdpGrowth": [
+        3.6,
+        3.9,
+        4,
+        3.7,
+        -6.5,
+        1.5,
+        2.7,
+        2.1,
+        2.9,
+        3.2,
+        3.3
+      ],
+      "gdpCagr10y": 3.53,
+      "popWan": [
+        965,
+        983,
+        1000,
+        1018,
+        1020,
+        1037,
+        1055,
+        1074,
+        1093,
+        1109,
+        1125
+      ],
+      "popChg10yPct": 16.6,
+      "pcUsd": [
+        20104,
+        20722,
+        21090,
+        21267,
+        19853,
+        21350,
+        22047,
+        22635,
+        23275,
+        23877,
+        24400
+      ],
+      "industry2016": {
+        "primary": 0.4,
+        "secondary": 24.1,
+        "tertiary": 75.5
+      },
+      "industry2026": {
+        "primary": 0.3,
+        "secondary": 21.9,
+        "tertiary": 77.8
+      },
+      "demographics": {
+        "medianAge": 40.4,
+        "collegePct": 34,
+        "expatPct": 4.5
+      },
+      "competitiveness": {
+        "rdPct": 1.3,
+        "hqCount": 32,
+        "fdiScore": 76,
+        "taxBizScore": 76
+      },
+      "micro": {
+        "medianWageUsd": 10800,
+        "priceToIncome": 17.2,
+        "rentBurdenPct": 32,
+        "costOfLivingIndex": 47,
+        "unemploymentPct": 1.2
+      },
+      "pillars": [
+        "新能源汽车与东南亚制造总部(EEC)",
+        "国际医疗康养与入境旅游",
+        "消费零售与创意服务",
+        "数据中心与区域物流"
+      ],
+      "cnBenchmarks": [
+        "chengdu",
+        "hangzhou",
+        "xiamen"
+      ],
+      "quadrant": "bottleneck_watch",
+      "forecast": {
+        "momentumScore": 43.6,
+        "factors": {
+          "cagr": 39.2,
+          "demographic": 39.8,
+          "innovation": 23.6,
+          "fdi": 76
+        },
+        "cagr2026_2030Low": 2.7,
+        "cagr2026_2030High": 3.8
+      },
+      "dossier": {
+        "keyword": "东南亚汽车转型枢纽 · 生活与医疗服务高地",
+        "strengths": [
+          "中资新能源汽车出海泰国首选，东部经济走廊配套成熟",
+          "国际学校、私立医疗与数字游民生活性价比居亚洲前列",
+          "商业环境开放，服务业与创意设计能力在东盟领先"
+        ],
+        "risks": [
+          "人口快速老龄化（中位年龄 40.4 岁），居民家庭负债率偏高",
+          "整体 GDP 增速长期落后于越南、印尼与印度",
+          "政治周期波动偶发影响大型公共项目推进"
+        ],
+        "outlook": "正处于“日系燃油车时代”向“新能源+数字基建+高端康养”切换的阵痛期，2026–2030 年增速温和在 3% 区间。",
+        "citizenTips": [
+          "新能源汽车后市场、充电运维、医疗康养与跨境文旅服务具明确需求",
+          "适合作为数字游民或区域轻资产办公基地，但买房投资回报率偏低（二手流动性弱）",
+          "警惕以“包租高回报”包装的旅游公寓项目"
+        ]
+      },
+      "rank2016": 24,
+      "rank2026": 28,
+      "rankDelta": -4
+    },
+    {
+      "id": "kuala_lumpur",
+      "zh": "吉隆坡",
+      "en": "Kuala Lumpur",
+      "countryZh": "马来西亚",
+      "countryEn": "Malaysia",
+      "cc": "MY",
+      "region": "sea_sa",
+      "economyType": "emerging",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        108.5,
+        115.7,
+        123,
+        130.2,
+        122.9,
+        138.1,
+        145.3,
+        153.2,
+        161.1,
+        167.6,
+        174.2
+      ],
+      "gdpGrowth": [
+        5.2,
+        5.5,
+        5.6,
+        5.3,
+        -5.6,
+        3.1,
+        8.7,
+        3.7,
+        5.1,
+        4.9,
+        4.8
+      ],
+      "gdpCagr10y": 4.85,
+      "popWan": [
+        725,
+        743,
+        760,
+        778,
+        779,
+        797,
+        815,
+        834,
+        853,
+        869,
+        885
+      ],
+      "popChg10yPct": 22.1,
+      "pcUsd": [
+        14966,
+        15572,
+        16184,
+        16735,
+        15777,
+        17327,
+        17828,
+        18369,
+        18886,
+        19287,
+        19684
+      ],
+      "industry2016": {
+        "primary": 0.3,
+        "secondary": 18.2,
+        "tertiary": 81.5
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 16.5,
+        "tertiary": 83.3
+      },
+      "demographics": {
+        "medianAge": 31.4,
+        "collegePct": 39,
+        "expatPct": 8.6
+      },
+      "competitiveness": {
+        "rdPct": 1.5,
+        "hqCount": 35,
+        "fdiScore": 85,
+        "taxBizScore": 81
+      },
+      "micro": {
+        "medianWageUsd": 13200,
+        "priceToIncome": 9.8,
+        "rentBurdenPct": 24,
+        "costOfLivingIndex": 44,
+        "unemploymentPct": 3.3
+      },
+      "pillars": [
+        "AI数据中心与云计算枢纽",
+        "伊斯兰金融与共享服务中心",
+        "高端商业与中文/英文双语服务",
+        "油气与大宗商品总部"
+      ],
+      "cnBenchmarks": [
+        "nanjing",
+        "chengdu",
+        "xiamen"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 58.6,
+        "factors": {
+          "cagr": 53.9,
+          "demographic": 69.3,
+          "innovation": 27.3,
+          "fdi": 85
+        },
+        "cagr2026_2030Low": 4.4,
+        "cagr2026_2030High": 5.5
+      },
+      "dossier": {
+        "keyword": "新加坡溢出承接地 · 华语友好与AI数据中心热土",
+        "strengths": [
+          "英/中/马三语通用，跨国企业亚太共享服务中心（SSC）性价比极高",
+          "房价收入比仅 9.8 倍、生活成本亲民，中产生活质量与新加坡落差小",
+          "柔新经济特区与全球科技巨头 AI 数据中心投资形成强劲新动能"
+        ],
+        "risks": [
+          "高端理工与金融人才持续向新加坡外流",
+          "林吉特汇率历史上波动较大，影响美元计价资产收益",
+          "部分行业仍存在土著股权比例合规要求"
+        ],
+        "outlook": "2026–2030 年凭借数据中心、新加坡溢出效应与华语商业网络，成为东南亚稳健度最高的成长型大都市之一。",
+        "citizenTips": [
+          "跨国企业区域客服/财务/IT 共享中心、AI 机房工程与华语内容出海机会丰富",
+          "相比高成本欧美，吉隆坡对普通家庭跨境教育/远程办公极具性价比",
+          "注意区分本地自住刚需房与外籍人士限购门槛，避免盲目跟风海景盘"
+        ]
+      },
+      "rank2016": 39,
+      "rank2026": 38,
+      "rankDelta": 1
+    },
+    {
+      "id": "manila",
+      "zh": "马尼拉",
+      "en": "Manila",
+      "countryZh": "菲律宾",
+      "countryEn": "Philippines",
+      "cc": "PH",
+      "region": "sea_sa",
+      "economyType": "emerging",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        112,
+        118.9,
+        126.7,
+        135.3,
+        122.5,
+        144,
+        155.2,
+        166.4,
+        177.7,
+        188,
+        198.4
+      ],
+      "gdpGrowth": [
+        6.5,
+        6.8,
+        6.9,
+        6.6,
+        -9.5,
+        5.7,
+        7.6,
+        5.6,
+        5.9,
+        6.1,
+        6.2
+      ],
+      "gdpCagr10y": 5.88,
+      "popWan": [
+        1310,
+        1333,
+        1356,
+        1379,
+        1382,
+        1405,
+        1428,
+        1453,
+        1478,
+        1499,
+        1520
+      ],
+      "popChg10yPct": 16,
+      "pcUsd": [
+        8550,
+        8920,
+        9344,
+        9811,
+        8864,
+        10249,
+        10868,
+        11452,
+        12023,
+        12542,
+        13053
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 19.6,
+        "tertiary": 80.2
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 17.8,
+        "tertiary": 82.1
+      },
+      "demographics": {
+        "medianAge": 26.2,
+        "collegePct": 31,
+        "expatPct": 1.2
+      },
+      "competitiveness": {
+        "rdPct": 0.4,
+        "hqCount": 19,
+        "fdiScore": 72,
+        "taxBizScore": 66
+      },
+      "micro": {
+        "medianWageUsd": 6400,
+        "priceToIncome": 18.6,
+        "rentBurdenPct": 34,
+        "costOfLivingIndex": 43,
+        "unemploymentPct": 4.3
+      },
+      "pillars": [
+        "全球英文BPO与AI数据服务",
+        "内需消费与海外汇款金融",
+        "港口贸易与房地产开发",
+        "数字银行与游戏外包"
+      ],
+      "cnBenchmarks": [
+        "zhengzhou",
+        "changsha",
+        "xian"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 60.8,
+        "factors": {
+          "cagr": 65.3,
+          "demographic": 86.3,
+          "innovation": 10,
+          "fdi": 72
+        },
+        "cagr2026_2030Low": 5.6,
+        "cagr2026_2030High": 6.7
+      },
+      "dossier": {
+        "keyword": "极年轻人口红利 · 英语服务外包重镇",
+        "strengths": [
+          "50 城中最年轻大都市之一（中位年龄 26.2 岁），内需消费弹性极强",
+          "英语普及率高，是欧美 BPO、客服与 AI 语音/文本外包核心基地",
+          "2022–2026 年保持约 6% 较高实际增速"
+        ],
+        "risks": [
+          "制造业基础薄弱，能源电价高且交通基建瓶颈严重",
+          "台风等自然灾害风险高，贫富差距显著",
+          "AI 自动化对低端客服外包构成中长期替代压力"
+        ],
+        "outlook": "人口红利支撑消费与金融扩张，但需借助 BPO 向高附加值 IT/医疗外包升级以跨越中等收入陷阱。",
+        "citizenTips": [
+          "跨境电商出海日用百货、美妆与性价比消费电子在菲增速突出",
+          "可善用菲律宾英语远程助理/设计团队降低小微出海运营成本",
+          "投资层面需高度重视治安、电力与合规风险，慎选重资产投入"
+        ]
+      },
+      "rank2016": 37,
+      "rank2026": 36,
+      "rankDelta": 1
+    },
+    {
+      "id": "penang",
+      "zh": "槟城",
+      "en": "Penang",
+      "countryZh": "马来西亚",
+      "countryEn": "Malaysia",
+      "cc": "MY",
+      "region": "sea_sa",
+      "economyType": "emerging",
+      "worldTier": "tier2",
+      "gawc": "Beta",
+      "gdpUsd": [
+        21.8,
+        23.2,
+        24.9,
+        26.6,
+        26.1,
+        29.2,
+        31,
+        32.9,
+        34.8,
+        36.5,
+        37.9
+      ],
+      "gdpGrowth": [
+        5.3,
+        5.6,
+        5.7,
+        5.4,
+        -2.1,
+        6.9,
+        13.1,
+        3.8,
+        5.8,
+        5.9,
+        6
+      ],
+      "gdpCagr10y": 5.69,
+      "popWan": [
+        171,
+        173,
+        174,
+        176,
+        176,
+        177,
+        179,
+        181,
+        182,
+        184,
+        185
+      ],
+      "popChg10yPct": 8.2,
+      "pcUsd": [
+        12749,
+        13410,
+        14310,
+        15114,
+        14830,
+        16497,
+        17318,
+        18177,
+        19121,
+        19837,
+        20486
+      ],
+      "industry2016": {
+        "primary": 2,
+        "secondary": 45.2,
+        "tertiary": 52.8
+      },
+      "industry2026": {
+        "primary": 1.5,
+        "secondary": 48.1,
+        "tertiary": 50.4
+      },
+      "demographics": {
+        "medianAge": 33.4,
+        "collegePct": 37,
+        "expatPct": 7.4
+      },
+      "competitiveness": {
+        "rdPct": 2.3,
+        "hqCount": 11,
+        "fdiScore": 91,
+        "taxBizScore": 84
+      },
+      "micro": {
+        "medianWageUsd": 12100,
+        "priceToIncome": 8.9,
+        "rentBurdenPct": 21,
+        "costOfLivingIndex": 38,
+        "unemploymentPct": 2.2
+      },
+      "pillars": [
+        "半导体封装测试(OSAT)与芯片设备",
+        "精密医疗器械制造",
+        "集成电路设计(IC Design)",
+        "文化旅游与宜居康养"
+      ],
+      "cnBenchmarks": [
+        "suzhou",
+        "wuxi",
+        "hefei"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 64.4,
+        "factors": {
+          "cagr": 63.2,
+          "demographic": 62.7,
+          "innovation": 41.8,
+          "fdi": 91
+        },
+        "cagr2026_2030Low": 5.4,
+        "cagr2026_2030High": 6.5
+      },
+      "dossier": {
+        "keyword": "东方硅谷 · 全球半导体封测超级节点",
+        "strengths": [
+          "集聚全球约 7% 半导体后端封测产能，欧美与中国芯片设备商共同布局",
+          "华人比例高、语言零障碍、生活与居住成本极低（房价收入比 8.9）",
+          "2022–2026 年 FDI 密度居东南亚二线工业城市前列"
+        ],
+        "risks": [
+          "城市体量小（不足 200 万人），资深 IC 工程师供给紧张",
+          "高度依赖全球半导体周期波动",
+          "岛陆交通与轻轨基建仍在爬坡"
+        ],
+        "outlook": "在全球芯片供应链多元化格局下，槟城是确定性最高的二线“专精特新”制造赢家，正向 IC 设计与先进封装跃迁。",
+        "citizenTips": [
+          "半导体测试设备、洁净室工程、自动化视觉检测工程师在槟城极具稀缺溢价",
+          "对长三角/珠三角精密制造中小企业而言，槟城是极佳的海外备份工厂选址",
+          "适合追求低压力+技术岗的工程师做职业国际跳板"
+        ]
+      },
+      "rank2016": 50,
+      "rank2026": 50,
+      "rankDelta": 0
+    },
+    {
+      "id": "bengaluru",
+      "zh": "班加罗尔",
+      "en": "Bengaluru",
+      "countryZh": "印度",
+      "countryEn": "India",
+      "cc": "IN",
+      "region": "sea_sa",
+      "economyType": "emerging",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        62.5,
+        70,
+        78.4,
+        87.6,
+        84.7,
+        100.9,
+        110.1,
+        120.1,
+        130.1,
+        138.5,
+        146
+      ],
+      "gdpGrowth": [
+        8.2,
+        8.5,
+        8.6,
+        8.3,
+        -3.2,
+        9.6,
+        8.8,
+        8.6,
+        8.2,
+        8,
+        8.1
+      ],
+      "gdpCagr10y": 8.85,
+      "popWan": [
+        1055,
+        1100,
+        1144,
+        1189,
+        1191,
+        1237,
+        1282,
+        1330,
+        1379,
+        1420,
+        1460
+      ],
+      "popChg10yPct": 38.4,
+      "pcUsd": [
+        5924,
+        6364,
+        6853,
+        7368,
+        7112,
+        8157,
+        8588,
+        9030,
+        9434,
+        9754,
+        10000
+      ],
+      "industry2016": {
+        "primary": 1.2,
+        "secondary": 22.4,
+        "tertiary": 76.4
+      },
+      "industry2026": {
+        "primary": 0.6,
+        "secondary": 20.5,
+        "tertiary": 78.9
+      },
+      "demographics": {
+        "medianAge": 28.4,
+        "collegePct": 44,
+        "expatPct": 1.5
+      },
+      "competitiveness": {
+        "rdPct": 2.8,
+        "hqCount": 42,
+        "fdiScore": 90,
+        "taxBizScore": 74
+      },
+      "micro": {
+        "medianWageUsd": 11500,
+        "priceToIncome": 12.6,
+        "rentBurdenPct": 28,
+        "costOfLivingIndex": 35,
+        "unemploymentPct": 4.1
+      },
+      "pillars": [
+        "全球跨国研发中心(GCC)与SaaS软件",
+        "AI算法与深科技独角兽",
+        "航空航天与电子设计",
+        "生物医药研发"
+      ],
+      "cnBenchmarks": [
+        "hangzhou",
+        "shenzhen",
+        "xian"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 82.4,
+        "factors": {
+          "cagr": 98.3,
+          "demographic": 79.1,
+          "innovation": 50.9,
+          "fdi": 90
+        },
+        "cagr2026_2030Low": 7.6,
+        "cagr2026_2030High": 8.7
+      },
+      "dossier": {
+        "keyword": "南亚硅谷 · 全球最大跨国研发中心集聚地",
+        "strengths": [
+          "拥有超 600 家世界 500 强 GCC（全球能力中心），工程人才红利全球罕见",
+          "过去 10 年美元计价 GDP 翻倍以上，独角兽数量稳居亚洲前三",
+          "与欧美科技资本高度打通，SaaS 与 AI 应用出海天然顺畅"
+        ],
+        "risks": [
+          "供水紧张、道路严重拥堵与电网稳定性制约城市承载上限",
+          "高端硬件制造链条弱于中国珠三角与长三角",
+          "外资税务与监管执法环境存在不确定性"
+        ],
+        "outlook": "2026–2030 年有望继续领跑全球大都市增速榜（约 7.5%–8.5%），成为全球企业 AI 与软件工程的默认离岸中心。",
+        "citizenTips": [
+          "SaaS/AI 产品出海需正视印度工程师团队的全球竞争，避开纯人力堆砌，聚焦垂直场景与软硬结合",
+          "关注全球科技巨头在印研发分工变化，提升个人架构设计与 AI 协同能力",
+          "印度股市/科技指数宜通过正规 QDII/ETF 分散配置，切忌参与非正规渠道"
+        ]
+      },
+      "rank2016": 45,
+      "rank2026": 42,
+      "rankDelta": 3
+    },
+    {
+      "id": "mumbai",
+      "zh": "孟买",
+      "en": "Mumbai",
+      "countryZh": "印度",
+      "countryEn": "India",
+      "cc": "IN",
+      "region": "sea_sa",
+      "economyType": "emerging",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        185,
+        198.4,
+        213.4,
+        230.1,
+        216.7,
+        246.8,
+        268.5,
+        290.2,
+        311.9,
+        332,
+        352
+      ],
+      "gdpGrowth": [
+        6.9,
+        7.2,
+        7.3,
+        7,
+        -5.8,
+        8.9,
+        7.2,
+        7.6,
+        7.1,
+        6.9,
+        7
+      ],
+      "gdpCagr10y": 6.64,
+      "popWan": [
+        1960,
+        1991,
+        2022,
+        2052,
+        2057,
+        2086,
+        2117,
+        2150,
+        2184,
+        2212,
+        2240
+      ],
+      "popChg10yPct": 14.3,
+      "pcUsd": [
+        9439,
+        9965,
+        10554,
+        11213,
+        10535,
+        11831,
+        12683,
+        13498,
+        14281,
+        15009,
+        15714
+      ],
+      "industry2016": {
+        "primary": 0.4,
+        "secondary": 24.8,
+        "tertiary": 74.8
+      },
+      "industry2026": {
+        "primary": 0.3,
+        "secondary": 22.1,
+        "tertiary": 77.6
+      },
+      "demographics": {
+        "medianAge": 29.8,
+        "collegePct": 33,
+        "expatPct": 1.1
+      },
+      "competitiveness": {
+        "rdPct": 1,
+        "hqCount": 58,
+        "fdiScore": 82,
+        "taxBizScore": 70
+      },
+      "micro": {
+        "medianWageUsd": 8900,
+        "priceToIncome": 26.8,
+        "rentBurdenPct": 42,
+        "costOfLivingIndex": 38,
+        "unemploymentPct": 4.8
+      },
+      "pillars": [
+        "印度金融资本与证交所核心",
+        "海运港口与大宗贸易",
+        "宝莱坞文娱与传媒",
+        "石化与综合财团总部"
+      ],
+      "cnBenchmarks": [
+        "shanghai",
+        "hongkong",
+        "guangzhou"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 64.5,
+        "factors": {
+          "cagr": 73.8,
+          "demographic": 74.5,
+          "innovation": 18.2,
+          "fdi": 82
+        },
+        "cagr2026_2030Low": 6.5,
+        "cagr2026_2030High": 7.6
+      },
+      "dossier": {
+        "keyword": "南亚资本心脏 · 跨海基建驱动大都市升级",
+        "strengths": [
+          "掌控印度绝大部分资本市场、投行与央企/大型财团总部",
+          "跨海大桥与地铁网加速贯通，推动新孟买扩容",
+          "资本市场近十年长牛形成强大财富效应"
+        ],
+        "risks": [
+          "核心区房价收入比高达 26.8 倍，居住空间极度拥挤",
+          "城市基础设施与贫民窟改造依然任重道远",
+          "外资合规审查趋严，中资直接进入门槛偏高"
+        ],
+        "outlook": "随着印度成为全球第三大经济体预期兑现，孟买作为金融门户的资产定价权重将持续上升。",
+        "citizenTips": [
+          "对普通投资者而言，将其视为观察新兴市场内需与金融化进程的晴雨表",
+          "B2B 供应链贸易应通过迪拜或新加坡中转枢纽分散地缘与结汇风险",
+          "对比上海与孟买可清晰看到“基建先导”对中国城市效率的巨大红利"
+        ]
+      },
+      "rank2016": 25,
+      "rank2026": 21,
+      "rankDelta": 4
+    },
+    {
+      "id": "new_delhi",
+      "zh": "新德里",
+      "en": "New Delhi (NCR)",
+      "countryZh": "印度",
+      "countryEn": "India",
+      "cc": "IN",
+      "region": "sea_sa",
+      "economyType": "emerging",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        158,
+        170.3,
+        184.2,
+        199.6,
+        189.2,
+        215,
+        235,
+        255,
+        275,
+        293.5,
+        312
+      ],
+      "gdpGrowth": [
+        7.2,
+        7.5,
+        7.6,
+        7.3,
+        -5.2,
+        9.1,
+        7.5,
+        7.8,
+        7.3,
+        7.1,
+        7.2
+      ],
+      "gdpCagr10y": 7.04,
+      "popWan": [
+        2680,
+        2761,
+        2843,
+        2924,
+        2930,
+        3013,
+        3094,
+        3183,
+        3272,
+        3346,
+        3420
+      ],
+      "popChg10yPct": 27.6,
+      "pcUsd": [
+        5896,
+        6168,
+        6479,
+        6826,
+        6457,
+        7136,
+        7595,
+        8011,
+        8405,
+        8772,
+        9123
+      ],
+      "industry2016": {
+        "primary": 1.1,
+        "secondary": 21.5,
+        "tertiary": 77.4
+      },
+      "industry2026": {
+        "primary": 0.7,
+        "secondary": 20.8,
+        "tertiary": 78.5
+      },
+      "demographics": {
+        "medianAge": 28.1,
+        "collegePct": 32,
+        "expatPct": 0.9
+      },
+      "competitiveness": {
+        "rdPct": 1.1,
+        "hqCount": 46,
+        "fdiScore": 80,
+        "taxBizScore": 69
+      },
+      "micro": {
+        "medianWageUsd": 8400,
+        "priceToIncome": 18.2,
+        "rentBurdenPct": 33,
+        "costOfLivingIndex": 36,
+        "unemploymentPct": 5.9
+      },
+      "pillars": [
+        "政务与消费互联网总部(古尔冈)",
+        "手机与消费电子组装(诺伊达)",
+        "汽车与零部件制造",
+        "咨询与商业服务"
+      ],
+      "cnBenchmarks": [
+        "beijing",
+        "tianjin",
+        "zhengzhou"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 67.4,
+        "factors": {
+          "cagr": 78.2,
+          "demographic": 80.1,
+          "innovation": 20,
+          "fdi": 80
+        },
+        "cagr2026_2030Low": 6.7,
+        "cagr2026_2030High": 7.8
+      },
+      "dossier": {
+        "keyword": "超三千万人口首都圈 · 消费电子组装重镇",
+        "strengths": [
+          "NCR 都市圈人口超 3400 万，诺伊达电子制造与古尔冈科技办公双核驱动",
+          "消费互联网创业活跃，下沉市场渗透速度惊人",
+          "联邦政策与大型基建资源高度倾斜"
+        ],
+        "risks": [
+          "冬季极端空气污染严重损害宜居性与高端人才留存",
+          "基础设施扩张仍难追上每年数十万新增人口",
+          "区域发展高度不均，就业结构两极化"
+        ],
+        "outlook": "2026–2030 年保持 7% 级规模扩张，是全球人口规模最大的新兴消费与手机组装都市圈。",
+        "citizenTips": [
+          "密切关注诺伊达电子制造对国内部分低端组装订单的分流节奏",
+          "国内消费电子从业者应主动向核心模组、算法与自动化设备端上移",
+          "保持理性客观视角：印度体量增速快但基建与供应链深度短期难以全面替代中国"
+        ]
+      },
+      "rank2016": 29,
+      "rank2026": 24,
+      "rankDelta": 5
+    },
+    {
+      "id": "chennai",
+      "zh": "金奈",
+      "en": "Chennai",
+      "countryZh": "印度",
+      "countryEn": "India",
+      "cc": "IN",
+      "region": "sea_sa",
+      "economyType": "emerging",
+      "worldTier": "tier2",
+      "gawc": "Beta",
+      "gdpUsd": [
+        54,
+        58.4,
+        63.3,
+        68.7,
+        65.7,
+        74.2,
+        81.3,
+        88.3,
+        95.4,
+        102,
+        108.5
+      ],
+      "gdpGrowth": [
+        6.8,
+        7.1,
+        7.2,
+        6.9,
+        -4.4,
+        8.4,
+        7.8,
+        7.5,
+        7.4,
+        7.3,
+        7.4
+      ],
+      "gdpCagr10y": 7.23,
+      "popWan": [
+        990,
+        1017,
+        1044,
+        1071,
+        1073,
+        1100,
+        1127,
+        1157,
+        1186,
+        1211,
+        1235
+      ],
+      "popChg10yPct": 24.7,
+      "pcUsd": [
+        5455,
+        5742,
+        6063,
+        6415,
+        6123,
+        6745,
+        7214,
+        7632,
+        8044,
+        8423,
+        8785
+      ],
+      "industry2016": {
+        "primary": 0.9,
+        "secondary": 34.8,
+        "tertiary": 64.3
+      },
+      "industry2026": {
+        "primary": 0.6,
+        "secondary": 36.2,
+        "tertiary": 63.2
+      },
+      "demographics": {
+        "medianAge": 31.2,
+        "collegePct": 38,
+        "expatPct": 1
+      },
+      "competitiveness": {
+        "rdPct": 1.5,
+        "hqCount": 20,
+        "fdiScore": 85,
+        "taxBizScore": 73
+      },
+      "micro": {
+        "medianWageUsd": 7900,
+        "priceToIncome": 11.4,
+        "rentBurdenPct": 26,
+        "costOfLivingIndex": 33,
+        "unemploymentPct": 3.9
+      },
+      "pillars": [
+        "智能手机与电子代工集群",
+        "汽车与新能源整车(南亚底特律)",
+        "SaaS企业软件",
+        "深水港口与医疗旅游"
+      ],
+      "cnBenchmarks": [
+        "hefei",
+        "suzhou",
+        "chongqing"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 68.1,
+        "factors": {
+          "cagr": 80.3,
+          "demographic": 69.9,
+          "innovation": 27.3,
+          "fdi": 85
+        },
+        "cagr2026_2030Low": 6.9,
+        "cagr2026_2030High": 8
+      },
+      "dossier": {
+        "keyword": "南亚底特律 · 苹果链与汽车制造双极",
+        "strengths": [
+          "印度制造化程度最高、女性劳动力参与率领先的工业城市",
+          "苹果生态代工与现代/塔塔汽车产业链高度集聚",
+          "港口通达性好，工科院校密集，生活成本低"
+        ],
+        "risks": [
+          "极端高温与季节性水资源短缺影响厂区运营",
+          "供应链本地化配套仍在补课阶段",
+          "物流通关与电力成本仍高于中国沿海"
+        ],
+        "outlook": "泰米尔纳德邦工业政策务实，2026–2030 年金奈将是印度承接全球电子与汽车制造转移的核心观察样本。",
+        "citizenTips": [
+          "对国内汽车零部件与工业设备企业而言，是判断全球制造再分工的关键风向标",
+          "普通职场人关注“高端制造+跨国工艺标准”复合技能，避免纯重复产线岗位"
+        ]
+      },
+      "rank2016": 46,
+      "rank2026": 43,
+      "rankDelta": 3
+    },
+    {
+      "id": "tokyo",
+      "zh": "东京",
+      "en": "Tokyo",
+      "countryZh": "日本",
+      "countryEn": "Japan",
+      "cc": "JP",
+      "region": "apac_dev",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha+",
+      "gdpUsd": [
+        1610,
+        1628.9,
+        1645.7,
+        1658.3,
+        1590.3,
+        1660.4,
+        1649.9,
+        1664.6,
+        1681.4,
+        1698.2,
+        1715
+      ],
+      "gdpGrowth": [
+        1.1,
+        1.4,
+        1.5,
+        1.2,
+        -4.1,
+        2.4,
+        1.3,
+        1.8,
+        0.9,
+        1.3,
+        1.2
+      ],
+      "gdpCagr10y": 0.63,
+      "popWan": [
+        3730,
+        3727,
+        3725,
+        3722,
+        3729,
+        3748,
+        3716,
+        3713,
+        3710,
+        3708,
+        3705
+      ],
+      "popChg10yPct": -0.7,
+      "pcUsd": [
+        43164,
+        43705,
+        44180,
+        44554,
+        42647,
+        44301,
+        44400,
+        44832,
+        45321,
+        45798,
+        46289
+      ],
+      "industry2016": {
+        "primary": 0.1,
+        "secondary": 16.4,
+        "tertiary": 83.5
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 15.1,
+        "tertiary": 84.8
+      },
+      "demographics": {
+        "medianAge": 46.2,
+        "collegePct": 56,
+        "expatPct": 4.3
+      },
+      "competitiveness": {
+        "rdPct": 3.6,
+        "hqCount": 165,
+        "fdiScore": 81,
+        "taxBizScore": 83
+      },
+      "micro": {
+        "medianWageUsd": 38200,
+        "priceToIncome": 13.8,
+        "rentBurdenPct": 27,
+        "costOfLivingIndex": 66,
+        "unemploymentPct": 2.5
+      },
+      "pillars": [
+        "精密制造/半导体材料总部",
+        "国际金融与商社贸易",
+        "内容IP/二次元与高端零售",
+        "银发科技与城市运营"
+      ],
+      "cnBenchmarks": [
+        "shanghai",
+        "beijing"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 37,
+        "factors": {
+          "cagr": 7,
+          "demographic": 20.9,
+          "innovation": 65.5,
+          "fdi": 81
+        },
+        "cagr2026_2030Low": 0.7,
+        "cagr2026_2030High": 1.8
+      },
+      "dossier": {
+        "keyword": "超老龄化超级都市 · 通缩走出与一极集聚",
+        "strengths": [
+          "全球最大都市圈之一，轨交效率、公共治安与服务业精细度全球标杆",
+          "掌握半导体光刻胶、精密机床与机器人等隐形冠军总部",
+          "股市治理改革与温和通胀带动名义薪资 30 年来首次系统性上行"
+        ],
+        "risks": [
+          "人口高度老龄化（中位年龄 46.2 岁），劳动力缺口结构性扩大",
+          "日元十年大幅贬值压低美元计价 GDP 与居民海外购买力",
+          "核心数字平台与消费互联网创新落后于中美"
+        ],
+        "outlook": "2026–2030 年呈现“总量温和（~1.2%）+ 存量精细化 + 银发/入境服务业繁荣”格局，是中国一线城市 10–15 年后的绝佳镜鉴。",
+        "citizenTips": [
+          "深入研究日本“低增长时代的存量生意”：银发护理、宠物经济、极简性价比零售与二次元 IP",
+          "IT 工程师与双语人才赴日就业门槛相对友好，但需兼顾日元汇率折算的实际储蓄率",
+          "东京核心区资产以稳健收租和避险为主，非高弹性暴富品种"
+        ]
+      },
+      "rank2016": 2,
+      "rank2026": 2,
+      "rankDelta": 0
+    },
+    {
+      "id": "osaka",
+      "zh": "大阪",
+      "en": "Osaka",
+      "countryZh": "日本",
+      "countryEn": "Japan",
+      "cc": "JP",
+      "region": "apac_dev",
+      "economyType": "developed",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        655,
+        661.7,
+        667.6,
+        672,
+        641.1,
+        672.8,
+        669.1,
+        674.2,
+        680.2,
+        686.1,
+        692
+      ],
+      "gdpGrowth": [
+        0.9,
+        1.2,
+        1.3,
+        1,
+        -4.6,
+        2.1,
+        1.2,
+        1.6,
+        1.1,
+        1.7,
+        1.1
+      ],
+      "gdpCagr10y": 0.55,
+      "popWan": [
+        1928,
+        1923,
+        1919,
+        1914,
+        1918,
+        1927,
+        1904,
+        1899,
+        1894,
+        1889,
+        1885
+      ],
+      "popChg10yPct": -2.2,
+      "pcUsd": [
+        33973,
+        34410,
+        34789,
+        35110,
+        33425,
+        34914,
+        35142,
+        35503,
+        35913,
+        36321,
+        36711
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 22.8,
+        "tertiary": 77
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 21.4,
+        "tertiary": 78.4
+      },
+      "demographics": {
+        "medianAge": 47.5,
+        "collegePct": 49,
+        "expatPct": 3.6
+      },
+      "competitiveness": {
+        "rdPct": 3.1,
+        "hqCount": 44,
+        "fdiScore": 76,
+        "taxBizScore": 81
+      },
+      "micro": {
+        "medianWageUsd": 33400,
+        "priceToIncome": 9.6,
+        "rentBurdenPct": 23,
+        "costOfLivingIndex": 58,
+        "unemploymentPct": 2.7
+      },
+      "pillars": [
+        "生物医药与化工材料",
+        "精密机械与电池研发",
+        "入境旅游与综合商业(世博后续)",
+        "中小企业贸易集群"
+      ],
+      "cnBenchmarks": [
+        "guangzhou",
+        "chengdu",
+        "nanjing"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 32.8,
+        "factors": {
+          "cagr": 6.1,
+          "demographic": 16.6,
+          "innovation": 56.4,
+          "fdi": 76
+        },
+        "cagr2026_2030Low": 0.7,
+        "cagr2026_2030High": 1.8
+      },
+      "dossier": {
+        "keyword": "关西商贸与医药重镇 · 世博红利与高性价比宜居",
+        "strengths": [
+          "拥有日本最密集的中小精密制造企业与制药巨头集群",
+          "2025 世博会及综合度假区（IR）基建显著提升国际旅游与商业能见度",
+          "居住成本显著低于东京（房价收入比 9.6），商业氛围务实开放"
+        ],
+        "risks": [
+          "人口持续净流出并向东京单极集中，老龄化深于东京",
+          "本土企业数字化转型缓慢，高薪科技岗偏少",
+          "汇率波动直接影响美元计价增长"
+        ],
+        "outlook": "2026–2030 年依托观光消费与关西生命科学走廊维持平稳，是观察区域副中心如何对抗首都虹吸的经典案例。",
+        "citizenTips": [
+          "适合研究“副中心城市”如何通过文旅体验、医药健康与中小制造保持活力",
+          "对跨境小微创业者而言，大阪民宿与入境服务已趋饱和，需差异化合规经营"
+        ]
+      },
+      "rank2016": 8,
+      "rank2026": 9,
+      "rankDelta": -1
+    },
+    {
+      "id": "singapore",
+      "zh": "新加坡",
+      "en": "Singapore",
+      "countryZh": "新加坡",
+      "countryEn": "Singapore",
+      "cc": "SG",
+      "region": "apac_dev",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha+",
+      "gdpUsd": [
+        319.1,
+        345.8,
+        372.5,
+        399.3,
+        383.7,
+        428.4,
+        455.1,
+        484.3,
+        513.4,
+        537.7,
+        562
+      ],
+      "gdpGrowth": [
+        3,
+        3.3,
+        3.4,
+        3.1,
+        -3.9,
+        9.7,
+        3.8,
+        1.1,
+        4,
+        3.1,
+        2.8
+      ],
+      "gdpCagr10y": 5.82,
+      "popWan": [
+        561,
+        567,
+        573,
+        579,
+        580,
+        585,
+        591,
+        598,
+        604,
+        610,
+        615
+      ],
+      "popChg10yPct": 9.6,
+      "pcUsd": [
+        56881,
+        60988,
+        65009,
+        68964,
+        66155,
+        73231,
+        77005,
+        80987,
+        85000,
+        88148,
+        91382
+      ],
+      "industry2016": {
+        "primary": 0,
+        "secondary": 24.2,
+        "tertiary": 75.8
+      },
+      "industry2026": {
+        "primary": 0,
+        "secondary": 21.6,
+        "tertiary": 78.4
+      },
+      "demographics": {
+        "medianAge": 42.8,
+        "collegePct": 62,
+        "expatPct": 29.8
+      },
+      "competitiveness": {
+        "rdPct": 2.4,
+        "hqCount": 148,
+        "fdiScore": 96,
+        "taxBizScore": 95
+      },
+      "micro": {
+        "medianWageUsd": 54500,
+        "priceToIncome": 14.5,
+        "rentBurdenPct": 31,
+        "costOfLivingIndex": 88,
+        "unemploymentPct": 2
+      },
+      "pillars": [
+        "亚太财富管理与离岸金融",
+        "航运贸易与大宗定价",
+        "半导体晶圆与生物制药",
+        "AI治理与跨国区域总部"
+      ],
+      "cnBenchmarks": [
+        "shanghai",
+        "hongkong",
+        "shenzhen"
+      ],
+      "quadrant": "innovation_surge",
+      "forecast": {
+        "momentumScore": 58.6,
+        "factors": {
+          "cagr": 64.7,
+          "demographic": 32,
+          "innovation": 43.6,
+          "fdi": 96
+        },
+        "cagr2026_2030Low": 2.6,
+        "cagr2026_2030High": 3.7
+      },
+      "dossier": {
+        "keyword": "亚洲中立超级枢纽 · 十年财富与总部最大赢家",
+        "strengths": [
+          "法治透明、低税制与地缘中立，近十年承接海量亚太家办与跨国总部",
+          "十年美元计价 GDP 增长超 75%，人均 GDP 突破 9 万美元稳居亚洲第一",
+          "组屋制度托底公民居住，与商品房市场实现有效分层"
+        ],
+        "risks": [
+          "商业租金与外籍生活成本飙升，部分中后台岗位向柔佛/吉隆坡外溢",
+          "本土生育率极低，高度依赖精准移民与外籍人才政策",
+          "土地与能源受限，增长天花板取决于区域腹地联动"
+        ],
+        "outlook": "2026–2030 年借力柔新经济特区突破空间瓶颈，继续扮演连接中国、东盟与欧美资本的超级转换器。",
+        "citizenTips": [
+          "对高技能金融/AI/供应链人才具极高职业溢价，但需精算高房租后的净储蓄",
+          "企业出海东南亚常以“新加坡设总部/资金池 + 马来西亚/越南设运营”为最优组合",
+          "普通人可学习其“组屋保障+市场商品房”双轨思路来理解国内保障房政策方向"
+        ]
+      },
+      "rank2016": 13,
+      "rank2026": 12,
+      "rankDelta": 1
+    },
+    {
+      "id": "seoul",
+      "zh": "首尔",
+      "en": "Seoul",
+      "countryZh": "韩国",
+      "countryEn": "South Korea",
+      "cc": "KR",
+      "region": "apac_dev",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        698,
+        717.3,
+        738.7,
+        762.2,
+        756.9,
+        796.4,
+        820,
+        845.7,
+        871.3,
+        892.7,
+        912
+      ],
+      "gdpGrowth": [
+        2.9,
+        3.2,
+        3.3,
+        3,
+        -0.7,
+        4.3,
+        2.6,
+        1.5,
+        2.4,
+        2.2,
+        2.1
+      ],
+      "gdpCagr10y": 2.71,
+      "popWan": [
+        2540,
+        2547,
+        2554,
+        2561,
+        2567,
+        2579,
+        2576,
+        2584,
+        2592,
+        2599,
+        2605
+      ],
+      "popChg10yPct": 2.6,
+      "pcUsd": [
+        27480,
+        28163,
+        28923,
+        29762,
+        29486,
+        30880,
+        31832,
+        32728,
+        33615,
+        34348,
+        35010
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 24.5,
+        "tertiary": 75.3
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 23.2,
+        "tertiary": 76.7
+      },
+      "demographics": {
+        "medianAge": 44.5,
+        "collegePct": 68,
+        "expatPct": 4.1
+      },
+      "competitiveness": {
+        "rdPct": 4.9,
+        "hqCount": 86,
+        "fdiScore": 83,
+        "taxBizScore": 84
+      },
+      "micro": {
+        "medianWageUsd": 39800,
+        "priceToIncome": 22.4,
+        "rentBurdenPct": 33,
+        "costOfLivingIndex": 74,
+        "unemploymentPct": 2.9
+      },
+      "pillars": [
+        "存储芯片与AI算力硬件(京畿道)",
+        "文化娱乐IP与美妆消费出海",
+        "数字互联网与游戏",
+        "生物类似药与高端制造"
+      ],
+      "cnBenchmarks": [
+        "shenzhen",
+        "shanghai",
+        "hangzhou"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 51.6,
+        "factors": {
+          "cagr": 30.1,
+          "demographic": 26.4,
+          "innovation": 89.1,
+          "fdi": 83
+        },
+        "cagr2026_2030Low": 1.7,
+        "cagr2026_2030High": 2.8
+      },
+      "dossier": {
+        "keyword": "极高研发密度 · 半导体巨头与低生育率警示样本",
+        "strengths": [
+          "研发强度高达 4.9%，掌握全球 HBM/存储芯片核心产能",
+          "文化创意（K-Pop/影视/美妆）成功实现高毛利全球消费出海",
+          "高等教育普及率亚洲领先，数字基础设施极度发达"
+        ],
+        "risks": [
+          "生育率全球最低（首都圈约 0.55–0.65），长期人口悬崖已成最大隐忧",
+          "核心区房价收入比超 22 倍，青年阶层固化与内卷压力剧烈",
+          "经济高度绑定少数大型财阀与半导体出口周期"
+        ],
+        "outlook": "2026–2030 年 AI 芯片周期提供短期强劲支撑，但人口结构与家庭高负债将压制内需弹性，增速收敛至 2% 左右。",
+        "citizenTips": [
+          "首尔是观察“高学历内卷+高房价+极低生育率”组合效应的重要前车之鉴",
+          "消费品牌出海可深度借鉴韩国美妆/文娱的精细化社媒运营与美学包装",
+          "个人资产避免过度集中于单一高杠杆住宅，注重跨周期流动资产配置"
+        ]
+      },
+      "rank2016": 6,
+      "rank2026": 6,
+      "rankDelta": 0
+    },
+    {
+      "id": "sydney",
+      "zh": "悉尼",
+      "en": "Sydney",
+      "countryZh": "澳大利亚",
+      "countryEn": "Australia",
+      "cc": "AU",
+      "region": "apac_dev",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        315,
+        331.8,
+        348.7,
+        365.5,
+        358.9,
+        383.9,
+        400.7,
+        419,
+        437.4,
+        452.7,
+        468
+      ],
+      "gdpGrowth": [
+        2.6,
+        2.9,
+        3,
+        2.7,
+        -1.8,
+        5.1,
+        3.9,
+        2.1,
+        1.8,
+        2.3,
+        2.5
+      ],
+      "gdpCagr10y": 4.04,
+      "popWan": [
+        503,
+        509,
+        516,
+        522,
+        524,
+        530,
+        536,
+        543,
+        550,
+        556,
+        562
+      ],
+      "popChg10yPct": 11.7,
+      "pcUsd": [
+        62624,
+        65187,
+        67578,
+        70019,
+        68492,
+        72434,
+        74757,
+        77164,
+        79527,
+        81421,
+        83274
+      ],
+      "industry2016": {
+        "primary": 0.3,
+        "secondary": 14.2,
+        "tertiary": 85.5
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 12.8,
+        "tertiary": 87
+      },
+      "demographics": {
+        "medianAge": 37.4,
+        "collegePct": 55,
+        "expatPct": 41.2
+      },
+      "competitiveness": {
+        "rdPct": 1.9,
+        "hqCount": 48,
+        "fdiScore": 84,
+        "taxBizScore": 86
+      },
+      "micro": {
+        "medianWageUsd": 58400,
+        "priceToIncome": 13.9,
+        "rentBurdenPct": 35,
+        "costOfLivingIndex": 82,
+        "unemploymentPct": 3.9
+      },
+      "pillars": [
+        "亚太金融与养老金资管",
+        "国际高等教育与专业服务",
+        "软件科技(Atlassian/Canva生态)",
+        "大宗商品贸易总部"
+      ],
+      "cnBenchmarks": [
+        "shanghai",
+        "hongkong",
+        "qingdao"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 51.8,
+        "factors": {
+          "cagr": 44.9,
+          "demographic": 49.7,
+          "innovation": 34.5,
+          "fdi": 84
+        },
+        "cagr2026_2030Low": 1.8,
+        "cagr2026_2030High": 2.9
+      },
+      "dossier": {
+        "keyword": "移民驱动型宜居金融港 · 高薪与高房租并存",
+        "strengths": [
+          "净移民流入充沛，人口结构远比日韩年轻（中位年龄 37.4 岁）",
+          "超级养老金（Superannuation）体系提供源源不断的长期资本池",
+          "高时薪蓝领与专业服务薪资双高，生活环境优质"
+        ],
+        "risks": [
+          "住房供应长期不足导致房价与房租高企，成为最大民生痛点",
+          "制造业空心化，经济对移民数量与资源品周期敏感",
+          "高利率周期下家庭按揭偿付压力突出"
+        ],
+        "outlook": "2026–2030 年依托持续人口净流入与金融资管优势，维持 2.3%–2.6% 发达都市中上游增速。",
+        "citizenTips": [
+          "技术蓝领（电工/建筑/医疗护理）与企业级 SaaS 工程师在澳具极强薪酬保障",
+          "留学生与新移民切忌低估住房租金成本，应以本地紧缺职业清单为导向规划技能"
+        ]
+      },
+      "rank2016": 14,
+      "rank2026": 14,
+      "rankDelta": 0
+    },
+    {
+      "id": "melbourne",
+      "zh": "墨尔本",
+      "en": "Melbourne",
+      "countryZh": "澳大利亚",
+      "countryEn": "Australia",
+      "cc": "AU",
+      "region": "apac_dev",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        256,
+        270.3,
+        284.6,
+        298.9,
+        291.4,
+        314.5,
+        328.8,
+        344.4,
+        360,
+        373,
+        386
+      ],
+      "gdpGrowth": [
+        2.9,
+        3.2,
+        3.3,
+        3,
+        -2.5,
+        5.3,
+        4.1,
+        2.4,
+        2,
+        2.4,
+        2.6
+      ],
+      "gdpCagr10y": 4.19,
+      "popWan": [
+        472,
+        480,
+        489,
+        497,
+        498,
+        506,
+        515,
+        524,
+        533,
+        540,
+        548
+      ],
+      "popChg10yPct": 16.1,
+      "pcUsd": [
+        54237,
+        56313,
+        58200,
+        60141,
+        58514,
+        62154,
+        63845,
+        65725,
+        67542,
+        69074,
+        70438
+      ],
+      "industry2016": {
+        "primary": 0.4,
+        "secondary": 15.8,
+        "tertiary": 83.8
+      },
+      "industry2026": {
+        "primary": 0.3,
+        "secondary": 14.1,
+        "tertiary": 85.6
+      },
+      "demographics": {
+        "medianAge": 36.8,
+        "collegePct": 54,
+        "expatPct": 39.8
+      },
+      "competitiveness": {
+        "rdPct": 2.2,
+        "hqCount": 38,
+        "fdiScore": 82,
+        "taxBizScore": 85
+      },
+      "micro": {
+        "medianWageUsd": 54200,
+        "priceToIncome": 10.6,
+        "rentBurdenPct": 30,
+        "costOfLivingIndex": 76,
+        "unemploymentPct": 4.1
+      },
+      "pillars": [
+        "生物医学与生命科学园区",
+        "高等教育与文化体育经济",
+        "金融科技与专业服务",
+        "物流港口与食品加工"
+      ],
+      "cnBenchmarks": [
+        "hangzhou",
+        "nanjing",
+        "qingdao"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 53.6,
+        "factors": {
+          "cagr": 46.6,
+          "demographic": 51.6,
+          "innovation": 40,
+          "fdi": 82
+        },
+        "cagr2026_2030Low": 2,
+        "cagr2026_2030High": 3.1
+      },
+      "dossier": {
+        "keyword": "全澳人口增长最快都市 · 科教与生物医药高地",
+        "strengths": [
+          "人口增速领跑全澳，已超越悉尼成为澳大利亚最大人口都市圈",
+          "房价收入比（10.6）较悉尼温和，对年轻家庭和科研人员更具性价比",
+          "帕克维尔生物医药集群与高校转化能力位居南半球第一"
+        ],
+        "risks": [
+          "维多利亚州公共债务率偏高，房产持有税负上升",
+          "基建投资超支压制短期财政空间",
+          "同样面临住房租赁供给偏紧"
+        ],
+        "outlook": "2026–2030 年继续受益于高净移民与生物医药/科教集群，增速略高于悉尼。",
+        "citizenTips": [
+          "生物医药研发、医疗护理与建筑工程是长期稳健的职业方向",
+          "跨国置业需充分计入维州逐年收紧的土地税与持有维护成本"
+        ]
+      },
+      "rank2016": 19,
+      "rank2026": 19,
+      "rankDelta": 0
+    },
+    {
+      "id": "auckland",
+      "zh": "奥克兰",
+      "en": "Auckland",
+      "countryZh": "新西兰",
+      "countryEn": "New Zealand",
+      "cc": "NZ",
+      "region": "apac_dev",
+      "economyType": "developed",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        74.5,
+        78,
+        81.5,
+        85.1,
+        83.8,
+        88.9,
+        92.4,
+        96.3,
+        100.1,
+        103.3,
+        106.5
+      ],
+      "gdpGrowth": [
+        3.1,
+        3.4,
+        3.5,
+        3.2,
+        -1.5,
+        5.2,
+        2.4,
+        0.9,
+        0.7,
+        2.1,
+        2.4
+      ],
+      "gdpCagr10y": 3.64,
+      "popWan": [
+        158,
+        160,
+        163,
+        165,
+        165,
+        167,
+        170,
+        172,
+        175,
+        177,
+        179
+      ],
+      "popChg10yPct": 13.3,
+      "pcUsd": [
+        47152,
+        48750,
+        50000,
+        51576,
+        50788,
+        53234,
+        54353,
+        55988,
+        57200,
+        58362,
+        59497
+      ],
+      "industry2016": {
+        "primary": 0.6,
+        "secondary": 17.2,
+        "tertiary": 82.2
+      },
+      "industry2026": {
+        "primary": 0.5,
+        "secondary": 15.6,
+        "tertiary": 83.9
+      },
+      "demographics": {
+        "medianAge": 36.2,
+        "collegePct": 48,
+        "expatPct": 42.1
+      },
+      "competitiveness": {
+        "rdPct": 1.6,
+        "hqCount": 16,
+        "fdiScore": 77,
+        "taxBizScore": 88
+      },
+      "micro": {
+        "medianWageUsd": 44800,
+        "priceToIncome": 10.2,
+        "rentBurdenPct": 31,
+        "costOfLivingIndex": 74,
+        "unemploymentPct": 4.6
+      },
+      "pillars": [
+        "农牧食品品牌与跨境贸易",
+        "影视特效与创意数字",
+        "海洋工程与旅游服务",
+        "金融与区域商业"
+      ],
+      "cnBenchmarks": [
+        "qingdao",
+        "xiamen",
+        "kunming"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 48.8,
+        "factors": {
+          "cagr": 40.4,
+          "demographic": 53.6,
+          "innovation": 29.1,
+          "fdi": 77
+        },
+        "cagr2026_2030Low": 1.6,
+        "cagr2026_2030High": 2.7
+      },
+      "dossier": {
+        "keyword": "南太平洋门户 · 营商极简与高福利慢生活样板",
+        "strengths": [
+          "营商便利度常年全球前列，自然生态与食品安全品牌溢价高",
+          "人口多元开放，外籍出生占比超 42%"
+        ],
+        "risks": [
+          "地理偏远导致供应链成本高、高端产业体量有限",
+          "年轻专业人才易向澳大利亚高薪市场外流",
+          "2023–2024 高利率周期引发明显经济降温"
+        ],
+        "outlook": "随降息周期与旅游/移民修复，2026–2030 年回归 2.2%–2.5% 温和增长，属典型的生活品质型二线发达都市。",
+        "citizenTips": [
+          "适合作为健康食品/营养品品牌供应链源头及低碳生活样本观察",
+          "对追求高职业天花板的年轻人而言，市场体量有限，需理性权衡生活节奏与收入增速"
+        ]
+      },
+      "rank2016": 43,
+      "rank2026": 45,
+      "rankDelta": -2
+    },
+    {
+      "id": "fukuoka",
+      "zh": "福冈",
+      "en": "Fukuoka",
+      "countryZh": "日本",
+      "countryEn": "Japan",
+      "cc": "JP",
+      "region": "apac_dev",
+      "economyType": "developed",
+      "worldTier": "tier2",
+      "gawc": "Beta",
+      "gdpUsd": [
+        72,
+        74.3,
+        76.3,
+        77.8,
+        75.3,
+        78,
+        76.8,
+        78.5,
+        80.5,
+        82.5,
+        84.5
+      ],
+      "gdpGrowth": [
+        1.4,
+        1.7,
+        1.8,
+        1.5,
+        -3.2,
+        2.6,
+        1.9,
+        2.3,
+        1.8,
+        2.1,
+        2
+      ],
+      "gdpCagr10y": 1.61,
+      "popWan": [
+        155,
+        156,
+        158,
+        159,
+        160,
+        161,
+        162,
+        164,
+        165,
+        167,
+        168
+      ],
+      "popChg10yPct": 8.4,
+      "pcUsd": [
+        46452,
+        47628,
+        48291,
+        48931,
+        47063,
+        48447,
+        47407,
+        47866,
+        48788,
+        49401,
+        50298
+      ],
+      "industry2016": {
+        "primary": 0.5,
+        "secondary": 11.8,
+        "tertiary": 87.7
+      },
+      "industry2026": {
+        "primary": 0.4,
+        "secondary": 12.6,
+        "tertiary": 87
+      },
+      "demographics": {
+        "medianAge": 42.8,
+        "collegePct": 47,
+        "expatPct": 3.1
+      },
+      "competitiveness": {
+        "rdPct": 2.2,
+        "hqCount": 12,
+        "fdiScore": 79,
+        "taxBizScore": 85
+      },
+      "micro": {
+        "medianWageUsd": 31200,
+        "priceToIncome": 8.4,
+        "rentBurdenPct": 21,
+        "costOfLivingIndex": 53,
+        "unemploymentPct": 2.4
+      },
+      "pillars": [
+        "九州硅岛半导体配套(辐射熊本)",
+        "初创企业特区与数字服务",
+        "日韩中近海商贸枢纽",
+        "精品商业与餐饮文旅"
+      ],
+      "cnBenchmarks": [
+        "xiamen",
+        "chengdu",
+        "qingdao"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 38.1,
+        "factors": {
+          "cagr": 17.9,
+          "demographic": 32,
+          "innovation": 40,
+          "fdi": 79
+        },
+        "cagr2026_2030Low": 1.5,
+        "cagr2026_2030High": 2.6
+      },
+      "dossier": {
+        "keyword": "日本唯一人口逆势高增城市 · 创业签证与硅岛门户",
+        "strengths": [
+          "在全日本人口萎缩背景下，福冈凭借青年流入与创业特区实现人口持续增长",
+          "紧邻熊本台积电晶圆厂集群，承接“九州硅岛”金融与商业配套红利",
+          "机场距市中心仅 10 分钟，生活成本低、宜居指数极高"
+        ],
+        "risks": [
+          "城市经济体量仍小，超大型本土跨国总部稀缺",
+          "同样受日元汇率与日本整体通胀约束"
+        ],
+        "outlook": "是研究“老龄化大国里二线城市如何靠营商环境+青年友好逆势突围”的教科书案例。",
+        "citizenTips": [
+          "中国二三线城市及个人创业者可重点借鉴其“低门槛创业生态+小而美商业街区”逻辑",
+          "半导体设备维护与日语/英语服务型人才在九州走廊需求上升"
+        ]
+      },
+      "rank2016": 44,
+      "rank2026": 47,
+      "rankDelta": -3
+    },
+    {
+      "id": "new_york",
+      "zh": "纽约",
+      "en": "New York",
+      "countryZh": "美国",
+      "countryEn": "United States",
+      "cc": "US",
+      "region": "north_america",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha++",
+      "gdpUsd": [
+        1685,
+        1764.8,
+        1844.5,
+        1924.3,
+        1843.4,
+        2011.3,
+        2091,
+        2178,
+        2265,
+        2337.5,
+        2410
+      ],
+      "gdpGrowth": [
+        2.2,
+        2.5,
+        2.6,
+        2.3,
+        -4.2,
+        5.8,
+        3.1,
+        2.6,
+        2.5,
+        2.3,
+        2.2
+      ],
+      "gdpCagr10y": 3.64,
+      "popWan": [
+        1965,
+        1968,
+        1972,
+        1975,
+        1979,
+        1989,
+        1982,
+        1985,
+        1989,
+        1992,
+        1995
+      ],
+      "popChg10yPct": 1.5,
+      "pcUsd": [
+        85751,
+        89675,
+        93534,
+        97433,
+        93148,
+        101121,
+        105499,
+        109723,
+        113876,
+        117344,
+        120802
+      ],
+      "industry2016": {
+        "primary": 0.1,
+        "secondary": 8.9,
+        "tertiary": 91
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 7.6,
+        "tertiary": 92.3
+      },
+      "demographics": {
+        "medianAge": 39.2,
+        "collegePct": 54,
+        "expatPct": 36.4
+      },
+      "competitiveness": {
+        "rdPct": 2.9,
+        "hqCount": 245,
+        "fdiScore": 95,
+        "taxBizScore": 86
+      },
+      "micro": {
+        "medianWageUsd": 78500,
+        "priceToIncome": 11.4,
+        "rentBurdenPct": 39,
+        "costOfLivingIndex": 100,
+        "unemploymentPct": 4.5
+      },
+      "pillars": [
+        "全球资本定价与华尔街金融",
+        "AI应用与金融科技(硅巷)",
+        "传媒时尚与法律专业服务",
+        "生命科学与医疗健康"
+      ],
+      "cnBenchmarks": [
+        "shanghai",
+        "beijing",
+        "hongkong"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 54.6,
+        "factors": {
+          "cagr": 40.4,
+          "demographic": 43.8,
+          "innovation": 52.7,
+          "fdi": 95
+        },
+        "cagr2026_2030Low": 1.8,
+        "cagr2026_2030High": 2.9
+      },
+      "dossier": {
+        "keyword": "全球第一资本之都 · 服务业占比超92%",
+        "strengths": [
+          "美元资产定价、投行、对冲基金与顶级专业服务全球无可替代",
+          "近十年“硅巷”科技与 AI 应用集群崛起，成功对冲单一金融依赖",
+          "全球顶尖人才虹吸力强，名义 GDP 突破 2.4 万亿美元"
+        ],
+        "risks": [
+          "生活成本（基准 100）、州/市叠加税负与房租高企，部分金融后台迁往佛州/德州",
+          "地铁等市政基建老化，社会阶层分化与商业地产空置率压力并存"
+        ],
+        "outlook": "2026–2030 年凭借美元体系与资本网络维持 2% 级稳健增长，仍是全球金融与高端服务业天花板。",
+        "citizenTips": [
+          "对普通投资者的启示：全球优质资产定价权仍高度锚定美股/美元流动性周期",
+          "专业服务业（法律、合规、财务、品牌策略）结合 AI 工具是抗周期高附加值方向"
+        ]
+      },
+      "rank2016": 1,
+      "rank2026": 1,
+      "rankDelta": 0
+    },
+    {
+      "id": "san_francisco",
+      "zh": "旧金山湾区",
+      "en": "San Francisco Bay Area",
+      "countryZh": "美国",
+      "countryEn": "United States",
+      "cc": "US",
+      "region": "north_america",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        825,
+        882.6,
+        946.6,
+        1017,
+        1012.9,
+        1119.4,
+        1189.8,
+        1266.6,
+        1343.4,
+        1407.4,
+        1465
+      ],
+      "gdpGrowth": [
+        4.4,
+        4.7,
+        4.8,
+        4.5,
+        -0.4,
+        7.8,
+        3.4,
+        4.1,
+        4.9,
+        4.6,
+        4.3
+      ],
+      "gdpCagr10y": 5.91,
+      "popWan": [
+        772,
+        774,
+        776,
+        777,
+        779,
+        783,
+        781,
+        783,
+        785,
+        786,
+        788
+      ],
+      "popChg10yPct": 2.1,
+      "pcUsd": [
+        106865,
+        114031,
+        121985,
+        130888,
+        130026,
+        142963,
+        152343,
+        161762,
+        171134,
+        179059,
+        185914
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 18.6,
+        "tertiary": 81.2
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 16.4,
+        "tertiary": 83.5
+      },
+      "demographics": {
+        "medianAge": 39.8,
+        "collegePct": 64,
+        "expatPct": 34.8
+      },
+      "competitiveness": {
+        "rdPct": 6.4,
+        "hqCount": 152,
+        "fdiScore": 96,
+        "taxBizScore": 88
+      },
+      "micro": {
+        "medianWageUsd": 118000,
+        "priceToIncome": 12.1,
+        "rentBurdenPct": 36,
+        "costOfLivingIndex": 96,
+        "unemploymentPct": 4.1
+      },
+      "pillars": [
+        "生成式AI基础模型与算力芯片",
+        "风险投资(VC)与云计算巨头",
+        "生物科技与基因工程",
+        "自动驾驶与硬科技"
+      ],
+      "cnBenchmarks": [
+        "shenzhen",
+        "beijing",
+        "hangzhou"
+      ],
+      "quadrant": "innovation_surge",
+      "forecast": {
+        "momentumScore": 72.6,
+        "factors": {
+          "cagr": 65.7,
+          "demographic": 41.8,
+          "innovation": 100,
+          "fdi": 96
+        },
+        "cagr2026_2030Low": 4,
+        "cagr2026_2030High": 5.1
+      },
+      "dossier": {
+        "keyword": "全球AI创新心脏 · 研发强度6.4%傲视全球",
+        "strengths": [
+          "吸纳全球超 45% 的生成式 AI 风险投资，形成高校+VC+巨头闭环",
+          "十年 GDP 增长近 78%，人均 GDP 逼近 18.5 万美元，技术溢价断层领先",
+          "中位年薪与股权激励造就全球最高密度的科技财富"
+        ],
+        "risks": [
+          "极致生活与住宅成本挤压非科技中产，旧金山市中心商业办公空置仍待修复",
+          "科技周期波动引发结构性裁员，贫富与治安分化突出"
+        ],
+        "outlook": "2026–2030 年作为全球 AI 与具身智能技术策源地，仍将领跑所有发达大都市增速（~4%）。",
+        "citizenTips": [
+          "普通人不必身在硅谷，但必须把湾区 AI 技术演进当成自身行业的“提前 6–12 个月剧透器”",
+          "重点关注 AI Agent 工作流落地与垂直行业降本，尽早成为“懂业务+会用 AI”的超级个体"
+        ]
+      },
+      "rank2016": 4,
+      "rank2026": 3,
+      "rankDelta": 1
+    },
+    {
+      "id": "los_angeles",
+      "zh": "洛杉矶",
+      "en": "Los Angeles",
+      "countryZh": "美国",
+      "countryEn": "United States",
+      "cc": "US",
+      "region": "north_america",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        1015,
+        1061.2,
+        1107.4,
+        1153.6,
+        1098.2,
+        1204,
+        1250.2,
+        1300.6,
+        1351,
+        1393,
+        1435
+      ],
+      "gdpGrowth": [
+        2.5,
+        2.8,
+        2.9,
+        2.6,
+        -4.8,
+        6.2,
+        3.3,
+        2.3,
+        2.4,
+        2.5,
+        2.7
+      ],
+      "gdpCagr10y": 3.52,
+      "popWan": [
+        1326,
+        1323,
+        1321,
+        1318,
+        1321,
+        1327,
+        1313,
+        1310,
+        1307,
+        1304,
+        1302
+      ],
+      "popChg10yPct": -1.8,
+      "pcUsd": [
+        76546,
+        80212,
+        83830,
+        87527,
+        83134,
+        90731,
+        95217,
+        99282,
+        103366,
+        106825,
+        110215
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 14.5,
+        "tertiary": 85.3
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 12.9,
+        "tertiary": 86.9
+      },
+      "demographics": {
+        "medianAge": 37.9,
+        "collegePct": 41,
+        "expatPct": 33.6
+      },
+      "competitiveness": {
+        "rdPct": 2.7,
+        "hqCount": 94,
+        "fdiScore": 87,
+        "taxBizScore": 82
+      },
+      "micro": {
+        "medianWageUsd": 64500,
+        "priceToIncome": 13.4,
+        "rentBurdenPct": 40,
+        "costOfLivingIndex": 86,
+        "unemploymentPct": 5.1
+      },
+      "pillars": [
+        "中美太平洋第一门户港口与跨境电商物流",
+        "影视流媒体与娱乐消费",
+        "商业航天与国防航空(南加州)",
+        "消费品牌与时尚设计"
+      ],
+      "cnBenchmarks": [
+        "guangzhou",
+        "shenzhen",
+        "shanghai"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 52.9,
+        "factors": {
+          "cagr": 39.1,
+          "demographic": 48,
+          "innovation": 49.1,
+          "fdi": 87
+        },
+        "cagr2026_2030Low": 2.1,
+        "cagr2026_2030High": 3.2
+      },
+      "dossier": {
+        "keyword": "太平洋贸易门户 · 跨境电商海外仓与航天高地",
+        "strengths": [
+          "洛杉矶/长滩港承接全美约 40% 集装箱进口，是中国跨境电商海外仓绝对重镇",
+          "2028 奥运会基建投入叠加大航天产业集群，提供稳健内生支撑",
+          "多元化人口结构造就庞大消费试验场"
+        ],
+        "risks": [
+          "高房价、高州税及治安/无家可归者问题引发部分中产迁往内陆州",
+          "中美关税摩擦直接影响港口吞吐与贸易商利润"
+        ],
+        "outlook": "2026–2030 年在 2028 奥运基建与航空航天拉动下保持 2.5% 级稳健增长。",
+        "citizenTips": [
+          "跨境电商卖家需提前布局美西/美东多仓协同及墨西哥近岸备用链，降低单一关税冲击",
+          "南加州华人供应链服务（清关、尾程派送、本土品牌视觉）仍具稳定现金流"
+        ]
+      },
+      "rank2016": 3,
+      "rank2026": 4,
+      "rankDelta": -1
+    },
+    {
+      "id": "chicago",
+      "zh": "芝加哥",
+      "en": "Chicago",
+      "countryZh": "美国",
+      "countryEn": "United States",
+      "cc": "US",
+      "region": "north_america",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        662,
+        687.6,
+        713.3,
+        738.9,
+        707.1,
+        766.9,
+        792.5,
+        820.4,
+        848.4,
+        871.7,
+        895
+      ],
+      "gdpGrowth": [
+        1.8,
+        2.1,
+        2.2,
+        1.9,
+        -4.3,
+        5.1,
+        2.4,
+        1.8,
+        1.9,
+        1.8,
+        1.9
+      ],
+      "gdpCagr10y": 3.06,
+      "popWan": [
+        954,
+        953,
+        952,
+        951,
+        953,
+        958,
+        950,
+        949,
+        948,
+        947,
+        946
+      ],
+      "popChg10yPct": -0.8,
+      "pcUsd": [
+        69392,
+        72151,
+        74926,
+        77697,
+        74197,
+        80052,
+        83421,
+        86449,
+        89494,
+        92049,
+        94609
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 16.8,
+        "tertiary": 83
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 15.2,
+        "tertiary": 84.6
+      },
+      "demographics": {
+        "medianAge": 38.4,
+        "collegePct": 46,
+        "expatPct": 17.5
+      },
+      "competitiveness": {
+        "rdPct": 2.3,
+        "hqCount": 88,
+        "fdiScore": 82,
+        "taxBizScore": 81
+      },
+      "micro": {
+        "medianWageUsd": 68200,
+        "priceToIncome": 5.8,
+        "rentBurdenPct": 28,
+        "costOfLivingIndex": 76,
+        "unemploymentPct": 4.7
+      },
+      "pillars": [
+        "全球期货衍生品定价(CME)",
+        "北美铁路/航空多式联运中心",
+        "工业制造与食品加工总部",
+        "企业咨询与医疗"
+      ],
+      "cnBenchmarks": [
+        "wuhan",
+        "zhengzhou",
+        "tianjin"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 48.3,
+        "factors": {
+          "cagr": 34,
+          "demographic": 46.4,
+          "innovation": 41.8,
+          "fdi": 82
+        },
+        "cagr2026_2030Low": 1.4,
+        "cagr2026_2030High": 2.5
+      },
+      "dossier": {
+        "keyword": "北美大宗定价与物流心脏 · 居住性价比最高的美一线",
+        "strengths": [
+          "产业结构极其均衡（没有任何单一行业占比超 15%），抗周期韧性强",
+          "房价收入比仅 5.8 倍，在世界一线城市中极具中产友好度",
+          "CME 芝商所掌控全球大宗商品与利率衍生品定价权"
+        ],
+        "risks": [
+          "人口停滞、冬季严寒及地方养老金财政负担较重",
+          "部分老牌企业总部南迁至德州与佛州"
+        ],
+        "outlook": "2026–2030 年维持 1.8%–2.0% 稳健低波动增长，是观察内陆枢纽城市“均衡结构+低房价”长跑能力的样本。",
+        "citizenTips": [
+          "对比芝加哥与沿海高房价都市：内陆交通枢纽在平衡职业收入与居住质量上往往具备被低估的复利优势"
+        ]
+      },
+      "rank2016": 7,
+      "rank2026": 7,
+      "rankDelta": 0
+    },
+    {
+      "id": "boston",
+      "zh": "波士顿",
+      "en": "Boston",
+      "countryZh": "美国",
+      "countryEn": "United States",
+      "cc": "US",
+      "region": "north_america",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        432,
+        450,
+        470,
+        492,
+        481.7,
+        524,
+        546,
+        570,
+        594,
+        614,
+        632
+      ],
+      "gdpGrowth": [
+        2.7,
+        3,
+        3.1,
+        2.8,
+        -2.1,
+        5.9,
+        3.2,
+        2.7,
+        2.8,
+        2.7,
+        2.6
+      ],
+      "gdpCagr10y": 3.88,
+      "popWan": [
+        482,
+        484,
+        486,
+        487,
+        488,
+        491,
+        491,
+        493,
+        495,
+        496,
+        498
+      ],
+      "popChg10yPct": 3.3,
+      "pcUsd": [
+        89627,
+        92975,
+        96708,
+        101027,
+        98709,
+        106721,
+        111202,
+        115619,
+        120000,
+        123790,
+        126908
+      ],
+      "industry2016": {
+        "primary": 0.1,
+        "secondary": 12.1,
+        "tertiary": 87.8
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 11.4,
+        "tertiary": 88.5
+      },
+      "demographics": {
+        "medianAge": 38.8,
+        "collegePct": 62,
+        "expatPct": 22.1
+      },
+      "competitiveness": {
+        "rdPct": 5.5,
+        "hqCount": 64,
+        "fdiScore": 89,
+        "taxBizScore": 86
+      },
+      "micro": {
+        "medianWageUsd": 86500,
+        "priceToIncome": 9.8,
+        "rentBurdenPct": 35,
+        "costOfLivingIndex": 88,
+        "unemploymentPct": 3.3
+      },
+      "pillars": [
+        "全球第一生物医药研发(肯德尔广场)",
+        "机器人与硬科技孵化",
+        "顶级高校与科研转化",
+        "资产管理与教育金融"
+      ],
+      "cnBenchmarks": [
+        "beijing",
+        "nanjing",
+        "suzhou"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 64.2,
+        "factors": {
+          "cagr": 43.1,
+          "demographic": 45.1,
+          "innovation": 100,
+          "fdi": 89
+        },
+        "cagr2026_2030Low": 2.2,
+        "cagr2026_2030High": 3.3
+      },
+      "dossier": {
+        "keyword": "高校转化与生物医药之都 · 硬科技抗周期典范",
+        "strengths": [
+          "哈佛/MIT 等百余所高校密集，产学研转化效率全球第一",
+          "生物医药与精准医疗产业具强刚需属性，抗经济波动能力强",
+          "本科以上学历占比 62%，人均 GDP 突破 12.6 万美元"
+        ],
+        "risks": [
+          "实验室与住宅成本高昂，制约初创团队规模化扩张",
+          "医药投融资对利率周期高度敏感"
+        ],
+        "outlook": "2026–2030 年在 AI+制药、基因编辑与人形机器人带动下保持 2.6%–3.0% 高质量增长。",
+        "citizenTips": [
+          "对标苏州生物医药港与北京海淀：硬科技+医药研发属于长周期高护城河赛道，适合耐心深耕而非短线投机"
+        ]
+      },
+      "rank2016": 10,
+      "rank2026": 10,
+      "rankDelta": 0
+    },
+    {
+      "id": "seattle",
+      "zh": "西雅图",
+      "en": "Seattle",
+      "countryZh": "美国",
+      "countryEn": "United States",
+      "cc": "US",
+      "region": "north_america",
+      "economyType": "developed",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        355,
+        376.9,
+        401.2,
+        427.9,
+        428.8,
+        466.8,
+        493.5,
+        522.7,
+        551.8,
+        576.1,
+        598
+      ],
+      "gdpGrowth": [
+        4.2,
+        4.5,
+        4.6,
+        4.3,
+        0.2,
+        7.1,
+        3.6,
+        3.8,
+        4.1,
+        3.9,
+        3.7
+      ],
+      "gdpCagr10y": 5.35,
+      "popWan": [
+        381,
+        385,
+        389,
+        393,
+        393,
+        397,
+        401,
+        405,
+        409,
+        413,
+        416
+      ],
+      "popChg10yPct": 9.2,
+      "pcUsd": [
+        93176,
+        97896,
+        103136,
+        108880,
+        109109,
+        117582,
+        123067,
+        129062,
+        134914,
+        139492,
+        143750
+      ],
+      "industry2016": {
+        "primary": 0.3,
+        "secondary": 18.2,
+        "tertiary": 81.5
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 16.5,
+        "tertiary": 83.3
+      },
+      "demographics": {
+        "medianAge": 37.6,
+        "collegePct": 58,
+        "expatPct": 21.8
+      },
+      "competitiveness": {
+        "rdPct": 5.1,
+        "hqCount": 54,
+        "fdiScore": 91,
+        "taxBizScore": 90
+      },
+      "micro": {
+        "medianWageUsd": 98500,
+        "priceToIncome": 9.4,
+        "rentBurdenPct": 32,
+        "costOfLivingIndex": 84,
+        "unemploymentPct": 3.8
+      },
+      "pillars": [
+        "全球云计算双巨头(AWS/Azure)",
+        "跨境零售与数字供应链",
+        "航空制造与商业太空",
+        "绿色清洁能源"
+      ],
+      "cnBenchmarks": [
+        "hangzhou",
+        "shenzhen",
+        "chengdu"
+      ],
+      "quadrant": "innovation_surge",
+      "forecast": {
+        "momentumScore": 69.8,
+        "factors": {
+          "cagr": 59.4,
+          "demographic": 49,
+          "innovation": 92.7,
+          "fdi": 91
+        },
+        "cagr2026_2030Low": 3.3,
+        "cagr2026_2030High": 4.4
+      },
+      "dossier": {
+        "keyword": "全球云计算之都 · 零州个税的高速科技极",
+        "strengths": [
+          "AWS 与微软双核锚定全球超 50% 云计算份额，十年 GDP 增幅近 68%",
+          "华盛顿州无个人所得税，吸引大量加州外溢工程师与高管",
+          "水电能源清洁廉价，支撑数据中心与先进制造"
+        ],
+        "risks": [
+          "高度依赖头部科技巨头与航空制造景气度",
+          "房价十年显著攀升，部分中低收入家庭面临挤出"
+        ],
+        "outlook": "2026–2030 年受益于 AI 云算力基建资本开支爆发，增速持续跑赢全美均值。",
+        "citizenTips": [
+          "云原生架构、AI 算力运维与企业数字化出海服务是与西雅图共振的高薪技能树",
+          "杭州等数字经济城市可重点对标其“云计算平台→B2B 企业服务生态”的纵深拓展路径"
+        ]
+      },
+      "rank2016": 11,
+      "rank2026": 11,
+      "rankDelta": 0
+    },
+    {
+      "id": "austin",
+      "zh": "奥斯汀",
+      "en": "Austin",
+      "countryZh": "美国",
+      "countryEn": "United States",
+      "cc": "US",
+      "region": "north_america",
+      "economyType": "developed",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        138,
+        149.7,
+        162.7,
+        177,
+        179.5,
+        197.8,
+        212.1,
+        227.7,
+        243.3,
+        256.3,
+        268
+      ],
+      "gdpGrowth": [
+        5,
+        5.3,
+        5.4,
+        5.1,
+        1.4,
+        8.6,
+        5.4,
+        4.8,
+        4.5,
+        4.2,
+        4
+      ],
+      "gdpCagr10y": 6.86,
+      "popWan": [
+        206,
+        212,
+        218,
+        224,
+        225,
+        231,
+        237,
+        244,
+        251,
+        256,
+        262
+      ],
+      "popChg10yPct": 27.2,
+      "pcUsd": [
+        66990,
+        70613,
+        74633,
+        79018,
+        79778,
+        85628,
+        89494,
+        93320,
+        96932,
+        100117,
+        102290
+      ],
+      "industry2016": {
+        "primary": 0.3,
+        "secondary": 16.1,
+        "tertiary": 83.6
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 18.8,
+        "tertiary": 81
+      },
+      "demographics": {
+        "medianAge": 35.1,
+        "collegePct": 54,
+        "expatPct": 16.2
+      },
+      "competitiveness": {
+        "rdPct": 4.3,
+        "hqCount": 38,
+        "fdiScore": 92,
+        "taxBizScore": 93
+      },
+      "micro": {
+        "medianWageUsd": 79500,
+        "priceToIncome": 7.4,
+        "rentBurdenPct": 29,
+        "costOfLivingIndex": 73,
+        "unemploymentPct": 3.4
+      },
+      "pillars": [
+        "新能源汽车与半导体晶圆厂",
+        "企业级软件与AI算力中心",
+        "新能源储能与机器人",
+        "音乐节与青年创意经济"
+      ],
+      "cnBenchmarks": [
+        "hefei",
+        "hangzhou",
+        "chengdu"
+      ],
+      "quadrant": "innovation_surge",
+      "forecast": {
+        "momentumScore": 75,
+        "factors": {
+          "cagr": 76.2,
+          "demographic": 57.2,
+          "innovation": 78.2,
+          "fdi": 92
+        },
+        "cagr2026_2030Low": 3.6,
+        "cagr2026_2030High": 4.7
+      },
+      "dossier": {
+        "keyword": "硅丘奇迹 · 低税+硬制造+人口狂飙的发达新一线",
+        "strengths": [
+          "近十年人口激增 27%、GDP 接近翻倍，是发达经济体最具活力的“新一线”样本",
+          "德州零州个税+相对低廉土地，同时承接特斯拉超级工厂、三星晶圆厂与科技总部",
+          "中位年龄仅 35.1 岁，高学历青年密度极高"
+        ],
+        "risks": [
+          "前期房价猛涨后的阶段性回调与市政交通、电网扩容压力",
+          "夏季极端高温与水资源约束"
+        ],
+        "outlook": "2026–2030 年保持 3.8%–4.2% 高质量领跑，是“低制度成本+高校底座+制造业回流”的范式标杆。",
+        "citizenTips": [
+          "中国合肥、成都、西安等强二线城市可深度对标奥斯汀：用低生活成本+低居住门槛抢夺高学历年轻人",
+          "个人择城时，优先寻找“高收入/低房价剪刀差”且有硬科技增量投资的城市"
+        ]
+      },
+      "rank2016": 34,
+      "rank2026": 30,
+      "rankDelta": 4
+    },
+    {
+      "id": "toronto",
+      "zh": "多伦多",
+      "en": "Toronto",
+      "countryZh": "加拿大",
+      "countryEn": "Canada",
+      "cc": "CA",
+      "region": "north_america",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        288,
+        303.8,
+        319.7,
+        335.5,
+        319.4,
+        352.8,
+        368.6,
+        385.9,
+        403.2,
+        417.6,
+        432
+      ],
+      "gdpGrowth": [
+        2.6,
+        2.9,
+        3,
+        2.7,
+        -4.8,
+        5.4,
+        3.8,
+        1.9,
+        1.5,
+        2,
+        2.2
+      ],
+      "gdpCagr10y": 4.14,
+      "popWan": [
+        615,
+        626,
+        638,
+        649,
+        650,
+        661,
+        673,
+        685,
+        697,
+        708,
+        718
+      ],
+      "popChg10yPct": 16.7,
+      "pcUsd": [
+        46829,
+        48530,
+        50110,
+        51695,
+        49138,
+        53374,
+        54770,
+        56336,
+        57848,
+        58983,
+        60167
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 16.5,
+        "tertiary": 83.3
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 14.8,
+        "tertiary": 85.1
+      },
+      "demographics": {
+        "medianAge": 39.4,
+        "collegePct": 59,
+        "expatPct": 46.6
+      },
+      "competitiveness": {
+        "rdPct": 2.6,
+        "hqCount": 62,
+        "fdiScore": 84,
+        "taxBizScore": 85
+      },
+      "micro": {
+        "medianWageUsd": 49500,
+        "priceToIncome": 12.8,
+        "rentBurdenPct": 37,
+        "costOfLivingIndex": 75,
+        "unemploymentPct": 6.8
+      },
+      "pillars": [
+        "北美五大行金融中心",
+        "AI基础研究(深度学习发源地之一)",
+        "生命科学与影视制作",
+        "多元移民消费服务"
+      ],
+      "cnBenchmarks": [
+        "shanghai",
+        "nanjing",
+        "chengdu"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 53.1,
+        "factors": {
+          "cagr": 46,
+          "demographic": 43.1,
+          "innovation": 47.3,
+          "fdi": 84
+        },
+        "cagr2026_2030Low": 1.5,
+        "cagr2026_2030High": 2.6
+      },
+      "dossier": {
+        "keyword": "极高移民占比金融科技城 · 警惕人均产值稀释",
+        "strengths": [
+          "外籍出生人口占比高达 46.6%，多元文化包容度与 AI 学术底蕴深厚",
+          "背靠北美统一大市场，对美科技外包与金融合作紧密"
+        ],
+        "risks": [
+          "高移民增速叠加建房不足，引发严峻住房可负担性危机与人均 GDP 停滞",
+          "近两年青年失业率走高，家庭债务率居 G7 高位"
+        ],
+        "outlook": "随着移民配额回调与降息落地，2026–2030 年进入“修复人均效率与住房供给”的调整期。",
+        "citizenTips": [
+          "典型反面警示：单纯人口增长若缺乏配套高端产业与住房供给，反而会稀释居民微观体感",
+          "北美技术迁移需优先锁定真实雇主与现金流，避免耗尽积蓄盲目移民"
+        ]
+      },
+      "rank2016": 16,
+      "rank2026": 16,
+      "rankDelta": 0
+    },
+    {
+      "id": "vancouver",
+      "zh": "温哥华",
+      "en": "Vancouver",
+      "countryZh": "加拿大",
+      "countryEn": "Canada",
+      "cc": "CA",
+      "region": "north_america",
+      "economyType": "developed",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        118,
+        124.4,
+        130.8,
+        137.1,
+        131.8,
+        144.1,
+        150.5,
+        157.4,
+        164.4,
+        170.2,
+        176
+      ],
+      "gdpGrowth": [
+        2.8,
+        3.1,
+        3.2,
+        2.9,
+        -3.9,
+        5.8,
+        3.6,
+        1.8,
+        1.6,
+        2.1,
+        2.3
+      ],
+      "gdpCagr10y": 4.08,
+      "popWan": [
+        252,
+        258,
+        263,
+        269,
+        270,
+        275,
+        281,
+        287,
+        294,
+        299,
+        304
+      ],
+      "popChg10yPct": 20.6,
+      "pcUsd": [
+        46825,
+        48217,
+        49734,
+        50967,
+        48815,
+        52400,
+        53559,
+        54843,
+        55918,
+        56923,
+        57895
+      ],
+      "industry2016": {
+        "primary": 0.5,
+        "secondary": 14.1,
+        "tertiary": 85.4
+      },
+      "industry2026": {
+        "primary": 0.4,
+        "secondary": 12.9,
+        "tertiary": 86.7
+      },
+      "demographics": {
+        "medianAge": 40.6,
+        "collegePct": 55,
+        "expatPct": 41.8
+      },
+      "competitiveness": {
+        "rdPct": 2.3,
+        "hqCount": 24,
+        "fdiScore": 80,
+        "taxBizScore": 84
+      },
+      "micro": {
+        "medianWageUsd": 47200,
+        "priceToIncome": 15.6,
+        "rentBurdenPct": 40,
+        "costOfLivingIndex": 78,
+        "unemploymentPct": 6.1
+      },
+      "pillars": [
+        "北美西岸港口与亚太贸易",
+        "影视动画与游戏开发",
+        "清洁能源与生命科技",
+        "高端康养与教育服务"
+      ],
+      "cnBenchmarks": [
+        "xiamen",
+        "qingdao",
+        "hangzhou"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 50,
+        "factors": {
+          "cagr": 45.3,
+          "demographic": 39.2,
+          "innovation": 41.8,
+          "fdi": 80
+        },
+        "cagr2026_2030Low": 1.6,
+        "cagr2026_2030High": 2.7
+      },
+      "dossier": {
+        "keyword": "太平洋宜居门户 · 全球最昂贵住房与本地薪资错配样本",
+        "strengths": [
+          "气候温和、华人生态完善，影视后期、游戏研发与清洁技术特色鲜明",
+          "温哥华港为加拿大最大门户，直连东亚贸易"
+        ],
+        "risks": [
+          "房价收入比高达 15.6 倍（北美最高之一），与本地薪资严重倒挂",
+          "实体制造业薄弱，经济对房地产和移民周期依赖过重"
+        ],
+        "outlook": "2026–2030 年温和增长约 2.2%，长期挑战在于降低对房地产的财政与财富依赖。",
+        "citizenTips": [
+          "对普通家庭极具启示：高颜值宜居城市的资产价格常由全球财富定价，本地打工者需警惕高生活成本吞噬现金流"
+        ]
+      },
+      "rank2016": 36,
+      "rank2026": 37,
+      "rankDelta": -1
+    },
+    {
+      "id": "mexico_city",
+      "zh": "墨西哥城",
+      "en": "Mexico City",
+      "countryZh": "墨西哥",
+      "countryEn": "Mexico",
+      "cc": "MX",
+      "region": "north_america",
+      "economyType": "emerging",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        232,
+        245.3,
+        260.2,
+        276.8,
+        255.2,
+        293.4,
+        315,
+        336.6,
+        358.2,
+        378.1,
+        398
+      ],
+      "gdpGrowth": [
+        2.3,
+        2.6,
+        2.7,
+        2.4,
+        -7.8,
+        5.2,
+        3.9,
+        3.3,
+        2.4,
+        2.6,
+        2.9
+      ],
+      "gdpCagr10y": 5.55,
+      "popWan": [
+        2140,
+        2157,
+        2174,
+        2191,
+        2196,
+        2210,
+        2227,
+        2245,
+        2264,
+        2280,
+        2295
+      ],
+      "popChg10yPct": 7.2,
+      "pcUsd": [
+        10841,
+        11372,
+        11969,
+        12634,
+        11621,
+        13276,
+        14145,
+        14993,
+        15822,
+        16583,
+        17342
+      ],
+      "industry2016": {
+        "primary": 0.3,
+        "secondary": 18.4,
+        "tertiary": 81.3
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 19.6,
+        "tertiary": 80.2
+      },
+      "demographics": {
+        "medianAge": 33.4,
+        "collegePct": 31,
+        "expatPct": 1.8
+      },
+      "competitiveness": {
+        "rdPct": 0.7,
+        "hqCount": 44,
+        "fdiScore": 85,
+        "taxBizScore": 71
+      },
+      "micro": {
+        "medianWageUsd": 11200,
+        "priceToIncome": 13.5,
+        "rentBurdenPct": 34,
+        "costOfLivingIndex": 52,
+        "unemploymentPct": 3.4
+      },
+      "pillars": [
+        "北美近岸外包(Nearshoring)管理与金融总部",
+        "汽车零部件与机电制造生态",
+        "拉美消费互联网与金融科技",
+        "数字游民与创意消费"
+      ],
+      "cnBenchmarks": [
+        "suzhou",
+        "chongqing",
+        "ningbo"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 56.8,
+        "factors": {
+          "cagr": 61.7,
+          "demographic": 62.7,
+          "innovation": 12.7,
+          "fdi": 85
+        },
+        "cagr2026_2030Low": 2.3,
+        "cagr2026_2030High": 3.4
+      },
+      "dossier": {
+        "keyword": "北美近岸外包最大红利口 · 美元区零关税跳板",
+        "strengths": [
+          "依托 USMCA 美墨加协定，成为中欧美企业面向北美市场建厂与设总部的第一跳板",
+          "比索走强叠加外资涌入，十年美元计价 GDP 增长超 70%",
+          "拉美最大金融与商业中心，年轻消费市场庞大"
+        ],
+        "risks": [
+          "2026 年 USMCA 审查及美国关税政策博弈带来阶段性不确定性",
+          "供水短缺、能源供给与部分地区治安仍是外资落地痛点"
+        ],
+        "outlook": "尽管面临贸易博弈扰动，但墨西哥作为北美制造近岸核心的地理红利不可逆，2026–2030 年保持 2.8%–3.3% 稳健扩张。",
+        "citizenTips": [
+          "中国汽配、家电、家居与光伏配件企业的西语业务/建厂管理/合规法务人才极为紧缺",
+          "普通外贸与跨境从业者掌握西班牙语+北美合规知识可获显著收入跃迁"
+        ]
+      },
+      "rank2016": 21,
+      "rank2026": 18,
+      "rankDelta": 3
+    },
+    {
+      "id": "london",
+      "zh": "伦敦",
+      "en": "London",
+      "countryZh": "英国",
+      "countryEn": "United Kingdom",
+      "cc": "GB",
+      "region": "europe",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha++",
+      "gdpUsd": [
+        655,
+        681.1,
+        707.1,
+        733.2,
+        668.7,
+        761.7,
+        787.7,
+        816.2,
+        844.6,
+        868.3,
+        892
+      ],
+      "gdpGrowth": [
+        2.1,
+        2.4,
+        2.5,
+        2.2,
+        -8.8,
+        7.6,
+        4.4,
+        0.9,
+        1.5,
+        1.8,
+        1.9
+      ],
+      "gdpCagr10y": 3.14,
+      "popWan": [
+        877,
+        884,
+        890,
+        897,
+        899,
+        904,
+        911,
+        918,
+        926,
+        932,
+        938
+      ],
+      "popChg10yPct": 7,
+      "pcUsd": [
+        74686,
+        77048,
+        79449,
+        81739,
+        74383,
+        84259,
+        86465,
+        88911,
+        91210,
+        93165,
+        95096
+      ],
+      "industry2016": {
+        "primary": 0,
+        "secondary": 7.8,
+        "tertiary": 92.2
+      },
+      "industry2026": {
+        "primary": 0,
+        "secondary": 6.9,
+        "tertiary": 93.1
+      },
+      "demographics": {
+        "medianAge": 36.4,
+        "collegePct": 61,
+        "expatPct": 40.6
+      },
+      "competitiveness": {
+        "rdPct": 2.7,
+        "hqCount": 192,
+        "fdiScore": 92,
+        "taxBizScore": 89
+      },
+      "micro": {
+        "medianWageUsd": 59800,
+        "priceToIncome": 14.2,
+        "rentBurdenPct": 41,
+        "costOfLivingIndex": 85,
+        "unemploymentPct": 4.6
+      },
+      "pillars": [
+        "全球外汇与绿色金融中心",
+        "AI安全/深科技(DeepMind生态)",
+        "国际仲裁/法律与咨询",
+        "创意设计与高端教育"
+      ],
+      "cnBenchmarks": [
+        "shanghai",
+        "beijing",
+        "hongkong"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 53.7,
+        "factors": {
+          "cagr": 34.9,
+          "demographic": 52.9,
+          "innovation": 49.1,
+          "fdi": 92
+        },
+        "cagr2026_2030Low": 1.3,
+        "cagr2026_2030High": 2.4
+      },
+      "dossier": {
+        "keyword": "脱欧后韧性突围 · 欧洲第一AI与跨境服务枢纽",
+        "strengths": [
+          "脱欧后仍牢牢稳居全球第一外汇交易中心与欧洲最大 AI/金融科技融资中心",
+          "法律体系、时区与高等教育全球竞争力顶尖，中位年龄 36.4 岁远年轻于欧陆",
+          "服务业占比超 93%，具备极强全球化创收能力"
+        ],
+        "risks": [
+          "高租金、高税负及“非定居税务优惠”取消引发部分高净值外流",
+          "英国整体生产率偏低与公共医疗/市政预算吃紧"
+        ],
+        "outlook": "2026–2030 年依托 AI 研发、金融科技与法律专业服务维持约 1.9% 稳健增长，继续领跑西欧大都市。",
+        "citizenTips": [
+          "伦敦证明了“全球标准制定权+高校科研+金融法治”能穿越地缘冲击",
+          "中企品牌出海欧洲常选伦敦做营销/法务/设计桥头堡，相关复合人才具长期价值"
+        ]
+      },
+      "rank2016": 9,
+      "rank2026": 8,
+      "rankDelta": 1
+    },
+    {
+      "id": "paris",
+      "zh": "巴黎",
+      "en": "Paris",
+      "countryZh": "法国",
+      "countryEn": "France",
+      "cc": "FR",
+      "region": "europe",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha+",
+      "gdpUsd": [
+        762,
+        788,
+        813.9,
+        839.9,
+        779.4,
+        868.2,
+        894.2,
+        922.5,
+        950.8,
+        974.4,
+        998
+      ],
+      "gdpGrowth": [
+        1.6,
+        1.9,
+        2,
+        1.7,
+        -7.2,
+        6.6,
+        2.8,
+        1.4,
+        1.5,
+        1.5,
+        1.6
+      ],
+      "gdpCagr10y": 2.73,
+      "popWan": [
+        1215,
+        1218,
+        1222,
+        1225,
+        1227,
+        1233,
+        1232,
+        1235,
+        1239,
+        1242,
+        1245
+      ],
+      "popChg10yPct": 2.5,
+      "pcUsd": [
+        62716,
+        64696,
+        66604,
+        68563,
+        63521,
+        70414,
+        72581,
+        74696,
+        76739,
+        78454,
+        80161
+      ],
+      "industry2016": {
+        "primary": 0.1,
+        "secondary": 11.4,
+        "tertiary": 88.5
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 10.6,
+        "tertiary": 89.3
+      },
+      "demographics": {
+        "medianAge": 38.9,
+        "collegePct": 52,
+        "expatPct": 22.8
+      },
+      "competitiveness": {
+        "rdPct": 3.1,
+        "hqCount": 142,
+        "fdiScore": 88,
+        "taxBizScore": 81
+      },
+      "micro": {
+        "medianWageUsd": 51200,
+        "priceToIncome": 12.4,
+        "rentBurdenPct": 35,
+        "costOfLivingIndex": 81,
+        "unemploymentPct": 6.9
+      },
+      "pillars": [
+        "全球奢侈品与消费品牌总部",
+        "欧洲开源AI枢纽(Mistral生态)",
+        "核电/航空与能源工程巨头",
+        "欧盟投行金融与文旅会展"
+      ],
+      "cnBenchmarks": [
+        "beijing",
+        "shanghai"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 50.7,
+        "factors": {
+          "cagr": 30.3,
+          "demographic": 44.8,
+          "innovation": 56.4,
+          "fdi": 88
+        },
+        "cagr2026_2030Low": 1.1,
+        "cagr2026_2030High": 2.2
+      },
+      "dossier": {
+        "keyword": "欧元区第一经济核心 · 奢侈品溢价与欧洲AI新核",
+        "strengths": [
+          "掌控全球顶级奢侈品、美妆与航空能源跨国总部，毛利率全球顶尖",
+          "脱欧红利叠加“大巴黎快线”轨交投资，且成为欧洲本土开源 AI 创业第一极",
+          "2024 奥运基建红利延续，外资 FDI 项目数连年居欧洲第一"
+        ],
+        "risks": [
+          "法国公共赤字高企、社保税负重与劳资罢工摩擦频繁",
+          "郊区融合与就业结构分化仍存在社会隐忧"
+        ],
+        "outlook": "2026–2030 年保持 1.5%–1.7% 稳健增速，继续稳坐欧洲大陆第一大都市经济体。",
+        "citizenTips": [
+          "中国制造升级品牌溢价的核心课题，可从巴黎奢侈品/美学供应链的“文化定价权”中深度拆解",
+          "低碳核电+高端工程是欧洲绿色转型下的长期刚需赛道"
+        ]
+      },
+      "rank2016": 5,
+      "rank2026": 5,
+      "rankDelta": 0
+    },
+    {
+      "id": "frankfurt",
+      "zh": "法兰克福",
+      "en": "Frankfurt",
+      "countryZh": "德国",
+      "countryEn": "Germany",
+      "cc": "DE",
+      "region": "europe",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        268,
+        277.7,
+        287.4,
+        297,
+        285.8,
+        307.6,
+        317.3,
+        327.8,
+        338.4,
+        347.2,
+        356
+      ],
+      "gdpGrowth": [
+        1.7,
+        2,
+        2.1,
+        1.8,
+        -3.8,
+        3.4,
+        2.1,
+        0.2,
+        0.4,
+        1.1,
+        1.4
+      ],
+      "gdpCagr10y": 2.88,
+      "popWan": [
+        568,
+        570,
+        572,
+        575,
+        576,
+        579,
+        579,
+        582,
+        584,
+        586,
+        588
+      ],
+      "popChg10yPct": 3.5,
+      "pcUsd": [
+        47183,
+        48719,
+        50245,
+        51652,
+        49618,
+        53126,
+        54801,
+        56323,
+        57945,
+        59249,
+        60544
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 19.2,
+        "tertiary": 80.6
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 17.8,
+        "tertiary": 82
+      },
+      "demographics": {
+        "medianAge": 41.2,
+        "collegePct": 48,
+        "expatPct": 31.4
+      },
+      "competitiveness": {
+        "rdPct": 3.2,
+        "hqCount": 74,
+        "fdiScore": 84,
+        "taxBizScore": 84
+      },
+      "micro": {
+        "medianWageUsd": 62500,
+        "priceToIncome": 8.6,
+        "rentBurdenPct": 29,
+        "costOfLivingIndex": 75,
+        "unemploymentPct": 5.4
+      },
+      "pillars": [
+        "欧洲央行与欧元区金融清算",
+        "全球最大互联网交换枢纽(DE-CIX)",
+        "欧洲第一货运航空枢纽",
+        "精细化工与制药(莱茵美因)"
+      ],
+      "cnBenchmarks": [
+        "shanghai",
+        "tianjin",
+        "shenzhen"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 48.9,
+        "factors": {
+          "cagr": 32,
+          "demographic": 37.2,
+          "innovation": 58.2,
+          "fdi": 84
+        },
+        "cagr2026_2030Low": 0.7,
+        "cagr2026_2030High": 1.8
+      },
+      "dossier": {
+        "keyword": "欧元央行与数据交换心脏 · 德国少有的金融韧性极",
+        "strengths": [
+          "欧洲央行所在地，承接大量英国脱欧后的欧盟银行资产与清算业务",
+          "拥有全球流量最大的互联网交换中心，数据中心集群密度欧洲第一",
+          "航空货运与铁路枢纽通达全欧，居住负担比伦敦/巴黎更温和"
+        ],
+        "risks": [
+          "受德国整体制造业低迷与高能源成本拖累，2023–2024 增长近乎停滞",
+          "官僚审批缓慢、数字化政务体验偏弱"
+        ],
+        "outlook": "随德国财政投资解绑与降息推进，2026–2030 年温和复苏至 1.3%–1.6%。",
+        "citizenTips": [
+          "中企布局欧洲仓配、跨境金融结算与云数据合规节点的首选考察地之一"
+        ]
+      },
+      "rank2016": 17,
+      "rank2026": 20,
+      "rankDelta": -3
+    },
+    {
+      "id": "munich",
+      "zh": "慕尼黑",
+      "en": "Munich",
+      "countryZh": "德国",
+      "countryEn": "Germany",
+      "cc": "DE",
+      "region": "europe",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        312,
+        323.2,
+        335.6,
+        349.2,
+        337,
+        369,
+        382.7,
+        397.6,
+        412.4,
+        424.8,
+        436
+      ],
+      "gdpGrowth": [
+        2.2,
+        2.5,
+        2.6,
+        2.3,
+        -3.5,
+        4.1,
+        2.6,
+        0.9,
+        1.1,
+        1.6,
+        1.8
+      ],
+      "gdpCagr10y": 3.4,
+      "popWan": [
+        598,
+        601,
+        604,
+        607,
+        608,
+        611,
+        613,
+        616,
+        620,
+        622,
+        625
+      ],
+      "popChg10yPct": 4.5,
+      "pcUsd": [
+        52174,
+        53777,
+        55563,
+        57529,
+        55428,
+        60393,
+        62431,
+        64545,
+        66516,
+        68296,
+        69760
+      ],
+      "industry2016": {
+        "primary": 0.3,
+        "secondary": 27.6,
+        "tertiary": 72.1
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 25.4,
+        "tertiary": 74.4
+      },
+      "demographics": {
+        "medianAge": 41.8,
+        "collegePct": 53,
+        "expatPct": 29.6
+      },
+      "competitiveness": {
+        "rdPct": 4.8,
+        "hqCount": 84,
+        "fdiScore": 88,
+        "taxBizScore": 85
+      },
+      "micro": {
+        "medianWageUsd": 66800,
+        "priceToIncome": 10.9,
+        "rentBurdenPct": 32,
+        "costOfLivingIndex": 78,
+        "unemploymentPct": 3.9
+      },
+      "pillars": [
+        "高端汽车与电动智能制造",
+        "工业软件/芯片(西门子/英飞凌)",
+        "航空航天与国防科技",
+        "再保险与精密医疗"
+      ],
+      "cnBenchmarks": [
+        "suzhou",
+        "shenzhen",
+        "hefei"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 57.1,
+        "factors": {
+          "cagr": 37.8,
+          "demographic": 35.3,
+          "innovation": 87.3,
+          "fdi": 88
+        },
+        "cagr2026_2030Low": 1.1,
+        "cagr2026_2030High": 2.2
+      },
+      "dossier": {
+        "keyword": "德国最硬核工业与科创高地 · 隐形冠军+顶级工科",
+        "strengths": [
+          "研发投入占 GDP 高达 4.8%，在德国经济逆风中保持最低失业率与最强增长",
+          "工业自动化、车规芯片、保险金融与高校（TUM）形成顶级硬科技闭环",
+          "中位薪资全德第一，生活品质与阿尔卑斯生态出众"
+        ],
+        "risks": [
+          "德国汽车业电动化转型面临中国车企剧烈竞争",
+          "住房供应严重偏紧，租金连年走高"
+        ],
+        "outlook": "2026–2030 年凭借国防/航天、工业 AI 与车规半导体保持欧洲制造业之王地位。",
+        "citizenTips": [
+          "苏州、深圳、合肥的制造升级最佳国际标杆：看慕尼黑如何通过“工业软件+传感器+再保险”赚取高毛利",
+          "机电一体化+工业软件工程师在全球范围均属高抗风险硬技能"
+        ]
+      },
+      "rank2016": 15,
+      "rank2026": 15,
+      "rankDelta": 0
+    },
+    {
+      "id": "amsterdam",
+      "zh": "阿姆斯特丹",
+      "en": "Amsterdam",
+      "countryZh": "荷兰",
+      "countryEn": "Netherlands",
+      "cc": "NL",
+      "region": "europe",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        184,
+        193.9,
+        203.8,
+        213.7,
+        204.9,
+        224.5,
+        234.4,
+        245.2,
+        256,
+        265,
+        274
+      ],
+      "gdpGrowth": [
+        2.7,
+        3,
+        3.1,
+        2.8,
+        -4.1,
+        6.2,
+        4.9,
+        1.1,
+        1.4,
+        1.9,
+        2
+      ],
+      "gdpCagr10y": 4.06,
+      "popWan": [
+        245,
+        247,
+        249,
+        251,
+        251,
+        253,
+        255,
+        257,
+        259,
+        260,
+        262
+      ],
+      "popChg10yPct": 6.9,
+      "pcUsd": [
+        75102,
+        78502,
+        81847,
+        85139,
+        81633,
+        88735,
+        91922,
+        95409,
+        98842,
+        101923,
+        104580
+      ],
+      "industry2016": {
+        "primary": 0.4,
+        "secondary": 13.5,
+        "tertiary": 86.1
+      },
+      "industry2026": {
+        "primary": 0.3,
+        "secondary": 12.4,
+        "tertiary": 87.3
+      },
+      "demographics": {
+        "medianAge": 38.6,
+        "collegePct": 56,
+        "expatPct": 34.2
+      },
+      "competitiveness": {
+        "rdPct": 2.8,
+        "hqCount": 68,
+        "fdiScore": 91,
+        "taxBizScore": 90
+      },
+      "micro": {
+        "medianWageUsd": 58900,
+        "priceToIncome": 10.4,
+        "rentBurdenPct": 34,
+        "costOfLivingIndex": 80,
+        "unemploymentPct": 3.6
+      },
+      "pillars": [
+        "欧洲跨国税务/贸易总部",
+        "金融科技与泛欧股票交易",
+        "绿色物流与循环经济",
+        "辐射埃因霍温光刻机生态"
+      ],
+      "cnBenchmarks": [
+        "shanghai",
+        "ningbo",
+        "suzhou"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 55.6,
+        "factors": {
+          "cagr": 45.1,
+          "demographic": 45.7,
+          "innovation": 50.9,
+          "fdi": 91
+        },
+        "cagr2026_2030Low": 1.4,
+        "cagr2026_2030High": 2.5
+      },
+      "dossier": {
+        "keyword": "欧洲贸易与科技门户 · 英语普及度与营商效率极高",
+        "strengths": [
+          "全欧非母语英语普及率第一，脱欧后承接大量欧股交易与跨国欧区总部",
+          "辐射鹿特丹港与埃因霍温（ASML）硬科技走廊，商业网络效率极高",
+          "绿色循环经济与港口物流全球领先"
+        ],
+        "risks": [
+          "氮排放环保法规与住房短缺导致新建供给受限",
+          "政府收紧外籍高技能税收优惠（30% ruling）略削弱吸引力"
+        ],
+        "outlook": "2026–2030 年稳健增长约 2.0%，是欧洲最具国际开放度与生活平衡感的一线枢纽之一。",
+        "citizenTips": [
+          "对中企出海欧洲而言，荷兰常是税务筹划、保税仓与欧洲总部的最高效入口",
+          "绿色碳足迹合规与 ESG 供应链咨询在欧需求爆发"
+        ]
+      },
+      "rank2016": 26,
+      "rank2026": 29,
+      "rankDelta": -3
+    },
+    {
+      "id": "zurich",
+      "zh": "苏黎世",
+      "en": "Zurich",
+      "countryZh": "瑞士",
+      "countryEn": "Switzerland",
+      "cc": "CH",
+      "region": "europe",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        158,
+        166.8,
+        175.6,
+        184.4,
+        180.7,
+        194,
+        202.8,
+        212.4,
+        222,
+        230,
+        238
+      ],
+      "gdpGrowth": [
+        1.9,
+        2.2,
+        2.3,
+        2,
+        -2,
+        5.1,
+        2.9,
+        1.4,
+        1.7,
+        1.8,
+        1.9
+      ],
+      "gdpCagr10y": 4.18,
+      "popWan": [
+        148,
+        150,
+        151,
+        153,
+        153,
+        154,
+        156,
+        158,
+        159,
+        161,
+        162
+      ],
+      "popChg10yPct": 9.5,
+      "pcUsd": [
+        106757,
+        111200,
+        116291,
+        120523,
+        118105,
+        125974,
+        130000,
+        134430,
+        139623,
+        142857,
+        146914
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 14.8,
+        "tertiary": 85
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 13.6,
+        "tertiary": 86.3
+      },
+      "demographics": {
+        "medianAge": 40.9,
+        "collegePct": 58,
+        "expatPct": 33.8
+      },
+      "competitiveness": {
+        "rdPct": 4.1,
+        "hqCount": 72,
+        "fdiScore": 93,
+        "taxBizScore": 94
+      },
+      "micro": {
+        "medianWageUsd": 96500,
+        "priceToIncome": 11.2,
+        "rentBurdenPct": 30,
+        "costOfLivingIndex": 108,
+        "unemploymentPct": 2.3
+      },
+      "pillars": [
+        "全球私人银行与离岸财富管理",
+        "AI/机器人研发(ETH Zurich + Google欧洲最大研发中心)",
+        "精准医疗与保险巨头",
+        "加密合规与绿色金融"
+      ],
+      "cnBenchmarks": [
+        "hongkong",
+        "shanghai",
+        "shenzhen"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 59.3,
+        "factors": {
+          "cagr": 46.4,
+          "demographic": 38.2,
+          "innovation": 74.5,
+          "fdi": 93
+        },
+        "cagr2026_2030Low": 1.3,
+        "cagr2026_2030High": 2.4
+      },
+      "dossier": {
+        "keyword": "全球避险资本锚点 · 极高薪与低通胀典范",
+        "strengths": [
+          "瑞郎长期升值+低通胀+政治中立，是全球资本最信任的避险港",
+          "苏黎世联邦理工（ETH）驱动深科技、AI 视觉与机器人创业密集度全欧第一",
+          "中位年薪近 10 万美元，税负显著低于欧盟邻国"
+        ],
+        "risks": [
+          "生活物价全球最贵之一（指数 108），非欧盟公民工签配额极严",
+          "瑞银整合瑞信后银行业集中度上升，合规审慎度大幅提高"
+        ],
+        "outlook": "2026–2030 年凭借硬科技研发与全球避险财富流入维持 1.8%–2.0% 高含金量增长。",
+        "citizenTips": [
+          "对高阶个人资产管理的启示：货币信用与低通胀纪律是财富保值的底层基石",
+          "AI 机器人与精密仪器研发赛道在欧洲具极高薪酬天花板"
+        ]
+      },
+      "rank2016": 30,
+      "rank2026": 32,
+      "rankDelta": -2
+    },
+    {
+      "id": "dublin",
+      "zh": "都柏林",
+      "en": "Dublin",
+      "countryZh": "爱尔兰",
+      "countryEn": "Ireland",
+      "cc": "IE",
+      "region": "europe",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        142,
+        154.1,
+        167.5,
+        182.2,
+        192,
+        215.4,
+        218.4,
+        234.5,
+        250.5,
+        263.9,
+        276
+      ],
+      "gdpGrowth": [
+        6.6,
+        6.9,
+        7,
+        6.7,
+        5.4,
+        12.8,
+        8.6,
+        1.4,
+        2.8,
+        3.6,
+        3.4
+      ],
+      "gdpCagr10y": 6.87,
+      "popWan": [
+        136,
+        138,
+        140,
+        142,
+        142,
+        144,
+        146,
+        148,
+        150,
+        152,
+        154
+      ],
+      "popChg10yPct": 13.2,
+      "pcUsd": [
+        104412,
+        111667,
+        119643,
+        128310,
+        135211,
+        149583,
+        149589,
+        158446,
+        167000,
+        173618,
+        179221
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 26.4,
+        "tertiary": 73.4
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 24.5,
+        "tertiary": 75.4
+      },
+      "demographics": {
+        "medianAge": 37.1,
+        "collegePct": 59,
+        "expatPct": 24.5
+      },
+      "competitiveness": {
+        "rdPct": 2.4,
+        "hqCount": 64,
+        "fdiScore": 94,
+        "taxBizScore": 92
+      },
+      "micro": {
+        "medianWageUsd": 59200,
+        "priceToIncome": 9.8,
+        "rentBurdenPct": 38,
+        "costOfLivingIndex": 82,
+        "unemploymentPct": 4.3
+      },
+      "pillars": [
+        "美国科技巨头欧盟总部(苹果/谷歌/Meta)",
+        "生物制药与医疗器械出口",
+        "全球飞机租赁金融中心",
+        "企业软件与云计算"
+      ],
+      "cnBenchmarks": [
+        "hangzhou",
+        "xiamen",
+        "shenzhen"
+      ],
+      "quadrant": "innovation_surge",
+      "forecast": {
+        "momentumScore": 66.9,
+        "factors": {
+          "cagr": 76.3,
+          "demographic": 50.6,
+          "innovation": 43.6,
+          "fdi": 94
+        },
+        "cagr2026_2030Low": 2.8,
+        "cagr2026_2030High": 3.9
+      },
+      "dossier": {
+        "keyword": "欧盟唯一英语枢纽 · 跨国总部低税红利奇迹",
+        "strengths": [
+          "脱欧后成为欧盟唯一母语英语首都，汇聚欧美科技与医药巨头欧区总部",
+          "十年名义 GDP 接近翻倍，人口结构年轻（37.1 岁），飞机租赁占全球半壁江山"
+        ],
+        "risks": [
+          "GDP 数据受跨国公司知识产权（IP）转移影响存在失真，财政高度依赖少数美企企业税",
+          "住房极度短缺、租金高昂，且面临全球 15% 最低企业税率重塑"
+        ],
+        "outlook": "2026–2030 年增速从超常高位回归 3%–3.5%，仍是西欧增速最快的发达大都市。",
+        "citizenTips": [
+          "看懂都柏林的底层逻辑：小经济体靠“语言+法治+低税+欧盟单一市场通行证”撬动全球大公司",
+          "软件工程、财税合规与跨国合规运营岗位薪资和晋升路径极具国际通用性"
+        ]
+      },
+      "rank2016": 33,
+      "rank2026": 27,
+      "rankDelta": 6
+    },
+    {
+      "id": "stockholm",
+      "zh": "斯德哥尔摩",
+      "en": "Stockholm",
+      "countryZh": "瑞典",
+      "countryEn": "Sweden",
+      "cc": "SE",
+      "region": "europe",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        162,
+        167.6,
+        173.8,
+        180.6,
+        177.3,
+        190.5,
+        197.3,
+        204.8,
+        212.2,
+        218.4,
+        224
+      ],
+      "gdpGrowth": [
+        2.5,
+        2.8,
+        2.9,
+        2.6,
+        -1.8,
+        5.9,
+        2.9,
+        0.3,
+        1.1,
+        2.1,
+        2.3
+      ],
+      "gdpCagr10y": 3.29,
+      "popWan": [
+        226,
+        229,
+        231,
+        234,
+        234,
+        236,
+        239,
+        242,
+        244,
+        247,
+        249
+      ],
+      "popChg10yPct": 10.2,
+      "pcUsd": [
+        71681,
+        73188,
+        75238,
+        77179,
+        75769,
+        80720,
+        82552,
+        84628,
+        86967,
+        88421,
+        89960
+      ],
+      "industry2016": {
+        "primary": 0.1,
+        "secondary": 14.2,
+        "tertiary": 85.7
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 13.4,
+        "tertiary": 86.5
+      },
+      "demographics": {
+        "medianAge": 39.6,
+        "collegePct": 55,
+        "expatPct": 26.8
+      },
+      "competitiveness": {
+        "rdPct": 4.2,
+        "hqCount": 52,
+        "fdiScore": 87,
+        "taxBizScore": 89
+      },
+      "micro": {
+        "medianWageUsd": 55400,
+        "priceToIncome": 9.2,
+        "rentBurdenPct": 29,
+        "costOfLivingIndex": 76,
+        "unemploymentPct": 7.4
+      },
+      "pillars": [
+        "欧洲独角兽工厂(音乐/游戏/金融科技)",
+        "绿色能源与零碳工业",
+        "通信技术与生命科学",
+        "北欧极简消费设计"
+      ],
+      "cnBenchmarks": [
+        "hangzhou",
+        "shenzhen",
+        "suzhou"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 56.1,
+        "factors": {
+          "cagr": 36.6,
+          "demographic": 42.5,
+          "innovation": 76.4,
+          "fdi": 87
+        },
+        "cagr2026_2030Low": 1.6,
+        "cagr2026_2030High": 2.7
+      },
+      "dossier": {
+        "keyword": "人均独角兽全球第二 · 绿色科技与极简设计标杆",
+        "strengths": [
+          "人均独角兽密度仅次于硅谷（Spotify/Klarna 等），工程与设计文化全球领先",
+          "无现金支付与绿色脱碳基础设施成熟，研发强度达 4.2%"
+        ],
+        "risks": [
+          "高税负与住房排队制度制约基层流动性，瑞典克朗汇率偏弱",
+          "近期部分新能源电池项目（如 Northvolt）遇挫提醒绿色工业执行难度"
+        ],
+        "outlook": "2026–2030 年随降息提振消费与科技融资回暖，恢复 2.1%–2.4% 创新驱动增长。",
+        "citizenTips": [
+          "产品经理与创业者可重点研究北欧“小市场起步、Day 1 面向全球收费”的软件/设计商业模式"
+        ]
+      },
+      "rank2016": 28,
+      "rank2026": 33,
+      "rankDelta": -5
+    },
+    {
+      "id": "milan",
+      "zh": "米兰",
+      "en": "Milan",
+      "countryZh": "意大利",
+      "countryEn": "Italy",
+      "cc": "IT",
+      "region": "europe",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        196,
+        205,
+        214,
+        223.1,
+        206.6,
+        232.9,
+        241.9,
+        251.8,
+        261.6,
+        269.8,
+        278
+      ],
+      "gdpGrowth": [
+        1.4,
+        1.7,
+        1.8,
+        1.5,
+        -7.4,
+        7.2,
+        4.1,
+        1.5,
+        1.3,
+        1.6,
+        1.8
+      ],
+      "gdpCagr10y": 3.56,
+      "popWan": [
+        322,
+        323,
+        323,
+        324,
+        325,
+        326,
+        325,
+        326,
+        327,
+        327,
+        328
+      ],
+      "popChg10yPct": 1.9,
+      "pcUsd": [
+        60870,
+        63467,
+        66254,
+        68858,
+        63569,
+        71442,
+        74431,
+        77239,
+        80000,
+        82508,
+        84756
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 19.6,
+        "tertiary": 80.2
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 18.4,
+        "tertiary": 81.4
+      },
+      "demographics": {
+        "medianAge": 45.4,
+        "collegePct": 41,
+        "expatPct": 19.6
+      },
+      "competitiveness": {
+        "rdPct": 2.1,
+        "hqCount": 56,
+        "fdiScore": 83,
+        "taxBizScore": 79
+      },
+      "micro": {
+        "medianWageUsd": 41500,
+        "priceToIncome": 11.8,
+        "rentBurdenPct": 36,
+        "costOfLivingIndex": 73,
+        "unemploymentPct": 5.5
+      },
+      "pillars": [
+        "全球时尚设计与高端制造总部",
+        "意大利金融证券中心",
+        "精密机械与生物医药(伦巴第)",
+        "国际会展与2026冬奥经济"
+      ],
+      "cnBenchmarks": [
+        "guangzhou",
+        "hangzhou",
+        "ningbo"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 44,
+        "factors": {
+          "cagr": 39.6,
+          "demographic": 23.5,
+          "innovation": 38.2,
+          "fdi": 83
+        },
+        "cagr2026_2030Low": 1.2,
+        "cagr2026_2030High": 2.3
+      },
+      "dossier": {
+        "keyword": "2026冬奥主办核心 · 欧洲高净值新磁极",
+        "strengths": [
+          "依托 2026 米兰-科尔蒂纳冬奥会基建与定额税制，成为欧洲高净值人士回流热点",
+          "集时尚美学设计、国际会展与北意精密制造业供应链于一体",
+          "经济增速显著跑赢意大利全国均值"
+        ],
+        "risks": [
+          "高房价/房租与意大利本地偏低白领薪资矛盾加剧",
+          "深度老龄化（45.4 岁）与全国高公债压力"
+        ],
+        "outlook": "2026 年迎冬奥兑现大年，2026–2030 年依托高端设计制造与金融服务保持南欧最强活力。",
+        "citizenTips": [
+          "中国服装/家居/消费品产业带（如广州、杭州、宁波）升级高客单价品牌，可借力米兰设计资源与展会背书"
+        ]
+      },
+      "rank2016": 23,
+      "rank2026": 26,
+      "rankDelta": -3
+    },
+    {
+      "id": "madrid",
+      "zh": "马德里",
+      "en": "Madrid",
+      "countryZh": "西班牙",
+      "countryEn": "Spain",
+      "cc": "ES",
+      "region": "europe",
+      "economyType": "developed",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        238,
+        250.1,
+        262.2,
+        274.3,
+        246.3,
+        287.5,
+        299.6,
+        312.8,
+        326,
+        337,
+        348
+      ],
+      "gdpGrowth": [
+        2.9,
+        3.2,
+        3.3,
+        3,
+        -10.2,
+        6.4,
+        5.7,
+        2.9,
+        3.1,
+        2.7,
+        2.5
+      ],
+      "gdpCagr10y": 3.87,
+      "popWan": [
+        646,
+        652,
+        658,
+        664,
+        666,
+        671,
+        677,
+        684,
+        691,
+        696,
+        702
+      ],
+      "popChg10yPct": 8.7,
+      "pcUsd": [
+        36842,
+        38359,
+        39848,
+        41310,
+        36982,
+        42846,
+        44254,
+        45731,
+        47178,
+        48420,
+        49573
+      ],
+      "industry2016": {
+        "primary": 0.1,
+        "secondary": 12.8,
+        "tertiary": 87.1
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 11.6,
+        "tertiary": 88.3
+      },
+      "demographics": {
+        "medianAge": 43.2,
+        "collegePct": 48,
+        "expatPct": 19.2
+      },
+      "competitiveness": {
+        "rdPct": 2,
+        "hqCount": 60,
+        "fdiScore": 85,
+        "taxBizScore": 83
+      },
+      "micro": {
+        "medianWageUsd": 38600,
+        "priceToIncome": 9.4,
+        "rentBurdenPct": 34,
+        "costOfLivingIndex": 64,
+        "unemploymentPct": 9.2
+      },
+      "pillars": [
+        "连接欧洲与拉美的跨国企业总部",
+        "新能源工程与基建巨头",
+        "入境文旅与数字游民服务",
+        "银行业与电信科技"
+      ],
+      "cnBenchmarks": [
+        "chengdu",
+        "guangzhou",
+        "nanjing"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 47,
+        "factors": {
+          "cagr": 43,
+          "demographic": 30.7,
+          "innovation": 36.4,
+          "fdi": 85
+        },
+        "cagr2026_2030Low": 2.1,
+        "cagr2026_2030High": 3.2
+      },
+      "dossier": {
+        "keyword": "西欧增速黑马 · 欧拉桥梁与低税营商典范",
+        "strengths": [
+          "近三年实际增速（2.5%–3.1%）大幅领跑德法，成为西欧增长引擎",
+          "马德里大区实行低税政策，吸引大量拉美资本与跨国企业设立西语总部",
+          "高铁网发达、生活成本低廉（指数 64），对远程办公者极具吸引力"
+        ],
+        "risks": [
+          "青年失业率偏高，本地薪资天花板低于北欧/德瑞",
+          "旅游与移民涌入推高核心区房租"
+        ],
+        "outlook": "2026–2030 年受益于拉美资本流入、可再生能源基建与旅游服务，维持 2.3%–2.6% 西欧领跑增速。",
+        "citizenTips": [
+          "中企布局“欧洲+拉美”双语业务可优先考虑马德里中枢，且生活成本明显低于巴黎/伦敦"
+        ]
+      },
+      "rank2016": 20,
+      "rank2026": 22,
+      "rankDelta": -2
+    },
+    {
+      "id": "berlin",
+      "zh": "柏林",
+      "en": "Berlin",
+      "countryZh": "德国",
+      "countryEn": "Germany",
+      "cc": "DE",
+      "region": "europe",
+      "economyType": "developed",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        146,
+        153,
+        160.8,
+        169.4,
+        164.7,
+        181.9,
+        190.5,
+        199.8,
+        209.2,
+        217,
+        224
+      ],
+      "gdpGrowth": [
+        3.1,
+        3.4,
+        3.5,
+        3.2,
+        -2.8,
+        4.2,
+        4.4,
+        1.4,
+        1.2,
+        1.8,
+        2
+      ],
+      "gdpCagr10y": 4.37,
+      "popWan": [
+        357,
+        360,
+        363,
+        365,
+        366,
+        368,
+        371,
+        374,
+        377,
+        380,
+        382
+      ],
+      "popChg10yPct": 7,
+      "pcUsd": [
+        40896,
+        42500,
+        44298,
+        46411,
+        45000,
+        49429,
+        51348,
+        53422,
+        55491,
+        57105,
+        58639
+      ],
+      "industry2016": {
+        "primary": 0,
+        "secondary": 12.1,
+        "tertiary": 87.9
+      },
+      "industry2026": {
+        "primary": 0,
+        "secondary": 11.4,
+        "tertiary": 88.6
+      },
+      "demographics": {
+        "medianAge": 42.4,
+        "collegePct": 50,
+        "expatPct": 24.4
+      },
+      "competitiveness": {
+        "rdPct": 3.4,
+        "hqCount": 34,
+        "fdiScore": 84,
+        "taxBizScore": 82
+      },
+      "micro": {
+        "medianWageUsd": 53800,
+        "priceToIncome": 9.1,
+        "rentBurdenPct": 32,
+        "costOfLivingIndex": 70,
+        "unemploymentPct": 9.4
+      },
+      "pillars": [
+        "欧洲消费互联网与气候科技初创",
+        "电动车超级工厂(周边勃兰登堡)",
+        "创意文化与数字传媒",
+        "生物科技与政务服务"
+      ],
+      "cnBenchmarks": [
+        "chengdu",
+        "hangzhou",
+        "xian"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 54.5,
+        "factors": {
+          "cagr": 48.6,
+          "demographic": 33.3,
+          "innovation": 61.8,
+          "fdi": 84
+        },
+        "cagr2026_2030Low": 1.3,
+        "cagr2026_2030High": 2.4
+      },
+      "dossier": {
+        "keyword": "德国增速第一城 · 从文化之都蝶变为创投中心",
+        "strengths": [
+          "过去十年增速连续跑赢德国全国，已成长为仅次于伦敦、巴黎的欧洲第三大创投中心",
+          "高度国际化、英语友好、文化包容，吸引全球年轻工程师与设计师聚集",
+          "周边特斯拉超级工厂带来制造业增量"
+        ],
+        "risks": [
+          "租房市场极度紧张且市政审批效率低",
+          "失业率高于巴伐利亚，重工业与大型上市总部数量不如慕尼黑"
+        ],
+        "outlook": "2026–2030 年依托气候科技、AI 应用与创意服务继续跑赢德国均值。",
+        "citizenTips": [
+          "对国内二线文化大市（如成都、西安）的启示：宽松多元的青年生活氛围本身就是最强的人才磁铁"
+        ]
+      },
+      "rank2016": 32,
+      "rank2026": 34,
+      "rankDelta": -2
+    },
+    {
+      "id": "warsaw",
+      "zh": "华沙",
+      "en": "Warsaw",
+      "countryZh": "波兰",
+      "countryEn": "Poland",
+      "cc": "PL",
+      "region": "europe",
+      "economyType": "emerging",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        86.5,
+        92.5,
+        99.3,
+        106.9,
+        105.3,
+        114.4,
+        124.3,
+        134.1,
+        143.9,
+        152.9,
+        162
+      ],
+      "gdpGrowth": [
+        4.6,
+        4.9,
+        5,
+        4.7,
+        -1.5,
+        6.8,
+        5.4,
+        1.8,
+        3.6,
+        4,
+        3.8
+      ],
+      "gdpCagr10y": 6.48,
+      "popWan": [
+        175,
+        177,
+        179,
+        181,
+        181,
+        183,
+        185,
+        187,
+        189,
+        190,
+        192
+      ],
+      "popChg10yPct": 9.7,
+      "pcUsd": [
+        49429,
+        52260,
+        55475,
+        59061,
+        58177,
+        62514,
+        67189,
+        71711,
+        76138,
+        80474,
+        84375
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 16.2,
+        "tertiary": 83.6
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 15.8,
+        "tertiary": 84.1
+      },
+      "demographics": {
+        "medianAge": 41,
+        "collegePct": 54,
+        "expatPct": 11.2
+      },
+      "competitiveness": {
+        "rdPct": 2.3,
+        "hqCount": 28,
+        "fdiScore": 87,
+        "taxBizScore": 83
+      },
+      "micro": {
+        "medianWageUsd": 26800,
+        "priceToIncome": 9.6,
+        "rentBurdenPct": 30,
+        "costOfLivingIndex": 51,
+        "unemploymentPct": 1.5
+      },
+      "pillars": [
+        "欧盟IT研发与跨国共享服务中心",
+        "中欧铁路/新能源电池物流枢纽",
+        "游戏开发与金融科技",
+        "欧盟基建与国防开支枢纽"
+      ],
+      "cnBenchmarks": [
+        "wuhan",
+        "chengdu",
+        "suzhou"
+      ],
+      "quadrant": "innovation_surge",
+      "forecast": {
+        "momentumScore": 60.4,
+        "factors": {
+          "cagr": 72,
+          "demographic": 37.9,
+          "innovation": 41.8,
+          "fdi": 87
+        },
+        "cagr2026_2030Low": 3.3,
+        "cagr2026_2030High": 4.4
+      },
+      "dossier": {
+        "keyword": "中东欧增长奇迹 · 十年GDP近翻倍的欧盟近岸枢纽",
+        "strengths": [
+          "失业率仅 1.5% 几乎充分就业，十年美元计价 GDP 增长近 87%",
+          "兼具欧盟单一市场身份与高素质理工工程师性价比，承接大量西欧 IT 与制造转移",
+          "中欧班列核心枢纽，欧盟复苏资金持续注入基建"
+        ],
+        "risks": [
+          "地缘位置靠近东欧冲突带，能源结构正加速去煤化",
+          "人口老龄化与快速上涨的薪资逐步收窄低成本红利"
+        ],
+        "outlook": "2026–2030 年保持 3.5%–4.0% 增速，是全欧洲综合成长性最强的区域中心城市。",
+        "citizenTips": [
+          "中企储能、光伏、跨境电商进入中东欧市场的首选运营中心",
+          "波兰模式印证了“工程师红利+背靠大消费市场+基础设施升级”的复合威力"
+        ]
+      },
+      "rank2016": 41,
+      "rank2026": 39,
+      "rankDelta": 2
+    },
+    {
+      "id": "dubai",
+      "zh": "迪拜",
+      "en": "Dubai",
+      "countryZh": "阿联酋",
+      "countryEn": "UAE",
+      "cc": "AE",
+      "region": "me_eurasia",
+      "economyType": "emerging",
+      "worldTier": "tier1",
+      "gawc": "Alpha+",
+      "gdpUsd": [
+        105,
+        108.2,
+        112.5,
+        114.6,
+        102.2,
+        120,
+        132.8,
+        139.8,
+        146.7,
+        153.2,
+        158.5
+      ],
+      "gdpGrowth": [
+        2.9,
+        3.2,
+        3.3,
+        3,
+        -10.8,
+        6.2,
+        4.4,
+        3.3,
+        3.8,
+        4.1,
+        4.2
+      ],
+      "gdpCagr10y": 4.2,
+      "popWan": [
+        269,
+        283,
+        296,
+        310,
+        310,
+        324,
+        338,
+        353,
+        367,
+        380,
+        392
+      ],
+      "popChg10yPct": 45.7,
+      "pcUsd": [
+        39033,
+        38233,
+        38007,
+        36968,
+        32968,
+        37037,
+        39290,
+        39603,
+        39973,
+        40316,
+        40434
+      ],
+      "industry2016": {
+        "primary": 0.1,
+        "secondary": 18.4,
+        "tertiary": 81.5
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 17.2,
+        "tertiary": 82.7
+      },
+      "demographics": {
+        "medianAge": 33.6,
+        "collegePct": 48,
+        "expatPct": 88.5
+      },
+      "competitiveness": {
+        "rdPct": 1.7,
+        "hqCount": 92,
+        "fdiScore": 95,
+        "taxBizScore": 94
+      },
+      "micro": {
+        "medianWageUsd": 52000,
+        "priceToIncome": 7.8,
+        "rentBurdenPct": 33,
+        "costOfLivingIndex": 74,
+        "unemploymentPct": 1.8
+      },
+      "pillars": [
+        "中东非贸易转口与航空超级枢纽",
+        "财富管理/加密合规与家办",
+        "高端旅游会展与房地产",
+        "AI算力与跨国区域总部"
+      ],
+      "cnBenchmarks": [
+        "hongkong",
+        "shenzhen",
+        "shanghai"
+      ],
+      "quadrant": "mature_steady",
+      "forecast": {
+        "momentumScore": 57,
+        "factors": {
+          "cagr": 46.7,
+          "demographic": 62.1,
+          "innovation": 30.9,
+          "fdi": 95
+        },
+        "cagr2026_2030Low": 3.6,
+        "cagr2026_2030High": 4.7
+      },
+      "dossier": {
+        "keyword": "零个税全球超级中转站 · 十年人口暴增45%",
+        "strengths": [
+          "非油气经济占比超 95%，以零个人所得税、高治安与黄金签证吸纳全球财富与人才",
+          "外籍人口占比 88.5%，十年人口从 269 万飙升至近 392 万，房地产与消费需求旺盛",
+          "完美连接中国、印度、欧洲与非洲的 8 小时航空半径"
+        ],
+        "risks": [
+          "房地产周期波动剧烈，租金大涨推升企业与外籍运营成本",
+          "面临利雅得区域总部政策的直接竞争与中东地缘外溢风险"
+        ],
+        "outlook": "2026–2030 年在“D33 经济议程”下保持 4% 级稳健增长，仍是全球最成功的制度套利型枢纽。",
+        "citizenTips": [
+          "中企出海非洲、中东与南亚的贸易结算、工程总包与品牌展厅首选桥头堡",
+          "普通人赴迪拜工作/创业需穿透“零个税”表象，精算高房租、医疗保险与子女教育支出"
+        ]
+      },
+      "rank2016": 40,
+      "rank2026": 41,
+      "rankDelta": -1
+    },
+    {
+      "id": "riyadh",
+      "zh": "利雅得",
+      "en": "Riyadh",
+      "countryZh": "沙特阿拉伯",
+      "countryEn": "Saudi Arabia",
+      "cc": "SA",
+      "region": "me_eurasia",
+      "economyType": "emerging",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        148,
+        154.5,
+        163.1,
+        167.4,
+        161.6,
+        178.2,
+        204.2,
+        218.2,
+        232.2,
+        245.2,
+        256
+      ],
+      "gdpGrowth": [
+        2.2,
+        2.5,
+        2.6,
+        2.3,
+        -3.5,
+        4.8,
+        8.2,
+        2.9,
+        4.1,
+        4.9,
+        5.2
+      ],
+      "gdpCagr10y": 5.63,
+      "popWan": [
+        650,
+        670,
+        691,
+        711,
+        712,
+        733,
+        754,
+        776,
+        798,
+        817,
+        835
+      ],
+      "popChg10yPct": 28.5,
+      "pcUsd": [
+        22769,
+        23060,
+        23603,
+        23544,
+        22697,
+        24311,
+        27082,
+        28119,
+        29098,
+        30012,
+        30659
+      ],
+      "industry2016": {
+        "primary": 0.4,
+        "secondary": 38.2,
+        "tertiary": 61.4
+      },
+      "industry2026": {
+        "primary": 0.3,
+        "secondary": 31.8,
+        "tertiary": 67.9
+      },
+      "demographics": {
+        "medianAge": 30.2,
+        "collegePct": 38,
+        "expatPct": 43.2
+      },
+      "competitiveness": {
+        "rdPct": 1.2,
+        "hqCount": 54,
+        "fdiScore": 89,
+        "taxBizScore": 82
+      },
+      "micro": {
+        "medianWageUsd": 36500,
+        "priceToIncome": 7.2,
+        "rentBurdenPct": 28,
+        "costOfLivingIndex": 63,
+        "unemploymentPct": 4.5
+      },
+      "pillars": [
+        "2030愿景超级基建与主权基金(PIF)",
+        "中东区域总部(RHQ)集聚",
+        "新能源/AI数据中心与电竞文娱",
+        "金融与大宗能源总部"
+      ],
+      "cnBenchmarks": [
+        "beijing",
+        "chongqing",
+        "shenzhen"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 62.4,
+        "factors": {
+          "cagr": 62.6,
+          "demographic": 73.2,
+          "innovation": 21.8,
+          "fdi": 89
+        },
+        "cagr2026_2030Low": 4.5,
+        "cagr2026_2030High": 5.6
+      },
+      "dossier": {
+        "keyword": "主权资本狂飙之城 · 2030愿景与世博会大周期",
+        "strengths": [
+          "沙特主权基金（PIF）数千亿美元投资落地，叠加 2030 世博会与 2034 世界杯大周期",
+          "区域总部（RHQ）政策推动超 500 家跨国公司入驻，人口年轻且扩张迅猛",
+          "非石油经济与光伏/储能/数字基建采购需求爆发"
+        ],
+        "risks": [
+          "大型基建项目节奏高度依赖国际油价与财政平衡",
+          "“沙特化”本地雇佣比例合规要求逐年收紧，商业决策链条较长"
+        ],
+        "outlook": "2026–2030 年为“2030 愿景”冲刺兑现期，预计保持 4.8%–5.5% 高速扩张。",
+        "citizenTips": [
+          "光伏储能、绿色建筑、智慧城市、游戏电竞与工程项目管理是对接沙特红利的五大直通赛道",
+          "出海沙特必须重视本地合规、回款账期与长期关系沉淀，切忌短平快投机"
+        ]
+      },
+      "rank2016": 31,
+      "rank2026": 31,
+      "rankDelta": 0
+    },
+    {
+      "id": "abu_dhabi",
+      "zh": "阿布扎比",
+      "en": "Abu Dhabi",
+      "countryZh": "阿联酋",
+      "countryEn": "UAE",
+      "cc": "AE",
+      "region": "me_eurasia",
+      "economyType": "emerging",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        212,
+        219.2,
+        228.8,
+        233.6,
+        219.8,
+        245.6,
+        274.4,
+        290,
+        305.6,
+        320,
+        332
+      ],
+      "gdpGrowth": [
+        2.6,
+        2.9,
+        3,
+        2.7,
+        -5.9,
+        4.4,
+        9.1,
+        3.6,
+        4.3,
+        4.6,
+        4.7
+      ],
+      "gdpCagr10y": 4.59,
+      "popWan": [
+        290,
+        301,
+        312,
+        322,
+        323,
+        334,
+        345,
+        357,
+        368,
+        378,
+        388
+      ],
+      "popChg10yPct": 33.8,
+      "pcUsd": [
+        73103,
+        72824,
+        73333,
+        72547,
+        68050,
+        73533,
+        79536,
+        81232,
+        83043,
+        84656,
+        85567
+      ],
+      "industry2016": {
+        "primary": 0.5,
+        "secondary": 52.4,
+        "tertiary": 47.1
+      },
+      "industry2026": {
+        "primary": 0.4,
+        "secondary": 44.2,
+        "tertiary": 55.4
+      },
+      "demographics": {
+        "medianAge": 33.1,
+        "collegePct": 46,
+        "expatPct": 81.4
+      },
+      "competitiveness": {
+        "rdPct": 1.9,
+        "hqCount": 44,
+        "fdiScore": 91,
+        "taxBizScore": 91
+      },
+      "micro": {
+        "medianWageUsd": 54800,
+        "priceToIncome": 7.4,
+        "rentBurdenPct": 29,
+        "costOfLivingIndex": 69,
+        "unemploymentPct": 2.1
+      },
+      "pillars": [
+        "全球万亿级主权基金(ADIA/Mubadala)资管",
+        "主权AI与算力基础设施(G42)",
+        "清洁能源与氢能(Masdar)",
+        "自动驾驶与高端文化旅游"
+      ],
+      "cnBenchmarks": [
+        "beijing",
+        "shenzhen",
+        "hangzhou"
+      ],
+      "quadrant": "innovation_surge",
+      "forecast": {
+        "momentumScore": 58.9,
+        "factors": {
+          "cagr": 51,
+          "demographic": 63.7,
+          "innovation": 34.5,
+          "fdi": 91
+        },
+        "cagr2026_2030Low": 4.1,
+        "cagr2026_2030High": 5.2
+      },
+      "dossier": {
+        "keyword": "资本之都 · 全球主权财富与AI算力金主",
+        "strengths": [
+          "坐拥全球最雄厚的主权财富基金集群，ADGM 国际金融中心资产管理规模爆发式增长",
+          "全力押注“主权 AI + 清洁能源 + 自动驾驶”，对中国硬科技合作极度开放",
+          "生活节奏较迪拜稳重，住房与教育配套优质"
+        ],
+        "risks": [
+          "财政仍受能源价格周期一定影响",
+          "高度依赖跨国资本合作，本土制造业消费市场体量有限"
+        ],
+        "outlook": "2026–2030 年有望成为全球仅次于美中的第三大 AI 算力与绿色资本配置中心。",
+        "citizenTips": [
+          "硬科技创业团队与机构投资者应重点跟踪阿布扎比主权资本在 AI、生物医药与新能源赛道的风向"
+        ]
+      },
+      "rank2016": 22,
+      "rank2026": 23,
+      "rankDelta": -1
+    },
+    {
+      "id": "istanbul",
+      "zh": "伊斯坦布尔",
+      "en": "Istanbul",
+      "countryZh": "土耳其",
+      "countryEn": "Turkey",
+      "cc": "TR",
+      "region": "me_eurasia",
+      "economyType": "emerging",
+      "worldTier": "tier1",
+      "gawc": "Alpha-",
+      "gdpUsd": [
+        265,
+        283.4,
+        297.1,
+        307.8,
+        313.4,
+        348.5,
+        338.4,
+        358.3,
+        379.8,
+        399.6,
+        418
+      ],
+      "gdpGrowth": [
+        4.4,
+        4.7,
+        4.8,
+        4.5,
+        1.8,
+        11.4,
+        5.6,
+        4.5,
+        3.2,
+        3.4,
+        3.6
+      ],
+      "gdpCagr10y": 4.66,
+      "popWan": [
+        1480,
+        1495,
+        1510,
+        1525,
+        1528,
+        1541,
+        1556,
+        1572,
+        1588,
+        1602,
+        1615
+      ],
+      "popChg10yPct": 9.1,
+      "pcUsd": [
+        17905,
+        18957,
+        19675,
+        20184,
+        20510,
+        22615,
+        21748,
+        22793,
+        23917,
+        24944,
+        25882
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 26.8,
+        "tertiary": 73
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 25.4,
+        "tertiary": 74.4
+      },
+      "demographics": {
+        "medianAge": 33.8,
+        "collegePct": 33,
+        "expatPct": 5.8
+      },
+      "competitiveness": {
+        "rdPct": 1.4,
+        "hqCount": 38,
+        "fdiScore": 76,
+        "taxBizScore": 74
+      },
+      "micro": {
+        "medianWageUsd": 13400,
+        "priceToIncome": 14.8,
+        "rentBurdenPct": 38,
+        "costOfLivingIndex": 49,
+        "unemploymentPct": 8.9
+      },
+      "pillars": [
+        "欧亚跨洲航空与海运枢纽",
+        "家电/汽车/纺织面向欧洲制造基地",
+        "国际旅游与医美医疗",
+        "游戏与电商科技"
+      ],
+      "cnBenchmarks": [
+        "guangzhou",
+        "chongqing",
+        "ningbo"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 53.8,
+        "factors": {
+          "cagr": 51.8,
+          "demographic": 61.4,
+          "innovation": 25.5,
+          "fdi": 76
+        },
+        "cagr2026_2030Low": 3,
+        "cagr2026_2030High": 4.1
+      },
+      "dossier": {
+        "keyword": "横跨欧亚的超级制造贸易城 · 高通胀货币警示样本",
+        "strengths": [
+          "与欧盟签有关税同盟，地理直通欧洲与中东，是中资车企与家电建厂辐射欧洲的重镇",
+          "实际经济韧性惊人，人口年轻，航空枢纽客流稳居全球前列"
+        ],
+        "risks": [
+          "长期高通胀与里拉大幅贬值重创居民本币储蓄与微观购买力",
+          "处于地震活跃带，宏观货币政策历史波动大"
+        ],
+        "outlook": "2026–2030 年随正统货币政策修复通胀预期，预计维持 3.5% 级稳健增长。",
+        "citizenTips": [
+          "极端鲜活的个人理财教材：本币高通胀环境下，普通人核心防线在于持有硬通货/生息生产性资产与外向型创收技能"
+        ]
+      },
+      "rank2016": 18,
+      "rank2026": 17,
+      "rankDelta": 1
+    },
+    {
+      "id": "tel_aviv",
+      "zh": "特拉维夫",
+      "en": "Tel Aviv",
+      "countryZh": "以色列",
+      "countryEn": "Israel",
+      "cc": "IL",
+      "region": "me_eurasia",
+      "economyType": "developed",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        138,
+        145.7,
+        154.3,
+        163.8,
+        161.2,
+        177.6,
+        187,
+        197.3,
+        207.7,
+        216.3,
+        224
+      ],
+      "gdpGrowth": [
+        3.7,
+        4,
+        4.1,
+        3.8,
+        -1.6,
+        8.6,
+        6.4,
+        2,
+        1.2,
+        3.4,
+        3.8
+      ],
+      "gdpCagr10y": 4.96,
+      "popWan": [
+        385,
+        391,
+        398,
+        404,
+        405,
+        411,
+        417,
+        424,
+        431,
+        436,
+        442
+      ],
+      "popChg10yPct": 14.8,
+      "pcUsd": [
+        35844,
+        37263,
+        38769,
+        40545,
+        39802,
+        43212,
+        44844,
+        46533,
+        48190,
+        49610,
+        50679
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 14.5,
+        "tertiary": 85.3
+      },
+      "industry2026": {
+        "primary": 0.1,
+        "secondary": 13.8,
+        "tertiary": 86.1
+      },
+      "demographics": {
+        "medianAge": 33.4,
+        "collegePct": 54,
+        "expatPct": 14.2
+      },
+      "competitiveness": {
+        "rdPct": 5.9,
+        "hqCount": 46,
+        "fdiScore": 84,
+        "taxBizScore": 84
+      },
+      "micro": {
+        "medianWageUsd": 54200,
+        "priceToIncome": 14.6,
+        "rentBurdenPct": 37,
+        "costOfLivingIndex": 92,
+        "unemploymentPct": 3.1
+      },
+      "pillars": [
+        "全球网络安全与企业软件",
+        "AI芯片与自动驾驶算法",
+        "精准农业与医疗器械",
+        "硬科技风险投资"
+      ],
+      "cnBenchmarks": [
+        "shenzhen",
+        "beijing",
+        "hangzhou"
+      ],
+      "quadrant": "innovation_surge",
+      "forecast": {
+        "momentumScore": 71.8,
+        "factors": {
+          "cagr": 55.1,
+          "demographic": 62.7,
+          "innovation": 100,
+          "fdi": 84
+        },
+        "cagr2026_2030Low": 2.8,
+        "cagr2026_2030High": 3.9
+      },
+      "dossier": {
+        "keyword": "极高研发强度硬核科技极 · 发达国家罕见年轻人口",
+        "strengths": [
+          "研发强度高达 5.9% 居全球前列，网络安全与芯片设计具全球顶级壁垒",
+          "生育率与人口结构在发达国家中极为罕见（中位年龄 33.4 岁）"
+        ],
+        "risks": [
+          "地缘冲突风险持续压制资本估值与外籍交流",
+          "生活成本极高（指数 92），物价与住房负担沉重"
+        ],
+        "outlook": "若区域安全局势趋稳，2026–2030 年硬科技出口将带动 3.5%+ 弹性修复。",
+        "citizenTips": [
+          "观察硬核小国如何靠“极深单点技术（网安/芯片/医疗）+ 全球化 B2B 变现”跨越内需狭小瓶颈"
+        ]
+      },
+      "rank2016": 35,
+      "rank2026": 35,
+      "rankDelta": 0
+    },
+    {
+      "id": "sao_paulo",
+      "zh": "圣保罗",
+      "en": "Sao Paulo",
+      "countryZh": "巴西",
+      "countryEn": "Brazil",
+      "cc": "BR",
+      "region": "latam_africa",
+      "economyType": "emerging",
+      "worldTier": "tier1",
+      "gawc": "Alpha",
+      "gdpUsd": [
+        345,
+        363.4,
+        377.1,
+        387.8,
+        373.9,
+        397,
+        418.4,
+        438.3,
+        459.8,
+        479.6,
+        498
+      ],
+      "gdpGrowth": [
+        0.6,
+        0.9,
+        1,
+        0.7,
+        -3.6,
+        5.1,
+        3.1,
+        2.9,
+        3.2,
+        2.4,
+        2.5
+      ],
+      "gdpCagr10y": 3.74,
+      "popWan": [
+        2120,
+        2139,
+        2157,
+        2176,
+        2180,
+        2197,
+        2215,
+        2236,
+        2256,
+        2273,
+        2290
+      ],
+      "popChg10yPct": 8,
+      "pcUsd": [
+        16274,
+        16989,
+        17483,
+        17822,
+        17151,
+        18070,
+        18889,
+        19602,
+        20381,
+        21100,
+        21747
+      ],
+      "industry2016": {
+        "primary": 0.2,
+        "secondary": 18.4,
+        "tertiary": 81.4
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 16.9,
+        "tertiary": 82.9
+      },
+      "demographics": {
+        "medianAge": 35.6,
+        "collegePct": 31,
+        "expatPct": 2.1
+      },
+      "competitiveness": {
+        "rdPct": 1.5,
+        "hqCount": 64,
+        "fdiScore": 81,
+        "taxBizScore": 67
+      },
+      "micro": {
+        "medianWageUsd": 11600,
+        "priceToIncome": 14.1,
+        "rentBurdenPct": 34,
+        "costOfLivingIndex": 48,
+        "unemploymentPct": 6.6
+      },
+      "pillars": [
+        "南美最大金融资本与数字银行(Nubank生态)",
+        "农牧大宗与新能源车本地化总部",
+        "拉美电商与物流中心",
+        "高端私人医疗与服务"
+      ],
+      "cnBenchmarks": [
+        "shanghai",
+        "chongqing",
+        "guangzhou"
+      ],
+      "quadrant": "bottleneck_watch",
+      "forecast": {
+        "momentumScore": 50.1,
+        "factors": {
+          "cagr": 41.6,
+          "demographic": 55.5,
+          "innovation": 27.3,
+          "fdi": 81
+        },
+        "cagr2026_2030Low": 2.1,
+        "cagr2026_2030High": 3.2
+      },
+      "dossier": {
+        "keyword": "南美金融与消费绝对霸主 · 数字金融渗透奇迹",
+        "strengths": [
+          "占巴西全国约 1/3 GDP，是整个南美洲无可争议的金融、跨国总部与消费中心",
+          "Pix 即时支付与数字银行普及率全球领先，电商与新能源汽车需求爆发",
+          "资源与农业大国腹地支撑国际收支顺差"
+        ],
+        "risks": [
+          "税制极度复杂（“巴西成本”）、基准利率长期偏高且财政赤字受关注",
+          "社会治安与基建投资不足制约全要素生产率"
+        ],
+        "outlook": "2026–2030 年保持 2.4%–2.7% 温和增长，是中国新能源车、储能与数字支付出海拉美的必争高地。",
+        "citizenTips": [
+          "葡语+跨境电商/新能源汽车服务具备极高稀缺性",
+          "涉足拉美业务务必预留充足税务法务预算与汇率对冲成本"
+        ]
+      },
+      "rank2016": 12,
+      "rank2026": 13,
+      "rankDelta": -1
+    },
+    {
+      "id": "santiago",
+      "zh": "圣地亚哥",
+      "en": "Santiago",
+      "countryZh": "智利",
+      "countryEn": "Chile",
+      "cc": "CL",
+      "region": "latam_africa",
+      "economyType": "emerging",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        112,
+        117.5,
+        123,
+        128.5,
+        121,
+        135.7,
+        140,
+        146,
+        152,
+        157,
+        162
+      ],
+      "gdpGrowth": [
+        2,
+        2.3,
+        2.4,
+        2.1,
+        -5.8,
+        11.4,
+        2.1,
+        0.4,
+        2.3,
+        2.5,
+        2.6
+      ],
+      "gdpCagr10y": 3.76,
+      "popWan": [
+        660,
+        666,
+        673,
+        679,
+        680,
+        686,
+        692,
+        699,
+        706,
+        712,
+        718
+      ],
+      "popChg10yPct": 8.8,
+      "pcUsd": [
+        16970,
+        17643,
+        18276,
+        18925,
+        17794,
+        19781,
+        20231,
+        20887,
+        21530,
+        22051,
+        22563
+      ],
+      "industry2016": {
+        "primary": 0.6,
+        "secondary": 22.1,
+        "tertiary": 77.3
+      },
+      "industry2026": {
+        "primary": 0.5,
+        "secondary": 20.8,
+        "tertiary": 78.7
+      },
+      "demographics": {
+        "medianAge": 36.8,
+        "collegePct": 39,
+        "expatPct": 10.4
+      },
+      "competitiveness": {
+        "rdPct": 0.8,
+        "hqCount": 24,
+        "fdiScore": 83,
+        "taxBizScore": 83
+      },
+      "micro": {
+        "medianWageUsd": 16200,
+        "priceToIncome": 10.8,
+        "rentBurdenPct": 30,
+        "costOfLivingIndex": 54,
+        "unemploymentPct": 8.1
+      },
+      "pillars": [
+        "全球铜锂关键矿产贸易与金融总部",
+        "清洁能源/绿氢与数据中心",
+        "拉美最稳健零售与养老金资管",
+        "精品农业出口(车厘子/葡萄酒)"
+      ],
+      "cnBenchmarks": [
+        "qingdao",
+        "xiamen",
+        "kunming"
+      ],
+      "quadrant": "bottleneck_watch",
+      "forecast": {
+        "momentumScore": 47,
+        "factors": {
+          "cagr": 41.8,
+          "demographic": 51.6,
+          "innovation": 14.5,
+          "fdi": 83
+        },
+        "cagr2026_2030Low": 2,
+        "cagr2026_2030High": 3.1
+      },
+      "dossier": {
+        "keyword": "拉美制度最稳健枢纽 · 全球电气化铜锂咽喉",
+        "strengths": [
+          "拉美法治透明度、信用评级与基建完善度常年第一",
+          "全球能源转型刚需铜矿与锂矿核心供应国首都，绿电与云数据中心投资密集",
+          "与中国双边自贸深度绑定，农业与新能源双向互补强"
+        ],
+        "risks": [
+          "经济高度锚定铜/锂价格周期，内需体量较小",
+          "研发投入不足（0.8%），产业链升级速度偏缓"
+        ],
+        "outlook": "2026–2030 年在 AI 算力与全球电网升级拉动铜锂需求下，维持 2.5%–2.8% 稳健态势。",
+        "citizenTips": [
+          "新能源上游资源、绿电储能及农产品跨境冷链是中智双向高景气切入点"
+        ]
+      },
+      "rank2016": 38,
+      "rank2026": 40,
+      "rankDelta": -2
+    },
+    {
+      "id": "johannesburg",
+      "zh": "约翰内斯堡",
+      "en": "Johannesburg",
+      "countryZh": "南非",
+      "countryEn": "South Africa",
+      "cc": "ZA",
+      "region": "latam_africa",
+      "economyType": "emerging",
+      "worldTier": "tier2",
+      "gawc": "Beta+",
+      "gdpUsd": [
+        82,
+        85.2,
+        87.6,
+        89.4,
+        84,
+        91,
+        94.7,
+        98.2,
+        101.9,
+        105.3,
+        108.5
+      ],
+      "gdpGrowth": [
+        0.9,
+        1.2,
+        1.3,
+        1,
+        -6.1,
+        4.7,
+        2.1,
+        0.8,
+        1.3,
+        1.9,
+        2.1
+      ],
+      "gdpCagr10y": 2.84,
+      "popWan": [
+        525,
+        538,
+        551,
+        564,
+        565,
+        578,
+        591,
+        605,
+        619,
+        630,
+        642
+      ],
+      "popChg10yPct": 22.3,
+      "pcUsd": [
+        15619,
+        15836,
+        15898,
+        15851,
+        14867,
+        15744,
+        16024,
+        16231,
+        16462,
+        16714,
+        16900
+      ],
+      "industry2016": {
+        "primary": 0.3,
+        "secondary": 21.4,
+        "tertiary": 78.3
+      },
+      "industry2026": {
+        "primary": 0.2,
+        "secondary": 19.2,
+        "tertiary": 80.6
+      },
+      "demographics": {
+        "medianAge": 29.6,
+        "collegePct": 24,
+        "expatPct": 9.8
+      },
+      "competitiveness": {
+        "rdPct": 0.8,
+        "hqCount": 30,
+        "fdiScore": 68,
+        "taxBizScore": 71
+      },
+      "micro": {
+        "medianWageUsd": 12800,
+        "priceToIncome": 7.1,
+        "rentBurdenPct": 27,
+        "costOfLivingIndex": 43,
+        "unemploymentPct": 28.4
+      },
+      "pillars": [
+        "非洲第一金融证券与银行总部(JSE)",
+        "贵金属与铂金矿业资本中心",
+        "南部非洲商业零售与物流",
+        "分布式光伏储能刚需市场"
+      ],
+      "cnBenchmarks": [
+        "wuhan",
+        "zhengzhou",
+        "xian"
+      ],
+      "quadrant": "bottleneck_watch",
+      "forecast": {
+        "momentumScore": 46.3,
+        "factors": {
+          "cagr": 31.6,
+          "demographic": 75.2,
+          "innovation": 14.5,
+          "fdi": 68
+        },
+        "cagr2026_2030Low": 1.4,
+        "cagr2026_2030High": 2.5
+      },
+      "dossier": {
+        "keyword": "非洲资本门户 · 电力短缺催生光储爆发与停滞警示",
+        "strengths": [
+          "拥有非洲最成熟金融市场、法律框架与跨国企业非洲总部网络",
+          "矿产金融底蕴深厚，是中企布局南部非洲的商业与融资门户"
+        ],
+        "risks": [
+          "结构性高失业率（28%+）、治安问题与国企电网/铁路老化长期拖累增长",
+          "过去十年人均 GDP 几乎停滞，是典型的“中等收入瓶颈”警示样本"
+        ],
+        "outlook": "随私营电力并网与港口改革落地，2026–2030 年有望弱修复至 2% 左右。",
+        "citizenTips": [
+          "南非缺电危机反而造就中国户用光伏+逆变器+储能电池出海的爆款刚需",
+          "宏观研究价值在于警示：能源与基建失修会迅速吞噬大都市多年积累的金融红利"
+        ]
+      },
+      "rank2016": 42,
+      "rank2026": 44,
+      "rankDelta": -2
+    },
+    {
+      "id": "nairobi",
+      "zh": "内罗毕",
+      "en": "Nairobi",
+      "countryZh": "肯尼亚",
+      "countryEn": "Kenya",
+      "cc": "KE",
+      "region": "latam_africa",
+      "economyType": "emerging",
+      "worldTier": "tier2",
+      "gawc": "Beta",
+      "gdpUsd": [
+        22.8,
+        24.4,
+        26.3,
+        28.3,
+        28.2,
+        30.4,
+        33,
+        35.7,
+        38.3,
+        40.8,
+        43.2
+      ],
+      "gdpGrowth": [
+        5.5,
+        5.8,
+        5.9,
+        5.6,
+        -0.3,
+        7.6,
+        5.1,
+        5.6,
+        5.2,
+        5.4,
+        5.6
+      ],
+      "gdpCagr10y": 6.6,
+      "popWan": [
+        412,
+        431,
+        449,
+        468,
+        469,
+        489,
+        507,
+        528,
+        548,
+        565,
+        582
+      ],
+      "popChg10yPct": 41.3,
+      "pcUsd": [
+        5534,
+        5661,
+        5857,
+        6047,
+        6013,
+        6217,
+        6509,
+        6761,
+        6989,
+        7221,
+        7423
+      ],
+      "industry2016": {
+        "primary": 1.2,
+        "secondary": 19.5,
+        "tertiary": 79.3
+      },
+      "industry2026": {
+        "primary": 0.9,
+        "secondary": 18.8,
+        "tertiary": 80.3
+      },
+      "demographics": {
+        "medianAge": 22.8,
+        "collegePct": 22,
+        "expatPct": 3.4
+      },
+      "competitiveness": {
+        "rdPct": 0.9,
+        "hqCount": 16,
+        "fdiScore": 76,
+        "taxBizScore": 73
+      },
+      "micro": {
+        "medianWageUsd": 5400,
+        "priceToIncome": 14.5,
+        "rentBurdenPct": 33,
+        "costOfLivingIndex": 37,
+        "unemploymentPct": 11.4
+      },
+      "pillars": [
+        "东非“硅谷草原”移动支付(M-Pesa)",
+        "联合国机构与东非国际总部",
+        "地热绿电与中资基建走廊(蒙内铁路)",
+        "跨境日用轻工与建材商贸"
+      ],
+      "cnBenchmarks": [
+        "kunming",
+        "zhengzhou",
+        "changsha"
+      ],
+      "quadrant": "emerging_boom",
+      "forecast": {
+        "momentumScore": 68.5,
+        "factors": {
+          "cagr": 73.3,
+          "demographic": 97.4,
+          "innovation": 16.4,
+          "fdi": 76
+        },
+        "cagr2026_2030Low": 5,
+        "cagr2026_2030High": 6.1
+      },
+      "dossier": {
+        "keyword": "非洲最年轻科创门户 · 移动支付与地热绿电先锋",
+        "strengths": [
+          "50 城中最年轻都市（中位年龄 22.8 岁），十年 GDP 接近翻倍、人口大增 41%",
+          "移动支付普及率全球前列，叠加联合国非洲总部与高比例地热绿电",
+          "蒙内铁路与内罗毕快速路大幅提升东非内陆通道效率"
+        ],
+        "risks": [
+          "外债偿付压力与财政增税偶发社会抗议",
+          "人均收入基数低，制造业基础薄弱，美元结汇偶有紧绷"
+        ],
+        "outlook": "2026–2030 年维持 5.2%–5.8% 东非领跑增速，是观察非洲城镇化与数字跃迁的第一窗口。",
+        "citizenTips": [
+          "建材五金、性价比小家电、太阳能离网灯具与手机配件在东非处于需求放量早期",
+          "个人切忌轻信非洲高收益资金盘，务实出海应依托成熟海外仓与展会渠道"
+        ]
+      },
+      "rank2016": 49,
+      "rank2026": 49,
+      "rankDelta": 0
+    }
+  ]
+}

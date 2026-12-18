@@ -4,6 +4,7 @@ import { handleTradeQuarterlyRequest } from './trade-api.js';
 import { archiveDailySnapshot, ensureTodayArchived, handleHistoryRequest } from './history-api.js';
 import { handleUserRequest } from './user-api.js';
 import { handleRealEstateRequest, refreshRealEstateLiveData } from './realestate-api.js';
+import { handleGlobalCitiesRequest } from './global-cities-api.js';
 const SYMBOLS = [
   // 贵金属
   { id: 'gold',      ticker: 'GC=F' },
@@ -3075,6 +3076,8 @@ export default {
     if (userResp) return userResp;
     const realEstateResp = await handleRealEstateRequest(request, env, url);
     if (realEstateResp) return realEstateResp;
+    const globalCitiesResp = await handleGlobalCitiesRequest(request, env, url);
+    if (globalCitiesResp) return globalCitiesResp;
     if (url.pathname === '/api/market') {
       const force = url.searchParams.get('force') === '1';
       let data = null;
