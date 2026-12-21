@@ -533,6 +533,269 @@ export function simulateGridDefense(rawParams = {}) {
   };
 }
 
+export const QUANT_MONITOR_UNIVERSE = [
+  { qt: 'sz300059', sector: '互联网券商' }, { qt: 'sz300033', sector: '金融科技' },
+  { qt: 'sh688256', sector: 'AI芯片' },    { qt: 'sz300308', sector: '光模块算力' },
+  { qt: 'sz300502', sector: '光模块算力' }, { qt: 'sz300394', sector: '光通信' },
+  { qt: 'sh688981', sector: '晶圆代工' },  { qt: 'sh688041', sector: 'AI算力CPU' },
+  { qt: 'sh601138', sector: 'AI服务器' },  { qt: 'sz000977', sector: '服务器算力' },
+  { qt: 'sh603019', sector: '高性能计算' }, { qt: 'sz002230', sector: '大模型AI' },
+  { qt: 'sz300476', sector: 'AI PCB' },    { qt: 'sz002371', sector: '半导体设备' },
+  { qt: 'sh603501', sector: '模拟芯片' },  { qt: 'sz002050', sector: '机器人热管理' },
+  { qt: 'sh601127', sector: '智能汽车' },  { qt: 'sh600418', sector: '智驾整车' },
+  { qt: 'sz002594', sector: '新能源车' },  { qt: 'sz300750', sector: '动力电池' },
+  { qt: 'sz300274', sector: '光储逆变' },  { qt: 'sz002475', sector: '消费电子' },
+  { qt: 'sz000063', sector: '通信设备' },  { qt: 'sz002415', sector: '安防物联' },
+  { qt: 'sh600588', sector: '企业软件' },  { qt: 'sh600030', sector: '头部券商' },
+  { qt: 'sh600519', sector: '白酒龙头' },  { qt: 'sz000858', sector: '白酒消费' },
+  { qt: 'sz000333', sector: '家电白马' },  { qt: 'sh600276', sector: '创新医药' },
+  { qt: 'sh600036', sector: '零售银行' },  { qt: 'sh601318', sector: '保险综合' },
+  { qt: 'sh601088', sector: '煤炭红利' },  { qt: 'sh600900', sector: '水电红利' },
+  { qt: 'sh601899', sector: '有色金铜' },  { qt: 'sh601919', sector: '航运周期' }
+];
+
+const FALLBACK_TOP10_SAMPLES = [
+  { ticker: 'SH688256', name: '寒武纪',   sector: 'AI芯片',    price: 685.2,  pct: 4.82,  amp: 8.6,  turnoverPct: 6.8,  marketCapYi: 2860, amountYi: 142.5 },
+  { ticker: 'SZ300033', name: '同花顺',   sector: '金融科技',  price: 298.5,  pct: 3.65,  amp: 7.9,  turnoverPct: 9.4,  marketCapYi: 1605, amountYi: 98.2 },
+  { ticker: 'SZ300502', name: '新易盛',   sector: '光模块算力', price: 118.4, pct: 3.12,  amp: 7.2,  turnoverPct: 8.1,  marketCapYi: 840,  amountYi: 74.6 },
+  { ticker: 'SZ300476', name: '胜宏科技', sector: 'AI PCB',    price: 74.8,   pct: 4.25,  amp: 8.1,  turnoverPct: 10.2, marketCapYi: 645,  amountYi: 66.3 },
+  { ticker: 'SZ300308', name: '中际旭创', sector: '光模块算力', price: 132.6, pct: 2.85,  amp: 6.4,  turnoverPct: 5.9,  marketCapYi: 1485, amountYi: 89.4 },
+  { ticker: 'SZ300059', name: '东方财富', sector: '互联网券商', price: 24.8,  pct: 2.34,  amp: 5.8,  turnoverPct: 5.6,  marketCapYi: 3915, amountYi: 196.8 },
+  { ticker: 'SH600418', name: '江淮汽车', sector: '智驾整车',  price: 39.2,   pct: -2.15, amp: 6.7,  turnoverPct: 6.3,  marketCapYi: 856,  amountYi: 54.1 },
+  { ticker: 'SH600588', name: '用友网络', sector: '企业软件',  price: 16.4,   pct: 3.40,  amp: 6.9,  turnoverPct: 7.4,  marketCapYi: 560,  amountYi: 41.2 },
+  { ticker: 'SZ002050', name: '三花智控', sector: '机器人热管理', price: 29.6, pct: 2.68, amp: 6.1,  turnoverPct: 5.2,  marketCapYi: 1105, amountYi: 58.0 },
+  { ticker: 'SH603019', name: '中科曙光', sector: '高性能计算', price: 76.5,  pct: 2.10,  amp: 5.5,  turnoverPct: 4.9,  marketCapYi: 1118, amountYi: 55.4 },
+  { ticker: 'SH600900', name: '长江电力', sector: '水电红利',  price: 29.2,   pct: 0.35,  amp: 1.1,  turnoverPct: 0.32, marketCapYi: 7145, amountYi: 21.8 },
+  { ticker: 'SH601088', name: '中国神华', sector: '煤炭红利',  price: 41.8,   pct: 0.42,  amp: 1.2,  turnoverPct: 0.28, marketCapYi: 8305, amountYi: 19.6 },
+  { ticker: 'SH600519', name: '贵州茅台', sector: '白酒龙头',  price: 1518.0, pct: 0.48,  amp: 1.4,  turnoverPct: 0.34, marketCapYi: 19060, amountYi: 62.5 },
+  { ticker: 'SH600036', name: '招商银行', sector: '零售银行',  price: 39.6,   pct: 0.65,  amp: 1.5,  turnoverPct: 0.45, marketCapYi: 9985, amountYi: 38.4 },
+  { ticker: 'SZ000333', name: '美的集团', sector: '家电白马',  price: 75.2,   pct: 0.80,  amp: 1.8,  turnoverPct: 0.58, marketCapYi: 5750, amountYi: 31.2 },
+  { ticker: 'SH601318', name: '中国平安', sector: '保险综合',  price: 54.6,   pct: 0.92,  amp: 2.0,  turnoverPct: 0.72, marketCapYi: 9940, amountYi: 46.8 },
+  { ticker: 'SZ000858', name: '五粮液',   sector: '白酒消费',  price: 142.5,  pct: 0.55,  amp: 1.7,  turnoverPct: 0.64, marketCapYi: 5530, amountYi: 35.1 },
+  { ticker: 'SZ002415', name: '海康威视', sector: '安防物联',  price: 31.4,   pct: 0.40,  amp: 1.6,  turnoverPct: 0.52, marketCapYi: 2930, amountYi: 15.2 },
+  { ticker: 'SZ002594', name: '比亚迪',   sector: '新能源车',  price: 298.0,  pct: 1.15,  amp: 2.3,  turnoverPct: 0.88, marketCapYi: 8670, amountYi: 52.0 },
+  { ticker: 'SZ300750', name: '宁德时代', sector: '动力电池',  price: 264.5,  pct: 1.38,  amp: 2.6,  turnoverPct: 0.95, marketCapYi: 11640, amountYi: 95.4 }
+];
+
+function normalizeQtCode(tickerRaw) {
+  const raw = String(tickerRaw || '').trim().toUpperCase();
+  if (!raw) return null;
+  const mFull = raw.match(/^(SH|SZ|BJ)(\d{6})$/);
+  if (mFull) return mFull[1].toLowerCase() + mFull[2];
+  const mDot = raw.match(/^(\d{6})\.(SS|SH|SZ|BJ)$/);
+  if (mDot) {
+    const pfx = mDot[2] === 'SS' || mDot[2] === 'SH' ? 'sh' : mDot[2].toLowerCase();
+    return pfx + mDot[1];
+  }
+  const mDigits = raw.match(/^(\d{6})$/);
+  if (mDigits) {
+    const d = mDigits[1];
+    const pfx = d.startsWith('6') ? 'sh' : (d.startsWith('8') || d.startsWith('4') || d.startsWith('92') ? 'bj' : 'sz');
+    return pfx + d;
+  }
+  return null;
+}
+
+export async function searchAshareStocks(queryRaw) {
+  const q = String(queryRaw || '').trim();
+  if (!q) return [];
+  const directQt = normalizeQtCode(q);
+  if (directQt) {
+    const one = await fetchStockQuoteForScanner(directQt);
+    if (one) return [{ ticker: one.ticker, code6: one.ticker.slice(2), name: one.name, market: one.ticker.slice(0, 2) }];
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(`https://smartbox.gtimg.cn/s3/?v=2&t=gp&c=1&q=${encodeURIComponent(q)}`, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0' }
+    });
+    if (!res.ok) return [];
+    const text = await res.text();
+    const m = text.match(/v_hint="([^"]*)"/);
+    if (!m || !m[1]) return [];
+    const out = [];
+    for (const seg of m[1].split('^')) {
+      const cols = seg.split('~');
+      const mkt = String(cols[0] || '').toLowerCase();
+      const code6 = String(cols[1] || '');
+      const rawName = String(cols[2] || '');
+      if (!['sh', 'sz', 'bj'].includes(mkt) || !/^\d{6}$/.test(code6)) continue;
+      let name = rawName;
+      try { name = JSON.parse(`"${rawName.replace(/"/g, '\\"')}"`); } catch (_) {}
+      out.push({ ticker: (mkt + code6).toUpperCase(), code6, name, market: mkt.toUpperCase() });
+      if (out.length >= 10) break;
+    }
+    return out;
+  } catch (_) {
+    // Offline local fallback against FALLBACK_TOP10_SAMPLES
+    const ql = q.toLowerCase();
+    return FALLBACK_TOP10_SAMPLES
+      .filter((x) => x.name.toLowerCase().includes(ql) || x.ticker.toLowerCase().includes(ql) || x.sector.toLowerCase().includes(ql))
+      .slice(0, 8)
+      .map((x) => ({ ticker: x.ticker, code6: x.ticker.slice(2), name: x.name, market: x.ticker.slice(0, 2) }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function fetchBatchStockQuotes(rawTickers = []) {
+  const qtList = [];
+  const seen = new Set();
+  for (const t of rawTickers) {
+    const qt = normalizeQtCode(t);
+    if (qt && !seen.has(qt)) {
+      seen.add(qt);
+      qtList.push(qt);
+    }
+    if (qtList.length >= 45) break;
+  }
+  if (!qtList.length) return [];
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5500);
+  try {
+    const res = await fetch(`https://qt.gtimg.cn/q=${qtList.join(',')}`, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+    });
+    if (!res.ok) return [];
+    const buf = await res.arrayBuffer();
+    let text = '';
+    try { text = new TextDecoder('gb18030').decode(buf); } catch (_) { text = new TextDecoder('utf-8').decode(buf); }
+
+    const results = [];
+    for (const qt of qtList) {
+      const m = text.match(new RegExp(`v_${qt}="([^"]+)"`));
+      if (!m || !m[1]) continue;
+      const p = m[1].split('~');
+      if (p.length < 46) continue;
+      const price = Number(p[3]);
+      const prevClose = Number(p[4]);
+      if (!Number.isFinite(price) || price <= 0) continue;
+      const pct = Number.isFinite(Number(p[32])) ? Number(p[32]) : (prevClose > 0 ? ((price - prevClose) / prevClose) * 100 : 0);
+      const high = Number(p[33]);
+      const low = Number(p[34]);
+      const amp = Number.isFinite(Number(p[43])) && Number(p[43]) > 0
+        ? Number(p[43])
+        : (Number.isFinite(high) && Number.isFinite(low) && prevClose > 0 ? ((high - low) / prevClose) * 100 : Math.abs(pct));
+      const turnoverPct = Number.isFinite(Number(p[38])) ? Number(p[38]) : 0;
+      const floatCapYi = Number.isFinite(Number(p[44])) ? Number(p[44]) : 0;
+      const totalCapYi = Number.isFinite(Number(p[45])) ? Number(p[45]) : floatCapYi;
+      const amountYi = Number.isFinite(Number(p[37])) ? r2(Number(p[37]) / 10000) : 0;
+      const pe = Number.isFinite(Number(p[39])) ? r1(Number(p[39])) : null;
+      results.push({
+        ticker: qt.toUpperCase(),
+        name: (p[1] || qt).trim(),
+        price: r2(price),
+        pct: r2(pct),
+        amp: r2(amp),
+        turnoverPct: r2(turnoverPct),
+        floatCapYi: r1(floatCapYi),
+        marketCapYi: r1(totalCapYi || floatCapYi),
+        amountYi,
+        pe
+      });
+    }
+    return results;
+  } catch (_) {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function buildQuantTop10Rankings(env, force = false) {
+  const bj = getBeijingNow();
+  const cacheKey = 'latest_quant_top10_v1';
+  if (env?.MARKET_KV && !force) {
+    try {
+      const cached = await env.MARKET_KV.get(cacheKey, { type: 'json' });
+      const ttlMs = (bj.isTradingDay && bj.hour >= 9 && bj.hour <= 15) ? 60 * 1000 : 10 * 60 * 1000;
+      if (cached?.fetchedAtMs && (Date.now() - cached.fetchedAtMs) < ttlMs) return cached;
+    } catch (_) {}
+  }
+
+  const sectorMap = Object.fromEntries(QUANT_MONITOR_UNIVERSE.map((u) => [u.qt.toUpperCase(), u.sector]));
+  const liveQuotes = await fetchBatchStockQuotes(QUANT_MONITOR_UNIVERSE.map((u) => u.qt));
+  const isLive = liveQuotes.length >= 12;
+  const sourceRows = isLive ? liveQuotes : FALLBACK_TOP10_SAMPLES;
+
+  const riskMetaMap = {
+    extreme: { zh: '极高暴露', color: '#C0392B' },
+    high:    { zh: '高暴露区', color: '#D66618' },
+    medium:  { zh: '中度博弈', color: '#B4822A' },
+    low:     { zh: '低干扰区', color: '#1E7E53' }
+  };
+
+  const scored = sourceRows.map((q) => {
+    const diag = diagnoseStockQuantExposure({
+      ticker: q.ticker,
+      name: q.name,
+      marketCapYi: q.marketCapYi,
+      turnoverPct: q.turnoverPct,
+      ampPct: q.amp,
+      dayPct: q.pct,
+      flags: []
+    });
+    const baseScore = Number(diag.exposureScore) || 0;
+    const rm = riskMetaMap[diag.riskLevel] || riskMetaMap.medium;
+    // Composite Quant Activity Score combining exposure + liquidity intensity
+    const activityScore = r1(clamp(
+      baseScore * 0.68 +
+      clamp(q.turnoverPct * 2.2, 0, 22) +
+      clamp(q.amp * 1.4, 0, 12) +
+      (q.amountYi >= 50 ? 6 : (q.amountYi >= 20 ? 3 : 0)),
+      8, 98
+    ));
+    return {
+      ticker: q.ticker,
+      code6: q.ticker.slice(2),
+      name: q.name,
+      sector: sectorMap[q.ticker] || q.sector || 'A股核心',
+      price: q.price,
+      pct: q.pct,
+      amp: q.amp,
+      turnoverPct: q.turnoverPct,
+      marketCapYi: q.marketCapYi,
+      amountYi: q.amountYi,
+      quantScore: baseScore,
+      activityScore,
+      riskLevel: diag.riskLevel,
+      levelZh: rm.zh,
+      color: rm.color
+    };
+  });
+
+  const hotTop10 = [...scored]
+    .sort((a, b) => (b.activityScore - a.activityScore) || (b.turnoverPct - a.turnoverPct))
+    .slice(0, 10)
+    .map((x, i) => ({ rank: i + 1, ...x }));
+
+  const calmTop10 = [...scored]
+    .sort((a, b) => (a.quantScore - b.quantScore) || (b.marketCapYi - a.marketCapYi))
+    .slice(0, 10)
+    .map((x, i) => ({ rank: i + 1, ...x }));
+
+  const payload = {
+    isLive,
+    fetchedAt: bj.tsStr,
+    fetchedAtMs: Date.now(),
+    universeSize: sourceRows.length,
+    methodologyZh: '基于全市场 36 只跨市值高关注核心样本的实时换手率、日内振幅、成交密度与市值结构模型估算（非交易所内部席位披露）',
+    hotTop10,
+    calmTop10
+  };
+
+  if (isLive && env?.MARKET_KV) {
+    try {
+      await env.MARKET_KV.put(cacheKey, JSON.stringify(payload), { expirationTtl: 3600 });
+    } catch (_) {}
+  }
+  return payload;
+}
+
 export async function handleQuantDefenseRequest(request, env, url) {
   if (!url.pathname.startsWith('/api/quant-defense')) return null;
 
@@ -548,12 +811,16 @@ export async function handleQuantDefenseRequest(request, env, url) {
   }
 
   try {
-    // POST /api/quant-defense/diagnose
+    // POST /api/quant-defense/diagnose (supports 6-digit code OR Chinese stock name!)
     if (url.pathname === '/api/quant-defense/diagnose' && request.method === 'POST') {
       const body = await request.json().catch(() => ({}));
       let quote = null;
       if (body.ticker && !body.manualOnly) {
         quote = await fetchStockQuoteForScanner(body.ticker);
+        if (!quote) {
+          const hits = await searchAshareStocks(body.ticker);
+          if (hits.length) quote = await fetchStockQuoteForScanner(hits[0].ticker);
+        }
       }
       const mergedInput = quote
         ? {
@@ -568,6 +835,49 @@ export async function handleQuantDefenseRequest(request, env, url) {
         : body;
       const diagnosis = diagnoseStockQuantExposure(mergedInput);
       return jsonResponse({ ok: true, liveQuote: quote, diagnosis });
+    }
+
+    // GET /api/quant-defense/search?q=...
+    if (url.pathname === '/api/quant-defense/search' && request.method === 'GET') {
+      const q = url.searchParams.get('q') || '';
+      const items = await searchAshareStocks(q);
+      return jsonResponse({ ok: true, items }, 200, 60);
+    }
+
+    // GET /api/quant-defense/top10
+    if (url.pathname === '/api/quant-defense/top10' && request.method === 'GET') {
+      const force = url.searchParams.get('force') === '1';
+      const rankings = await buildQuantTop10Rankings(env, force);
+      return jsonResponse({ ok: true, ...rankings }, 200, 30);
+    }
+
+    // POST /api/quant-defense/batch-scan (scan user holdings / watchlist)
+    if (url.pathname === '/api/quant-defense/batch-scan' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const rawTickers = Array.isArray(body.tickers) ? body.tickers.slice(0, 20) : [];
+      const quotes = await fetchBatchStockQuotes(rawTickers);
+      const quoteMap = new Map(quotes.map((q) => [q.ticker, q]));
+      const items = [];
+      for (const raw of rawTickers) {
+        const qt = normalizeQtCode(raw);
+        if (!qt) continue;
+        const q = quoteMap.get(qt.toUpperCase());
+        if (q) {
+          const diag = diagnoseStockQuantExposure({
+            ticker: q.ticker,
+            name: q.name,
+            marketCapYi: q.marketCapYi,
+            turnoverPct: q.turnoverPct,
+            ampPct: q.amp,
+            dayPct: q.pct,
+            flags: []
+          });
+          const rmMap = { extreme: { zh: '极高暴露', color: '#C0392B' }, high: { zh: '高暴露区', color: '#D66618' }, medium: { zh: '中度博弈', color: '#B4822A' }, low: { zh: '低干扰区', color: '#1E7E53' } };
+          const rm = rmMap[diag.riskLevel] || rmMap.medium;
+          items.push({ ...q, code6: q.ticker.slice(2), quantScore: diag.exposureScore, riskLevel: diag.riskLevel, levelZh: rm.zh, color: rm.color, adviceZh: diag.verdictZh });
+        }
+      }
+      return jsonResponse({ ok: true, count: items.length, fetchedAt: getBeijingNow().tsStr, items });
     }
 
     // POST /api/quant-defense/grid-sim

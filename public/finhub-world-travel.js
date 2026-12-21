@@ -9,6 +9,74 @@
 (function () {
   "use strict";
 
+  function getLocalTodayIso() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function getSeasonSummary(isoDate) {
+    const m = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const mo = m ? Number(m[2]) : (new Date().getMonth() + 1);
+    const day = m ? Number(m[3]) : new Date().getDate();
+    const season = mo >= 3 && mo <= 5 ? "春季" : (mo >= 6 && mo <= 8 ? "夏季" : (mo >= 9 && mo <= 11 ? "秋季" : "冬季"));
+    const phase = day <= 10 ? "上旬" : (day <= 20 ? "中旬" : "下旬");
+    return { month: mo, day, season, label: `${mo}月${phase} · ${season}` };
+  }
+
+  // Client-side immediate seasonal warning rules (mirrored with travel-ai-api.js)
+  function getClientSeasonalWarnings(d, isoDate) {
+    if (!d) return [];
+    const s = getSeasonSummary(isoDate);
+    const warns = [];
+    if (d.id === "cn-tengchong-dali" && !((s.month === 11 && s.day >= 8) || (s.month === 12 && s.day <= 6))) {
+      warns.push({
+        avoid: "固东银杏村赏银杏",
+        reason: `当前计划日期（${isoDate} / ${s.label}）已过银杏金黄期（仅约 11月10日–12月5日），银杏叶已落光或未黄`,
+        replacement: "当季高价值替代：热海天然地热温泉 + 和顺古镇冬日暖阳 + 北海湿地冬候鸟 + 大理洱海喂红嘴鸥"
+      });
+    } else if (d.id === "th-chiangmai-krabi" && (s.month === 3 || s.month === 4)) {
+      warns.push({
+        avoid: "清迈户外长时间徒步",
+        reason: "3–4月泰北烧山农耕季空气质量差",
+        replacement: "建议重心转向甲米海滩与兰塔岛跳岛"
+      });
+    } else if (d.id === "is-south-ring" && s.month >= 4 && s.month <= 9) {
+      warns.push({
+        avoid: "蓝冰洞与极光追寻",
+        reason: "4–9月天然蓝冰洞关闭且夏季极昼无黑夜",
+        replacement: "改为冰河湖游船、火山高地徒步与午夜阳光观海鹦"
+      });
+    } else if (d.id === "cn-xinjiang-yili-kashgar" && (s.month <= 5 || s.month >= 10)) {
+      warns.push({
+        avoid: "独库公路与伊犁草原花海",
+        reason: "独库公路仅 6月中旬–9月底通车，冬春大雪封路",
+        replacement: "替换为赛里木湖蓝冰/阿勒泰粉雪或南疆喀什暖冬人文"
+      });
+    } else if (d.id === "es-andalusia" && (s.month === 7 || s.month === 8)) {
+      warns.push({
+        avoid: "午间露天暴走遗址",
+        reason: "7–8月内陆酷热超 40°C",
+        replacement: "改为早 8:30 进宫殿 + 傍晚 Tapas 夜游 + 马拉加海滨"
+      });
+    } else if ((d.id === "no-tromso-lofoten" || d.id === "fi-lapland-helsinki") && s.month >= 5 && s.month <= 8) {
+      warns.push({
+        avoid: "冬季追极光与冰雪项目",
+        reason: "5–8月北极圈极昼无黑夜无积雪",
+        replacement: "改为午夜阳光峡湾徒步、岛屿桑拿与皮划艇"
+      });
+    } else if ((d.id === "om-muscat" || d.id === "ae-dubai") && s.month >= 5 && s.month <= 9) {
+      warns.push({
+        avoid: "白天沙漠徒步与户外步行",
+        reason: "夏季午间气温超 44°C",
+        replacement: "切换绿山海拔 2000m 避暑 / 室内未来博物馆与卢浮宫 / 夜间冲沙"
+      });
+    }
+    return warns;
+  }
+
   const atlasState = {
     destinations: [],
     destMeta: null,
@@ -29,7 +97,18 @@
     selectedId: null,     // currently opened city dossier id
     guideMode: "compare", // "compare" | "compact" | "comfort" | "unlimited"
     pkIds: ["jp-kanazawa", "jp-setouchi"],
-    stageCollapsed: true
+    stageCollapsed: true,
+
+    // Seasonal & DeepSeek AI Planner State
+    planDate: getLocalTodayIso(),
+    planDays: 5,
+    planTier: "comfort",
+    planParty: "情侣/双人",
+    planInterests: "",
+    customDeepSeekKey: (typeof sessionStorage !== "undefined" && sessionStorage.getItem("finhub_ds_key")) || "",
+    showKeyBox: false,
+    aiPlanning: false,
+    aiPlansByKey: {}
   };
 
   function esc(str) {
@@ -186,6 +265,12 @@
       .map((x) => `<option value="${esc(x.id)}" ${x.id === d.id ? "selected" : ""}>${esc(x.country)} · ${esc(x.city)} (${x.listGroup === "gateway" ? "门户" : x.listGroup + "#" + x.rank})</option>`)
       .join("");
 
+    const seasonSum = getSeasonSummary(atlasState.planDate);
+    const clientWarns = getClientSeasonalWarnings(d, atlasState.planDate);
+    const planCacheKey = `${d.id}|${atlasState.planDate}|${atlasState.planDays}|${atlasState.planTier}`;
+    const aiPlan = atlasState.aiPlansByKey[planCacheKey] || null;
+    const tzName = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Local"; } catch (_) { return "Local"; } })();
+
     return `
       <div class="wt-dossier" id="wt-active-dossier">
         <div class="wt-dossier-head">
@@ -210,6 +295,111 @@
             <button class="btn-mini" onclick="window.FinHubWorldTravel.addToPk('${esc(d.id)}')">⚔️ 对比PK</button>
             <button class="btn-mini" onclick="window.FinHubWorldTravel.closeCity()">✕ 收起档案</button>
           </div>
+        </div>
+
+        ${clientWarns.length ? `
+          <div class="wt-season-banner">
+            <div style="font-weight:800;color:#B45309;">⚠️ 时令实时校核（基于你当前计划出发日期 ${esc(atlasState.planDate)} · ${esc(seasonSum.label)}）</div>
+            ${clientWarns.map((w) => `
+              <div>❌ <strong>暂不推荐「${esc(w.avoid)}」</strong>：${esc(w.reason)}。</div>
+              <div style="color:#2E6B5E;">✅ <strong>${esc(w.replacement)}</strong></div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <div class="wt-ai-planner">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="font-size:14px;color:#24486E;">🤖 DeepSeek 时令智能线路规划（拒绝反季节过时攻略）</strong>
+              <div style="font-size:11px;color:var(--ink-muted);">默认按你所在时区（${esc(tzName)}）今日日期自动匹配当前物候，主动剔除过季景点并重排顺路动线</div>
+            </div>
+            <button class="btn-mini" onclick="window.FinHubWorldTravel.toggleKeyBox()">🔑 ${atlasState.customDeepSeekKey ? "已填个人 Key" : "配置个人 DeepSeek Key"}</button>
+          </div>
+
+          ${atlasState.showKeyBox ? `
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg-card);padding:8px 10px;border-radius:6px;border:1px dashed var(--border-strong);font-size:11.5px;">
+              <span>可选个人 Key（仅暂存浏览器 sessionStorage，优先覆盖服务端 Secret）：</span>
+              <input type="password" class="inp" style="flex:1;min-width:220px;padding:4px 8px;font-size:12px;" value="${esc(atlasState.customDeepSeekKey)}" placeholder="sk-..." onchange="window.FinHubWorldTravel.setDeepSeekKey(this.value)" />
+            </div>
+          ` : ""}
+
+          <div class="wt-ai-controls">
+            <label class="wt-ai-field">
+              <span>📅 计划出发日期（${esc(seasonSum.label)}）</span>
+              <input type="date" value="${esc(atlasState.planDate)}" onchange="window.FinHubWorldTravel.setPlanField('planDate', this.value)" />
+            </label>
+            <label class="wt-ai-field">
+              <span>⏱ 计划天数</span>
+              <select onchange="window.FinHubWorldTravel.setPlanField('planDays', Number(this.value))">
+                ${[3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}" ${atlasState.planDays === n ? "selected" : ""}>${n} 天</option>`).join("")}
+              </select>
+            </label>
+            <label class="wt-ai-field">
+              <span>💰 预算档位</span>
+              <select onchange="window.FinHubWorldTravel.setPlanField('planTier', this.value)">
+                <option value="compact" ${atlasState.planTier === "compact" ? "selected" : ""}>🎒 紧凑档（高性价比）</option>
+                <option value="comfort" ${atlasState.planTier === "comfort" ? "selected" : ""}>🧳 宽松档（舒适品质）</option>
+                <option value="unlimited" ${atlasState.planTier === "unlimited" ? "selected" : ""}>🥂 不设限（顶奢私享）</option>
+              </select>
+            </label>
+            <label class="wt-ai-field">
+              <span>👥 同行人群</span>
+              <select onchange="window.FinHubWorldTravel.setPlanField('planParty', this.value)">
+                ${["独行侠", "情侣/双人", "亲子家庭", "带父母长辈", "好友结伴"].map((pt) => `<option value="${pt}" ${atlasState.planParty === pt ? "selected" : ""}>${pt}</option>`).join("")}
+              </select>
+            </label>
+            <label class="wt-ai-field">
+              <span>✨ 个人偏好（选填）</span>
+              <input type="text" value="${esc(atlasState.planInterests)}" placeholder="如：温泉、少走路、摄影、美食..." onchange="window.FinHubWorldTravel.setPlanField('planInterests', this.value)" />
+            </label>
+            <button class="btn-mini" style="background:#24486E;color:#fff;border-color:#24486E;font-weight:800;padding:8px 12px;font-size:12px;" ${atlasState.aiPlanning ? "disabled" : ""} onclick="window.FinHubWorldTravel.generateAiSeasonalPlan('${esc(d.id)}')">
+              ${atlasState.aiPlanning ? "⏳ DeepSeek 正在结合时令排线..." : "✨ 生成当季真实路线"}
+            </button>
+          </div>
+
+          ${aiPlan ? `
+            <div style="display:flex;flex-direction:column;gap:10px;padding-top:8px;border-top:1px dashed var(--border-hairline);">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <span class="mono" style="background:${aiPlan.engine === "deepseek" ? "#2E6B5E" : "#B8862D"};color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:4px;">${esc(aiPlan.model)}</span>
+                  <strong style="font-size:13.5px;margin-left:6px;">${esc(aiPlan.planDate)} 出发 · ${esc(aiPlan.seasonLabel)} · ${aiPlan.days}日${esc(aiPlan.budgetTierLabel)}</strong>
+                </div>
+                <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" onclick="window.FinHubWorldTravel.openCreatorStudio('ai_plan','${esc(d.id)}')">🎨 将此当季定制路线导出海报</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:6px;padding:9px 11px;font-size:11.8px;line-height:1.5;">
+                <div><strong>🌡️ 当季适配度 (${aiPlan.seasonalFit?.score || 8.8}/10)：</strong>${esc(aiPlan.seasonalFit?.verdict)}</div>
+                <div><strong>🌤️ 当月气候：</strong>${esc(aiPlan.seasonalFit?.weather)}</div>
+                <div><strong>🎒 穿衣与必备：</strong>${esc(aiPlan.seasonalFit?.packing)}</div>
+              </div>
+              ${(aiPlan.seasonalWarnings || []).length ? `
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  ${aiPlan.seasonalWarnings.map((w) => `
+                    <div class="wt-ai-warn-item">
+                      <strong style="color:#B64336;">🚫 已主动剔除过季/避坑项：${esc(w.avoid)}</strong>（${esc(w.reason)}）
+                      <div style="color:#2E6B5E;margin-top:2px;">✅ <strong>当季替换方案：</strong>${esc(w.replacement)}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+              <div class="wt-ai-days-grid">
+                ${(aiPlan.dailyPlan || []).map((day) => `
+                  <div class="wt-ai-day-card">
+                    <div style="font-weight:800;color:#24486E;font-size:13px;">${esc(day.day)} · ${esc(day.title)}</div>
+                    <div><strong>☀ 上午：</strong>${esc(day.morning)}</div>
+                    <div><strong>🌤 下午：</strong>${esc(day.afternoon)}</div>
+                    <div><strong>🌙 晚间：</strong>${esc(day.evening)}</div>
+                    <div style="font-size:11px;color:var(--accent-gold-text);background:var(--accent-gold-soft);padding:4px 7px;border-radius:4px;margin-top:auto;">💡 ${esc(day.paceTip)}</div>
+                  </div>
+                `).join("")}
+              </div>
+              <div style="background:var(--bg-card);border:1px solid var(--border-hairline);border-radius:6px;padding:9px 11px;font-size:11.5px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;">
+                <div><strong>💰 档位总预算：</strong><span class="mono" style="color:#B64336;font-weight:800;">${esc(aiPlan.budgetBreakdown?.total)}</span>（${esc(aiPlan.budgetBreakdown?.daily)}）</div>
+                <div><strong>🏨 住宿建议：</strong>${esc(aiPlan.budgetBreakdown?.hotel)}</div>
+                <div><strong>🚇 交通方案：</strong>${esc(aiPlan.budgetBreakdown?.transit)}</div>
+                <div><strong>💡 实操贴士：</strong>${esc(aiPlan.budgetBreakdown?.savingTip)}</div>
+              </div>
+            </div>
+          ` : ""}
         </div>
 
         <div class="wt-score-strip">
@@ -1123,15 +1313,89 @@
     render();
   }
 
+  function setPlanField(key, val) {
+    atlasState[key] = val;
+    render();
+  }
+
+  function toggleKeyBox() {
+    atlasState.showKeyBox = !atlasState.showKeyBox;
+    render();
+  }
+
+  function setDeepSeekKey(val) {
+    atlasState.customDeepSeekKey = String(val || "").trim();
+    try {
+      if (atlasState.customDeepSeekKey) sessionStorage.setItem("finhub_ds_key", atlasState.customDeepSeekKey);
+      else sessionStorage.removeItem("finhub_ds_key");
+    } catch (_) {}
+  }
+
+  function getActiveAiPlan(cityId) {
+    const id = cityId || atlasState.selectedId;
+    if (!id) return null;
+    const exactKey = `${id}|${atlasState.planDate}|${atlasState.planDays}|${atlasState.planTier}`;
+    if (atlasState.aiPlansByKey[exactKey]) return atlasState.aiPlansByKey[exactKey];
+    const anyKey = Object.keys(atlasState.aiPlansByKey).find((k) => k.startsWith(`${id}|`));
+    return anyKey ? atlasState.aiPlansByKey[anyKey] : null;
+  }
+
+  async function generateAiSeasonalPlan(cityId) {
+    const d = findDestinationById(cityId);
+    if (!d || atlasState.aiPlanning) return;
+    atlasState.aiPlanning = true;
+    render();
+    const tzName = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Shanghai"; } catch (_) { return "Asia/Shanghai"; } })();
+    try {
+      const res = await fetch("/api/travel/ai-plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          destinationId: d.id,
+          city: d.city,
+          country: d.country,
+          planDate: atlasState.planDate,
+          timezone: tzName,
+          days: atlasState.planDays,
+          budgetTier: atlasState.planTier,
+          party: atlasState.planParty,
+          interests: atlasState.planInterests,
+          customApiKey: atlasState.customDeepSeekKey || "",
+          destinationContext: d
+        })
+      });
+      const json = await res.json();
+      if (json && json.ok && json.data) {
+        const key = `${d.id}|${atlasState.planDate}|${atlasState.planDays}|${atlasState.planTier}`;
+        atlasState.aiPlansByKey[key] = json.data;
+        if (json.data.engine === "deepseek") {
+          toast(`✅ DeepSeek 已完成 ${d.city}（${atlasState.planDate}）当季线路规划！`);
+        } else {
+          toast(`已按 ${atlasState.planDate} 时令规则生成定制路线（配置 DEEPSEEK_API_KEY 可启用 DeepSeek 深度模型）`);
+        }
+      } else {
+        toast(`规划失败：${json?.error || "请稍后重试"}`);
+      }
+    } catch (e) {
+      toast(`网络异常：${e.message || "无法连接规划接口"}`);
+    } finally {
+      atlasState.aiPlanning = false;
+      render();
+    }
+  }
+
   function openCreatorStudio(mode = "city_dossier", primaryId = null, secondaryId = null) {
     if (window.FinHubTravelStudio && typeof window.FinHubTravelStudio.open === "function") {
       const defaultCityId = atlasState.selectedId || atlasState.destinations[0]?.id || "jp-kanazawa";
+      const targetCityId = mode === "ranking_top20" || mode === "macro_topic" ? defaultCityId : (primaryId || defaultCityId);
       window.FinHubTravelStudio.open({
         mode,
-        cityId: mode === "ranking_top20" || mode === "macro_topic" ? defaultCityId : (primaryId || defaultCityId),
+        cityId: targetCityId,
         pkCityB: secondaryId || atlasState.pkIds[1] || "jp-setouchi",
         rankYear: mode === "ranking_top20" ? (primaryId === "2027" ? "2027" : "2026") : (atlasState.atlasSub === "2027" ? "2027" : "2026"),
-        macroTopic: mode === "macro_topic" ? (primaryId || "top10") : "top10"
+        macroTopic: mode === "macro_topic" ? (primaryId || "top10") : "top10",
+        aiPlan: getActiveAiPlan(targetCityId),
+        planDate: atlasState.planDate
       });
     } else if (typeof window.openWorldTravelPoster === "function") {
       window.openWorldTravelPoster("pyramid_rank", true);
@@ -1144,6 +1408,8 @@
     getState: () => atlasState,
     getDestinations: () => atlasState.destinations,
     findDestinationById,
+    getClientSeasonalWarnings,
+    getActiveAiPlan,
     setDomain,
     setAtlasSub,
     setEntrySub,
@@ -1158,6 +1424,10 @@
     spinBlindBox40,
     toggleStage,
     jumpToVisa,
+    setPlanField,
+    toggleKeyBox,
+    setDeepSeekKey,
+    generateAiSeasonalPlan,
     openCreatorStudio
   };
 })();

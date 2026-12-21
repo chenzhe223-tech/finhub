@@ -8,6 +8,7 @@
 
   const STORAGE_GRID_KEY = 'finhub_quant_grid_v1';
   const STORAGE_STUDIO_KEY = 'finhub_quant_poster_studio_v1';
+  const STORAGE_WATCHLIST_KEY = 'finhub_quant_watchlist_v1';
 
   const FLAG_META = [
     { id: 'same_sec_surge',   zh: '板块同秒直线脉冲', en: 'Same-Sec Sector Spike' },
@@ -36,6 +37,7 @@
     { id: 'retail_checklist', tier: 'retail', zh: '普通股民盘前/盘中/尾盘防割红绿灯',         en: 'Retail 3-Phase Survival Checklist' },
     { id: 'micro_traps',      tier: 'retail', zh: '量化六大经典盘口陷阱与防收割动作',         en: '6 Quant Microstructure Traps' },
     { id: 'stock_diag',       tier: 'both',   zh: '当前自检个股「量化暴露度」诊断卡',         en: 'Current Stock Quant-Exposure Card' },
+    { id: 'top10_quant',      tier: 'both',   zh: '实时「量化交易活跃度 Top 10」监测榜',      en: 'Live Quant Activity Top 10 Ranking' },
     { id: 'grid_sandbox',     tier: 'retail', zh: '当前 ETF 防击穿网格参数 & 止损测算卡',     en: 'Current ETF Grid Defense Card' },
     { id: 'principles',       tier: 'retail', zh: '普通人应对量化四大「反脆弱」原则',         en: '4 Anti-Fragile Retail Principles' },
     { id: 'scale_chart',      tier: 'pro',    zh: '2020–2026Q3 私募/公募规模与百亿家数图',    en: '2020–2026Q3 Quant AUM Growth Chart' },
@@ -50,12 +52,12 @@
     retail: {
       zh: '🛡 普通股民防割实战版',
       en: '🛡 Retail Defense Pack',
-      blocks: ['kpi', 'live_gauge', 'retail_checklist', 'micro_traps', 'stock_diag', 'grid_sandbox', 'principles', 'tools']
+      blocks: ['kpi', 'live_gauge', 'retail_checklist', 'micro_traps', 'stock_diag', 'top10_quant', 'grid_sandbox', 'principles']
     },
     pro: {
       zh: '⚡ 专业/量化进阶情报版',
       en: '⚡ Pro Quant Intel Pack',
-      blocks: ['kpi', 'scale_chart', 'global_lhb', 'live_gauge', 'strategies', 'regulations', 'pro_insights', 'tools']
+      blocks: ['kpi', 'scale_chart', 'global_lhb', 'live_gauge', 'top10_quant', 'strategies', 'regulations', 'pro_insights']
     },
     full: {
       zh: '📚 全量深度研报长图版',
@@ -92,11 +94,61 @@
   };
 
   const POSTER_FORMATS = {
-    auto_long:    { zh: '自适应无截断长图', en: 'Auto Full-Length', w: 1080, h: null, aspect: 'original' },
-    vertical_916: { zh: '9:16 竖屏社媒/视频', en: '9:16 Vertical',  w: 1080, h: 1920, aspect: '9:16' },
-    social_34:    { zh: '3:4 小红书/图文',   en: '3:4 Social',      w: 1080, h: 1440, aspect: '3:4' },
-    slide_169:    { zh: '16:9 演示横版',     en: '16:9 Slide',      w: 1600, h: 900,  aspect: '16:9' }
+    social_34:    { zh: '3:4 微信/小红书分页套图', en: '3:4 Paginated Pack', w: 1080, h: 1440, aspect: '3:4' },
+    vertical_916: { zh: '9:16 竖屏社媒/视频',     en: '9:16 Vertical Pack', w: 1080, h: 1920, aspect: '9:16' },
+    slide_169:    { zh: '16:9 演示横版分页',      en: '16:9 Slide Pack',    w: 1600, h: 900,  aspect: '16:9' },
+    auto_long:    { zh: '自适应一图流长图',       en: 'Auto Full-Length',   w: 1080, h: null, aspect: 'original' }
   };
+
+  function getUserAshareHoldings() {
+    let raw = [];
+    try {
+      const bridgeStocks = window.__finhubBridge?.getState?.()?.myStocks;
+      if (Array.isArray(bridgeStocks) && bridgeStocks.length) raw = bridgeStocks;
+      else {
+        const saved = JSON.parse(localStorage.getItem('gfi_my_stocks_v1') || 'null');
+        if (Array.isArray(saved)) raw = saved;
+      }
+    } catch (_) {}
+    const out = [];
+    const seen = new Set();
+    for (const s of raw) {
+      const tk = String(s.ticker || '').toUpperCase();
+      const m = tk.match(/^(\d{6})(?:\.(SS|SH|SZ|BJ))?$/) || tk.match(/^(SH|SZ|BJ)(\d{6})$/);
+      const isCn = s.mkt === 'cn' || !!m;
+      if (!isCn) continue;
+      const code6 = tk.replace(/[^0-9]/g, '').slice(0, 6);
+      if (code6.length !== 6 || seen.has(code6)) continue;
+      seen.add(code6);
+      out.push({ code6, ticker: tk, name: s.zh || s.name || code6, sector: s.sector || '' });
+    }
+    return out;
+  }
+
+  function loadSavedWatchlist() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_WATCHLIST_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch (_) {}
+    const holdings = getUserAshareHoldings().map((h) => ({ code6: h.code6, name: h.name }));
+    const defaults = [
+      ...holdings,
+      { code6: '300308', name: '中际旭创' },
+      { code6: '688256', name: '寒武纪' },
+      { code6: '300750', name: '宁德时代' },
+      { code6: '600900', name: '长江电力' }
+    ];
+    const uniq = [];
+    const seen = new Set();
+    for (const x of defaults) {
+      if (!seen.has(x.code6)) { seen.add(x.code6); uniq.push(x); }
+    }
+    return uniq.slice(0, 12);
+  }
+
+  function saveWatchlist() {
+    try { localStorage.setItem(STORAGE_WATCHLIST_KEY, JSON.stringify(state.watchlist)); } catch (_) {}
+  }
 
   const state = {
     loaded: false,
@@ -107,22 +159,31 @@
     activeTab: 'panorama', // panorama | live_gauge | scanner | sandbox
 
     scanner: {
-      tickerInput: '600519',
-      name: '贵州茅台 (样本)',
-      marketCapYi: 19200,
-      turnoverPct: 0.35,
-      ampPct: 1.4,
-      dayPct: 0.5,
+      tickerInput: '',
+      name: '',
+      marketCapYi: 11200,
+      turnoverPct: 0.95,
+      ampPct: 2.6,
+      dayPct: 1.35,
       flags: [],
       liveQuoteNote: '',
       result: null
     },
+    searchResults: [],
+    searchLoading: false,
+    watchlist: loadSavedWatchlist(),
+    watchlistRows: [],
+    watchlistLoading: false,
+    top10: null,
+    top10Tab: 'hot', // 'hot' | 'calm'
+    top10Loading: false,
 
     grid: loadSavedGrid(),
     gridSim: null,
 
     studio: loadSavedStudio(),
     studioOpen: false,
+    studioPageIndex: 0,
     motionPlaying: true,
     motionProgress: 0.32,
     motionRafId: 0,
@@ -744,10 +805,17 @@
     const s = state.scanner;
     const res = s.result;
     const riskCls = res?.riskLevel || 'low';
+    const holdings = getUserAshareHoldings();
 
     const presetBtns = SCANNER_PRESETS.map((p) =>
       `<button class="fhqd-btn mini" onclick="window.FinHubQuantDefense && FinHubQuantDefense.applyScannerPreset('${p.id}')">${esc(p.zh)}</button>`
     ).join('');
+
+    const holdingsHtml = holdings.length
+      ? holdings.map((h) =>
+          `<button class="fhqd-btn mini gold" onclick="window.FinHubQuantDefense && FinHubQuantDefense.scanSpecificTicker('${esc(h.code6)}','${esc(h.name)}')">📌 ${esc(h.name)} (${esc(h.code6)})</button>`
+        ).join('')
+      : `<span style="color:var(--ink-muted);">暂未在「我的持仓」添加 A 股，可直接在下方搜股或从右侧 Top 10 载入</span>`;
 
     const flagChips = FLAG_META.map((f) => {
       const on = (s.flags || []).includes(f.id);
@@ -767,24 +835,134 @@
         </div>`;
     }).join('');
 
+    const ddHtml = (state.searchResults && state.searchResults.length) ? `
+      <div class="fhqd-search-dd">
+        ${state.searchResults.map((item) => `
+          <div class="fhqd-search-dd-item" onclick="window.FinHubQuantDefense && FinHubQuantDefense.scanSpecificTicker('${esc(item.code6)}','${esc(item.name)}')">
+            <strong>${esc(item.name)}</strong>
+            <span style="font-family:monospace;color:var(--ink-muted);">${esc(item.ticker)}</span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    // Watchlist batch table
+    const wlRows = state.watchlistRows || [];
+    const wlHtml = `
+      <div class="fhqd-panel">
+        <div class="fhqd-panel-head">
+          <div>
+            <h3 class="fhqd-panel-title">⭐ ${zh ? '我的关注股票 · 实时量化暴露度监控池' : 'My Watchlist Quant Monitor'}</h3>
+            <span class="fhqd-panel-sub">${zh ? '支持从「我的持仓」一键导入或自定义加关注，批量测算每只关注股的量化活跃度与风险等级' : 'Batch scan your holdings & watched A-shares for real-time quant exposure'}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="fhqd-btn mini" onclick="window.FinHubQuantDefense && FinHubQuantDefense.importHoldingsToWatchlist()">📂 同步我的持仓</button>
+            <button class="fhqd-btn mini primary" onclick="window.FinHubQuantDefense && FinHubQuantDefense.refreshWatchlistQuant()">${state.watchlistLoading ? '⏳ 扫描中...' : '🔄 一键扫描全部关注股'}</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="fhqd-rank-table">
+            <thead>
+              <tr>
+                <th>股票</th><th>现价 / 涨跌</th><th>总市值</th><th>换手率</th><th>振幅</th><th>量化暴露分</th><th>风险评估</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${wlRows.length ? wlRows.map((r) => `
+                <tr>
+                  <td><strong>${esc(r.name)}</strong> <span style="font-family:monospace;font-size:11px;color:var(--ink-muted);">${esc(r.code6)}</span></td>
+                  <td style="font-family:monospace;font-weight:700;color:${r.pct >= 0 ? '#C0392B' : '#1E7E53'};">¥${r.price} (${r.pct >= 0 ? '+' : ''}${r.pct}%)</td>
+                  <td style="font-family:monospace;">${r.marketCapYi}亿</td>
+                  <td style="font-family:monospace;font-weight:700;">${r.turnoverPct}%</td>
+                  <td style="font-family:monospace;">${r.amp}%</td>
+                  <td style="font-family:monospace;font-weight:900;color:${r.color};">${r.quantScore}分</td>
+                  <td><span style="padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;background:${r.color}22;color:${r.color};">${esc(r.levelZh)}</span></td>
+                  <td style="white-space:nowrap;">
+                    <button class="fhqd-btn mini" onclick="window.FinHubQuantDefense && FinHubQuantDefense.scanSpecificTicker('${esc(r.code6)}','${esc(r.name)}')">深度诊断</button>
+                    <button class="fhqd-btn mini" onclick="window.FinHubQuantDefense && FinHubQuantDefense.removeFromWatchlist('${esc(r.code6)}')">✕</button>
+                  </td>
+                </tr>
+              `).join('') : `
+                <tr><td colspan="8" style="text-align:center;color:var(--ink-muted);padding:14px;">已收藏 ${(state.watchlist || []).map((w) => `${w.name}(${w.code6})`).join('、') || '暂无股票'} — 点击右上角「🔄 一键扫描全部关注股」拉取实时量化评分</td></tr>
+              `}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    // Real-time Top 10 Quant Rankings
+    const t10 = state.top10;
+    const t10List = t10 ? (state.top10Tab === 'calm' ? (t10.calmTop10 || []) : (t10.hotTop10 || [])) : [];
+    const top10Html = `
+      <div class="fhqd-panel">
+        <div class="fhqd-panel-head">
+          <div>
+            <h3 class="fhqd-panel-title">🏆 ${zh ? 'A 股量化交易活跃度 Top 10 实时监测榜' : 'Live A-Share Quant Activity Top 10'}</h3>
+            <span class="fhqd-panel-sub">${esc(t10?.methodologyZh || '基于 36 只跨市值核心样本实时换手率、振幅与成交密度模型估算')} ${t10?.fetchedAt ? `· 更新于 ${esc(t10.fetchedAt)}` : ''}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="fhqd-btn mini ${state.top10Tab === 'hot' ? 'primary' : ''}" onclick="window.FinHubQuantDefense && FinHubQuantDefense.setTop10Tab('hot')">🔥 量化活跃 Top 10</button>
+            <button class="fhqd-btn mini ${state.top10Tab === 'calm' ? 'primary' : ''}" onclick="window.FinHubQuantDefense && FinHubQuantDefense.setTop10Tab('calm')">🛡 低量化防守 Top 10</button>
+            <button class="fhqd-btn mini" onclick="window.FinHubQuantDefense && FinHubQuantDefense.refreshTop10(true)">${state.top10Loading ? '⏳' : '↻ 刷新榜单'}</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="fhqd-rank-table">
+            <thead>
+              <tr>
+                <th>排名</th><th>股票 / 行业</th><th>现价 / 涨跌</th><th>换手率</th><th>日内振幅</th><th>成交额</th><th>量化指数</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${t10List.length ? t10List.map((r) => `
+                <tr>
+                  <td style="font-family:monospace;font-weight:900;color:${r.rank <= 3 ? '#B64336' : 'var(--ink-primary)'};">#${r.rank}</td>
+                  <td><strong>${esc(r.name)}</strong> <span style="font-family:monospace;font-size:11px;color:var(--ink-muted);">${esc(r.code6)}</span> <span style="font-size:10.5px;padding:1px 5px;border-radius:3px;background:var(--bg-subtle);margin-left:3px;">${esc(r.sector)}</span></td>
+                  <td style="font-family:monospace;font-weight:700;color:${r.pct >= 0 ? '#C0392B' : '#1E7E53'};">¥${r.price} (${r.pct >= 0 ? '+' : ''}${r.pct}%)</td>
+                  <td style="font-family:monospace;font-weight:700;">${r.turnoverPct}%</td>
+                  <td style="font-family:monospace;">${r.amp}%</td>
+                  <td style="font-family:monospace;">${r.amountYi}亿</td>
+                  <td><strong style="font-family:monospace;color:${r.color};">${state.top10Tab === 'hot' ? r.activityScore : r.quantScore}</strong> <span style="font-size:10.5px;color:${r.color};">${esc(r.levelZh)}</span></td>
+                  <td style="white-space:nowrap;">
+                    <button class="fhqd-btn mini" onclick="window.FinHubQuantDefense && FinHubQuantDefense.scanSpecificTicker('${esc(r.code6)}','${esc(r.name)}')">自检</button>
+                    <button class="fhqd-btn mini" onclick="window.FinHubQuantDefense && FinHubQuantDefense.addToWatchlist('${esc(r.code6)}','${esc(r.name)}')">⭐</button>
+                  </td>
+                </tr>
+              `).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--ink-muted);padding:14px;">正在加载实时量化 Top 10 榜单...</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
     return `
       <div class="fhqd-panel">
         <div class="fhqd-panel-head">
           <div>
-            <h3 class="fhqd-panel-title">${zh ? '个股 / 持仓「量化陷阱暴露度」实时自检器' : 'Stock / Position Quant-Exposure Scanner'}</h3>
-            <span class="fhqd-panel-sub">${zh ? '输入 6 位 A 股代码拉取实时市值/换手/振幅，自检结果可直接同步进导出海报' : 'Enter a 6-digit A-share code for live metrics; syncs directly to Poster Studio'}</span>
+            <h3 class="fhqd-panel-title">${zh ? '个股 / 我的持仓「量化陷阱暴露度」实时自检器' : 'Stock / Position Quant-Exposure Scanner'}</h3>
+            <span class="fhqd-panel-sub">${zh ? '支持输入股票中文名或 6 位代码检索，也可一键从「我的持仓」导入，自检结果与 Top 10 榜自动同步至海报' : 'Search by name/code or pick from My Holdings; syncs directly to Poster Studio'}</span>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">${presetBtns}</div>
         </div>
 
+        <div class="fhqd-holdings-strip">
+          <strong style="color:var(--ink-primary);">📂 我的持仓快捷自选：</strong>
+          ${holdingsHtml}
+        </div>
+
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
-          <input class="fhqd-input" style="max-width:210px;" type="text" value="${esc(s.tickerInput)}" placeholder="${zh ? '输入A股代码如 600519 / 300750' : 'e.g. 600519 / 300750'}"
-            oninput="window.FinHubQuantDefense && FinHubQuantDefense.updateScannerField('tickerInput', this.value, true)"
-            onkeydown="if(event.key==='Enter'){ window.FinHubQuantDefense && FinHubQuantDefense.fetchAndScanTicker(); }" />
+          <div style="position:relative;flex:1 1 240px;max-width:290px;">
+            <input class="fhqd-input" style="width:100%;" type="text" value="${esc(s.tickerInput)}" placeholder="${zh ? '输名称或代码：如 宁德时代 / 中际旭创 / 300750' : 'Name or code e.g. 300750'}"
+              oninput="window.FinHubQuantDefense && FinHubQuantDefense.onScannerSearchInput(this.value)"
+              onkeydown="if(event.key==='Enter'){ window.FinHubQuantDefense && FinHubQuantDefense.fetchAndScanTicker(); }" />
+            ${ddHtml}
+          </div>
           <button class="fhqd-btn primary" onclick="window.FinHubQuantDefense && FinHubQuantDefense.fetchAndScanTicker()">
-            ${state.scanningStock ? (zh ? '拉取实时行情中...' : 'Fetching...') : (zh ? '🔍 拉取实时数据并自检' : '🔍 Live Scan Ticker')}
+            ${state.scanningStock ? (zh ? '拉取实时行情中...' : 'Fetching...') : (zh ? '🔍 查股并量化诊断' : '🔍 Live Scan')}
           </button>
-          <button class="fhqd-btn gold" onclick="window.FinHubQuantDefense && FinHubQuantDefense.openPosterStudio('retail')">🖼 ${zh ? '带诊断结果预览海报' : 'Preview with Diagnosis'}</button>
+          <button class="fhqd-btn" onclick="window.FinHubQuantDefense && FinHubQuantDefense.addToWatchlist('${esc(s.tickerInput)}','${esc(s.name)}')">⭐ 加入关注监控</button>
+          <button class="fhqd-btn gold" onclick="window.FinHubQuantDefense && FinHubQuantDefense.openPosterStudio('retail')">🖼 ${zh ? '生成 3:4 分页海报包' : 'Export 3:4 Poster Pack'}</button>
           ${s.liveQuoteNote ? `<span class="fhqd-panel-sub">${esc(s.liveQuoteNote)}</span>` : ''}
         </div>
 
@@ -841,6 +1019,8 @@
           </ul>
         </div>
       </div>` : ''}
+      ${wlHtml}
+      ${top10Html}
     `;
   }
 
@@ -1079,11 +1259,12 @@
 
   function estimateBlockHeight(blockId) {
     switch (blockId) {
-      case 'kpi':              return 320;
-      case 'live_gauge':       return 420;
-      case 'retail_checklist': return 370;
+      case 'kpi':              return 296;
+      case 'live_gauge':       return 392;
+      case 'retail_checklist': return 366;
       case 'micro_traps':      return 480;
       case 'stock_diag':       return 350;
+      case 'top10_quant':      return 430;
       case 'grid_sandbox':     return 340;
       case 'principles':       return 330;
       case 'scale_chart':      return 390;
@@ -1096,39 +1277,92 @@
     }
   }
 
-  function renderModularDossierCanvas(cfg, progress = 1, isAnimated = false) {
+  function planStudioPages(cfg) {
+    const blocks = (cfg.blocks && cfg.blocks.length) ? cfg.blocks : ['kpi', 'live_gauge'];
+    const fmt = POSTER_FORMATS[cfg.format] || POSTER_FORMATS.social_34;
+    if (cfg.format === 'auto_long' || cfg.mode === 'dynamic') {
+      return [blocks];
+    }
+    if (cfg.format === 'slide_169') {
+      // 16:9 widescreen: cleanly pair 2 blocks side-by-side per slide
+      const pages = [];
+      for (let i = 0; i < blocks.length; i += 2) {
+        pages.push(blocks.slice(i, i + 2));
+      }
+      return pages.length ? pages : [blocks];
+    }
+    // Fixed portrait (3:4 = 1080x1440 or 9:16 = 1080x1920): true size-driven bin-packing pagination!
+    const headerH = 200;
+    const footerH = 112;
+    const availH = (fmt.h || 1440) - headerH - footerH;
+    const pages = [];
+    let cur = [];
+    let usedH = 0;
+    for (const id of blocks) {
+      const bh = estimateBlockHeight(id);
+      const gap = cur.length ? 22 : 0;
+      if (cur.length && usedH + gap + bh > availH) {
+        pages.push(cur);
+        cur = [id];
+        usedH = bh;
+      } else {
+        cur.push(id);
+        usedH += gap + bh;
+      }
+    }
+    if (cur.length) pages.push(cur);
+    return pages.length ? pages : [blocks];
+  }
+
+  function renderModularDossierCanvas(cfg, progress = 1, isAnimated = false, pageSpec = null) {
     const d = state.data;
     const zh = isZh();
     const th = POSTER_THEMES[cfg.theme] || POSTER_THEMES.paper;
-    const blocks = (cfg.blocks && cfg.blocks.length) ? cfg.blocks : ['kpi', 'live_gauge'];
+    const blocks = (pageSpec && Array.isArray(pageSpec.blocks) && pageSpec.blocks.length)
+      ? pageSpec.blocks
+      : ((cfg.blocks && cfg.blocks.length) ? cfg.blocks : ['kpi', 'live_gauge']);
+    const DPR = 2; // 2x Ultra-HD Retina super-sampling!
     const W = 1080;
-    const padX = 64;
+    const padX = 56;
     const innerW = W - padX * 2;
-    const headerH = 228;
-    const footerH = 128;
-    const contentH = blocks.reduce((acc, id) => acc + estimateBlockHeight(id) + 26, 0);
-    const totalH = Math.max(1060, headerH + contentH + footerH);
+    const headerH = pageSpec ? 200 : 216;
+    const footerH = pageSpec ? 112 : 122;
+    const rawContentH = blocks.reduce((acc, id, idx) => acc + estimateBlockHeight(id) + (idx ? 22 : 0), 0);
+    const totalH = (pageSpec && pageSpec.fixedH)
+      ? pageSpec.fixedH
+      : Math.max(980, headerH + rawContentH + footerH + 16);
     state.lastLayoutHeight = totalH;
 
+    // Distribute modest vertical breathing room evenly inside fixed pages so there is NEVER a giant bottom void
+    const availH = totalH - headerH - footerH;
+    const extraSpace = Math.max(0, availH - rawContentH);
+    const topOffset = pageSpec && pageSpec.fixedH ? Math.min(36, Math.round(extraSpace * 0.25)) : 8;
+    const dynamicGap = pageSpec && pageSpec.fixedH && blocks.length > 1
+      ? 22 + Math.min(44, Math.round((extraSpace - topOffset * 1.6) / (blocks.length - 1)))
+      : 22;
+
     const off = document.createElement('canvas');
-    off.width = W;
-    off.height = totalH;
+    off.width = Math.round(W * DPR);
+    off.height = Math.round(totalH * DPR);
     const ctx = off.getContext('2d');
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     // Background & outer frame
     ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, totalH);
     ctx.strokeStyle = th.border;
     ctx.lineWidth = 2;
-    ctx.strokeRect(28, 28, W - 56, totalH - 56);
+    ctx.strokeRect(24, 24, W - 48, totalH - 48);
 
     // Subtle terminal grid lines for dark themes or dynamic mode
     if (th.isDark || isAnimated) {
       ctx.save();
       ctx.strokeStyle = th.isDark ? 'rgba(56,189,248,0.045)' : 'rgba(180,130,42,0.05)';
       ctx.lineWidth = 1;
-      for (let gx = 64; gx < W - 40; gx += 72) {
-        ctx.beginPath(); ctx.moveTo(gx, 30); ctx.lineTo(gx, totalH - 30); ctx.stroke();
+      for (let gx = 56; gx < W - 40; gx += 72) {
+        ctx.beginPath(); ctx.moveTo(gx, 26); ctx.lineTo(gx, totalH - 26); ctx.stroke();
       }
       ctx.restore();
     }
@@ -1139,7 +1373,18 @@
       : (zh ? '自定义深度版' : 'Custom Edition');
     ctx.fillStyle = th.accent;
     ctx.font = '700 17px monospace';
-    ctx.fillText(`FINHUB · QUANT DEFENSE COMPASS  |  ${audLabel.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '')}`, padX, 76);
+    ctx.fillText(`FINHUB · QUANT DEFENSE COMPASS  |  ${audLabel.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '')}`, padX, 68);
+
+    if (pageSpec && pageSpec.totalPages > 1) {
+      const pTag = `${String(pageSpec.pageIndex + 1).padStart(2, '0')} / ${String(pageSpec.totalPages).padStart(2, '0')}`;
+      ctx.font = '800 15px monospace';
+      const pw = ctx.measureText(pTag).width + 26;
+      drawRoundRect(ctx, W - padX - pw, 46, pw, 28, 6);
+      ctx.fillStyle = th.accent;
+      ctx.fill();
+      ctx.fillStyle = th.isDark ? '#091426' : '#FFFFFF';
+      ctx.fillText(pTag, W - padX - pw + 13, 65);
+    }
 
     const headline = (cfg.customTitle || '').trim() || (
       cfg.audience === 'pro'
@@ -1147,12 +1392,15 @@
         : (zh ? '中国 A 股量化生态与普通人防御实战图鉴' : 'China A-Share Quant & Retail Defense Playbook')
     );
     ctx.fillStyle = th.ink;
-    ctx.font = '800 40px "Noto Serif SC", Georgia, serif';
-    drawWrapText(ctx, headline, padX, 130, innerW, 48, 2);
+    ctx.font = '800 38px "Noto Serif SC", Georgia, serif';
+    drawWrapText(ctx, headline, padX, 118, innerW, 44, 2);
 
     ctx.fillStyle = th.muted;
-    ctx.font = '500 18px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillText(`${d.meta?.updatedAt || '2026-12-21'}  ·  ${zh ? `已定制 ${blocks.length} 大高价值模块` : `${blocks.length} Custom Modules`}  ·  ${isAnimated ? (zh ? '动态情报模式' : 'Dynamic Motion Mode') : (zh ? '高清研报模式' : 'HD Editorial Mode')}`, padX, 180);
+    ctx.font = '500 17px -apple-system, "PingFang SC", sans-serif';
+    const subLine = pageSpec && pageSpec.totalPages > 1
+      ? `${d.meta?.updatedAt || '2026-12-21'}  ·  ${zh ? `分页交付包第 ${pageSpec.pageIndex + 1}/${pageSpec.totalPages} 张 · 本页 ${blocks.length} 模块` : `Pack Slide ${pageSpec.pageIndex + 1}/${pageSpec.totalPages}`}  ·  2× HD`
+      : `${d.meta?.updatedAt || '2026-12-21'}  ·  ${zh ? `已定制 ${blocks.length} 大高价值模块` : `${blocks.length} Custom Modules`}  ·  ${isAnimated ? (zh ? '动态情报模式' : 'Dynamic Motion Mode') : (zh ? '2× 高清研报模式' : '2× HD Editorial Mode')}`;
+    ctx.fillText(subLine, padX, 166);
 
     // Animated telemetry EKG ribbon in header
     if (isAnimated) {
@@ -1171,17 +1419,18 @@
       ctx.restore();
     } else {
       ctx.fillStyle = th.strong;
-      ctx.fillRect(padX, 200, innerW, 2.5);
+      ctx.fillRect(padX, 186, innerW, 2.5);
     }
 
-    let y = headerH;
+    let y = headerH + topOffset;
     const temp = d.temperature || computeLocalTemperature(d.live);
     const live = d.live || d.fallbackLiveSnapshot || {};
     const animGrow = isAnimated ? easeOutCubic(clamp(progress * 2.2, 0.15, 1)) : 1;
     const pulseAlpha = isAnimated ? (0.55 + 0.45 * Math.sin(progress * Math.PI * 8)) : 1;
 
     blocks.forEach((blockId, idx) => {
-      const numStr = String(idx + 1).padStart(2, '0');
+      const globalIdx = (cfg.blocks || blocks).indexOf(blockId);
+      const numStr = String((globalIdx >= 0 ? globalIdx : idx) + 1).padStart(2, '0');
       const blockTop = y;
 
       if (blockId === 'kpi') {
@@ -1210,7 +1459,7 @@
           ctx.font = '500 14.5px -apple-system, "PingFang SC", sans-serif';
           drawWrapText(ctx, zh ? k.subZh : k.subEn, x + 18, ky + 95, cw - 34, 18, 1);
         });
-        y = blockTop + estimateBlockHeight('kpi') + 26;
+        y = blockTop + estimateBlockHeight('kpi') + dynamicGap;
       }
 
       else if (blockId === 'live_gauge') {
@@ -1296,7 +1545,7 @@
           ctx.font = '500 12px monospace';
           ctx.fillText(`${zh ? '振' : 'A'}${Number(it.amp || 0).toFixed(1)}% · ${Math.round(it.amountYi || 0)}亿`, ix + 10, iy + 102);
         });
-        y = blockTop + estimateBlockHeight('live_gauge') + 26;
+        y = blockTop + estimateBlockHeight('live_gauge') + dynamicGap;
       }
 
       else if (blockId === 'retail_checklist') {
@@ -1320,7 +1569,7 @@
           ctx.fillStyle = th.danger;
           drawWrapText(ctx, `✕ ${zh ? '禁做：' : 'DON’T: '}${zh ? c.dontZh : c.dontEn}`, padX + 20, cy + 78, innerW - 36, 20, 1);
         });
-        y = blockTop + estimateBlockHeight('retail_checklist') + 26;
+        y = blockTop + estimateBlockHeight('retail_checklist') + dynamicGap;
       }
 
       else if (blockId === 'micro_traps') {
@@ -1351,7 +1600,7 @@
           ctx.font = '700 14.5px -apple-system, "PingFang SC", sans-serif';
           drawWrapText(ctx, `→ ${zh ? m.actionZh : m.actionEn}`, x + 16, my + 102, cw - 30, 19, 1);
         });
-        y = blockTop + estimateBlockHeight('micro_traps') + 26;
+        y = blockTop + estimateBlockHeight('micro_traps') + dynamicGap;
       }
 
       else if (blockId === 'stock_diag') {
@@ -1402,7 +1651,7 @@
         (res.counterActions || []).slice(0, 2).forEach((a, ai) => {
           drawWrapText(ctx, `${ai + 1}. ${zh ? a.zh : a.en}`, padX + 28, actY + 26 + ai * 26, innerW - 56, 22, 1);
         });
-        y = blockTop + estimateBlockHeight('stock_diag') + 26;
+        y = blockTop + estimateBlockHeight('stock_diag') + dynamicGap;
       }
 
       else if (blockId === 'grid_sandbox') {
@@ -1436,7 +1685,7 @@
           ctx.fillStyle = th.ink; ctx.font = '600 15.5px -apple-system, "PingFang SC", sans-serif';
           drawWrapText(ctx, `${zh ? '风控结论：' : 'Risk Check: '}${zh ? warn0.zh : warn0.en}`, padX + 18, y + 216, innerW - 36, 22, 2);
         }
-        y = blockTop + estimateBlockHeight('grid_sandbox') + 26;
+        y = blockTop + estimateBlockHeight('grid_sandbox') + dynamicGap;
       }
 
       else if (blockId === 'principles') {
@@ -1459,7 +1708,7 @@
           ctx.font = '500 15px -apple-system, "PingFang SC", sans-serif';
           drawWrapText(ctx, zh ? p.summaryZh : p.summaryEn, x + 16, py + 62, cw - 30, 21, 2);
         });
-        y = blockTop + estimateBlockHeight('principles') + 26;
+        y = blockTop + estimateBlockHeight('principles') + dynamicGap;
       }
 
       else if (blockId === 'scale_chart') {
@@ -1519,7 +1768,7 @@
             ctx.fillText(`${cnt}家`, px + 8, py - 4);
           });
         }
-        y = blockTop + estimateBlockHeight('scale_chart') + 26;
+        y = blockTop + estimateBlockHeight('scale_chart') + dynamicGap;
       }
 
       else if (blockId === 'global_lhb') {
@@ -1567,7 +1816,7 @@
           ctx.fillStyle = th.muted; ctx.font = '500 13px -apple-system, "PingFang SC", sans-serif';
           drawWrapText(ctx, zh ? r.trendZh : r.trendEn, rx + 18, ry + 24, halfW - 36, 18, 2);
         });
-        y = blockTop + estimateBlockHeight('global_lhb') + 26;
+        y = blockTop + estimateBlockHeight('global_lhb') + dynamicGap;
       }
 
       else if (blockId === 'strategies') {
@@ -1593,7 +1842,7 @@
           ctx.fillStyle = th.accent; ctx.font = '600 14.5px -apple-system, "PingFang SC", sans-serif';
           drawWrapText(ctx, `${zh ? '应对：' : 'Defense: '}${zh ? s.counterZh : s.counterEn}`, padX + 20, sy + 73, innerW - 36, 18, 1);
         });
-        y = blockTop + estimateBlockHeight('strategies') + 26;
+        y = blockTop + estimateBlockHeight('strategies') + dynamicGap;
       }
 
       else if (blockId === 'regulations') {
@@ -1628,7 +1877,7 @@
           ctx.fillStyle = th.muted; ctx.font = '500 13.5px -apple-system, "PingFang SC", sans-serif';
           drawWrapText(ctx, zh ? a.descZh : a.descEn, ax + 14, ay + 52, aw - 28, 18, 1);
         });
-        y = blockTop + estimateBlockHeight('regulations') + 26;
+        y = blockTop + estimateBlockHeight('regulations') + dynamicGap;
       }
 
       else if (blockId === 'pro_insights') {
@@ -1651,7 +1900,7 @@
           ctx.fillStyle = th.safe; ctx.font = '700 14px -apple-system, "PingFang SC", sans-serif';
           drawWrapText(ctx, `→ ${zh ? p.actionZh : p.actionEn}`, x + 16, py + 132, cw - 32, 19, 2);
         });
-        y = blockTop + estimateBlockHeight('pro_insights') + 26;
+        y = blockTop + estimateBlockHeight('pro_insights') + dynamicGap;
       }
 
       else if (blockId === 'tools') {
@@ -1672,70 +1921,180 @@
           ctx.fillStyle = th.muted; ctx.font = '500 14px -apple-system, "PingFang SC", sans-serif';
           drawWrapText(ctx, `${zh ? '适用：' : 'Fit: '}${zh ? t.bestForZh : t.bestForEn}  |  ⚠ ${zh ? t.cautionZh : t.cautionEn}`, padX + 16, ty + 51, innerW - 32, 18, 1);
         });
-        y = blockTop + estimateBlockHeight('tools') + 26;
+        y = blockTop + estimateBlockHeight('tools') + dynamicGap;
+      }
+
+      if (blockId === 'top10_quant') {
+        const y0 = drawSectionHeader(ctx, th, numStr, zh ? 'A 股量化交易活跃度 Top 10 实时监测榜' : 'Live A-Share Quant Activity Top 10', zh ? '换手·振幅·成交密度模型' : 'Live Activity Model', padX, y, innerW);
+        const rows = (state.top10?.hotTop10 || []).slice(0, 10);
+        const colW = (innerW - 18) / 2;
+        const rowH = 62;
+        if (!rows.length) {
+          drawRoundRect(ctx, padX, y0, innerW, 110, 10);
+          ctx.fillStyle = th.card; ctx.fill(); ctx.strokeStyle = th.border; ctx.stroke();
+          ctx.fillStyle = th.muted; ctx.font = '600 17px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(zh ? '正在拉取全市场量化活跃样本实时排行，刷新榜单后即可同步渲染。' : 'Loading live Top 10 quant activity ranking...', padX + 20, y0 + 60);
+        } else {
+          rows.forEach((r, idx) => {
+            const c = idx >= 5 ? 1 : 0;
+            const row = idx % 5;
+            const rx = padX + c * (colW + 18);
+            const ry = y0 + row * (rowH + 10);
+            drawRoundRect(ctx, rx, ry, colW, rowH, 8);
+            ctx.fillStyle = th.card; ctx.fill();
+            ctx.strokeStyle = th.border; ctx.lineWidth = 1.2; ctx.stroke();
+            ctx.fillStyle = r.rank <= 3 ? th.danger : th.accent;
+            ctx.fillRect(rx, ry, 5, rowH);
+
+            ctx.fillStyle = r.rank <= 3 ? th.danger : th.accent;
+            ctx.font = '800 17px monospace';
+            ctx.fillText(`#${r.rank}`, rx + 14, ry + 26);
+
+            ctx.fillStyle = th.ink;
+            ctx.font = '800 18px -apple-system, "PingFang SC", sans-serif';
+            ctx.fillText(`${r.name}`, rx + 50, ry + 26);
+
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 13px monospace';
+            ctx.fillText(`${r.code6} · ${r.sector}`, rx + 50, ry + 48);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = r.color || th.danger;
+            ctx.font = '800 18px monospace';
+            ctx.fillText(`${r.activityScore}分`, rx + colW - 14, ry + 26);
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 13px monospace';
+            ctx.fillText(`换手${r.turnoverPct}% · 振幅${r.amp}%`, rx + colW - 14, ry + 48);
+            ctx.textAlign = 'left';
+          });
+        }
+        y = blockTop + estimateBlockHeight('top10_quant') + dynamicGap;
       }
     });
 
-    // Footer compliance bar
-    const fy = totalH - footerH + 18;
+    // Footer compliance bar (strictly non-overlapping vertical rhythm)
+    const fy = totalH - footerH + 10;
     ctx.fillStyle = th.border;
     ctx.fillRect(padX, fy, innerW, 1.5);
     ctx.fillStyle = th.muted;
-    ctx.font = '500 14.5px -apple-system, "PingFang SC", sans-serif';
-    drawWrapText(ctx, zh ? (d.meta?.sourcesZh || '') : (d.meta?.sourcesEn || ''), padX, fy + 26, innerW, 20, 1);
-    drawWrapText(ctx, zh ? (d.meta?.disclaimerZh || '') : (d.meta?.disclaimerEn || ''), padX, fy + 50, innerW, 20, 2);
+    ctx.font = '500 13.5px -apple-system, "PingFang SC", sans-serif';
+    drawWrapText(ctx, zh ? (d.meta?.sourcesZh || '') : (d.meta?.sourcesEn || ''), padX, fy + 22, innerW, 18, 1);
+    drawWrapText(ctx, zh ? (d.meta?.disclaimerZh || '') : (d.meta?.disclaimerEn || ''), padX, fy + 44, innerW, 18, 1);
 
     ctx.fillStyle = th.accent;
-    ctx.font = '700 16px monospace';
-    ctx.fillText(`FINHUB.DAVYLAB  ·  QUANT DEFENSE STUDIO  ${isAnimated ? `· LIVE TELEMETRY ${Math.round(pulseAlpha * 100)}%` : ''}`, padX, totalH - 42);
+    ctx.font = '700 15px monospace';
+    const footLeft = pageSpec && pageSpec.totalPages > 1
+      ? `FINHUB.DAVYLAB  ·  QUANT DEFENSE PACK  ·  PAGE ${pageSpec.pageIndex + 1}/${pageSpec.totalPages}`
+      : `FINHUB.DAVYLAB  ·  QUANT DEFENSE STUDIO  ${isAnimated ? `· LIVE TELEMETRY ${Math.round(pulseAlpha * 100)}%` : ''}`;
+    ctx.fillText(footLeft, padX, totalH - 32);
 
     return off;
   }
 
-  function drawStudioFrameToCanvas(targetCanvas, cfg, progress = 1) {
+  function renderSlide169Canvas(cfg, pageBlocks, pageIndex, totalPages, progress = 1) {
+    const th = POSTER_THEMES[cfg.theme] || POSTER_THEMES.paper;
+    const DPR = 2;
+    const W = 1600, H = 900;
+    const out = document.createElement('canvas');
+    out.width = W * DPR;
+    out.height = H * DPR;
+    const ctx = out.getContext('2d');
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    ctx.fillStyle = th.bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = th.border;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(20, 20, W - 40, H - 40);
+
+    // Slide Masthead
+    ctx.fillStyle = th.accent;
+    ctx.font = '700 16px monospace';
+    ctx.fillText(`FINHUB · QUANT DEFENSE SLIDE DECK  |  SLIDE ${String(pageIndex + 1).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}`, 46, 56);
+    const headline = (cfg.customTitle || '').trim() || '中国 A 股量化生态与普通人防御实战图鉴';
+    ctx.fillStyle = th.ink;
+    ctx.font = '800 32px "Noto Serif SC", Georgia, serif';
+    ctx.fillText(headline, 46, 98);
+
+    // Render each block cleanly into its own offscreen card strip and compose side-by-side in 16:9
+    const cols = pageBlocks.length;
+    const padX = 46, gap = 28;
+    const colW = (W - padX * 2 - gap * (cols - 1)) / cols;
+    const bodyTop = 118, bodyH = H - bodyTop - 52;
+
+    pageBlocks.forEach((bId, idx) => {
+      const miniCfg = { ...cfg, blocks: [bId] };
+      const single = renderModularDossierCanvas(miniCfg, progress, false, { blocks: [bId], pageIndex, totalPages, fixedH: null });
+      // Crop out just the block body region (skip masthead & footer) at 2x coordinates
+      const srcY = 216 * 2;
+      const srcH = Math.max(200, single.height - (216 + 122) * 2);
+      const scale = Math.min(colW / (single.width / 2), bodyH / (srcH / 2));
+      const dw = (single.width / 2) * scale;
+      const dh = (srcH / 2) * scale;
+      const dx = padX + idx * (colW + gap) + (colW - dw) / 2;
+      const dy = bodyTop + (bodyH - dh) / 2;
+      ctx.drawImage(single, 0, srcY, single.width, srcH, dx, dy, dw, dh);
+    });
+
+    ctx.fillStyle = th.accent;
+    ctx.font = '700 14px monospace';
+    ctx.fillText(`FINHUB.DAVYLAB · 16:9 HD PRESENTATION PACK · ${pageIndex + 1}/${totalPages}`, 46, H - 28);
+    return out;
+  }
+
+  function drawStudioFrameToCanvas(targetCanvas, cfg, progress = 1, pageIndexOverride = null) {
     if (!state.data || !targetCanvas) return;
     const isDynamic = cfg.mode === 'dynamic';
-    const fmt = POSTER_FORMATS[cfg.format] || POSTER_FORMATS.auto_long;
+    const fmt = POSTER_FORMATS[cfg.format] || POSTER_FORMATS.social_34;
     const th = POSTER_THEMES[cfg.theme] || POSTER_THEMES.paper;
     const zh = isZh();
 
-    const dossier = renderModularDossierCanvas(cfg, isDynamic ? progress : 1, isDynamic);
+    if (!isDynamic) {
+      const pages = planStudioPages(cfg);
+      const pIdx = clamp(pageIndexOverride != null ? pageIndexOverride : (state.studioPageIndex || 0), 0, pages.length - 1);
+      const pageBlocks = pages[pIdx];
 
-    if (!isDynamic && cfg.format === 'auto_long') {
-      targetCanvas.width = dossier.width;
-      targetCanvas.height = dossier.height;
+      let rendered;
+      if (cfg.format === 'auto_long') {
+        rendered = renderModularDossierCanvas(cfg, 1, false, null);
+      } else if (cfg.format === 'slide_169') {
+        rendered = renderSlide169Canvas(cfg, pageBlocks, pIdx, pages.length, 1);
+      } else {
+        rendered = renderModularDossierCanvas(cfg, 1, false, {
+          blocks: pageBlocks,
+          pageIndex: pIdx,
+          totalPages: pages.length,
+          fixedH: fmt.h || 1440
+        });
+      }
+      targetCanvas.width = rendered.width;
+      targetCanvas.height = rendered.height;
       const ctx = targetCanvas.getContext('2d');
-      ctx.drawImage(dossier, 0, 0);
+      ctx.drawImage(rendered, 0, 0);
       return;
     }
 
-    // Target dimensions for fixed aspect ratios OR dynamic viewport
+    // Dynamic Motion Mode: Smooth cinematic camera pan across full 2x dossier + kinetic HUD overlays
+    const dossier = renderModularDossierCanvas(cfg, progress, true, null);
     const outW = fmt.w || 1080;
-    const outH = fmt.h || (isDynamic ? 1920 : Math.min(2400, dossier.height));
+    const outH = fmt.h || 1920;
     targetCanvas.width = outW;
     targetCanvas.height = outH;
     const ctx = targetCanvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, outW, outH);
 
-    if (!isDynamic) {
-      // Static fixed aspect: fit full dossier cleanly without cutting off
-      const scale = Math.min((outW - 24) / dossier.width, (outH - 24) / dossier.height);
-      const dw = dossier.width * scale;
-      const dh = dossier.height * scale;
-      ctx.drawImage(dossier, (outW - dw) / 2, (outH - dh) / 2, dw, dh);
-      return;
-    }
-
-    // Dynamic Motion Mode: Smooth cinematic camera pan across full dossier + kinetic HUD overlays
     const scaleX = outW / dossier.width;
     const scaledH = dossier.height * scaleX;
     const hudFooterH = 54;
     const viewH = outH - hudFooterH;
     const maxScroll = Math.max(0, scaledH - viewH);
 
-    // Pause briefly at top (0..0.14) so gauge/chart grow animation shines, then pan smoothly (0.14..0.88), settle at end
     let scrollT = 0;
     if (progress > 0.14) {
       scrollT = easeInOutQuad(clamp((progress - 0.14) / 0.74, 0, 1));
@@ -1748,7 +2107,6 @@
     ctx.clip();
     ctx.drawImage(dossier, 0, -scrollY, outW, scaledH);
 
-    // Kinetic glowing telemetry scanline
     const scanY = ((progress * 2.6) % 1) * viewH;
     const grad = ctx.createLinearGradient(0, scanY - 48, 0, scanY + 6);
     grad.addColorStop(0, 'rgba(0,0,0,0)');
@@ -1760,7 +2118,6 @@
     ctx.fillRect(0, scanY, outW, 2);
     ctx.restore();
 
-    // Bottom live motion telemetry HUD bar
     ctx.fillStyle = th.bannerBg;
     ctx.fillRect(0, viewH, outW, hudFooterH);
     ctx.fillStyle = th.accent;
@@ -1871,14 +2228,16 @@
     }).join('');
 
     const isDyn = cfg.mode === 'dynamic';
+    const pages = planStudioPages(cfg);
+    if (state.studioPageIndex >= pages.length) state.studioPageIndex = 0;
 
     modalWrap.innerHTML = `
       <div class="fhqd-modal-backdrop" onclick="if(event.target===this){ window.FinHubQuantDefense && FinHubQuantDefense.closePosterStudio(); }">
         <div class="fhqd-modal" role="dialog" aria-modal="true" aria-label="Quant Poster Studio">
           <div class="fhqd-modal-head">
             <div>
-              <h3 class="fhqd-modal-title">🎨 ${zh ? 'A股量化防御海报 · 实时预览与自定义制片室' : 'Quant Defense Poster · Live Preview & Custom Studio'}</h3>
-              <div class="fhqd-panel-sub">${zh ? '普通股民与专业量化高价值信息自由组合 · 支持静态无截断长图与动态 MP4 / WebM / GIF' : 'Mix Retail & Pro intel · Static HD PNG & Dynamic MP4 / WebM / GIF'}</div>
+              <h3 class="fhqd-modal-title">🎨 ${zh ? 'A股量化防御海报 · 2× 超清智能分页制片室' : 'Quant Defense Poster · 2× HD Paginated Studio'}</h3>
+              <div class="fhqd-panel-sub">${zh ? '按目标尺寸自动重排与智能分页，杜绝 3:4 缩放模糊与截断 · 一键导出完整高清交付包' : 'True aspect-ratio auto-pagination · 2× Retina PNG delivery pack & video'}</div>
             </div>
             <button type="button" class="fhqd-btn" onclick="window.FinHubQuantDefense && FinHubQuantDefense.closePosterStudio()">✕ ${zh ? '关闭' : 'Close'}</button>
           </div>
@@ -1929,9 +2288,17 @@
 
             <div class="fhqd-studio-preview">
               <div class="fhqd-preview-toolbar">
-                <span>${isDyn ? (zh ? '⚡ 动态海报实时预览（温度计扫表 + 走势生长 + 全景漫游）' : '⚡ Live Dynamic Motion Preview') : (zh ? '👁 静态高清长图实时预览（所见即所得，滚轮可浏览全文）' : '👁 Live WYSIWYG Static Preview')}</span>
+                <span>${isDyn ? (zh ? '⚡ 动态海报实时预览' : '⚡ Live Dynamic Motion Preview') : (pages.length > 1 ? (zh ? `📦 智能分页交付包：共 ${pages.length} 张（按所选画幅满幅排版，零缩放失真）` : `📦 Paginated Pack: ${pages.length} slides`) : (zh ? '👁 2× 超清实时预览' : '👁 2× HD Preview'))}</span>
                 <span id="fhqd-preview-dims" style="font-family:monospace;color:#E5B85B;">--</span>
               </div>
+              ${!isDyn && pages.length > 1 ? `
+              <div class="fhqd-page-bar">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                  <span>交付包分页预览：</span>
+                  ${pages.map((_, idx) => `<button type="button" class="fhqd-btn mini ${state.studioPageIndex === idx ? 'primary' : ''}" onclick="window.FinHubQuantDefense && FinHubQuantDefense.setStudioPage(${idx})">P${idx + 1}</button>`).join('')}
+                </div>
+                <button type="button" class="fhqd-btn mini gold" onclick="window.FinHubQuantDefense && FinHubQuantDefense.downloadAllStudioPages()">📦 一键导出全套 ${pages.length} 张交付包</button>
+              </div>` : ''}
               <div class="fhqd-preview-stage">
                 <canvas id="fhqd-preview-canvas" class="fhqd-preview-canvas"></canvas>
               </div>
@@ -1948,7 +2315,8 @@
           <div class="fhqd-modal-foot">
             <span class="fhqd-panel-sub">${zh ? '提示：已自动联动你在页面中测算的个股自检结果与 ETF 网格参数，导出前可随时增删模块。' : 'Synced with your live stock scan & ETF grid simulation.'}</span>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button type="button" class="fhqd-btn" onclick="window.FinHubQuantDefense && FinHubQuantDefense.downloadStaticPng()">⬇ ${zh ? (isDyn ? '保存当前帧 PNG' : '导出高清 PNG') : 'Download HD PNG'}</button>
+              ${!isDyn && pages.length > 1 ? `<button type="button" class="fhqd-btn gold" onclick="window.FinHubQuantDefense && FinHubQuantDefense.downloadAllStudioPages()">📦 ${zh ? `打包导出全套 ${pages.length} 张 2× PNG` : `Export All ${pages.length} Slides`}</button>` : ''}
+              <button type="button" class="fhqd-btn" onclick="window.FinHubQuantDefense && FinHubQuantDefense.downloadStaticPng()">⬇ ${zh ? (isDyn ? '保存当前帧 PNG' : (pages.length > 1 ? `导出当前第 P${state.studioPageIndex + 1} 张 PNG` : '导出 2× 超清 PNG')) : 'Download 2× HD PNG'}</button>
               <button type="button" class="fhqd-btn primary" onclick="window.FinHubQuantDefense && FinHubQuantDefense.launchDynamicExport()">🎬 ${zh ? '导出动态视频 / GIF (MP4·WebM·GIF)' : 'Export Dynamic Video / GIF'}</button>
             </div>
           </div>
@@ -1962,14 +2330,33 @@
 
   function downloadStaticPng() {
     if (!state.data) { toast('数据尚未就绪'); return; }
+    const pages = planStudioPages(state.studio);
     const outCanvas = document.createElement('canvas');
-    drawStudioFrameToCanvas(outCanvas, state.studio, state.studio.mode === 'dynamic' ? state.motionProgress : 1);
+    drawStudioFrameToCanvas(outCanvas, state.studio, state.studio.mode === 'dynamic' ? state.motionProgress : 1, state.studioPageIndex);
     const a = document.createElement('a');
     a.href = outCanvas.toDataURL('image/png');
-    const tag = `${state.studio.audience || 'custom'}-${state.studio.theme || 'paper'}`.toUpperCase();
-    a.download = `FINHUB-QUANT-DEFENSE-${tag}-${(state.data.meta?.updatedAt || '2026').replace(/[^0-9-]/g, '')}.png`;
+    const tag = `${state.studio.audience || 'custom'}-${state.studio.format || '34'}`.toUpperCase();
+    const pSuffix = pages.length > 1 ? `-P${state.studioPageIndex + 1}of${pages.length}` : '';
+    a.download = `FINHUB-QUANT-DEFENSE-${tag}${pSuffix}-2X.png`;
     a.click();
-    toast(isZh() ? `已导出高清海报 PNG (${outCanvas.width}×${outCanvas.height})` : `Exported HD PNG (${outCanvas.width}×${outCanvas.height})`);
+    toast(isZh() ? `已导出 2× 超清 PNG (${outCanvas.width}×${outCanvas.height})` : `Exported 2× HD PNG (${outCanvas.width}×${outCanvas.height})`);
+  }
+
+  function downloadAllStudioPages() {
+    if (!state.data) { toast('数据尚未就绪'); return; }
+    const pages = planStudioPages(state.studio);
+    const tag = `${state.studio.audience || 'custom'}-${state.studio.format || '34'}`.toUpperCase();
+    pages.forEach((_, idx) => {
+      setTimeout(() => {
+        const outCanvas = document.createElement('canvas');
+        drawStudioFrameToCanvas(outCanvas, state.studio, 1, idx);
+        const a = document.createElement('a');
+        a.href = outCanvas.toDataURL('image/png');
+        a.download = `FINHUB-QUANT-DEFENSE-${tag}-P${idx + 1}of${pages.length}-2X.png`;
+        a.click();
+      }, idx * 260);
+    });
+    toast(isZh() ? `已启动打包导出：共 ${pages.length} 张 2× 超清交付包 PNG！` : `Exporting ${pages.length} 2× HD slides!`);
   }
 
   function launchDynamicExport() {
@@ -2061,16 +2448,146 @@
     }
   });
 
+  let searchDebounceTimer = 0;
+
   // ==================== PUBLIC CONTROLLER ====================
   window.FinHubQuantDefense = {
     init() {
+      const holdings = getUserAshareHoldings();
+      if (holdings.length && !state.scanner.tickerInput) {
+        state.scanner.tickerInput = holdings[0].code6;
+        state.scanner.name = `${holdings[0].name} (我的持仓)`;
+      } else if (!state.scanner.tickerInput) {
+        state.scanner.tickerInput = '300750';
+        state.scanner.name = '宁德时代';
+      }
       ensureLoaded(false);
+      this.refreshTop10(false);
     },
     render,
     setTab(tab) {
       state.activeTab = tab;
+      if (tab === 'scanner' && !state.top10 && !state.top10Loading) {
+        this.refreshTop10(false);
+      }
+      if (tab === 'scanner' && !state.watchlistRows.length && !state.watchlistLoading) {
+        this.refreshWatchlistQuant();
+      }
       render();
     },
+    onScannerSearchInput(val) {
+      state.scanner.tickerInput = String(val || '').trim();
+      clearTimeout(searchDebounceTimer);
+      if (!state.scanner.tickerInput) {
+        state.searchResults = [];
+        render();
+        return;
+      }
+      searchDebounceTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/quant-defense/search?q=${encodeURIComponent(state.scanner.tickerInput)}`);
+          if (res.ok) {
+            const json = await res.json();
+            state.searchResults = json.items || [];
+            render();
+          }
+        } catch (_) {}
+      }, 260);
+    },
+    async scanSpecificTicker(code6, nameHint) {
+      state.searchResults = [];
+      state.scanner.tickerInput = String(code6 || '').trim();
+      if (nameHint) state.scanner.name = nameHint;
+      await this.fetchAndScanTicker();
+    },
+    addToWatchlist(codeRaw, nameRaw) {
+      const code6 = String(codeRaw || '').replace(/[^0-9]/g, '').slice(0, 6);
+      if (code6.length !== 6) {
+        toast('请先搜索或选择一只 6 位 A 股代码');
+        return;
+      }
+      if (!state.watchlist.some((w) => w.code6 === code6)) {
+        state.watchlist.unshift({ code6, name: (nameRaw || code6).replace(/\s*\(.*\)$/, '') });
+        state.watchlist = state.watchlist.slice(0, 15);
+        saveWatchlist();
+        toast(`已加入量化关注监控池：${nameRaw || code6}`);
+        this.refreshWatchlistQuant();
+      } else {
+        toast('该股票已在量化关注监控池中');
+      }
+    },
+    removeFromWatchlist(code6) {
+      state.watchlist = state.watchlist.filter((w) => w.code6 !== code6);
+      state.watchlistRows = state.watchlistRows.filter((r) => r.code6 !== code6);
+      saveWatchlist();
+      render();
+    },
+    importHoldingsToWatchlist() {
+      const holdings = getUserAshareHoldings();
+      if (!holdings.length) {
+        toast('「我的持仓」中暂未找到 A 股持仓，可先在个股投研区添加 A 股');
+        return;
+      }
+      let added = 0;
+      for (const h of holdings) {
+        if (!state.watchlist.some((w) => w.code6 === h.code6)) {
+          state.watchlist.unshift({ code6: h.code6, name: h.name });
+          added++;
+        }
+      }
+      saveWatchlist();
+      toast(added ? `已从我的持仓同步 ${added} 只 A 股至量化关注池` : '我的持仓 A 股均已在关注池中，正在刷新行情');
+      this.refreshWatchlistQuant();
+    },
+    async refreshWatchlistQuant() {
+      const codes = (state.watchlist || []).map((w) => w.code6).filter(Boolean);
+      if (!codes.length) return;
+      state.watchlistLoading = true;
+      render();
+      try {
+        const res = await fetch('/api/quant-defense/batch-scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tickers: codes })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.ok && Array.isArray(json.items)) {
+            state.watchlistRows = json.items;
+          }
+        }
+      } catch (_) {
+      } finally {
+        state.watchlistLoading = false;
+        render();
+      }
+    },
+    async refreshTop10(force = false) {
+      if (state.top10Loading) return;
+      state.top10Loading = true;
+      if (state.activeTab === 'scanner') render();
+      try {
+        const res = await fetch(`/api/quant-defense/top10${force ? '?force=1' : ''}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.ok) state.top10 = json;
+        }
+      } catch (_) {
+      } finally {
+        state.top10Loading = false;
+        if (state.activeTab === 'scanner') render();
+      }
+    },
+    setTop10Tab(tab) {
+      state.top10Tab = tab === 'calm' ? 'calm' : 'hot';
+      render();
+    },
+    setStudioPage(idx) {
+      state.studioPageIndex = Math.max(0, Number(idx) || 0);
+      renderStudioModal();
+    },
+    planStudioPages: () => planStudioPages(state.studio),
+    downloadAllStudioPages,
     refreshLive() {
       ensureLoaded(true).then((ok) => {
         if (ok) toast(isZh() ? '已刷新 A 股量化拥挤度与指数切片' : 'Refreshed live quant crowding gauge');

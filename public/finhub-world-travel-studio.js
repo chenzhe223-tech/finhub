@@ -1,41 +1,45 @@
 /* =========================================================================
-   FinHub · 旅行博主素材制作中心 (Travel Creator Studio)
-   - 6 大内容导出模式：城市档案 / 三档攻略 / Top20排行榜 / 双城PK / 4图社媒套图 / 宏观专题
-   - 6 套高定博主视觉皮肤 × 3 种画幅 (3:4 小红书 / 9:16 短视频 / 16:9 公众号横图)
-   - 支持自定义博主署名水印、4图连载批量导出 2× PNG、一键复制社媒配文与标签、动态视频直出
+   FinHub · 旅行博主素材制作中心 v2.0 (Travel Creator Studio)
+   - Measure-Then-Draw 紧凑高密度排版：零徽章溢出、零卡片大片死白、手机端大字号清晰可读
+   - 尺寸驱动智能分页交付包：3:4 / 9:16 / 16:9 满幅适配，单张装不下自动拆分为多张连载交付包
+   - 2× / 3× 超清无损矢量渲染，杜绝放大失真模糊
+   - 7 大内容模式：城市档案 / 三档攻略 / DeepSeek 当季定制路线 / Top20榜 / 双城PK / 4图套图 / 宏观专题
    ========================================================================= */
 (function () {
   "use strict";
 
   const STUDIO_THEMES = [
-    { id: "editorial_ivory", label: "① 杂志典藏 · Condé Nast 米白", bg: "#F7F4EC", card: "#FFFFFF", cardAlt: "#EFE9DC", ink: "#1B1917", sub: "#5E5850", accent: "#B64336", accent2: "#24486E", gold: "#B8862D", green: "#2E6B5E", isDark: false, bgm: "oriental_chill" },
-    { id: "xhs_cream",       label: "② 小红书爆款 · 奶油活力卡片",   bg: "#FFFBF2", card: "#FFFFFF", cardAlt: "#FFF3DC", ink: "#1F2329", sub: "#5C6370", accent: "#FF385C", accent2: "#2563EB", gold: "#D97706", green: "#059669", isDark: false, bgm: "finance_pulse" },
-    { id: "davylab_navy",    label: "③ DAVYLAB · 深海鎏金典藏",      bg: "#0B1628", card: "#13233C", cardAlt: "#1B2E4B", ink: "#F8FAFC", sub: "#CBD5E1", accent: "#F2C97D", accent2: "#60A5FA", gold: "#F2C97D", green: "#4ADE80", isDark: true,  bgm: "nocturne_tech" },
+    { id: "editorial_ivory", label: "① 杂志典藏 · Condé Nast 米白", bg: "#F7F4EC", card: "#FFFFFF", cardAlt: "#EFEAE0", ink: "#191816", sub: "#555049", accent: "#B64336", accent2: "#24486E", gold: "#B8862D", green: "#2E6B5E", isDark: false, bgm: "oriental_chill" },
+    { id: "xhs_cream",       label: "② 小红书爆款 · 奶油活力卡片",   bg: "#FFFBF2", card: "#FFFFFF", cardAlt: "#FFF2DA", ink: "#1F2329", sub: "#555D6B", accent: "#E11D48", accent2: "#2563EB", gold: "#D97706", green: "#059669", isDark: false, bgm: "finance_pulse" },
+    { id: "davylab_navy",    label: "③ DAVYLAB · 深海鎏金典藏",      bg: "#0B1628", card: "#13233C", cardAlt: "#1B2F4D", ink: "#F8FAFC", sub: "#CBD5E1", accent: "#F2C97D", accent2: "#60A5FA", gold: "#F2C97D", green: "#4ADE80", isDark: true,  bgm: "nocturne_tech" },
     { id: "guofeng_crimson", label: "④ 故宫朱砂 · 国风宣纸鎏金",     bg: "#F5ECE0", card: "#FCF8F0", cardAlt: "#EFE2CE", ink: "#2A1812", sub: "#6E5245", accent: "#9E2A2B", accent2: "#2B4C48", gold: "#C59B43", green: "#3A6B5C", isDark: false, bgm: "oriental_chill" },
-    { id: "ink_emerald",     label: "⑤ 水墨青黛 · 东方极简留白",     bg: "#EFF3EF", card: "#FAFCF9", cardAlt: "#E3ECE6", ink: "#1A2421", sub: "#52635D", accent: "#2B4C48", accent2: "#A8322D", gold: "#9A7B3E", green: "#2E6B5E", isDark: false, bgm: "oriental_chill" },
+    { id: "ink_emerald",     label: "⑤ 水墨青黛 · 东方极简留白",     bg: "#EFF3EF", card: "#FAFCF9", cardAlt: "#E4EDE7", ink: "#1A2421", sub: "#4C5E58", accent: "#2B4C48", accent2: "#A8322D", gold: "#9A7B3E", green: "#2E6B5E", isDark: false, bgm: "oriental_chill" },
     { id: "cyber_night",     label: "⑥ 赛博暗夜 · 全息霓虹高对比",   bg: "#090C15", card: "#121829", cardAlt: "#1A2238", ink: "#F1F5F9", sub: "#94A3B8", accent: "#00E5FF", accent2: "#FF2A85", gold: "#FACC15", green: "#34D399", isDark: true,  bgm: "nocturne_tech" }
   ];
 
   const ASPECTS = {
-    "3:4":  { w: 1080, h: 1440, label: "3:4 小红书/图文 (1080×1440)" },
-    "9:16": { w: 1080, h: 1920, label: "9:16 短视频/长图 (1080×1920)" },
+    "3:4":  { w: 1080, h: 1440, label: "3:4 微信/小红书 (1080×1440)" },
+    "9:16": { w: 1080, h: 1920, label: "9:16 抖音/竖屏长图 (1080×1920)" },
     "16:9": { w: 1600, h: 900,  label: "16:9 公众号/横屏 (1600×900)" }
   };
 
   const studioState = {
-    mode: "city_dossier", // "city_dossier" | "city_guides" | "ranking_top20" | "city_pk" | "carousel" | "macro_topic"
+    mode: "city_dossier", // "city_dossier" | "city_guides" | "ai_plan" | "ranking_top20" | "city_pk" | "carousel" | "macro_topic"
     themeId: "editorial_ivory",
     aspect: "3:4",
+    exportScale: 2,       // 2 (2x Ultra HD) | 3 (3x Print Grade)
     cityId: "jp-kanazawa",
     pkCityB: "jp-setouchi",
     guideTier: "all",     // "all" | "compact" | "comfort" | "unlimited"
-    rankYear: "2026",     // "2026" | "2027"
-    rankSlice: "all20",   // "all20" | "top10" | "top11_20"
+    rankYear: "2026",
+    rankSlice: "pack2",   // "pack2" (auto 2-page Top1-10 + Top11-20) | "all20" | "top10" | "top11_20"
     rankContinent: "all",
-    carouselSlide: 0,     // 0..3
+    pageIndex: 0,
     macroTopic: "top10",
     macroLegacyStyle: "pyramid_rank",
-    watermark: "DAVYLAB · 全球旅行档案"
+    watermark: "DAVYLAB · 全球旅行档案",
+    aiPlan: null,
+    planDate: ""
   };
 
   function getTheme(id) {
@@ -82,7 +86,7 @@
     return s.slice(0, Math.max(1, lo)) + "…";
   }
 
-  function wrapText(ctx, text, maxW, maxLines = 4) {
+  function wrapText(ctx, text, maxW, maxLines = 10) {
     const chars = Array.from(String(text || ""));
     const lines = [];
     let cur = "";
@@ -109,87 +113,95 @@
     return lines;
   }
 
-  function drawBackdrop(ctx, th, W, H, badgeText, watermark) {
+  // FIXED: Always set ctx.font BEFORE measuring badge width -> zero text overflow!
+  function drawBackdrop(ctx, th, W, H, badgeText, watermark, pageTag = "") {
     ctx.save();
     ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Theme-signature subtle texture/framing
     if (th.id === "davylab_navy") {
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, "#091426");
       g.addColorStop(1, "#12243F");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = "rgba(242,201,125,0.12)";
+      ctx.strokeStyle = "rgba(242,201,125,0.10)";
       ctx.lineWidth = 1.5;
       for (let i = 0; i < 4; i++) {
-        ctx.beginPath();
-        ctx.arc(W - 80, 90, 80 + i * 58, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(W - 80, 90, 80 + i * 58, 0, Math.PI * 2); ctx.stroke();
       }
     } else if (th.id === "cyber_night") {
-      ctx.strokeStyle = "rgba(0,229,255,0.08)";
+      ctx.strokeStyle = "rgba(0,229,255,0.07)";
       ctx.lineWidth = 1;
       for (let x = 0; x <= W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
       for (let y = 0; y <= H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
       ctx.strokeStyle = th.accent;
       ctx.lineWidth = 3;
-      ctx.strokeRect(20, 20, W - 40, H - 40);
+      ctx.strokeRect(18, 18, W - 36, H - 36);
     } else if (th.id === "guofeng_crimson") {
-      ctx.strokeStyle = "#9E2A2B"; ctx.lineWidth = 4; ctx.strokeRect(20, 20, W - 40, H - 40);
-      ctx.strokeStyle = "#C59B43"; ctx.lineWidth = 1.5; ctx.strokeRect(30, 30, W - 60, H - 60);
-    } else if (th.id === "ink_emerald") {
-      ctx.fillStyle = "rgba(43,76,72,0.07)";
-      ctx.beginPath();
-      ctx.moveTo(0, H); ctx.lineTo(0, H - 150);
-      ctx.bezierCurveTo(W * 0.3, H - 220, W * 0.65, H - 90, W, H - 170);
-      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#9E2A2B"; ctx.lineWidth = 4; ctx.strokeRect(18, 18, W - 36, H - 36);
+      ctx.strokeStyle = "#C59B43"; ctx.lineWidth = 1.5; ctx.strokeRect(28, 28, W - 56, H - 56);
     } else {
       ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)";
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(22, 22, W - 44, H - 44);
+      ctx.strokeRect(20, 20, W - 40, H - 40);
     }
 
-    // Top-left masthead badge + top-right watermark
-    const pad = 48;
+    const pad = 46;
+    // Set font FIRST so badge pill width is 100% accurate!
+    ctx.font = "800 16px 'PingFang SC', 'Microsoft YaHei', monospace";
+    const safeBadge = fitText(ctx, badgeText, Math.min(540, W * 0.56));
+    const badgeW = Math.ceil(ctx.measureText(safeBadge).width) + 32;
     ctx.fillStyle = th.accent;
     ctx.beginPath();
-    ctx.roundRect(pad, 36, Math.min(340, ctx.measureText(badgeText).width * 1.45 + 36), 30, 6);
+    ctx.roundRect(pad, 34, badgeW, 34, 7);
     ctx.fill();
-    ctx.fillStyle = th.id === "cyber_night" || th.id === "davylab_navy" ? "#091426" : "#FFFFFF";
-    ctx.font = "800 15px monospace, 'PingFang SC', sans-serif";
-    ctx.fillText(badgeText, pad + 14, 56);
+    ctx.fillStyle = (th.id === "cyber_night" || th.id === "davylab_navy") ? "#091426" : "#FFFFFF";
+    ctx.fillText(safeBadge, pad + 16, 57);
+
+    // Top-right watermark + optional page counter pill
+    let rightEdge = W - pad;
+    if (pageTag) {
+      ctx.font = "900 16px monospace";
+      const ptW = Math.ceil(ctx.measureText(pageTag).width) + 24;
+      ctx.fillStyle = th.accent2;
+      ctx.beginPath(); ctx.roundRect(rightEdge - ptW, 34, ptW, 34, 7); ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.fillText(pageTag, rightEdge - ptW / 2, 57);
+      ctx.textAlign = "left";
+      rightEdge -= (ptW + 14);
+    }
 
     ctx.textAlign = "right";
     ctx.fillStyle = th.sub;
-    ctx.font = "700 16px 'PingFang SC', sans-serif";
-    ctx.fillText(watermark || studioState.watermark, W - pad, 56);
+    ctx.font = "700 16px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.fillText(fitText(ctx, watermark || studioState.watermark, Math.max(160, rightEdge - pad - badgeW - 18)), rightEdge, 57);
     ctx.textAlign = "left";
     ctx.restore();
   }
 
   function drawFooter(ctx, th, W, H, leftNote, watermark) {
-    const pad = 48;
-    const fy = H - 56;
+    const pad = 46;
+    const fy = H - 48;
     ctx.save();
-    ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.12)";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.12)";
+    ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(pad, fy - 18); ctx.lineTo(W - pad, fy - 18); ctx.stroke();
     ctx.fillStyle = th.sub;
-    ctx.font = "15px 'PingFang SC', sans-serif";
-    ctx.fillText(fitText(ctx, leftNote, W - pad * 2 - 260), pad, fy + 10);
+    ctx.font = "600 16px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.fillText(fitText(ctx, leftNote, W - pad * 2 - 280), pad, fy + 8);
     ctx.textAlign = "right";
     ctx.fillStyle = th.accent;
-    ctx.font = "italic 800 19px Georgia, serif";
-    ctx.fillText(`// ${watermark || studioState.watermark}`, W - pad, fy + 11);
+    ctx.font = "italic 800 20px Georgia, serif";
+    ctx.fillText(`// ${watermark || studioState.watermark}`, W - pad, fy + 9);
     ctx.textAlign = "left";
     ctx.restore();
   }
 
   function drawCardBox(ctx, th, x, y, w, h, topBarColor = null, radius = 12) {
     ctx.save();
-    ctx.shadowColor = th.isDark ? "rgba(0,0,0,0.34)" : "rgba(40,35,28,0.08)";
+    ctx.shadowColor = th.isDark ? "rgba(0,0,0,0.34)" : "rgba(35,30,22,0.08)";
     ctx.shadowBlur = 12;
     ctx.shadowOffsetY = 4;
     ctx.fillStyle = th.card;
@@ -197,13 +209,13 @@
     ctx.roundRect(x, y, w, h, radius);
     ctx.fill();
     ctx.shadowColor = "transparent";
-    ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.09)";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.10)";
+    ctx.lineWidth = 1.3;
     ctx.stroke();
     if (topBarColor) {
       ctx.fillStyle = topBarColor;
       ctx.beginPath();
-      ctx.roundRect(x, y, w, 5, [radius, radius, 0, 0]);
+      ctx.roundRect(x, y, w, 6, [radius, radius, 0, 0]);
       ctx.fill();
     }
     ctx.restore();
@@ -221,64 +233,132 @@
     }
   }
 
+  // Helper: Draw a labeled paragraph block and return actual Y after drawing
+  function drawLabeledLines(ctx, label, text, x, y, maxW, fontSize, lineH, labelColor, textColor, maxLines = 4) {
+    ctx.font = `700 ${fontSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+    const full = `${label}${text}`;
+    const lines = wrapText(ctx, full, maxW, maxLines);
+    lines.forEach((ln, i) => {
+      if (i === 0 && label) {
+        const lw = ctx.measureText(label).width;
+        ctx.fillStyle = labelColor;
+        ctx.font = `800 ${fontSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+        ctx.fillText(label, x, y);
+        ctx.fillStyle = textColor;
+        ctx.font = `500 ${fontSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+        ctx.fillText(ln.slice(label.length), x + lw, y);
+      } else {
+        ctx.fillStyle = textColor;
+        ctx.font = `500 ${fontSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+        ctx.fillText(ln, x, y);
+      }
+      y += lineH;
+    });
+    return y;
+  }
+
   /* -------------------------------------------------------------------------
-     1. 城市深度旅行档案海报 (7大维度 + 评分条)
+     Smart Delivery Pack Page Planner (Size-Driven Pagination!)
      ------------------------------------------------------------------------- */
-  function renderCityDossierCanvas(ctx, d, th, W, H, progress = 1) {
-    const pad = 48;
+  function getPackPages() {
+    const mode = studioState.mode;
+    const isWide = studioState.aspect === "16:9";
+    if (mode === "carousel") {
+      return [
+        { label: "P1 封面钩子", kind: "carousel", slide: 0 },
+        { label: "P2 七维档案", kind: "carousel", slide: 1 },
+        { label: "P3 吃玩必买", kind: "carousel", slide: 2 },
+        { label: "P4 三档攻略", kind: "carousel", slide: 3 }
+      ];
+    }
+    if (mode === "ranking_top20") {
+      if (studioState.rankContinent !== "all" || studioState.rankSlice === "all20") {
+        return [{ label: "P1 总榜", kind: "ranking", slice: studioState.rankSlice === "all20" ? "all20" : "all20" }];
+      }
+      if (studioState.rankSlice === "top10") return [{ label: "P1 Top1–10", kind: "ranking", slice: "top10" }];
+      if (studioState.rankSlice === "top11_20") return [{ label: "P1 Top11–20", kind: "ranking", slice: "top11_20" }];
+      return [
+        { label: "P1 Top1–10", kind: "ranking", slice: "top10" },
+        { label: "P2 Top11–20", kind: "ranking", slice: "top11_20" }
+      ];
+    }
+    if (mode === "ai_plan") {
+      const plan = studioState.aiPlan || (window.FinHubWorldTravel?.getActiveAiPlan?.(studioState.cityId));
+      const days = plan?.dailyPlan || [];
+      const pages = [{ label: "P1 时令总览", kind: "ai_overview" }];
+      const perPage = isWide ? 3 : (studioState.aspect === "9:16" ? 5 : (days.length <= 5 ? 5 : 4));
+      for (let i = 0; i < days.length; i += perPage) {
+        const end = Math.min(days.length, i + perPage);
+        pages.push({ label: `P${pages.length + 1} D${i + 1}–D${end}`, kind: "ai_days", start: i, end });
+      }
+      return pages;
+    }
+    if (mode === "city_guides" && studioState.guideTier === "all" && isWide) {
+      // On 16:9 widescreen, 3 columns fit comfortably on 1 slide
+      return [{ label: "P1 三档横版", kind: "guides", tier: "all" }];
+    }
+    return [{ label: "P1 精选主图", kind: mode }];
+  }
+
+  /* -------------------------------------------------------------------------
+     1. 城市深度旅行档案海报 (高密度 21px 正文 · 零大片空包)
+     ------------------------------------------------------------------------- */
+  function renderCityDossierCanvas(ctx, d, th, W, H, progress = 1, pageTag = "") {
+    const pad = 46;
     const isWide = W > H;
     const rankTag = d.listGroup === "gateway" ? "GLOBAL GATEWAY" : `${d.listGroup} BEST #${d.rank}`;
-    drawBackdrop(ctx, th, W, H, `TRAVEL DOSSIER · ${rankTag}`, studioState.watermark);
+    drawBackdrop(ctx, th, W, H, `TRAVEL DOSSIER · ${rankTag}`, studioState.watermark, pageTag);
 
-    // Hero Header
-    const heroY = 82;
-    drawFlagSafe(ctx, d.code, pad, heroY + 4, 86, 56);
+    const heroY = 84;
+    drawFlagSafe(ctx, d.code, pad, heroY + 6, 84, 54);
     ctx.fillStyle = th.ink;
     ctx.font = `900 ${isWide ? 42 : 46}px 'PingFang SC', Georgia, serif`;
-    ctx.fillText(fitText(ctx, `${d.country} · ${d.city}`, W - pad * 2 - 260), pad + 104, heroY + 42);
+    ctx.fillText(fitText(ctx, `${d.country} · ${d.city}`, W - pad * 2 - 240), pad + 102, heroY + 42);
     ctx.fillStyle = th.sub;
-    ctx.font = "600 18px monospace, sans-serif";
-    ctx.fillText(`${d.enCity}  |  ${d.continent} · ${d.bestMonths} · ${d.recommendedDays} · 🛂 ${d.visaBrief}`, pad + 104, heroY + 68);
+    ctx.font = "600 18px 'PingFang SC', monospace";
+    ctx.fillText(fitText(ctx, `${d.enCity}  |  🗓 ${d.bestMonths} · ${d.recommendedDays} · 🛂 ${d.visaBrief}`, W - pad * 2 - 240), pad + 102, heroY + 68);
 
-    // Overall score stamp on right
-    const scX = W - pad - 128;
-    drawCardBox(ctx, th, scX, heroY, 128, 72, th.accent, 10);
+    // Score card
+    const scX = W - pad - 126;
+    drawCardBox(ctx, th, scX, heroY, 126, 74, th.accent, 10);
     ctx.textAlign = "center";
     ctx.fillStyle = th.accent;
-    ctx.font = "900 32px monospace";
-    ctx.fillText(Number(d.scores?.overall || 9.0).toFixed(1), scX + 64, heroY + 42);
+    ctx.font = "900 34px monospace";
+    ctx.fillText(Number(d.scores?.overall || 9.0).toFixed(1), scX + 63, heroY + 43);
     ctx.fillStyle = th.sub;
-    ctx.font = "700 13px 'PingFang SC', sans-serif";
-    ctx.fillText("综合旅行评分", scX + 64, heroY + 62);
+    ctx.font = "700 14px 'PingFang SC', sans-serif";
+    ctx.fillText("综合评分", scX + 63, heroY + 64);
     ctx.textAlign = "left";
 
-    // Headline ribbon
+    // Headline + 6-dimension mini score bar strip
     const hlY = heroY + 86;
     ctx.fillStyle = th.cardAlt;
-    ctx.beginPath(); ctx.roundRect(pad, hlY, W - pad * 2, 42, 8); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(pad, hlY, W - pad * 2, 44, 8); ctx.fill();
     ctx.fillStyle = th.ink;
-    ctx.font = "700 18px 'PingFang SC', sans-serif";
-    ctx.fillText(fitText(ctx, `✨ ${d.headline}`, W - pad * 2 - 24), pad + 14, hlY + 27);
+    ctx.font = "700 19px 'PingFang SC', sans-serif";
+    ctx.fillText(fitText(ctx, `✨ ${d.headline}`, W - pad * 2 - 24), pad + 14, hlY + 29);
 
-    // 7 Dimensions Grid
     const p = d.profile;
     const cards = [
-      { title: "🛡️ 01 安全评估", col: th.green,  lines: [`${p.safety.grade} · ${p.safety.nightWalk}`, `防坑：${p.safety.tips}`] },
-      { title: "🏙️ 02 城市环境", col: th.accent2, lines: [`气候：${p.environment.climate}`, `氛围：${p.environment.vibe}`] },
-      { title: "💳 03 消费餐饮", col: th.gold,   lines: [`${p.spending.currency}｜${p.spending.payment}`, `餐饮：${p.spending.dining}`] },
-      { title: "🗣️ 04 语言沟通", col: "#8B5CF6", lines: [`语言：${p.language.official}（英语:${p.language.english}）`, `中文：${p.language.chinese}｜工具：${p.language.tools}`] },
-      { title: "🚇 05 交通打车", col: th.accent2, lines: [`抵达：${p.transit.airport}`, `网约车：${p.transit.rideHailing}`] },
-      { title: "🎯 06 吃玩必买", col: th.accent, lines: [`必玩：${(p.highlights.mustDo || []).slice(0, 3).join(" / ")}`, `必吃：${(p.highlights.food || []).slice(0, 3).join(" / ")}`, `伴手礼：${(p.highlights.souvenirs || []).slice(0, 2).join(" / ")}`] }
+      { title: "🛡️ 01 安全评估", col: th.green,  items: [["评级：", `${p.safety.grade} · ${p.safety.nightWalk}`], ["避坑：", p.safety.tips], ["急救：", p.safety.emergency]] },
+      { title: "🏙️ 02 城市环境", col: th.accent2, items: [["气候：", p.environment.climate], ["氛围：", p.environment.vibe], ["错峰：", p.environment.crowding]] },
+      { title: "💳 03 消费购物", col: th.gold,   items: [["支付：", `${p.spending.currency}；${p.spending.payment}`], ["餐饮：", p.spending.dining], ["退税：", p.spending.shopping]] },
+      { title: "🗣️ 04 语言沟通", col: "#7C3AED", items: [["语言：", `${p.language.official}（英语：${p.language.english}）`], ["中文：", p.language.chinese], ["工具：", p.language.tools]] },
+      { title: "🚇 05 交通网约车", col: th.accent2, items: [["抵达：", p.transit.airport], ["公交：", p.transit.public], ["打车：", p.transit.rideHailing]] },
+      { title: "🎯 06 吃玩必买", col: th.accent, items: [["必玩：", (p.highlights.mustDo || []).slice(0, 3).join(" · ")], ["必吃：", (p.highlights.food || []).slice(0, 3).join(" · ")], ["必买：", (p.highlights.souvenirs || []).slice(0, 3).join(" · ")]] }
     ];
 
-    const gridY = hlY + 56;
+    const gridY = hlY + 58;
     const cols = isWide ? 3 : 2;
     const rows = Math.ceil(cards.length / cols);
-    const gapX = 18, gapY = 16;
-    const revH = isWide ? 112 : (H >= 1800 ? 220 : 168);
-    const availH = H - gridY - revH - 96;
+    const gapX = 16, gapY = 16;
+    const revH = isWide ? 116 : (H >= 1800 ? 226 : 184);
+    const availH = H - gridY - revH - 86;
     const cardW = (W - pad * 2 - gapX * (cols - 1)) / cols;
     const cardH = Math.floor((availH - gapY * (rows - 1)) / rows);
+
+    const bodyFs = isWide ? 16 : (H >= 1800 ? 22 : 19.5);
+    const bodyLh = isWide ? 22 : (H >= 1800 ? 31 : 27);
 
     cards.forEach((c, idx) => {
       const vis = Math.max(0, Math.min(1, progress * 3.2 - idx * 0.14));
@@ -286,83 +366,95 @@
       const col = idx % cols;
       const row = Math.floor(idx / cols);
       const cx = pad + col * (cardW + gapX);
-      const cy = gridY + row * (cardH + gapY) + (1 - vis) * 18;
+      const cy = gridY + row * (cardH + gapY) + (1 - vis) * 14;
       ctx.save();
       ctx.globalAlpha = vis;
-      drawCardBox(ctx, th, cx, cy, cardW, cardH, c.col, 10);
+      drawCardBox(ctx, th, cx, cy, cardW, cardH, c.col, 11);
       ctx.fillStyle = th.ink;
-      ctx.font = `800 ${isWide ? 19 : 21}px 'PingFang SC', sans-serif`;
-      ctx.fillText(c.title, cx + 16, cy + 34);
-      ctx.fillStyle = th.sub;
-      ctx.font = `${isWide ? 15 : 17}px 'PingFang SC', sans-serif`;
-      let ty = cy + 62;
-      const lineStep = isWide ? 21 : 25;
-      const maxL = Math.max(2, Math.floor((cardH - 64) / lineStep));
-      let used = 0;
-      for (const raw of c.lines) {
-        if (used >= maxL) break;
-        const wrapped = wrapText(ctx, raw, cardW - 32, maxL - used);
-        for (const ln of wrapped) {
-          if (used >= maxL) break;
-          ctx.fillText(ln, cx + 16, ty);
-          ty += lineStep;
-          used++;
-        }
+      ctx.font = `800 ${isWide ? 20 : 23}px 'PingFang SC', sans-serif`;
+      ctx.fillText(c.title, cx + 18, cy + 38);
+
+      let ty = cy + 68;
+      const maxY = cy + cardH - 14;
+      for (const [k, v] of c.items) {
+        if (ty + bodyLh > maxY + 6) break;
+        const remainLines = Math.max(1, Math.floor((maxY - ty + bodyLh * 0.4) / bodyLh));
+        ty = drawLabeledLines(ctx, k, v, cx + 18, ty, cardW - 36, bodyFs, bodyLh, c.col, th.ink, Math.min(3, remainLines));
+        ty += 6;
       }
       ctx.restore();
     });
 
-    // Bottom Strip: Media Review + 3-Tier Budget Snapshot
+    // Bottom Strip: Authoritative Review + 3-Tier Budget Pills
     const botY = gridY + rows * (cardH + gapY) + 2;
-    drawCardBox(ctx, th, pad, botY, W - pad * 2, revH, th.gold, 10);
-    const rev0 = (p.reviews || [])[0] || { source: "权威旅行媒体", tag: "精选", quote: d.headline };
+    drawCardBox(ctx, th, pad, botY, W - pad * 2, revH, th.gold, 11);
+    const rev0 = (p.reviews || [])[0] || { source: "权威旅行媒体", tag: "年度精选", quote: d.headline };
     ctx.fillStyle = th.ink;
-    ctx.font = `800 ${isWide ? 18 : 20}px 'PingFang SC', sans-serif`;
-    ctx.fillText(`📰 权威评价 · ${rev0.source}（${rev0.tag}）`, pad + 18, botY + 34);
+    ctx.font = `800 ${isWide ? 18 : 22}px 'PingFang SC', sans-serif`;
+    ctx.fillText(`📰 权威评价 · ${rev0.source}（${rev0.tag}）`, pad + 20, botY + 38);
     ctx.fillStyle = th.sub;
-    ctx.font = `${isWide ? 15 : 18}px 'PingFang SC', sans-serif`;
-    const rLines = wrapText(ctx, `“${rev0.quote}”`, W - pad * 2 - 36, isWide ? 1 : 2);
-    rLines.forEach((ln, i) => ctx.fillText(ln, pad + 18, botY + 62 + i * 24));
+    ctx.font = `${isWide ? 16 : 19}px 'PingFang SC', sans-serif`;
+    wrapText(ctx, `“${rev0.quote}”`, W - pad * 2 - 40, isWide ? 1 : 2).forEach((ln, i) => {
+      ctx.fillText(ln, pad + 20, botY + 68 + i * 26);
+    });
 
-    // Mini 3-tier budget summary pills inside bottom strip
-    const bPillY = botY + revH - 44;
+    const bPillY = botY + revH - 48;
     const tierSnap = [
       `🎒 紧凑 ${d.guides.compact.budget}`,
       `🧳 宽松 ${d.guides.comfort.budget}`,
       `🥂 不设限 ${d.guides.unlimited.budget}`
     ];
-    const pw = (W - pad * 2 - 56) / 3;
+    const pw = (W - pad * 2 - 60) / 3;
     tierSnap.forEach((txt, i) => {
-      const px = pad + 18 + i * (pw + 10);
+      const px = pad + 20 + i * (pw + 10);
       ctx.fillStyle = th.cardAlt;
-      ctx.beginPath(); ctx.roundRect(px, bPillY, pw, 32, 6); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(px, bPillY, pw, 36, 7); ctx.fill();
       ctx.fillStyle = i === 1 ? th.accent2 : (i === 2 ? th.gold : th.green);
-      ctx.font = `800 ${isWide ? 14 : 15}px 'PingFang SC', monospace`;
-      ctx.fillText(fitText(ctx, txt, pw - 16), px + 10, bPillY + 21);
+      ctx.font = `800 ${isWide ? 14.5 : 15.5}px 'PingFang SC', monospace`;
+      ctx.fillText(fitText(ctx, txt, pw - 16), px + 10, bPillY + 24);
     });
 
-    drawFooter(ctx, th, W, H, `自由行7维实测档案 · 建议收藏转发给同行伙伴`, studioState.watermark);
+    drawFooter(ctx, th, W, H, `自由行7维实测档案 · 2×/3× 高清原图`, studioState.watermark);
   }
 
   /* -------------------------------------------------------------------------
-     2. 自由行三档预算攻略海报 (紧凑 / 宽松 / 不设限)
+     2. 自由行三档预算攻略海报 (彻底修复截图1空白空包：高密度大字号 + 动态饱满排版 + 时令提示)
      ------------------------------------------------------------------------- */
-  function renderCityGuidesCanvas(ctx, d, th, W, H, progress = 1) {
-    const pad = 48;
+  function renderCityGuidesCanvas(ctx, d, th, W, H, progress = 1, pageTag = "") {
+    const pad = 46;
     const isWide = W > H;
     const tierKey = studioState.guideTier || "all";
-    drawBackdrop(ctx, th, W, H, `INDEPENDENT TRAVEL PLAYBOOK · 自由行攻略`, studioState.watermark);
+    drawBackdrop(ctx, th, W, H, `自由行三档预算攻略 · PLAYBOOK`, studioState.watermark, pageTag);
 
     // Header
     ctx.fillStyle = th.ink;
     ctx.font = `900 ${isWide ? 40 : 46}px 'PingFang SC', Georgia, serif`;
     const headTitle = tierKey === "all"
-      ? `${d.country}·${d.city}｜三档自由行攻略`
-      : `${d.country}·${d.city}｜${d.guides[tierKey]?.label || ""}`;
-    ctx.fillText(fitText(ctx, headTitle, W - pad * 2), pad, 126);
+      ? `${d.country} · ${d.city}｜三档自由行攻略`
+      : `${d.country} · ${d.city}｜${d.guides[tierKey]?.label || ""}`;
+    ctx.fillText(fitText(ctx, headTitle, W - pad * 2), pad, 124);
+
+    // Check seasonal warning for active planDate
+    const pDate = studioState.planDate || (window.FinHubWorldTravel?.getState?.()?.planDate) || "";
+    const warns = (pDate && window.FinHubWorldTravel?.getClientSeasonalWarnings)
+      ? window.FinHubWorldTravel.getClientSeasonalWarnings(d, pDate)
+      : [];
+
     ctx.fillStyle = th.sub;
-    ctx.font = "18px 'PingFang SC', sans-serif";
-    ctx.fillText(fitText(ctx, `最佳季：${d.bestMonths} · 建议 ${d.recommendedDays} · 🛂 ${d.visaBrief} · 按预算一键选定你的玩法`, W - pad * 2), pad, 158);
+    ctx.font = "600 18px 'PingFang SC', sans-serif";
+    ctx.fillText(fitText(ctx, `最佳季：${d.bestMonths} · 建议 ${d.recommendedDays} · 🛂 ${d.visaBrief}${pDate ? ` · 参考日期 ${pDate}` : ""}`, W - pad * 2), pad, 156);
+
+    let topY = 176;
+    if (warns.length) {
+      ctx.fillStyle = th.isDark ? "rgba(217,119,6,0.20)" : "#FEF3C7";
+      ctx.strokeStyle = "#D97706";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(pad, topY, W - pad * 2, 46, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = th.isDark ? "#FCD34D" : "#92400E";
+      ctx.font = "800 17px 'PingFang SC', sans-serif";
+      ctx.fillText(fitText(ctx, `⚠️ 时令提示（${pDate}）：避开过季「${warns[0].avoid}」→ ${warns[0].replacement}`, W - pad * 2 - 24), pad + 14, topY + 29);
+      topY += 58;
+    }
 
     const allTiers = [
       { key: "compact",   icon: "🎒", col: th.green,   data: d.guides.compact },
@@ -370,112 +462,122 @@
       { key: "unlimited", icon: "🥂", col: th.gold,    data: d.guides.unlimited }
     ];
     const list = tierKey === "all" ? allTiers : allTiers.filter((x) => x.key === tierKey);
-
-    const topY = 184;
-    const availH = H - topY - 82;
+    const availH = H - topY - 76;
 
     if (list.length === 3 && isWide) {
-      // 3 vertical columns for 16:9 widescreen
+      // 16:9 Widescreen: 3 crisp equal columns filled cleanly top-to-bottom
       const gap = 18;
       const cw = (W - pad * 2 - gap * 2) / 3;
       list.forEach((t, idx) => {
         const cx = pad + idx * (cw + gap);
         drawCardBox(ctx, th, cx, topY, cw, availH, t.col, 12);
         ctx.fillStyle = t.col;
-        ctx.font = "800 21px 'PingFang SC', sans-serif";
-        ctx.fillText(`${t.icon} ${t.data.label}`, cx + 16, topY + 36);
+        ctx.font = "900 22px 'PingFang SC', sans-serif";
+        ctx.fillText(`${t.icon} ${t.data.label}`, cx + 18, topY + 38);
         ctx.fillStyle = th.accent;
-        ctx.font = "900 24px monospace";
-        ctx.fillText(t.data.budget, cx + 16, topY + 68);
+        ctx.font = "900 25px monospace";
+        ctx.fillText(t.data.budget, cx + 18, topY + 72);
         ctx.fillStyle = th.sub;
-        ctx.font = "14px 'PingFang SC', sans-serif";
-        ctx.fillText(t.data.daily, cx + 16, topY + 90);
+        ctx.font = "600 15px 'PingFang SC', sans-serif";
+        ctx.fillText(t.data.daily, cx + 18, topY + 96);
 
-        const blocks = [
-          ["🏨 住宿", t.data.stay],
-          ["🚇 交通", t.data.transport],
-          ["🍽 餐饮", t.data.dining],
-          ["🗺 动线", t.data.itinerary],
-          ["💡 贴士", t.data.tip]
+        let by = topY + 128;
+        const maxY = topY + availH - 18;
+        const rows = [
+          ["🏨 住宿：", t.data.stay, 2],
+          ["🚇 交通：", t.data.transport, 2],
+          ["🍽 餐饮：", t.data.dining, 2],
+          ["🗺 动线：", t.data.itinerary, 5],
+          ["💡 贴士：", t.data.tip, 3]
         ];
-        let by = topY + 124;
-        ctx.font = "15px 'PingFang SC', sans-serif";
-        for (const [k, v] of blocks) {
-          if (by > topY + availH - 28) break;
-          ctx.fillStyle = th.ink;
-          const lines = wrapText(ctx, `${k}：${v}`, cw - 32, k === "🗺 动线" ? 5 : 3);
-          for (const ln of lines) {
-            if (by > topY + availH - 18) break;
-            ctx.fillText(ln, cx + 16, by);
-            by += 22;
-          }
-          by += 6;
+        for (const [k, v, ml] of rows) {
+          if (by > maxY - 20) break;
+          by = drawLabeledLines(ctx, k, v, cx + 18, by, cw - 36, 16.5, 24, t.col, th.ink, ml);
+          by += 8;
         }
       });
     } else if (list.length === 3) {
-      // 3 stacked horizontal rich cards for 3:4 & 9:16 portrait
-      const gap = 18;
+      // Portrait 3:4 / 9:16: High-density 20-22px font + balanced 2-column layout inside each card -> ZERO dead bottom space!
+      const gap = 16;
       const ch = Math.floor((availH - gap * 2) / 3);
+      const isTall = H >= 1800;
+      const fs = isTall ? 22 : 19.5;
+      const lh = isTall ? 31 : 27;
+
       list.forEach((t, idx) => {
-        const vis = Math.max(0, Math.min(1, progress * 3 - idx * 0.25));
-        const cy = topY + idx * (ch + gap) + (1 - vis) * 20;
+        const vis = Math.max(0, Math.min(1, progress * 3 - idx * 0.22));
+        const cy = topY + idx * (ch + gap) + (1 - vis) * 16;
         ctx.save();
         ctx.globalAlpha = vis;
         drawCardBox(ctx, th, pad, cy, W - pad * 2, ch, t.col, 12);
 
-        // Header inside tier card
+        // Tier Header Strip with subtle tinted background
+        ctx.fillStyle = th.cardAlt;
+        ctx.beginPath(); ctx.roundRect(pad + 1, cy + 6, W - pad * 2 - 2, 54, [0, 0, 0, 0]); ctx.fill();
+
         ctx.fillStyle = t.col;
-        ctx.font = "900 24px 'PingFang SC', sans-serif";
-        ctx.fillText(`${t.icon} ${t.data.label}`, pad + 20, cy + 40);
+        ctx.font = `900 ${isTall ? 26 : 24}px 'PingFang SC', sans-serif`;
+        ctx.fillText(`${t.icon} ${t.data.label}`, pad + 20, cy + 42);
+
         ctx.textAlign = "right";
         ctx.fillStyle = th.accent;
-        ctx.font = "900 26px monospace";
-        ctx.fillText(t.data.budget, W - pad - 20, cy + 40);
+        ctx.font = `900 ${isTall ? 28 : 26}px monospace`;
+        ctx.fillText(`${t.data.budget}`, W - pad - 20, cy + 41);
         ctx.textAlign = "left";
 
-        // 2-column content inside card
-        const leftW = (W - pad * 2 - 58) * 0.46;
-        const rightX = pad + 20 + leftW + 18;
-        const rightW = W - pad - 20 - rightX;
+        // Body 2-column balanced grid (fills 85%+ of card area cleanly!)
+        const bodyY = cy + 84;
+        const innerPad = 20;
+        const leftW = Math.round((W - pad * 2 - innerPad * 2 - 20) * 0.47);
+        const rightX = pad + innerPad + leftW + 20;
+        const rightW = W - pad - innerPad - rightX;
 
-        ctx.fillStyle = th.ink;
-        ctx.font = "17px 'PingFang SC', sans-serif";
-        let ly = cy + 74;
-        for (const rowTxt of [`🏨 住：${t.data.stay}`, `🚇 行：${t.data.transport}`, `🍽 吃：${t.data.dining}`]) {
-          const ls = wrapText(ctx, rowTxt, leftW, 3);
-          for (const ln of ls) {
-            if (ly < cy + ch - 14) { ctx.fillText(ln, pad + 20, ly); ly += 24; }
-          }
-          ly += 5;
-        }
+        // Left Column: Daily + Stay + Transit + Food
+        let ly = bodyY;
+        ctx.fillStyle = th.sub;
+        ctx.font = `700 ${fs - 2}px monospace, 'PingFang SC', sans-serif`;
+        ctx.fillText(`📅 ${t.data.daily}`, pad + innerPad, ly);
+        ly += lh + 2;
 
-        // Right box: Itinerary + Tip
+        ly = drawLabeledLines(ctx, "🏨 住宿：", t.data.stay, pad + innerPad, ly, leftW, fs, lh, t.col, th.ink, isTall ? 3 : 2);
+        ly += 8;
+        ly = drawLabeledLines(ctx, "🚇 交通：", t.data.transport, pad + innerPad, ly, leftW, fs, lh, t.col, th.ink, 2);
+        ly += 8;
+        drawLabeledLines(ctx, "🍽 餐饮：", t.data.dining, pad + innerPad, ly, leftW, fs, lh, t.col, th.ink, isTall ? 3 : 2);
+
+        // Right Column: Compact Itinerary Box + Highlighted Tip Banner (measured tightly, no wasted void!)
+        const rBoxTop = cy + 72;
+        const rBoxH = ch - 86;
         ctx.fillStyle = th.cardAlt;
-        ctx.beginPath(); ctx.roundRect(rightX, cy + 56, rightW, ch - 72, 8); ctx.fill();
-        ctx.fillStyle = th.ink;
-        ctx.font = "700 16px 'PingFang SC', sans-serif";
-        let ry = cy + 82;
-        const itLines = wrapText(ctx, `🗺️ 推荐动线：${t.data.itinerary}`, rightW - 22, ch > 420 ? 7 : 5);
-        for (const ln of itLines) { ctx.fillText(ln, rightX + 12, ry); ry += 23; }
+        ctx.beginPath(); ctx.roundRect(rightX, rBoxTop, rightW, rBoxH, 9); ctx.fill();
+
+        let ry = rBoxTop + 30;
+        ry = drawLabeledLines(ctx, "🗺️ 推荐动线：", t.data.itinerary, rightX + 14, ry, rightW - 28, fs, lh, th.ink, th.ink, isTall ? 8 : 6);
+
+        // Bottom Tip Pill anchored cleanly at bottom of right box
+        const tipLines = wrapText(ctx, `💡 贴士：${t.data.tip}`, rightW - 36, isTall ? 3 : 2);
+        const tipBoxH = tipLines.length * (lh - 2) + 20;
+        const tipBoxY = Math.max(ry + 6, rBoxTop + rBoxH - tipBoxH - 10);
+        ctx.fillStyle = th.isDark ? "rgba(255,255,255,0.08)" : "#FFFFFF";
+        ctx.strokeStyle = t.col;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(rightX + 12, tipBoxY, rightW - 24, Math.min(tipBoxH, rBoxTop + rBoxH - tipBoxY - 8), 7); ctx.fill(); ctx.stroke();
         ctx.fillStyle = t.col;
-        ctx.font = "700 15.5px 'PingFang SC', sans-serif";
-        const tipLines = wrapText(ctx, `💡 ${t.data.tip}`, rightW - 22, 3);
-        tipLines.forEach((ln, i) => {
-          const yPos = Math.min(cy + ch - 26 - (tipLines.length - 1 - i) * 21, ry + 10 + i * 21);
-          ctx.fillText(ln, rightX + 12, yPos);
-        });
+        ctx.font = `700 ${fs - 1.5}px 'PingFang SC', sans-serif`;
+        tipLines.forEach((ln, li) => ctx.fillText(ln, rightX + 20, tipBoxY + 24 + li * (lh - 2)));
+
         ctx.restore();
       });
     } else {
-      // Single-tier deep-dive poster
+      // Single-tier deep-dive poster (5 large, spacious editorial blocks)
       const t = list[0];
       drawCardBox(ctx, th, pad, topY, W - pad * 2, availH, t.col, 14);
       ctx.fillStyle = t.col;
-      ctx.font = "900 32px 'PingFang SC', sans-serif";
+      ctx.font = "900 34px 'PingFang SC', sans-serif";
       ctx.fillText(`${t.icon} ${t.data.label}`, pad + 26, topY + 54);
       ctx.fillStyle = th.accent;
-      ctx.font = "900 34px monospace";
-      ctx.fillText(`${t.data.budget}  (${t.data.daily})`, pad + 26, topY + 102);
+      ctx.font = "900 32px monospace";
+      ctx.fillText(`${t.data.budget}  ·  ${t.data.daily}`, pad + 26, topY + 98);
 
       const sections = [
         ["🏨 住宿选区与酒店建议", t.data.stay],
@@ -484,18 +586,18 @@
         ["🗺️ 自由行核心行程动线", t.data.itinerary],
         ["💡 博主实战省钱与避坑贴士", t.data.tip]
       ];
-      let sy = topY + 144;
-      const boxH = Math.floor((availH - 168) / sections.length) - 12;
+      let sy = topY + 128;
+      const boxH = Math.floor((availH - 148) / sections.length) - 12;
       sections.forEach(([ttl, body]) => {
         ctx.fillStyle = th.cardAlt;
         ctx.beginPath(); ctx.roundRect(pad + 24, sy, W - pad * 2 - 48, boxH, 10); ctx.fill();
         ctx.fillStyle = t.col;
-        ctx.font = "800 20px 'PingFang SC', sans-serif";
-        ctx.fillText(ttl, pad + 40, sy + 32);
+        ctx.font = "800 22px 'PingFang SC', sans-serif";
+        ctx.fillText(ttl, pad + 40, sy + 34);
         ctx.fillStyle = th.ink;
-        ctx.font = "19px 'PingFang SC', sans-serif";
-        wrapText(ctx, body, W - pad * 2 - 80, Math.max(2, Math.floor((boxH - 42) / 28))).forEach((ln, li) => {
-          ctx.fillText(ln, pad + 40, sy + 64 + li * 28);
+        ctx.font = "21px 'PingFang SC', sans-serif";
+        wrapText(ctx, body, W - pad * 2 - 80, Math.max(2, Math.floor((boxH - 46) / 30))).forEach((ln, li) => {
+          ctx.fillText(ln, pad + 40, sy + 68 + li * 30);
         });
         sy += boxH + 12;
       });
@@ -505,14 +607,166 @@
   }
 
   /* -------------------------------------------------------------------------
-     3. 年度最佳旅行目的地排行榜 (2026 Top20 / 2027 Top20 / Top1-10 / Top11-20)
+     3. DeepSeek 当季定制路线分页交付包 (P1总览+过季避坑 / P2..Pn每日早中晚)
      ------------------------------------------------------------------------- */
-  function renderRankingTop20Canvas(ctx, th, W, H, progress = 1) {
+  function renderAiPlanPageCanvas(ctx, d, plan, pageObj, pageIdx, totalPages, th, W, H) {
+    const pad = 46;
+    const isWide = W > H;
+    const pageTag = `${String(pageIdx + 1).padStart(2, "0")} / ${String(totalPages).padStart(2, "0")}`;
+    drawBackdrop(ctx, th, W, H, `AI 当季定制路线 · ${plan.planDate}`, studioState.watermark, pageTag);
+
+    if (pageObj.kind === "ai_overview") {
+      ctx.fillStyle = th.ink;
+      ctx.font = `900 ${isWide ? 40 : 46}px 'PingFang SC', Georgia, serif`;
+      ctx.fillText(fitText(ctx, `${plan.destination}｜${plan.days}日当季真实路线`, W - pad * 2), pad, 124);
+      ctx.fillStyle = th.accent;
+      ctx.font = "800 20px 'PingFang SC', sans-serif";
+      ctx.fillText(fitText(ctx, `${plan.seasonLabel} · ${plan.budgetTierLabel} · ${plan.party}`, W - pad * 2), pad, 158);
+
+      let y = 180;
+      const bodyW = W - pad * 2 - 40;
+      // Card 1: Seasonal Fit (compactly sized)
+      const fitH = isWide ? 160 : 216;
+      drawCardBox(ctx, th, pad, y, W - pad * 2, fitH, th.green, 12);
+      ctx.fillStyle = th.green;
+      ctx.font = "900 24px 'PingFang SC', sans-serif";
+      ctx.fillText(`🌡️ 当季适配度：${plan.seasonalFit?.score || 8.8} / 10`, pad + 20, y + 38);
+      let fy = y + 72;
+      fy = drawLabeledLines(ctx, "结论：", plan.seasonalFit?.verdict || "", pad + 20, fy, bodyW, 20, 28, th.ink, th.ink, 2);
+      fy += 5;
+      fy = drawLabeledLines(ctx, "气候：", plan.seasonalFit?.weather || "", pad + 20, fy, bodyW, 19.5, 27, th.accent2, th.sub, 2);
+      fy += 5;
+      drawLabeledLines(ctx, "穿衣：", plan.seasonalFit?.packing || "", pad + 20, fy, bodyW, 19.5, 27, th.gold, th.sub, 2);
+      y += fitH + 16;
+
+      // Card 2: Out-of-season Warnings
+      const warns = plan.seasonalWarnings || [];
+      const warnH = warns.length ? (isWide ? 170 : 236) : 138;
+      drawCardBox(ctx, th, pad, y, W - pad * 2, warnH, th.accent, 12);
+      ctx.fillStyle = th.accent;
+      ctx.font = "900 24px 'PingFang SC', sans-serif";
+      ctx.fillText(warns.length ? "🚫 已主动剔除的过季/避坑项与当季替代" : "✅ 当季全景点均处于黄金体验期", pad + 20, y + 38);
+      let wy = y + 74;
+      if (warns.length) {
+        warns.slice(0, 2).forEach((w) => {
+          wy = drawLabeledLines(ctx, `❌ 剔除「${w.avoid}」：`, w.reason, pad + 20, wy, bodyW, 19.5, 27, th.accent, th.ink, 2);
+          wy += 4;
+          wy = drawLabeledLines(ctx, "✅ 当季替换：", w.replacement, pad + 20, wy, bodyW, 19.5, 27, th.green, th.ink, 2);
+          wy += 8;
+        });
+      } else {
+        drawLabeledLines(ctx, "当季红利：", `所选日期（${plan.planDate}）契合黄金旅行窗，核心景点正常开放，请提前锁定热门门票与住宿。`, pad + 20, wy, bodyW, 20, 29, th.green, th.ink, 2);
+      }
+      y += warnH + 16;
+
+      // Card 3: Budget Breakdown (compact height)
+      const budH = isWide ? 160 : 284;
+      drawCardBox(ctx, th, pad, y, W - pad * 2, budH, th.accent2, 12);
+      ctx.fillStyle = th.accent2;
+      ctx.font = "900 24px 'PingFang SC', sans-serif";
+      ctx.fillText(`💰 预算与实操拆解（总预算 ${plan.budgetBreakdown?.total || d.budgetMid}）`, pad + 20, y + 38);
+      let by = y + 74;
+      for (const [k, v] of [
+        ["🏨 住宿：", plan.budgetBreakdown?.hotel || ""],
+        ["🚇 交通：", plan.budgetBreakdown?.transit || ""],
+        ["🍽 餐饮：", plan.budgetBreakdown?.food || ""],
+        ["💡 贴士：", plan.budgetBreakdown?.savingTip || ""]
+      ]) {
+        if (by > y + budH - 18) break;
+        by = drawLabeledLines(ctx, k, v, pad + 20, by, bodyW, 19.5, 27, th.accent2, th.ink, 2);
+        by += 8;
+      }
+      y += budH + 16;
+
+      // Card 4: Local Tips & Blogger Hook (fills remaining height neatly, zero empty void!)
+      const tipsH = Math.max(180, H - y - 76);
+      if (!isWide && tipsH >= 150) {
+        drawCardBox(ctx, th, pad, y, W - pad * 2, tipsH, th.gold, 12);
+        ctx.fillStyle = th.gold;
+        ctx.font = "900 23px 'PingFang SC', sans-serif";
+        ctx.fillText("📌 当地行前必读贴士 & 行程金句", pad + 20, y + 38);
+        let ty = y + 74;
+        (plan.localTips || []).slice(0, 3).forEach((tp, idx) => {
+          if (ty > y + tipsH - 64) return;
+          ty = drawLabeledLines(ctx, `0${idx + 1}. `, tp, pad + 20, ty, bodyW, 19, 26, th.gold, th.ink, 2);
+          ty += 6;
+        });
+        if (plan.bloggerHook) {
+          const hkY = y + tipsH - 58;
+          ctx.fillStyle = th.cardAlt;
+          ctx.beginPath(); ctx.roundRect(pad + 18, hkY, W - pad * 2 - 36, 44, 8); ctx.fill();
+          ctx.fillStyle = th.accent;
+          ctx.font = "800 19px 'PingFang SC', sans-serif";
+          ctx.fillText(fitText(ctx, `✨ ${plan.bloggerHook}`, W - pad * 2 - 60), pad + 32, hkY + 29);
+        }
+      }
+
+      drawFooter(ctx, th, W, H, `按 ${plan.planDate} 真实物候排线 · 右滑查看逐日顺路动线`, studioState.watermark);
+      return;
+    }
+
+    // Daily Route Pages (4-5 days tightly packed on 3:4 -> zero empty halves!)
+    const daysSlice = (plan.dailyPlan || []).slice(pageObj.start, pageObj.end);
+    ctx.fillStyle = th.ink;
+    ctx.font = `900 ${isWide ? 38 : 42}px 'PingFang SC', Georgia, serif`;
+    ctx.fillText(fitText(ctx, `${plan.destination}｜逐日当季顺路动线 (${daysSlice[0]?.day}–${daysSlice[daysSlice.length - 1]?.day})`, W - pad * 2), pad, 122);
+
+    const topY = 146;
+    const availH = H - topY - 76;
+    const gap = 14;
+
+    if (isWide) {
+      const cw = (W - pad * 2 - gap * (daysSlice.length - 1)) / daysSlice.length;
+      daysSlice.forEach((day, idx) => {
+        const cx = pad + idx * (cw + gap);
+        drawCardBox(ctx, th, cx, topY, cw, availH, idx % 2 === 0 ? th.accent : th.accent2, 12);
+        ctx.fillStyle = th.accent;
+        ctx.font = "900 22px 'PingFang SC', sans-serif";
+        ctx.fillText(fitText(ctx, `${day.day} · ${day.title}`, cw - 36), cx + 18, topY + 40);
+        let dy = topY + 78;
+        dy = drawLabeledLines(ctx, "☀ 上午：", day.morning, cx + 18, dy, cw - 36, 17.5, 25, th.gold, th.ink, 4); dy += 8;
+        dy = drawLabeledLines(ctx, "🌤 下午：", day.afternoon, cx + 18, dy, cw - 36, 17.5, 25, th.accent2, th.ink, 4); dy += 8;
+        dy = drawLabeledLines(ctx, "🌙 晚间：", day.evening, cx + 18, dy, cw - 36, 17.5, 25, th.accent, th.ink, 4); dy += 10;
+        drawLabeledLines(ctx, "💡 贴士：", day.paceTip, cx + 18, dy, cw - 36, 16.5, 24, th.green, th.sub, 3);
+      });
+    } else {
+      const ch = Math.floor((availH - gap * (daysSlice.length - 1)) / daysSlice.length);
+      const compactCard = daysSlice.length >= 5;
+      const fs = compactCard ? 18.5 : (daysSlice.length === 4 ? 19.5 : 21.5);
+      const lh = compactCard ? 25 : (daysSlice.length === 4 ? 27 : 30);
+      const headH = compactCard ? 42 : 48;
+      daysSlice.forEach((day, idx) => {
+        const cy = topY + idx * (ch + gap);
+        drawCardBox(ctx, th, pad, cy, W - pad * 2, ch, idx % 2 === 0 ? th.accent : th.accent2, 11);
+        ctx.fillStyle = th.cardAlt;
+        ctx.beginPath(); ctx.roundRect(pad + 1, cy + 6, W - pad * 2 - 2, headH, 0); ctx.fill();
+        ctx.fillStyle = idx % 2 === 0 ? th.accent : th.accent2;
+        ctx.font = `900 ${compactCard ? 21 : 23}px 'PingFang SC', sans-serif`;
+        ctx.fillText(fitText(ctx, `${day.day} · ${day.title}`, W - pad * 2 - 40), pad + 18, cy + headH - 8);
+
+        let dy = cy + headH + 28;
+        const maxW = W - pad * 2 - 36;
+        dy = drawLabeledLines(ctx, "☀ 上午：", day.morning, pad + 18, dy, maxW, fs, lh, th.gold, th.ink, 2); dy += 4;
+        dy = drawLabeledLines(ctx, "🌤 下午：", day.afternoon, pad + 18, dy, maxW, fs, lh, th.accent2, th.ink, 2); dy += 4;
+        dy = drawLabeledLines(ctx, "🌙 晚间：", day.evening, pad + 18, dy, maxW, fs, lh, th.accent, th.ink, 2); dy += 5;
+        if (dy < cy + ch - 12) {
+          drawLabeledLines(ctx, "💡 避坑：", day.paceTip, pad + 18, dy, maxW, fs - 1, lh - 1, th.green, th.sub, 2);
+        }
+      });
+    }
+
+    drawFooter(ctx, th, W, H, `${plan.planDate} 出发当季规划 · 第 ${pageIdx + 1}/${totalPages} 张交付包`, studioState.watermark);
+  }
+
+  /* -------------------------------------------------------------------------
+     4. 年度最佳旅行目的地排行榜 (默认智能分页 Top1-10 + Top11-20 双图更清晰!)
+     ------------------------------------------------------------------------- */
+  function renderRankingTop20Canvas(ctx, th, W, H, progress = 1, sliceOverride = null, pageTag = "") {
     const pad = 44;
     const isWide = W > H;
     const yr = studioState.rankYear || "2026";
     const cont = studioState.rankContinent || "all";
-    const slice = studioState.rankSlice || "all20";
+    const slice = sliceOverride || studioState.rankSlice || "top10";
 
     let pool = getDestinations().filter((d) => d.listGroup === yr);
     if (cont !== "all") pool = pool.filter((d) => d.continent === cont);
@@ -523,17 +777,15 @@
       else if (slice === "top11_20") { shown = pool.slice(10, 20); sliceLabel = "TOP 11–20 宝藏榜"; }
     }
 
-    drawBackdrop(ctx, th, W, H, `${yr} ANNUAL TRAVEL RANKING · ${sliceLabel}`, studioState.watermark);
+    drawBackdrop(ctx, th, W, H, `${yr} 全球旅行榜 · ${sliceLabel}`, studioState.watermark, pageTag);
 
     ctx.fillStyle = th.ink;
     ctx.font = `900 ${isWide ? 40 : 48}px 'PingFang SC', Georgia, serif`;
-    const mainTitle = yr === "2026"
-      ? `2026 全球最佳旅行目的地排行榜`
-      : `2027 全球推荐旅行目的地排行榜`;
+    const mainTitle = yr === "2026" ? `2026 全球最佳旅行目的地排行榜` : `2027 全球推荐旅行目的地排行榜`;
     ctx.fillText(fitText(ctx, mainTitle, W - pad * 2), pad, 126);
     ctx.fillStyle = th.sub;
-    ctx.font = "18px 'PingFang SC', sans-serif";
-    ctx.fillText(fitText(ctx, `${sliceLabel} · 综合权威媒体口碑、安全、汇率性价比与签证便利度严选`, W - pad * 2), pad, 158);
+    ctx.font = "600 18px 'PingFang SC', sans-serif";
+    ctx.fillText(fitText(ctx, `${sliceLabel} · 综合权威媒体口碑、安全、汇率性价比与签证便利严选`, W - pad * 2), pad, 158);
 
     const gridY = 182;
     const availH = H - gridY - 76;
@@ -550,93 +802,89 @@
       const col = idx % cols;
       const row = Math.floor(idx / cols);
       const cx = pad + col * (cw + gapX);
-      const cy = gridY + row * (ch + gapY) + (1 - vis) * 14;
+      const cy = gridY + row * (ch + gapY) + (1 - vis) * 12;
       ctx.save();
       ctx.globalAlpha = vis;
-      drawCardBox(ctx, th, cx, cy, cw, ch, d.rank <= 3 ? th.accent : th.accent2, 9);
+      drawCardBox(ctx, th, cx, cy, cw, ch, d.rank <= 3 ? th.accent : th.accent2, 10);
 
-      // Rank pill + flag
-      const pillW = 46;
+      const pillW = 48;
       ctx.fillStyle = d.rank <= 3 ? th.accent : th.accent2;
-      ctx.beginPath(); ctx.roundRect(cx + 12, cy + 14, pillW, 26, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(cx + 14, cy + 16, pillW, 28, 6); ctx.fill();
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "900 15px monospace";
+      ctx.font = "900 16px monospace";
       ctx.textAlign = "center";
-      ctx.fillText(`#${d.rank}`, cx + 12 + pillW / 2, cy + 32);
+      ctx.fillText(`#${d.rank}`, cx + 14 + pillW / 2, cy + 35);
       ctx.textAlign = "left";
 
       ctx.fillStyle = th.ink;
-      ctx.font = `800 ${isDense20 ? (isWide ? 17 : 21) : 24}px 'PingFang SC', sans-serif`;
-      ctx.fillText(fitText(ctx, `${d.country} · ${d.city}`, cw - 140), cx + 66, cy + 35);
+      ctx.font = `900 ${isDense20 ? (isWide ? 17 : 21) : 25}px 'PingFang SC', sans-serif`;
+      ctx.fillText(fitText(ctx, `${d.country} · ${d.city}`, cw - 154), cx + 70, cy + 38);
 
       ctx.textAlign = "right";
       ctx.fillStyle = th.accent;
-      ctx.font = `900 ${isDense20 ? 18 : 22}px monospace`;
-      ctx.fillText(d.budgetMid, cx + cw - 12, cy + 35);
+      ctx.font = `900 ${isDense20 ? 18 : 23}px monospace`;
+      ctx.fillText(d.budgetMid, cx + cw - 14, cy + 38);
       ctx.textAlign = "left";
 
       if (ch >= 88) {
         ctx.fillStyle = th.sub;
-        ctx.font = `${isDense20 ? 14 : 16.5}px 'PingFang SC', sans-serif`;
-        const descLines = wrapText(ctx, d.headline, cw - 24, ch >= 140 ? 2 : 1);
-        descLines.forEach((ln, li) => ctx.fillText(ln, cx + 12, cy + 64 + li * 21));
+        ctx.font = `${isDense20 ? 15 : 18.5}px 'PingFang SC', sans-serif`;
+        const descLines = wrapText(ctx, d.headline, cw - 28, ch >= 165 ? 3 : (ch >= 120 ? 2 : 1));
+        descLines.forEach((ln, li) => ctx.fillText(ln, cx + 14, cy + 72 + li * (isDense20 ? 21 : 26)));
       }
 
-      if (ch >= 102) {
+      if (ch >= 100) {
         ctx.fillStyle = th.green;
-        ctx.font = `700 ${isDense20 ? 13 : 14.5}px 'PingFang SC', monospace`;
-        ctx.fillText(fitText(ctx, `${d.tagZh}  ·  🗓 ${d.bestMonths}  ·  ★ ${Number(d.scores?.overall || 9).toFixed(1)}`, cw - 24), cx + 12, cy + ch - 13);
+        ctx.font = `700 ${isDense20 ? 13.5 : 16}px 'PingFang SC', monospace`;
+        ctx.fillText(fitText(ctx, `${d.tagZh}  ·  🗓 ${d.bestMonths}  ·  ★ ${Number(d.scores?.overall || 9).toFixed(1)}`, cw - 28), cx + 14, cy + ch - 16);
       }
       ctx.restore();
     });
 
-    drawFooter(ctx, th, W, H, `包含 2026(20城) 与 2027(20城) 完整旅行档案与三档自由行攻略`, studioState.watermark);
+    drawFooter(ctx, th, W, H, `完整 52 城 7 维旅行档案与三档自由行攻略见 DAVYLAB 全球旅行档案`, studioState.watermark);
   }
 
   /* -------------------------------------------------------------------------
-     4. 博主爆款：双城 PK 对比海报
+     5. 双城 PK 对比海报
      ------------------------------------------------------------------------- */
   function renderCityPkCanvas(ctx, cityA, cityB, th, W, H, progress = 1) {
     const pad = 44;
-    drawBackdrop(ctx, th, W, H, `DUAL CITY PK · 旅行目的地硬核对决`, studioState.watermark);
+    drawBackdrop(ctx, th, W, H, `双城硬核 PK · CITY VERSUS`, studioState.watermark);
 
     const halfW = (W - pad * 2 - 28) / 2;
     const leftX = pad;
     const rightX = pad + halfW + 28;
     const headY = 86;
 
-    // Two City Header Cards
     [
-      { d: cityA, x: leftX,  col: th.accent,  tag: "PLAYER A" },
-      { d: cityB, x: rightX, col: th.accent2, tag: "PLAYER B" }
+      { d: cityA, x: leftX,  col: th.accent,  tag: "CITY A" },
+      { d: cityB, x: rightX, col: th.accent2, tag: "CITY B" }
     ].forEach((side) => {
-      drawCardBox(ctx, th, side.x, headY, halfW, 136, side.col, 12);
+      drawCardBox(ctx, th, side.x, headY, halfW, 140, side.col, 12);
       drawFlagSafe(ctx, side.d.code, side.x + 16, headY + 20, 64, 42);
       ctx.fillStyle = side.col;
-      ctx.font = "800 13px monospace";
+      ctx.font = "800 14px monospace";
       ctx.fillText(`${side.tag} · ${side.d.continent}`, side.x + 92, headY + 34);
       ctx.fillStyle = th.ink;
       ctx.font = "900 28px 'PingFang SC', sans-serif";
-      ctx.fillText(fitText(ctx, `${side.d.country} · ${side.d.city}`, halfW - 108), side.x + 92, headY + 64);
+      ctx.fillText(fitText(ctx, `${side.d.country} · ${side.d.city}`, halfW - 108), side.x + 92, headY + 66);
       ctx.fillStyle = th.sub;
-      ctx.font = "15px 'PingFang SC', sans-serif";
-      ctx.fillText(fitText(ctx, `🗓 ${side.d.bestMonths} · 🛂 ${side.d.visaBrief}`, halfW - 32), side.x + 16, headY + 94);
+      ctx.font = "600 16px 'PingFang SC', sans-serif";
+      ctx.fillText(fitText(ctx, `🗓 ${side.d.bestMonths} · 🛂 ${side.d.visaBrief}`, halfW - 32), side.x + 16, headY + 98);
       ctx.fillStyle = side.col;
-      ctx.font = "800 18px monospace";
-      ctx.fillText(`综合评分 ★ ${Number(side.d.scores?.overall || 9).toFixed(1)}   ｜   参考预算 ${side.d.budgetMid}`, side.x + 16, headY + 122);
+      ctx.font = "800 19px monospace";
+      ctx.fillText(`综合 ★ ${Number(side.d.scores?.overall || 9).toFixed(1)}  ｜  参考 ${side.d.budgetMid}`, side.x + 16, headY + 126);
     });
 
-    // Center VS badge
     ctx.fillStyle = th.accent;
-    ctx.beginPath(); ctx.arc(W / 2, headY + 68, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(W / 2, headY + 70, 28, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "900 22px monospace"; ctx.textAlign = "center";
-    ctx.fillText("VS", W / 2, headY + 76);
+    ctx.fillText("VS", W / 2, headY + 78);
     ctx.textAlign = "left";
 
-    // Middle Score Tug-of-War Bars
-    const barBoxY = headY + 152;
-    const barBoxH = 220;
+    const barBoxY = headY + 156;
+    const barBoxH = 224;
     drawCardBox(ctx, th, pad, barBoxY, W - pad * 2, barBoxH, null, 12);
     const metrics = [
       ["🛡️ 安全指数", "safety"],
@@ -646,45 +894,42 @@
       ["🍜 美食体验", "food"]
     ];
     metrics.forEach(([lbl, key], i) => {
-      const my = barBoxY + 36 + i * 38;
+      const my = barBoxY + 38 + i * 38;
       const vA = Number(cityA.scores?.[key] || 8.5);
       const vB = Number(cityB.scores?.[key] || 8.5);
-      const centerW = 146;
-      const trackW = (W - pad * 2 - centerW - 140) / 2;
+      const centerW = 152;
+      const trackW = (W - pad * 2 - centerW - 144) / 2;
       const anim = Math.min(1, progress * 1.6);
 
       ctx.textAlign = "center";
-      ctx.fillStyle = th.ink; ctx.font = "800 16px 'PingFang SC', sans-serif";
-      ctx.fillText(lbl, W / 2, my + 5);
+      ctx.fillStyle = th.ink; ctx.font = "800 17px 'PingFang SC', sans-serif";
+      ctx.fillText(lbl, W / 2, my + 6);
 
-      // Left bar (grows right-to-left from center)
       const lxEnd = W / 2 - centerW / 2;
       const lFill = (vA / 10) * trackW * anim;
       ctx.fillStyle = th.cardAlt;
-      ctx.beginPath(); ctx.roundRect(lxEnd - trackW, my - 10, trackW, 18, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(lxEnd - trackW, my - 10, trackW, 20, 6); ctx.fill();
       ctx.fillStyle = th.accent;
-      ctx.beginPath(); ctx.roundRect(lxEnd - lFill, my - 10, lFill, 18, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(lxEnd - lFill, my - 10, lFill, 20, 6); ctx.fill();
       ctx.textAlign = "right";
-      ctx.fillStyle = th.accent; ctx.font = "900 17px monospace";
-      ctx.fillText(vA.toFixed(1), lxEnd - trackW - 10, my + 5);
+      ctx.fillStyle = th.accent; ctx.font = "900 18px monospace";
+      ctx.fillText(vA.toFixed(1), lxEnd - trackW - 10, my + 6);
 
-      // Right bar (grows left-to-right from center)
       const rxStart = W / 2 + centerW / 2;
       const rFill = (vB / 10) * trackW * anim;
       ctx.fillStyle = th.cardAlt;
-      ctx.beginPath(); ctx.roundRect(rxStart, my - 10, trackW, 18, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(rxStart, my - 10, trackW, 20, 6); ctx.fill();
       ctx.fillStyle = th.accent2;
-      ctx.beginPath(); ctx.roundRect(rxStart, my - 10, rFill, 18, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(rxStart, my - 10, rFill, 20, 6); ctx.fill();
       ctx.textAlign = "left";
-      ctx.fillStyle = th.accent2; ctx.font = "900 17px monospace";
-      ctx.fillText(vB.toFixed(1), rxStart + trackW + 10, my + 5);
+      ctx.fillStyle = th.accent2; ctx.font = "900 18px monospace";
+      ctx.fillText(vB.toFixed(1), rxStart + trackW + 10, my + 6);
     });
 
-    // Bottom Dimension Comparison Table
     const rows = [
-      ["🎒 紧凑/宽松/顶奢", `${cityA.guides.compact.budget.split("/")[0]} / ${cityA.guides.comfort.budget.split("/")[0]} / ${cityA.guides.unlimited.budget.split("/")[0]}`, `${cityB.guides.compact.budget.split("/")[0]} / ${cityB.guides.comfort.budget.split("/")[0]} / ${cityB.guides.unlimited.budget.split("/")[0]}`],
-      ["💳 消费与支付", `${cityA.profile.spending.currency} · ${cityA.profile.spending.dining}`, `${cityB.profile.spending.currency} · ${cityB.profile.spending.dining}`],
-      ["🚇 交通与网约车", cityA.profile.transit.rideHailing, cityB.profile.transit.rideHailing],
+      ["🎒 三档预算", `${cityA.guides.compact.budget.split("/")[0]} / ${cityA.guides.comfort.budget.split("/")[0]} / ${cityA.guides.unlimited.budget.split("/")[0]}`, `${cityB.guides.compact.budget.split("/")[0]} / ${cityB.guides.comfort.budget.split("/")[0]} / ${cityB.guides.unlimited.budget.split("/")[0]}`],
+      ["💳 消费餐饮", `${cityA.profile.spending.currency} · ${cityA.profile.spending.dining}`, `${cityB.profile.spending.currency} · ${cityB.profile.spending.dining}`],
+      ["🚇 交通打车", cityA.profile.transit.rideHailing, cityB.profile.transit.rideHailing],
       ["📸 核心必玩", (cityA.profile.highlights.mustDo || []).slice(0, 3).join(" · "), (cityB.profile.highlights.mustDo || []).slice(0, 3).join(" · ")],
       ["🍽️ 招牌必吃", (cityA.profile.highlights.food || []).slice(0, 3).join(" · "), (cityB.profile.highlights.food || []).slice(0, 3).join(" · ")]
     ];
@@ -696,120 +941,115 @@
     rows.forEach(([dimLabel, valA, valB], idx) => {
       const ry = tblY + idx * (rowH + 12);
       drawCardBox(ctx, th, pad, ry, W - pad * 2, rowH, null, 10);
-      // Center vertical divider
       ctx.strokeStyle = th.isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)";
-      ctx.beginPath(); ctx.moveTo(W / 2, ry + 34); ctx.lineTo(W / 2, ry + rowH - 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W / 2, ry + 36); ctx.lineTo(W / 2, ry + rowH - 12); ctx.stroke();
 
       ctx.fillStyle = th.gold;
-      ctx.font = "800 16px 'PingFang SC', sans-serif";
+      ctx.font = "800 18px 'PingFang SC', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(dimLabel, W / 2, ry + 26);
+      ctx.fillText(dimLabel, W / 2, ry + 28);
       ctx.textAlign = "left";
 
       ctx.fillStyle = th.ink;
-      ctx.font = `${rowH < 105 ? 14.5 : 16.5}px 'PingFang SC', sans-serif`;
-      const colW = (W - pad * 2 - 52) / 2;
-      const maxL = Math.max(2, Math.floor((rowH - 36) / 22));
-      wrapText(ctx, valA, colW, maxL).forEach((ln, li) => ctx.fillText(ln, pad + 18, ry + 54 + li * 22));
-      wrapText(ctx, valB, colW, maxL).forEach((ln, li) => ctx.fillText(ln, W / 2 + 16, ry + 54 + li * 22));
+      const fs = rowH < 110 ? 16 : 18.5;
+      const lh = rowH < 110 ? 22 : 25;
+      ctx.font = `${fs}px 'PingFang SC', sans-serif`;
+      const colW = (W - pad * 2 - 56) / 2;
+      const maxL = Math.max(2, Math.floor((rowH - 40) / lh));
+      wrapText(ctx, valA, colW, maxL).forEach((ln, li) => ctx.fillText(ln, pad + 18, ry + 58 + li * lh));
+      wrapText(ctx, valB, colW, maxL).forEach((ln, li) => ctx.fillText(ln, W / 2 + 18, ry + 58 + li * lh));
     });
 
-    drawFooter(ctx, th, W, H, `评论区告诉我：${cityA.city} vs ${cityB.city}，你今年更想冲哪一座？`, studioState.watermark);
+    drawFooter(ctx, th, W, H, `评论区投票：${cityA.city} vs ${cityB.city}，你会把机票投给哪座城？`, studioState.watermark);
   }
 
   /* -------------------------------------------------------------------------
-     5. 社媒 4 图连载套图引擎 (P1封面 / P2七维避坑 / P3吃喝玩乐 / P4三档攻略)
+     6. 社媒 4 图连载套图 (P1封面 / P2七维档案 / P3吃玩必买 / P4三档攻略)
      ------------------------------------------------------------------------- */
   function renderCarouselSlideCanvas(ctx, d, slideIdx, th, W, H, progress = 1) {
+    const pTag = `0${slideIdx + 1} / 04`;
+    if (slideIdx === 1) {
+      renderCityDossierCanvas(ctx, d, th, W, H, progress, pTag);
+      return;
+    }
     if (slideIdx === 3) {
-      // Slide 4: 3-tier budget playbook
       const prev = studioState.guideTier;
       studioState.guideTier = "all";
-      renderCityGuidesCanvas(ctx, d, th, W, H, progress);
+      renderCityGuidesCanvas(ctx, d, th, W, H, progress, pTag);
       studioState.guideTier = prev;
       return;
     }
 
-    const pad = 52;
+    const pad = 50;
     const isWide = W > H;
 
     if (slideIdx === 0) {
-      // P1: High-impact Magazine / Xiaohongshu Cover
-      drawBackdrop(ctx, th, W, H, `SLIDE 1/4 · 目的地深度档案封面`, studioState.watermark);
-      const yrTag = d.listGroup === "gateway" ? "全球必去门户城市" : `${d.listGroup} 年度全球精选第 #${d.rank} 名`;
+      drawBackdrop(ctx, th, W, H, `全球旅行档案 · 精选封面`, studioState.watermark, pTag);
+      const yrTag = d.listGroup === "gateway" ? "全球必去门户城市" : `${d.listGroup} 年度全球精选 #${d.rank}`;
 
       ctx.fillStyle = th.accent;
       ctx.font = "800 24px 'PingFang SC', monospace";
-      ctx.fillText(`★ ${yrTag} · 综合评分 ${Number(d.scores?.overall || 9).toFixed(1)} / 10`, pad, isWide ? 140 : 180);
+      ctx.fillText(`★ ${yrTag} · 综合评分 ${Number(d.scores?.overall || 9).toFixed(1)} / 10`, pad, isWide ? 136 : 170);
 
       ctx.fillStyle = th.ink;
-      ctx.font = `900 ${isWide ? 66 : 82}px 'PingFang SC', Georgia, serif`;
-      ctx.fillText(fitText(ctx, d.city, W - pad * 2), pad, isWide ? 226 : 290);
+      ctx.font = `900 ${isWide ? 64 : 80}px 'PingFang SC', Georgia, serif`;
+      ctx.fillText(fitText(ctx, d.city, W - pad * 2), pad, isWide ? 220 : 276);
 
       ctx.fillStyle = th.accent2;
-      ctx.font = `800 ${isWide ? 32 : 38}px 'PingFang SC', serif`;
-      ctx.fillText(`${d.country}  ·  ${d.enCity}`, pad, isWide ? 276 : 352);
+      ctx.font = `800 ${isWide ? 30 : 36}px 'PingFang SC', serif`;
+      ctx.fillText(`${d.country}  ·  ${d.enCity}`, pad, isWide ? 268 : 336);
 
-      // Divider
       ctx.fillStyle = th.accent;
-      ctx.fillRect(pad, isWide ? 298 : 382, 110, 6);
+      ctx.fillRect(pad, isWide ? 290 : 366, 116, 6);
 
-      // Editorial lead
       ctx.fillStyle = th.ink;
       ctx.font = `700 ${isWide ? 24 : 30}px 'PingFang SC', sans-serif`;
       wrapText(ctx, d.headline, W - pad * 2, 3).forEach((ln, i) => {
-        ctx.fillText(ln, pad, (isWide ? 344 : 440) + i * (isWide ? 34 : 44));
+        ctx.fillText(ln, pad, (isWide ? 336 : 426) + i * (isWide ? 34 : 44));
       });
 
-      // 4 Cover Hook Cards
       const hooks = [
         { k: "🗓 最佳旅行季", v: `${d.bestMonths}（建议 ${d.recommendedDays}）`, c: th.accent2 },
         { k: "🛂 签证门槛",   v: d.visaBrief, c: th.green },
         { k: "🛡️ 安全评级",   v: d.profile.safety.grade, c: th.gold },
-        { k: "💰 三档预算",   v: `紧凑 ${d.guides.compact.budget.split("/")[0]}｜顶奢 ${d.guides.unlimited.budget.split("/")[0]}`, c: th.accent }
+        { k: "💰 三档预算",   v: `紧凑 ${d.guides.compact.budget.split("/")[0]} ｜ 顶奢 ${d.guides.unlimited.budget.split("/")[0]}`, c: th.accent }
       ];
-      const boxY = isWide ? 470 : 620;
+      const boxY = isWide ? 462 : 596;
       const cols = isWide ? 4 : 2;
       const gap = 18;
       const cw = (W - pad * 2 - gap * (cols - 1)) / cols;
-      const ch = isWide ? 140 : 170;
+      const ch = isWide ? 148 : (H >= 1800 ? 240 : 186);
       hooks.forEach((hk, i) => {
         const cx = pad + (i % cols) * (cw + gap);
         const cy = boxY + Math.floor(i / cols) * (ch + gap);
         drawCardBox(ctx, th, cx, cy, cw, ch, hk.c, 12);
         ctx.fillStyle = hk.c;
-        ctx.font = "800 20px 'PingFang SC', sans-serif";
-        ctx.fillText(hk.k, cx + 18, cy + 42);
-        ctx.fillStyle = th.ink;
         ctx.font = "800 22px 'PingFang SC', sans-serif";
-        wrapText(ctx, hk.v, cw - 36, 3).forEach((ln, li) => ctx.fillText(ln, cx + 18, cy + 82 + li * 30));
+        ctx.fillText(hk.k, cx + 20, cy + 46);
+        ctx.fillStyle = th.ink;
+        ctx.font = "800 23px 'PingFang SC', sans-serif";
+        wrapText(ctx, hk.v, cw - 40, 3).forEach((ln, li) => ctx.fillText(ln, cx + 20, cy + 90 + li * 34));
       });
 
-      // Swipe cue box
-      const cueY = H - 180;
+      // Swipe cue banner anchored nicely above footer
+      const cueY = H - 172;
       ctx.fillStyle = th.accent;
-      ctx.beginPath(); ctx.roundRect(pad, cueY, W - pad * 2, 74, 12); ctx.fill();
-      ctx.fillStyle = th.id === "cyber_night" || th.id === "davylab_navy" ? "#091426" : "#FFFFFF";
+      ctx.beginPath(); ctx.roundRect(pad, cueY, W - pad * 2, 76, 12); ctx.fill();
+      ctx.fillStyle = (th.id === "cyber_night" || th.id === "davylab_navy") ? "#091426" : "#FFFFFF";
       ctx.font = "900 24px 'PingFang SC', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("👉 右滑解锁：P2 七维行前避坑 · P3 吃玩必买清单 · P4 三档自由行攻略", W / 2, cueY + 46);
+      ctx.fillText("👉 右滑解锁：P2 七维避坑档案 · P3 吃玩必买清单 · P4 三档攻略", W / 2, cueY + 47);
       ctx.textAlign = "left";
 
       drawFooter(ctx, th, W, H, `先收藏再出发 · 完整 52 城档案见 DAVYLAB 全球旅行档案`, studioState.watermark);
       return;
     }
 
-    if (slideIdx === 1) {
-      // P2: Practical Pre-Trip Dossier (Safety, Env, Spending, Language, Transit)
-      renderCityDossierCanvas(ctx, d, th, W, H, progress);
-      return;
-    }
-
-    // P3: Highlights 4-Quadrant (Must-Do, Culture, Must-Eat, Souvenirs) + Media Reviews
-    drawBackdrop(ctx, th, W, H, `SLIDE 3/4 · 吃喝玩乐必买清单与权威评价`, studioState.watermark);
+    // P3: Highlights 4-Quadrant + Media Reviews
+    drawBackdrop(ctx, th, W, H, `吃喝玩乐与必买清单 · HIGHLIGHTS`, studioState.watermark, pTag);
     ctx.fillStyle = th.ink;
     ctx.font = `900 ${isWide ? 38 : 44}px 'PingFang SC', Georgia, serif`;
-    ctx.fillText(`${d.country} · ${d.city}｜特色玩法与美食手信`, pad, 124);
+    ctx.fillText(fitText(ctx, `${d.country} · ${d.city}｜特色玩法与美食手信`, W - pad * 2), pad, 124);
 
     const hl = d.profile.highlights;
     const quads = [
@@ -818,11 +1058,10 @@
       { t: "🎁 特色纪念品伴手礼", col: th.green,  items: hl.souvenirs || [] },
       { t: "🎭 在地文化特色",   col: th.accent2, items: [hl.culture || ""] }
     ];
-    const qY = 156;
-    const revH = isWide ? 160 : 250;
-    const availH = H - qY - revH - 94;
+    const qY = 152;
+    const revH = isWide ? 168 : 264;
+    const availH = H - qY - revH - 92;
     const gap = 18;
-    const cols = 2;
     const cw = (W - pad * 2 - gap) / 2;
     const ch = Math.floor((availH - gap) / 2);
 
@@ -832,14 +1071,16 @@
       drawCardBox(ctx, th, cx, cy, cw, ch, q.col, 12);
       ctx.fillStyle = q.col;
       ctx.font = "900 24px 'PingFang SC', sans-serif";
-      ctx.fillText(q.t, cx + 20, cy + 42);
+      ctx.fillText(q.t, cx + 20, cy + 44);
       ctx.fillStyle = th.ink;
-      ctx.font = `${isWide ? 17 : 20}px 'PingFang SC', sans-serif`;
-      let ty = cy + 82;
+      const fs = isWide ? 18 : 21.5;
+      const lh = isWide ? 25 : 31;
+      ctx.font = `${fs}px 'PingFang SC', sans-serif`;
+      let ty = cy + 84;
       q.items.forEach((it, i) => {
         const prefix = q.items.length > 1 ? `0${i + 1}. ` : "";
-        wrapText(ctx, `${prefix}${it}`, cw - 40, q.items.length === 1 ? 6 : 2).forEach((ln) => {
-          if (ty < cy + ch - 18) { ctx.fillText(ln, cx + 20, ty); ty += (isWide ? 24 : 30); }
+        wrapText(ctx, `${prefix}${it}`, cw - 40, q.items.length === 1 ? 7 : 2).forEach((ln) => {
+          if (ty < cy + ch - 18) { ctx.fillText(ln, cx + 20, ty); ty += lh; }
         });
         ty += 8;
       });
@@ -848,29 +1089,34 @@
     const rY = qY + ch * 2 + gap + 18;
     drawCardBox(ctx, th, pad, rY, W - pad * 2, revH, th.gold, 12);
     ctx.fillStyle = th.ink;
-    ctx.font = "900 23px 'PingFang SC', sans-serif";
-    ctx.fillText("📰 国际权威旅行媒体杂志评价", pad + 20, rY + 40);
+    ctx.font = "900 24px 'PingFang SC', sans-serif";
+    ctx.fillText("📰 国际权威旅行媒体杂志评价", pad + 20, rY + 42);
     const revs = d.profile.reviews || [];
-    const rColW = (W - pad * 2 - 56) / Math.max(1, revs.length);
+    const rColW = (W - pad * 2 - 58) / Math.max(1, revs.length);
     revs.forEach((r, idx) => {
-      const rx = pad + 20 + idx * (rColW + 16);
+      const rx = pad + 20 + idx * (rColW + 18);
       ctx.fillStyle = th.accent;
-      ctx.font = "800 19px 'PingFang SC', sans-serif";
-      ctx.fillText(`${r.source} · ${r.tag}`, rx, rY + 78);
+      ctx.font = "800 20px 'PingFang SC', sans-serif";
+      ctx.fillText(`${r.source} · ${r.tag}`, rx, rY + 82);
       ctx.fillStyle = th.sub;
-      ctx.font = "18px 'PingFang SC', sans-serif";
-      wrapText(ctx, `“${r.quote}”`, rColW - 10, 4).forEach((ln, li) => ctx.fillText(ln, rx, rY + 110 + li * 27));
+      ctx.font = "19px 'PingFang SC', sans-serif";
+      wrapText(ctx, `“${r.quote}”`, rColW - 10, 4).forEach((ln, li) => ctx.fillText(ln, rx, rY + 116 + li * 29));
     });
 
     drawFooter(ctx, th, W, H, `右滑 P4 查看：紧凑 / 宽松 / 不设限 三档自由行完整攻略 →`, studioState.watermark);
   }
 
   /* -------------------------------------------------------------------------
-     Unified Canvas Dispatcher
+     Unified Canvas Dispatcher (supports multi-page pack index)
      ------------------------------------------------------------------------- */
-  function renderCurrentFrame(ctx, W, H, progress = 1) {
+  function renderCurrentFrame(ctx, W, H, progress = 1, pageIndexOverride = null) {
     const th = getTheme(studioState.themeId);
     const mode = studioState.mode;
+    const pages = getPackPages();
+    const pIdx = Math.max(0, Math.min(pages.length - 1, pageIndexOverride != null ? pageIndexOverride : studioState.pageIndex));
+    const pageObj = pages[pIdx] || pages[0];
+    const pTag = pages.length > 1 ? `${String(pIdx + 1).padStart(2, "0")} / ${String(pages.length).padStart(2, "0")}` : "";
+
     if (mode === "macro_topic") {
       const ds = window.__finhubBridge?.getState()?.worldTravel?.data || window.state?.worldTravel?.data;
       if (ds && typeof window.drawWorldTravelStyledPoster === "function") {
@@ -879,7 +1125,7 @@
       }
     }
     if (mode === "ranking_top20") {
-      renderRankingTop20Canvas(ctx, th, W, H, progress);
+      renderRankingTop20Canvas(ctx, th, W, H, progress, pageObj.slice || studioState.rankSlice, pTag);
       return;
     }
     if (mode === "city_pk") {
@@ -890,33 +1136,52 @@
     }
     const city = getCity(studioState.cityId);
     if (!city) return;
+    if (mode === "ai_plan") {
+      const plan = studioState.aiPlan || window.FinHubWorldTravel?.getActiveAiPlan?.(city.id);
+      if (plan) {
+        renderAiPlanPageCanvas(ctx, city, plan, pageObj, pIdx, pages.length, th, W, H);
+        return;
+      }
+      renderCityGuidesCanvas(ctx, city, th, W, H, progress, pTag);
+      return;
+    }
     if (mode === "city_guides") {
-      renderCityGuidesCanvas(ctx, city, th, W, H, progress);
+      renderCityGuidesCanvas(ctx, city, th, W, H, progress, pTag);
     } else if (mode === "carousel") {
-      renderCarouselSlideCanvas(ctx, city, studioState.carouselSlide, th, W, H, progress);
+      renderCarouselSlideCanvas(ctx, city, pageObj.slide || 0, th, W, H, progress);
     } else {
-      renderCityDossierCanvas(ctx, city, th, W, H, progress);
+      renderCityDossierCanvas(ctx, city, th, W, H, progress, pTag);
     }
   }
 
-  /* -------------------------------------------------------------------------
-     Blogger Social Copy Generator (小红书 / 公众号一键配文 + Hashtag)
-     ------------------------------------------------------------------------- */
   function buildBloggerCopy() {
     const mode = studioState.mode;
+    if (mode === "ai_plan") {
+      const plan = studioState.aiPlan || window.FinHubWorldTravel?.getActiveAiPlan?.(studioState.cityId);
+      if (plan) {
+        const wTxt = (plan.seasonalWarnings || []).length
+          ? `\n🚫 已避开过季坑：${plan.seasonalWarnings.map((w) => `${w.avoid}（改玩${w.replacement}）`).join("；")}`
+          : "";
+        return [
+          `🗓 ${plan.bloggerHook || `${plan.planDate} ${plan.destination} ${plan.days}日当季实测路线`}`,
+          `📅 计划日期：${plan.planDate}（${plan.seasonLabel}）· ${plan.budgetTierLabel}`,
+          `🌡️ 当季适配度：${plan.seasonalFit?.score || 8.8}/10 — ${plan.seasonalFit?.verdict || ""}${wTxt}`,
+          ``,
+          ...(plan.dailyPlan || []).map((d) => `${d.day} ${d.title}：${d.morning.slice(0, 26)} → ${d.afternoon.slice(0, 26)}`),
+          ``,
+          `💰 参考总预算：${plan.budgetBreakdown?.total || ""}`,
+          `#自由行攻略 #当季旅行 #避坑指南 #DeepSeek路线规划 #DAVYLAB`
+        ].join("\n");
+      }
+    }
     if (mode === "ranking_top20") {
       const yr = studioState.rankYear;
       const top5 = getDestinations().filter((d) => d.listGroup === yr).slice(0, 5);
       return [
-        `🔥 建议收藏！${yr} 全球最值得去的 20 个旅行目的地清单出炉！`,
-        ``,
-        `综合安全指数、汇率性价比、签证门槛与权威杂志口碑，帮你把今年最不踩坑的 20 城整理成一图流👇`,
+        `🔥 建议收藏！${yr} 全球最值得去的 20 个旅行目的地完整榜（分上下双图高清版）！`,
         `🏆 领跑前五：${top5.map((x) => `#${x.rank} ${x.country}${x.city}(${x.budgetMid})`).join("、")}`,
-        ``,
-        `✅ 无论你是 ¥4,000+ 短途免签说走就走，还是计划一次人生清单级冰川/极光/海岛远行，这份榜都能直接抄作业！`,
-        `💬 评论区留下你最想冲的一座城市，我发你它的【7维避坑档案 + 紧凑/宽松/不设限三档自由行攻略】！`,
-        ``,
-        `#${yr}旅行清单 #全球旅行目的地 #自由行攻略 #宝藏小众旅行地 #出国旅游 #旅行博主 #DAVYLAB`
+        `💬 评论区留下你最想冲的一座城，发你它的【当季实测路线 + 7维档案 + 三档预算】！`,
+        `#${yr}旅行清单 #全球旅行目的地 #自由行攻略 #宝藏旅行地 #DAVYLAB`
       ].join("\n");
     }
     if (mode === "city_pk") {
@@ -925,36 +1190,20 @@
       if (!a || !b) return "";
       return [
         `⚔️ 纠结党必看！【${a.country}·${a.city}】VS【${b.country}·${b.city}】，到底怎么选？`,
-        ``,
-        `📊 硬核数据对比：`,
         `• 综合评分：${a.city} ${a.scores.overall} 分 vs ${b.city} ${b.scores.overall} 分`,
-        `• 签证政策：${a.city}（${a.visaBrief}） vs ${b.city}（${b.visaBrief}）`,
-        `• 参考预算：${a.city} ${a.budgetMid} vs ${b.city} ${b.budgetMid}`,
-        `• 必吃必玩：${a.city}看${a.profile.highlights.mustDo[0]}；${b.city}看${b.profile.highlights.mustDo[0]}`,
-        ``,
-        `💬 如果假期只有一次，这两座城你会把机票投给谁？评论区聊聊！`,
-        `#${a.city}旅行 #${b.city}旅行 #旅行目的地对比 #自由行攻略 #出国游怎么选`
+        `• 签证政策：${a.visaBrief} vs ${b.visaBrief}`,
+        `• 参考预算：${a.budgetMid} vs ${b.budgetMid}`,
+        `💬 评论区告诉我你的选择！#${a.city} #${b.city} #自由行攻略`
       ].join("\n");
     }
     const d = getCity(studioState.cityId);
     if (!d) return "";
     return [
-      `🌍 去了不踩坑！${d.country}·${d.city} 终极自由行档案（含 3 档预算直接抄作业）`,
-      ``,
-      `✨ 为什么值得去：${d.headline}`,
-      `🗓 最佳季节：${d.bestMonths}｜建议天数：${d.recommendedDays}｜🛂 ${d.visaBrief}`,
-      ``,
-      `📂 7 大行前干货速览：`,
-      `1️⃣ 安全：${d.profile.safety.grade}（${d.profile.safety.tips}）`,
-      `2️⃣ 交通打车：${d.profile.transit.rideHailing}`,
-      `3️⃣ 必玩打卡：${d.profile.highlights.mustDo.join(" · ")}`,
-      `4️⃣ 必吃美食：${d.profile.highlights.food.join(" · ")}`,
-      ``,
-      `💰 自由行三档预算参考：`,
-      `🎒 紧凑档 ${d.guides.compact.budget}｜🧳 宽松档 ${d.guides.comfort.budget}｜🥂 不设限 ${d.guides.unlimited.budget}`,
-      ``,
-      `👉 先点收藏再慢慢看，需要同款高清原图或定制路线欢迎留言！`,
-      `#${d.country}旅游 #${d.city}攻略 #自由行攻略 #旅行档案 #${d.listGroup === "gateway" ? "全球旅行" : d.listGroup + "旅行清单"}`
+      `🌍 去了不踩坑！${d.country}·${d.city} 终极自由行档案（紧凑/宽松/不设限三档直接抄作业）`,
+      `✨ 核心亮点：${d.headline}`,
+      `🗓 最佳季：${d.bestMonths}｜🛂 ${d.visaBrief}｜🛡️ ${d.profile.safety.grade}`,
+      `💰 预算参考：🎒 ${d.guides.compact.budget} ｜ 🧳 ${d.guides.comfort.budget} ｜ 🥂 ${d.guides.unlimited.budget}`,
+      `#${d.country}旅游 #${d.city}攻略 #自由行攻略 #旅行档案`
     ].join("\n");
   }
 
@@ -965,25 +1214,31 @@
     a.click();
   }
 
-  function exportAllCarouselSlides() {
-    const d = getCity(studioState.cityId);
-    if (!d) return;
+  function exportAllPackPages() {
+    const pages = getPackPages();
     const dim = ASPECTS[studioState.aspect] || ASPECTS["3:4"];
-    const th = getTheme(studioState.themeId);
+    const dpr = studioState.exportScale || 2;
+    const d = getCity(studioState.cityId);
+    const baseTag = studioState.mode === "ranking_top20"
+      ? `${studioState.rankYear}_Top20`
+      : `${d?.city || "travel"}_${studioState.mode}`;
+
     const off = document.createElement("canvas");
-    off.width = dim.w * 2;
-    off.height = dim.h * 2;
+    off.width = dim.w * dpr;
+    off.height = dim.h * dpr;
     const octx = off.getContext("2d");
 
-    [0, 1, 2, 3].forEach((idx) => {
+    pages.forEach((_, idx) => {
       setTimeout(() => {
-        octx.setTransform(2, 0, 0, 2, 0, 0);
+        octx.setTransform(dpr, 0, 0, dpr, 0, 0);
         octx.clearRect(0, 0, dim.w, dim.h);
-        renderCarouselSlideCanvas(octx, d, idx, th, dim.w, dim.h, 1);
-        downloadCanvasPng(off, `DAVYLAB_${d.city}_博主套图P${idx + 1}_${studioState.themeId}_2x.png`);
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = "high";
+        renderCurrentFrame(octx, dim.w, dim.h, 1, idx);
+        downloadCanvasPng(off, `DAVYLAB_${baseTag}_P${idx + 1}of${pages.length}_${dpr}x.png`);
       }, idx * 280);
     });
-    toast(`已启动连续下载：${d.city} 4 张 2× 超清社媒套图（P1–P4）！`);
+    toast(`已启动打包下载：共 ${pages.length} 张 ${dpr}× 超清交付包 PNG（${dim.w * dpr}×${dim.h * dpr}）！`);
   }
 
   function exportStudioVideo() {
@@ -994,41 +1249,31 @@
     const dim = ASPECTS[studioState.aspect] || ASPECTS["3:4"];
     const th = getTheme(studioState.themeId);
     const d = getCity(studioState.cityId);
-    const workName = studioState.mode === "ranking_top20"
-      ? `${studioState.rankYear}全球最佳旅行目的地榜`
-      : (studioState.mode === "city_pk"
-        ? `双城PK_${d?.city}VS${getCity(studioState.pkCityB)?.city}`
-        : `旅行档案_${d?.country || ""}${d?.city || ""}`);
-
-    const narration = studioState.mode === "ranking_top20"
-      ? `${studioState.rankYear}年全球最佳旅行目的地排行榜出炉，综合安全、汇率性价比与权威杂志口碑精选二十座全球必去城市。`
-      : (d ? `${d.country}${d.city}自由行深度档案：${d.headline}。最佳季节${d.bestMonths}，紧凑档预算${d.guides.compact.budget}，宽松档${d.guides.comfort.budget}。` : "");
-
     window.DAVYLABMediaExporter.openExportModal({
-      workName,
+      workName: `旅行档案_${d?.city || studioState.rankYear}`,
       sourceWidth: dim.w,
       sourceHeight: dim.h,
       defaultAspect: studioState.aspect,
       defaultDuration: 15,
       defaultBgm: th.bgm || "oriental_chill",
-      defaultNarration: narration,
+      defaultNarration: buildBloggerCopy().replace(/[#\n]/g, " ").slice(0, 140),
       bgColor: th.bg,
       isDark: th.isDark,
       renderFrame: (ctx, srcW, srcH, progress) => {
-        renderCurrentFrame(ctx, srcW, srcH, Math.min(1, progress * 1.15));
+        renderCurrentFrame(ctx, srcW, srcH, Math.min(1, progress * 1.15), studioState.pageIndex);
       }
     });
   }
 
-  /* -------------------------------------------------------------------------
-     Modal UI
-     ------------------------------------------------------------------------- */
   function open(opts = {}) {
     if (opts.mode) studioState.mode = opts.mode;
     if (opts.cityId) studioState.cityId = opts.cityId;
     if (opts.pkCityB) studioState.pkCityB = opts.pkCityB;
     if (opts.rankYear) studioState.rankYear = opts.rankYear;
     if (opts.macroTopic) studioState.macroTopic = opts.macroTopic;
+    if (opts.aiPlan) studioState.aiPlan = opts.aiPlan;
+    if (opts.planDate) studioState.planDate = opts.planDate;
+    studioState.pageIndex = 0;
 
     const old = document.getElementById("wt-creator-studio-backdrop");
     if (old) old.remove();
@@ -1041,7 +1286,10 @@
 
     const drawModal = () => {
       const list = getDestinations();
+      const pages = getPackPages();
+      if (studioState.pageIndex >= pages.length) studioState.pageIndex = 0;
       const dim = ASPECTS[studioState.aspect] || ASPECTS["3:4"];
+      const dpr = studioState.exportScale || 2;
       const cityOpts = (selId) => list.map((x) =>
         `<option value="${esc(x.id)}" ${x.id === selId ? "selected" : ""}>${esc(x.country)} · ${esc(x.city)} (${x.listGroup === "gateway" ? "门户" : x.listGroup + "#" + x.rank})</option>`
       ).join("");
@@ -1050,7 +1298,7 @@
       const legacyTopics = window.WORLD_TRAVEL_POSTER_TOPICS || [];
 
       let modeControlsHtml = "";
-      if (studioState.mode === "city_dossier" || studioState.mode === "city_guides" || studioState.mode === "carousel") {
+      if (["city_dossier", "city_guides", "carousel", "ai_plan"].includes(studioState.mode)) {
         modeControlsHtml += `
           <label class="wt-studio-field">
             <span>📍 选择目标城市（52城可选）：</span>
@@ -1064,23 +1312,11 @@
             <span>💰 选择攻略档位：</span>
             <select id="wts-tier" class="inp" style="padding:5px 8px;font-size:12px;">
               <option value="all" ${studioState.guideTier === "all" ? "selected" : ""}>三档同屏对比（紧凑 + 宽松 + 不设限）</option>
-              <option value="compact" ${studioState.guideTier === "compact" ? "selected" : ""}>🎒 仅紧凑档（高性价比精算单图）</option>
-              <option value="comfort" ${studioState.guideTier === "comfort" ? "selected" : ""}>🧳 仅宽松档（舒适品质单图）</option>
-              <option value="unlimited" ${studioState.guideTier === "unlimited" ? "selected" : ""}>🥂 仅不设限档（顶奢尊享单图）</option>
+              <option value="compact" ${studioState.guideTier === "compact" ? "selected" : ""}>🎒 仅紧凑档（精算深读单图）</option>
+              <option value="comfort" ${studioState.guideTier === "comfort" ? "selected" : ""}>🧳 仅宽松档（品质深读单图）</option>
+              <option value="unlimited" ${studioState.guideTier === "unlimited" ? "selected" : ""}>🥂 仅不设限档（顶奢深读单图）</option>
             </select>
           </label>
-        `;
-      }
-      if (studioState.mode === "carousel") {
-        modeControlsHtml += `
-          <div class="wt-studio-field">
-            <span>📱 切换 4 图连载分页（支持一键全下）：</span>
-            <div class="wt-carousel-strip">
-              ${["P1 封面钩子", "P2 七维档案", "P3 吃玩必买", "P4 三档攻略"].map((lbl, i) => `
-                <button class="btn-mini" data-slide="${i}" style="${studioState.carouselSlide === i ? "background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" : ""}">${lbl}</button>
-              `).join("")}
-            </div>
-          </div>
         `;
       }
       if (studioState.mode === "ranking_top20") {
@@ -1093,11 +1329,12 @@
             </select>
           </label>
           <label class="wt-studio-field">
-            <span>📊 榜单排版粒度：</span>
+            <span>📊 分页交付粒度：</span>
             <select id="wts-rslice" class="inp" style="padding:5px 8px;font-size:12px;">
-              <option value="all20" ${studioState.rankSlice === "all20" ? "selected" : ""}>完整 20 城一图流总榜</option>
-              <option value="top10" ${studioState.rankSlice === "top10" ? "selected" : ""}>Top 1–10 高清上榜（适合小红书首图）</option>
-              <option value="top11_20" ${studioState.rankSlice === "top11_20" ? "selected" : ""}>Top 11–20 高清下榜（适合接续第二图）</option>
+              <option value="pack2" ${studioState.rankSlice === "pack2" ? "selected" : ""}>📦 智能双图交付包（P1 Top1–10 + P2 Top11–20，推荐）</option>
+              <option value="all20" ${studioState.rankSlice === "all20" ? "selected" : ""}>完整 20 城单图总览</option>
+              <option value="top10" ${studioState.rankSlice === "top10" ? "selected" : ""}>仅 Top 1–10</option>
+              <option value="top11_20" ${studioState.rankSlice === "top11_20" ? "selected" : ""}>仅 Top 11–20</option>
             </select>
           </label>
           <label class="wt-studio-field">
@@ -1136,7 +1373,6 @@
               ${legacyStyles.map((s) => `<option value="${esc(s.id)}" ${studioState.macroLegacyStyle === s.id ? "selected" : ""}>${esc(s.zh)}</option>`).join("")}
             </select>
           </label>
-          <button class="btn-mini" style="background:#2E6B5E;color:#fff;border-color:#2E6B5E;" id="wts-open-single-visa">🛂 切换至单国签证一图流工坊 →</button>
         `;
       }
 
@@ -1146,25 +1382,26 @@
         <div class="wt-studio-modal">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <strong style="font-size:16px;">🎬 旅行博主素材制作中心（Travel Creator Studio）</strong>
-              <div style="font-size:11px;color:var(--ink-muted);">城市旅行档案 · 三档攻略 · Top20排行榜 · 双城PK · 4图小红书套图与配文一站式生成</div>
+              <strong style="font-size:16px;">🎬 旅行博主素材制作中心（智能分页交付包 · 2×/3× 超清）</strong>
+              <div style="font-size:11px;color:var(--ink-muted);">按所选画幅满幅紧凑排版，单图装不下自动规划多张完整交付包，杜绝留白空包与放大模糊</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${studioState.mode === "carousel" ? `<button class="btn-mini" style="background:#D97706;color:#fff;border-color:#D97706;font-weight:700;" id="wts-dl-all4">📦 一键批量下载 P1–P4 套图</button>` : ""}
-              <button class="btn-mini" style="background:#2E6B5E;color:#fff;border-color:#2E6B5E;font-weight:700;" id="wts-dl-png">⬇ 下载 2× 超清 PNG</button>
-              <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" id="wts-exp-vid">🎬 导出动态视频</button>
+              ${pages.length > 1 ? `<button class="btn-mini" style="background:#D97706;color:#fff;border-color:#D97706;font-weight:700;" id="wts-dl-pack">📦 一键导出全套 ${pages.length} 张交付包</button>` : ""}
+              <button class="btn-mini" style="background:#2E6B5E;color:#fff;border-color:#2E6B5E;font-weight:700;" id="wts-dl-png">⬇ 下载当前页 ${dpr}× PNG</button>
+              <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" id="wts-exp-vid">🎬 动态视频</button>
               <button class="btn-mini" id="wts-close">✕ 关闭</button>
             </div>
           </div>
 
-          <div class="wt-studio-mode-tabs">
+          <div class="wt-studio-mode-tabs" style="grid-template-columns:repeat(7,minmax(0,1fr));">
             ${[
-              ["city_dossier",  "📑 城市旅行档案"],
-              ["city_guides",   "🗺️ 三档自由行攻略"],
-              ["ranking_top20", "🏆 Top20 排行榜"],
-              ["city_pk",       "⚔️ 双城 PK 对比"],
-              ["carousel",      "📱 4图博主套图"],
-              ["macro_topic",   "🌍 宏观/酒店/签证"]
+              ["city_dossier",  "📑 城市档案"],
+              ["city_guides",   "🗺️ 三档攻略"],
+              ["ai_plan",       "🤖 AI当季路线"],
+              ["ranking_top20", "🏆 Top20榜"],
+              ["city_pk",       "⚔️ 双城PK"],
+              ["carousel",      "📱 4图套图"],
+              ["macro_topic",   "🌍 宏观/签证"]
             ].map(([k, l]) => `
               <button class="wt-studio-mode-btn ${studioState.mode === k ? "active" : ""}" data-mode="${k}">${l}</button>
             `).join("")}
@@ -1175,20 +1412,29 @@
               ${modeControlsHtml}
               ${studioState.mode !== "macro_topic" ? `
                 <label class="wt-studio-field">
-                  <span>🎨 博主视觉皮肤（6套高定）：</span>
+                  <span>🎨 视觉皮肤（6套高定）：</span>
                   <select id="wts-theme" class="inp" style="padding:5px 8px;font-size:12px;">
                     ${STUDIO_THEMES.map((t) => `<option value="${t.id}" ${studioState.themeId === t.id ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
                   </select>
                 </label>
+                <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:8px;">
+                  <label class="wt-studio-field">
+                    <span>📐 画幅比例：</span>
+                    <select id="wts-aspect" class="inp" style="padding:5px 8px;font-size:12px;">
+                      ${Object.entries(ASPECTS).map(([k, v]) => `<option value="${k}" ${studioState.aspect === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}
+                    </select>
+                  </label>
+                  <label class="wt-studio-field">
+                    <span>🔍 导出清晰度：</span>
+                    <select id="wts-dpr" class="inp" style="padding:5px 8px;font-size:12px;">
+                      <option value="2" ${dpr === 2 ? "selected" : ""}>2× 超清</option>
+                      <option value="3" ${dpr === 3 ? "selected" : ""}>3× 印刷级</option>
+                    </select>
+                  </label>
+                </div>
                 <label class="wt-studio-field">
-                  <span>📐 导出画幅比例：</span>
-                  <select id="wts-aspect" class="inp" style="padding:5px 8px;font-size:12px;">
-                    ${Object.entries(ASPECTS).map(([k, v]) => `<option value="${k}" ${studioState.aspect === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}
-                  </select>
-                </label>
-                <label class="wt-studio-field">
-                  <span>✍ 自定义博主署名水印：</span>
-                  <input id="wts-watermark" class="inp" type="text" value="${esc(studioState.watermark)}" style="padding:5px 8px;font-size:12px;" placeholder="输入你的账号名/栏目名" />
+                  <span>✍ 自定义博主署名：</span>
+                  <input id="wts-watermark" class="inp" type="text" value="${esc(studioState.watermark)}" style="padding:5px 8px;font-size:12px;" />
                 </label>
               ` : ""}
               ${copyText ? `
@@ -1203,8 +1449,15 @@
             </div>
 
             <div class="wt-studio-preview-pane">
-              <canvas id="wts-preview-canvas" style="max-width:100%;max-height:70vh;height:auto;border-radius:5px;box-shadow:0 14px 36px rgba(0,0,0,0.48);"></canvas>
-              <div class="mono" style="font-size:11px;color:#94A3B8;">实时 2× 超清矢量画布渲染 · 输出尺寸 ${dim.w * 2} × ${dim.h * 2} px</div>
+              ${pages.length > 1 ? `
+                <div class="wt-carousel-strip">
+                  ${pages.map((pg, i) => `
+                    <button class="btn-mini" data-page="${i}" style="${studioState.pageIndex === i ? "background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" : "background:#1E293B;color:#E2E8F0;border-color:#334155;"}">${esc(pg.label)}</button>
+                  `).join("")}
+                </div>
+              ` : ""}
+              <canvas id="wts-preview-canvas" style="max-width:100%;max-height:68vh;height:auto;border-radius:5px;box-shadow:0 14px 36px rgba(0,0,0,0.48);"></canvas>
+              <div class="mono" style="font-size:11px;color:#94A3B8;">${dpr}× 无损高清渲染 · 导出分辨率 ${(studioState.mode === "macro_topic" ? 1080 : dim.w) * dpr} × ${(studioState.mode === "macro_topic" ? 1440 : dim.h) * dpr} px · 交付包共 ${pages.length} 张</div>
             </div>
           </div>
         </div>
@@ -1213,22 +1466,28 @@
       const canvas = backdrop.querySelector("#wts-preview-canvas");
       const cw = studioState.mode === "macro_topic" ? 1080 : dim.w;
       const ch = studioState.mode === "macro_topic" ? 1440 : dim.h;
-      canvas.width = cw * 2;
-      canvas.height = ch * 2;
+      canvas.width = cw * dpr;
+      canvas.height = ch * dpr;
       const ctx = canvas.getContext("2d");
-      ctx.setTransform(2, 0, 0, 2, 0, 0);
-      renderCurrentFrame(ctx, cw, ch, 1);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      renderCurrentFrame(ctx, cw, ch, 1, studioState.pageIndex);
 
-      // Bindings
       backdrop.querySelectorAll("[data-mode]").forEach((btn) => {
-        btn.onclick = () => { studioState.mode = btn.dataset.mode; drawModal(); };
+        btn.onclick = () => { studioState.mode = btn.dataset.mode; studioState.pageIndex = 0; drawModal(); };
       });
-      backdrop.querySelectorAll("[data-slide]").forEach((btn) => {
-        btn.onclick = () => { studioState.carouselSlide = Number(btn.dataset.slide); drawModal(); };
+      backdrop.querySelectorAll("[data-page]").forEach((btn) => {
+        btn.onclick = () => { studioState.pageIndex = Number(btn.dataset.page); drawModal(); };
       });
-      const bindSel = (sel, key) => {
+      const bindSel = (sel, key, asNum = false) => {
         const el = backdrop.querySelector(sel);
-        if (el) el.onchange = (e) => { studioState[key] = e.target.value; drawModal(); };
+        if (el) el.onchange = (e) => {
+          studioState[key] = asNum ? Number(e.target.value) : e.target.value;
+          if (key === "cityId") studioState.aiPlan = window.FinHubWorldTravel?.getActiveAiPlan?.(studioState.cityId) || null;
+          studioState.pageIndex = 0;
+          drawModal();
+        };
       };
       bindSel("#wts-city", "cityId");
       bindSel("#wts-city-b", "pkCityB");
@@ -1238,46 +1497,36 @@
       bindSel("#wts-rcont", "rankContinent");
       bindSel("#wts-theme", "themeId");
       bindSel("#wts-aspect", "aspect");
+      bindSel("#wts-dpr", "exportScale", true);
       bindSel("#wts-mtopic", "macroTopic");
       bindSel("#wts-mstyle", "macroLegacyStyle");
 
       const wmInp = backdrop.querySelector("#wts-watermark");
-      if (wmInp) {
-        wmInp.onchange = (e) => { studioState.watermark = e.target.value.trim() || "DAVYLAB · 全球旅行档案"; drawModal(); };
-      }
+      if (wmInp) wmInp.onchange = (e) => { studioState.watermark = e.target.value.trim() || "DAVYLAB · 全球旅行档案"; drawModal(); };
 
       const copyBtn = backdrop.querySelector("#wts-copy-btn");
       if (copyBtn) {
         copyBtn.onclick = () => {
           const ta = backdrop.querySelector("#wts-copy-ta");
           if (ta) {
-            navigator.clipboard?.writeText(ta.value).then(() => toast("已复制博主社媒配文与标签！")).catch(() => {
-              ta.select(); document.execCommand("copy"); toast("已复制配文！");
+            navigator.clipboard?.writeText(ta.value).then(() => toast("已复制博主社媒文案！")).catch(() => {
+              ta.select(); document.execCommand("copy"); toast("已复制文案！");
             });
           }
         };
       }
 
-      const singleVisaBtn = backdrop.querySelector("#wts-open-single-visa");
-      if (singleVisaBtn) {
-        singleVisaBtn.onclick = () => {
-          backdrop.remove();
-          if (typeof window.openSingleVisaPoster === "function") window.openSingleVisaPoster("JP");
-        };
-      }
-
-      const dlAllBtn = backdrop.querySelector("#wts-dl-all4");
-      if (dlAllBtn) dlAllBtn.onclick = exportAllCarouselSlides;
+      const packBtn = backdrop.querySelector("#wts-dl-pack");
+      if (packBtn) packBtn.onclick = exportAllPackPages;
 
       backdrop.querySelector("#wts-dl-png").onclick = () => {
         const d = getCity(studioState.cityId);
         const tag = studioState.mode === "ranking_top20"
           ? `${studioState.rankYear}_${studioState.rankSlice}`
-          : (studioState.mode === "city_pk" ? `${d?.city}_VS_${getCity(studioState.pkCityB)?.city}` : `${d?.city || "travel"}_${studioState.mode}`);
-        downloadCanvasPng(canvas, `DAVYLAB_${tag}_${studioState.themeId}_2x.png`);
-        toast("已导出 2× 超清 PNG 海报！");
+          : `${d?.city || "travel"}_${studioState.mode}`;
+        downloadCanvasPng(canvas, `DAVYLAB_${tag}_P${studioState.pageIndex + 1}_${dpr}x.png`);
+        toast(`已导出 ${dpr}× 超清 PNG（${canvas.width}×${canvas.height}）！`);
       };
-
       backdrop.querySelector("#wts-exp-vid").onclick = () => { backdrop.remove(); exportStudioVideo(); };
       backdrop.querySelector("#wts-close").onclick = () => backdrop.remove();
     };
@@ -1288,7 +1537,9 @@
   window.FinHubTravelStudio = {
     open,
     getThemes: () => STUDIO_THEMES,
+    getPackPages,
     buildBloggerCopy,
-    renderCurrentFrame
+    renderCurrentFrame,
+    setStateForTest(patch) { Object.assign(studioState, patch); }
   };
 })();

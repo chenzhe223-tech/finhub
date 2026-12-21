@@ -732,6 +732,84 @@
   justify-content: center;
 }
 
+/* Seasonal Alert & DeepSeek AI Planner Panel */
+.wt-season-banner {
+  background: linear-gradient(90deg, rgba(217, 119, 6, 0.11), rgba(182, 67, 54, 0.08));
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  border-left: 4px solid #D97706;
+  border-radius: 7px;
+  padding: 10px 13px;
+  font-size: 12px;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wt-ai-planner {
+  background: var(--bg-canvas);
+  border: 1.5px solid #24486E;
+  border-radius: 8px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.wt-ai-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+.wt-ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.wt-ai-field input,
+.wt-ai-field select {
+  padding: 6px 8px;
+  font-size: 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 5px;
+  background: var(--bg-card);
+  color: var(--ink-primary);
+}
+
+.wt-ai-days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 9px;
+}
+
+.wt-ai-day-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-top: 3px solid #24486E;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 11.8px;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wt-ai-warn-item {
+  background: rgba(182, 67, 54, 0.07);
+  border: 1px solid rgba(182, 67, 54, 0.25);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 11.8px;
+  line-height: 1.5;
+}
+
 @media (max-width: 960px) {
   .wt-domain-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wt-score-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
