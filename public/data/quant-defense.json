@@ -338,6 +338,86 @@
       "cautionEn": "Guard against backtest overfitting, slippage, and exchange cancel limits."
     }
   ],
+  "retailChecklist": [
+    {
+      "phaseZh": "盘前 09:15–09:25",
+      "phaseEn": "Pre-Open 09:15–09:25",
+      "doZh": "只看大盘与中证2000/沪深300开盘强弱剪刀差，确认昨日预设条件单与网格边界是否有效。",
+      "doEn": "Check CNI2000 vs CSI300 open spread and verify preset conditional/grid bounds.",
+      "dontZh": "绝不参与无业绩催化连板股的竞价抢筹，防范量化打板资金开盘直接核按钮。",
+      "dontEn": "Never chase story limit-ups in opening auction where quant models dump."
+    },
+    {
+      "phaseZh": "盘中 09:30–14:50",
+      "phaseEn": "Intraday 09:30–14:50",
+      "doZh": "屏蔽 1 分钟分时图脉冲，坚持用回落买入/移动止盈条件单代替盯盘手动追单。",
+      "doEn": "Ignore 1-min spikes; rely on conditional dip-buys & trailing stops.",
+      "dontZh": "见板块无消息同秒急拉 3%+ 或五档巨单闪现时严禁市价追高，避免沦为 T0 回转对手盘。",
+      "dontEn": "Never market-chase newsless vertical spikes or flash Level-5 bid walls."
+    },
+    {
+      "phaseZh": "尾盘 14:50–15:00",
+      "phaseEn": "Close 14:50–15:00",
+      "doZh": "以日线收盘结构与换手率为准做调仓决策；若拥挤度温度 ≥ 76，向宽基/红利 ETF 切防。",
+      "doEn": "Decide on daily close & turnover; rotate to broad/dividend ETFs if crowding ≥ 76.",
+      "dontZh": "不被 14:57–15:00 偷袭拉升/砸盘情绪裹挟，尾盘对齐异动次日大概率均值回归。",
+      "dontEn": "Ignore 14:57–15:00 closing-alignment spikes that typically mean-revert next open."
+    }
+  ],
+  "proInsights": [
+    {
+      "id": "alpha_decay",
+      "tagZh": "因子拥挤与衰减",
+      "tagEn": "Alpha Decay & Crowding",
+      "metricZh": "中证1000/2000 成交占比 > 45%",
+      "metricEn": "Small-Cap Vol Share > 45%",
+      "titleZh": "量价因子拥挤阈值与滑点损耗",
+      "titleEn": "Price-Volume Crowding & Slippage Threshold",
+      "detailZh": "当小微盘成交占比突破 45% 且国证2000相对沪深300 20日超额过高时，传统高频量价反转因子易出现集体失效与冲击成本飙升。",
+      "detailEn": "When small-cap volume share exceeds 45% with stretched 20D outperformance, short-term price-volume factors crowd and slippage spikes.",
+      "actionZh": "降低中小盘高换手敞口，切换低相关基本面/红利低波因子，或提高调仓周期至 10–20 个交易日。",
+      "actionEn": "Trim crowded small-cap churn, blend low-correlation fundamental/dividend factors, and lengthen rebalance horizon to 10–20D."
+    },
+    {
+      "id": "basis_risk",
+      "tagZh": "对冲基差风控",
+      "tagEn": "Futures Basis Risk",
+      "metricZh": "IC / IM 年化贴水 ±8%~15%",
+      "metricEn": "IC/IM Annualized Basis 8–15%",
+      "titleZh": "中性/指增策略的股指期货基差冲击",
+      "titleEn": "Index Futures Basis Squeeze in Neutral Books",
+      "detailZh": "急涨行情中 IM/IC 贴水极速收敛甚至转升水会触发中性产品保证金追缴与被动平仓，形成“多头减仓+空头回补”双向波动放大。",
+      "detailEn": "Sudden rallies compress IM/IC discounts rapidly, triggering margin calls and forced unwinds across market-neutral portfolios.",
+      "actionZh": "专业对冲组合需预留 ≥ 20% 现金保证金缓冲，并在贴水收窄期动态切换 ETF 融券/期权保护替代单一空单。",
+      "actionEn": "Keep ≥20% cash margin buffer and diversify hedge legs with options/collar overlays during basis compression."
+    },
+    {
+      "id": "liquidity_regime",
+      "tagZh": "流动性切换线",
+      "tagEn": "Liquidity Regime Switch",
+      "metricZh": "两市成交 < 8,000亿 / > 1.8万亿",
+      "metricEn": "A-Share Turnover <¥0.8T / >¥1.8T",
+      "titleZh": "全市场成交额双阈值与量化盈利象限",
+      "titleEn": "Dual Turnover Thresholds for Quant Regimes",
+      "detailZh": "两市成交 > 1.5–1.8 万亿时量化日内 T0 与多因子轮动超额最肥沃；跌破 8,000 亿缩量区时小微盘流动性枯竭，易触发负反馈踩踏。",
+      "detailEn": "Turnover >¥1.5–1.8T fuels rich T0 & multi-factor alpha; <¥0.8T starves micro-cap liquidity and raises air-pocket drawdown risk.",
+      "actionZh": "以两市成交额与振幅作为仓位总闸门：缩量区防守大盘红利/低波，放量震荡区启用宽基 ETF 网格与多周期轮动。",
+      "actionEn": "Gate risk by total turnover: defend with large-cap dividends in dry spells; run ETF grids & rotation in active chop."
+    },
+    {
+      "id": "compliance_guard",
+      "tagZh": "QMT / Ptrade 合规自控",
+      "tagEn": "Algo Compliance Guardrails",
+      "metricZh": "报撤 < 10笔/秒 · 撤单率 < 40%",
+      "metricEn": "<10 ord/s · Cancel Ratio <40%",
+      "titleZh": "个人/工作室程序化交易合规红线与防过拟合",
+      "titleEn": "Personal/Pro Algo Compliance & Overfit Defense",
+      "detailZh": "虽高频红线为 300 笔/秒或 20,000 笔/日，但个人 QMT/Ptrade 仍应严格限流、监控瞬时撤单率，并对策略执行样本外滚动检验。",
+      "detailEn": "Stay far below the 300/s & 20,000/day HFT thresholds; enforce order throttling, cancel-ratio caps, and walk-forward validation.",
+      "actionZh": "强制配置单秒报单上限、单日最大亏损熔断与滑点惩罚（至少双边 0.15% 回测假设），拒绝曲线拟合式高夏普幻觉。",
+      "actionEn": "Enforce hard rate-limits, daily drawdown kill-switches, and ≥15bps round-trip slippage in out-of-sample tests."
+    }
+  ],
   "fallbackLiveSnapshot": {
     "tradeDate": "2026-12-21",
     "isLive": false,

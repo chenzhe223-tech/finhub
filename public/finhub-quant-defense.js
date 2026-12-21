@@ -1,11 +1,13 @@
 /* ==========================================================================
-   FinHub A-Share Quant Ecosystem & Retail Defense Compass
-   Tabs: Panorama & Rules | Live Crowding Gauge | Stock Scanner | Defense Sandbox
+   FinHub A-Share Quant Ecosystem & Retail Defense Compass (v2.0)
+   Tabs: Panorama & Rules | Live Crowding & Checklist | Stock Scanner | Sandbox & Pro
+   Studio: Live Preview Modal + Retail/Pro Custom Block Picker + Dynamic Motion Export
    ========================================================================== */
 (function () {
   'use strict';
 
   const STORAGE_GRID_KEY = 'finhub_quant_grid_v1';
+  const STORAGE_STUDIO_KEY = 'finhub_quant_poster_studio_v1';
 
   const FLAG_META = [
     { id: 'same_sec_surge',   zh: '板块同秒直线脉冲', en: 'Same-Sec Sector Spike' },
@@ -28,6 +30,74 @@
     { id: 'tech_vol', zh: '恒科/科创 高波宽幅网格', en: 'Tech High-Vol Wide',    totalPortfolio: 300000, capital: 60000, basePrice: 0.80, upperPrice: 1.04, lowerPrice: 0.56, gridCount: 12, stopLossPct: 6, commissionBps: 1.0, isEtf: true }
   ];
 
+  const STUDIO_BLOCKS = [
+    { id: 'kpi',              tier: 'both',   zh: '核心量化规模与占比 KPI（4大指标）',        en: 'Core Quant AUM & Share KPIs' },
+    { id: 'live_gauge',       tier: 'both',   zh: '实时拥挤度温度计 & 七大宽基剪刀差',        en: 'Live Crowding Gauge & 7 Indices' },
+    { id: 'retail_checklist', tier: 'retail', zh: '普通股民盘前/盘中/尾盘防割红绿灯',         en: 'Retail 3-Phase Survival Checklist' },
+    { id: 'micro_traps',      tier: 'retail', zh: '量化六大经典盘口陷阱与防收割动作',         en: '6 Quant Microstructure Traps' },
+    { id: 'stock_diag',       tier: 'both',   zh: '当前自检个股「量化暴露度」诊断卡',         en: 'Current Stock Quant-Exposure Card' },
+    { id: 'grid_sandbox',     tier: 'retail', zh: '当前 ETF 防击穿网格参数 & 止损测算卡',     en: 'Current ETF Grid Defense Card' },
+    { id: 'principles',       tier: 'retail', zh: '普通人应对量化四大「反脆弱」原则',         en: '4 Anti-Fragile Retail Principles' },
+    { id: 'scale_chart',      tier: 'pro',    zh: '2020–2026Q3 私募/公募规模与百亿家数图',    en: '2020–2026Q3 Quant AUM Growth Chart' },
+    { id: 'global_lhb',       tier: 'pro',    zh: '全球程序化占比对比 & 龙虎榜席位迁移',      en: 'Global Share & Dragon-Tiger Shift' },
+    { id: 'strategies',       tier: 'pro',    zh: '五大量化策略机制、散户痛点与反制图谱',     en: '5 Quant Strategies & Countermeasures' },
+    { id: 'regulations',      tier: 'pro',    zh: '2024–2026 监管演进、高频红线与四类异常',   en: '2024–2026 Rules & HFT Redlines' },
+    { id: 'pro_insights',     tier: 'pro',    zh: '专业量化风控参数（拥挤/基差/流动性/合规）', en: 'Pro Risk Thresholds & Compliance' },
+    { id: 'tools',            tier: 'both',   zh: '散户/进阶工具平权对照（条件单/Ptrade/QMT）', en: 'Automation Tools Matrix (QMT/Ptrade)' }
+  ];
+
+  const AUDIENCE_PRESETS = {
+    retail: {
+      zh: '🛡 普通股民防割实战版',
+      en: '🛡 Retail Defense Pack',
+      blocks: ['kpi', 'live_gauge', 'retail_checklist', 'micro_traps', 'stock_diag', 'grid_sandbox', 'principles', 'tools']
+    },
+    pro: {
+      zh: '⚡ 专业/量化进阶情报版',
+      en: '⚡ Pro Quant Intel Pack',
+      blocks: ['kpi', 'scale_chart', 'global_lhb', 'live_gauge', 'strategies', 'regulations', 'pro_insights', 'tools']
+    },
+    full: {
+      zh: '📚 全量深度研报长图版',
+      en: '📚 Full 13-Block Dossier',
+      blocks: STUDIO_BLOCKS.map((b) => b.id)
+    }
+  };
+
+  const POSTER_THEMES = {
+    paper: {
+      zh: '暖纸杂志风', en: 'Paper Editorial', isDark: false,
+      bg: '#F7F4EC', card: '#FCFBF8', cardAlt: '#F1ECE0', border: 'rgba(35,33,30,0.16)', strong: '#23211E',
+      ink: '#1A1918', muted: '#5C5750', accent: '#B4822A', accentSoft: 'rgba(180,130,42,0.12)',
+      danger: '#C0392B', warn: '#D66618', safe: '#1E7E53', bannerBg: '#23211E', bannerInk: '#FCFBF8', bannerSub: '#E5B85B'
+    },
+    obsidian: {
+      zh: '暗夜量化终端', en: 'Obsidian Terminal', isDark: true,
+      bg: '#0C1118', card: '#141B26', cardAlt: '#1A2433', border: 'rgba(110,175,215,0.22)', strong: '#38BDF8',
+      ink: '#F1F5F9', muted: '#94A3B8', accent: '#38BDF8', accentSoft: 'rgba(56,189,248,0.12)',
+      danger: '#F87171', warn: '#FB923C', safe: '#34D399', bannerBg: '#091B2A', bannerInk: '#F8FAFC', bannerSub: '#38BDF8'
+    },
+    crimson: {
+      zh: '东方头条红金', en: 'Crimson Headline', isDark: false,
+      bg: '#FAF5F2', card: '#FFFFFF', cardAlt: '#F5EAE4', border: 'rgba(155,34,38,0.18)', strong: '#8B1E24',
+      ink: '#211515', muted: '#695351', accent: '#A82026', accentSoft: 'rgba(168,32,38,0.09)',
+      danger: '#B91C1C', warn: '#C2590A', safe: '#16794B', bannerBg: '#6E1419', bannerInk: '#FFF9F5', bannerSub: '#F5C469'
+    },
+    emerald: {
+      zh: '机构研报冷绿', en: 'Institutional Slate', isDark: true,
+      bg: '#0E1917', card: '#162623', cardAlt: '#1C302C', border: 'rgba(52,211,153,0.22)', strong: '#D4A853',
+      ink: '#EEF6F3', muted: '#9BB5AC', accent: '#D4A853', accentSoft: 'rgba(212,168,83,0.14)',
+      danger: '#F87171', warn: '#FBBF24', safe: '#34D399', bannerBg: '#0A1311', bannerInk: '#F2FAF7', bannerSub: '#34D399'
+    }
+  };
+
+  const POSTER_FORMATS = {
+    auto_long:    { zh: '自适应无截断长图', en: 'Auto Full-Length', w: 1080, h: null, aspect: 'original' },
+    vertical_916: { zh: '9:16 竖屏社媒/视频', en: '9:16 Vertical',  w: 1080, h: 1920, aspect: '9:16' },
+    social_34:    { zh: '3:4 小红书/图文',   en: '3:4 Social',      w: 1080, h: 1440, aspect: '3:4' },
+    slide_169:    { zh: '16:9 演示横版',     en: '16:9 Slide',      w: 1600, h: 900,  aspect: '16:9' }
+  };
+
   const state = {
     loaded: false,
     loading: false,
@@ -49,7 +119,15 @@
     },
 
     grid: loadSavedGrid(),
-    gridSim: null
+    gridSim: null,
+
+    studio: loadSavedStudio(),
+    studioOpen: false,
+    motionPlaying: true,
+    motionProgress: 0.32,
+    motionRafId: 0,
+    motionLastTs: 0,
+    lastLayoutHeight: 1600
   };
 
   function loadSavedGrid() {
@@ -67,12 +145,38 @@
     try { localStorage.setItem(STORAGE_GRID_KEY, JSON.stringify(state.grid)); } catch (_) {}
   }
 
-  function isZh() {
+  function loadSavedStudio() {
+    const def = {
+      audience: 'retail',
+      blocks: [...AUDIENCE_PRESETS.retail.blocks],
+      theme: 'paper',
+      mode: 'static', // static | dynamic
+      format: 'auto_long',
+      durationSec: 15,
+      customTitle: ''
+    };
     try {
-      return (window.__finhubBridge?.getLang?.() || 'zh') === 'zh';
+      const raw = localStorage.getItem(STORAGE_STUDIO_KEY);
+      if (!raw) return def;
+      const parsed = JSON.parse(raw);
+      const validIds = new Set(STUDIO_BLOCKS.map((b) => b.id));
+      const cleanBlocks = Array.isArray(parsed.blocks) ? parsed.blocks.filter((id) => validIds.has(id)) : def.blocks;
+      return {
+        ...def,
+        ...parsed,
+        blocks: cleanBlocks.length ? cleanBlocks : def.blocks
+      };
     } catch (_) {
-      return true;
+      return def;
     }
+  }
+
+  function saveStudio() {
+    try { localStorage.setItem(STORAGE_STUDIO_KEY, JSON.stringify(state.studio)); } catch (_) {}
+  }
+
+  function isZh() {
+    try { return (window.__finhubBridge?.getLang?.() || 'zh') === 'zh'; } catch (_) { return true; }
   }
 
   function esc(str) {
@@ -84,12 +188,14 @@
   function r2(n) { return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; }
   function r3(n) { return Number.isFinite(n) ? Math.round(n * 1000) / 1000 : 0; }
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+  function easeOutCubic(t) { const x = clamp(t, 0, 1); return 1 - Math.pow(1 - x, 3); }
+  function easeInOutQuad(t) { const x = clamp(t, 0, 1); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
 
   function toast(msg) {
     if (window.__finhubBridge?.showToast) window.__finhubBridge.showToast(msg);
   }
 
-  // ==================== CLIENT-SIDE MIRROR ENGINES (ZERO LATENCY) ====================
+  // ==================== CLIENT-SIDE MIRROR ENGINES ====================
   function computeLocalTemperature(liveSnapshot) {
     const idx = liveSnapshot?.indices || {};
     const sh = idx.sh || { pct: 0, amp: 1.0, amountYi: 6000 };
@@ -315,21 +421,22 @@
       state.loading = false;
       state.refreshingLive = false;
       render();
+      if (state.studioOpen) renderStudioPreview();
     }
     return false;
   }
 
-  // ==================== SVG VISUALIZATIONS ====================
+  // ==================== SVG VISUALIZATIONS (MAIN PAGE) ====================
   function renderScaleChartSvg(timeline, zh) {
     const W = 720, H = 230, padL = 48, padR = 46, padT = 24, padB = 34;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
-    const maxAum = 2600; // 亿元
+    const maxAum = 2600;
     const maxCnt = 85;
     const stepX = plotW / Math.max(1, timeline.length);
 
     let bars = '';
-    let linePts = [];
+    const linePts = [];
     let xLabels = '';
     timeline.forEach((d, i) => {
       const cx = padL + stepX * i + stepX * 0.5;
@@ -562,6 +669,16 @@
         </div>`;
     }).join('');
 
+    const checklistHtml = (d.retailChecklist || []).map((c) => `
+      <div class="fhqd-card">
+        <div class="fhqd-card-head">
+          <h4 class="fhqd-card-title">${esc(zh ? c.phaseZh : c.phaseEn)}</h4>
+          <span class="fhqd-badge low">${zh ? '防割纪律' : 'Playbook'}</span>
+        </div>
+        <p class="fhqd-card-text"><strong style="color:#176944;">✓ ${zh ? '该做：' : 'DO: '}</strong>${esc(zh ? c.doZh : c.doEn)}</p>
+        <p class="fhqd-card-text"><strong style="color:#B02A1E;">✕ ${zh ? '禁做：' : 'DON’T: '}</strong>${esc(zh ? c.dontZh : c.dontEn)}</p>
+      </div>`).join('');
+
     const signalsHtml = (d.microSignals || []).map((m) => `
       <div class="fhqd-card">
         <div class="fhqd-card-head">
@@ -603,6 +720,15 @@
           <div class="fhqd-index-strip">${idxHtml}</div>
         </div>
       </div>
+
+      ${checklistHtml ? `
+      <div class="fhqd-panel">
+        <div class="fhqd-panel-head">
+          <h3 class="fhqd-panel-title">${zh ? '普通股民交易日三阶段「防量化收割」红绿灯清单' : 'Retail 3-Phase Daily Anti-Quant Checklist'}</h3>
+          <button class="fhqd-btn mini gold" onclick="window.FinHubQuantDefense && FinHubQuantDefense.openPosterStudio('retail')">🖼 ${zh ? '预览并导出防割长图' : 'Preview Retail Poster'}</button>
+        </div>
+        <div class="fhqd-grid-3">${checklistHtml}</div>
+      </div>` : ''}
 
       <div class="fhqd-panel">
         <div class="fhqd-panel-head">
@@ -646,7 +772,7 @@
         <div class="fhqd-panel-head">
           <div>
             <h3 class="fhqd-panel-title">${zh ? '个股 / 持仓「量化陷阱暴露度」实时自检器' : 'Stock / Position Quant-Exposure Scanner'}</h3>
-            <span class="fhqd-panel-sub">${zh ? '输入 6 位 A 股代码拉取实时市值/换手/振幅，或手动调整参数与盘口特征' : 'Enter a 6-digit A-share code for live metrics or test custom parameters'}</span>
+            <span class="fhqd-panel-sub">${zh ? '输入 6 位 A 股代码拉取实时市值/换手/振幅，自检结果可直接同步进导出海报' : 'Enter a 6-digit A-share code for live metrics; syncs directly to Poster Studio'}</span>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">${presetBtns}</div>
         </div>
@@ -658,6 +784,7 @@
           <button class="fhqd-btn primary" onclick="window.FinHubQuantDefense && FinHubQuantDefense.fetchAndScanTicker()">
             ${state.scanningStock ? (zh ? '拉取实时行情中...' : 'Fetching...') : (zh ? '🔍 拉取实时数据并自检' : '🔍 Live Scan Ticker')}
           </button>
+          <button class="fhqd-btn gold" onclick="window.FinHubQuantDefense && FinHubQuantDefense.openPosterStudio('retail')">🖼 ${zh ? '带诊断结果预览海报' : 'Preview with Diagnosis'}</button>
           ${s.liveQuoteNote ? `<span class="fhqd-panel-sub">${esc(s.liveQuoteNote)}</span>` : ''}
         </div>
 
@@ -743,6 +870,17 @@
         <p class="fhqd-card-text">${esc(zh ? p.summaryZh : p.summaryEn)}</p>
       </div>`).join('');
 
+    const proInsightsHtml = (d.proInsights || []).map((p) => `
+      <div class="fhqd-card">
+        <div class="fhqd-card-head">
+          <h4 class="fhqd-card-title">${esc(zh ? p.titleZh : p.titleEn)}</h4>
+          <span class="fhqd-badge medium">${esc(zh ? p.tagZh : p.tagEn)}</span>
+        </div>
+        <div style="font-family:var(--font-mono,monospace);font-size:12px;font-weight:800;color:#9A6B1C;">${esc(zh ? p.metricZh : p.metricEn)}</div>
+        <p class="fhqd-card-text">${esc(zh ? p.detailZh : p.detailEn)}</p>
+        <div class="fhqd-card-action"><strong>${zh ? '专业风控对策：' : 'Pro Action: '}</strong>${esc(zh ? p.actionZh : p.actionEn)}</div>
+      </div>`).join('');
+
     const toolsRows = (d.retailTools || []).map((t) => `
       <tr>
         <td><strong>${esc(zh ? t.nameZh : t.nameEn)}</strong></td>
@@ -758,7 +896,7 @@
         <div class="fhqd-panel-head">
           <div>
             <h3 class="fhqd-panel-title">${zh ? 'ETF 区间网格「防击穿」纪律参数沙盒' : 'Bounded ETF Grid Anti-Breakdown Sandbox'}</h3>
-            <span class="fhqd-panel-sub">${zh ? '用机械高抛低吸 + 硬止损下沿替代情绪化交易，杜绝“越补越套”' : 'Replace emotional trading with bounded grids & hard lower stops'}</span>
+            <span class="fhqd-panel-sub">${zh ? '用机械高抛低吸 + 硬止损下沿替代情绪化交易，测算参数自动同步至海报工作室' : 'Replace emotional trading with bounded grids & hard stops; syncs to Poster Studio'}</span>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">${presetBtns}</div>
         </div>
@@ -834,12 +972,8 @@
             <table class="fhqd-table">
               <thead>
                 <tr>
-                  <th>${zh ? '档位' : 'Lvl'}</th>
-                  <th>${zh ? '触发价' : 'Price'}</th>
-                  <th>${zh ? '方向' : 'Zone'}</th>
-                  <th>${zh ? '估算股数' : 'Est. Shares'}</th>
-                  <th>${zh ? '单格金额' : 'Grid Amt'}</th>
-                  <th>${zh ? '累计持仓均价' : 'Cum Avg Cost'}</th>
+                  <th>${zh ? '档位' : 'Lvl'}</th><th>${zh ? '触发价' : 'Price'}</th><th>${zh ? '方向' : 'Zone'}</th>
+                  <th>${zh ? '估算股数' : 'Est. Shares'}</th><th>${zh ? '单格金额' : 'Grid Amt'}</th><th>${zh ? '累计持仓均价' : 'Cum Avg Cost'}</th>
                 </tr>
               </thead>
               <tbody>${levelsHtml}</tbody>
@@ -847,6 +981,18 @@
           </div>
         </details>
       </div>
+
+      ${proInsightsHtml ? `
+      <div class="fhqd-panel">
+        <div class="fhqd-panel-head">
+          <div>
+            <h3 class="fhqd-panel-title">${zh ? '⚡ 专业 / 量化进阶用户核心风控参数与实操门槛' : '⚡ Pro Quant Risk Thresholds & Compliance Guardrails'}</h3>
+            <span class="fhqd-panel-sub">${zh ? '因子拥挤阈值、IM/IC 贴水基差风控、成交额双阈值与 QMT/Ptrade 合规限流' : 'Alpha crowding, futures basis, liquidity gates & algo compliance'}</span>
+          </div>
+          <button class="fhqd-btn mini gold" onclick="window.FinHubQuantDefense && FinHubQuantDefense.openPosterStudio('pro')">⚡ ${zh ? '预览专业情报海报' : 'Preview Pro Intel Poster'}</button>
+        </div>
+        <div class="fhqd-grid-2">${proInsightsHtml}</div>
+      </div>` : ''}
 
       <div class="fhqd-panel">
         <div class="fhqd-panel-head">
@@ -865,12 +1011,8 @@
           <table class="fhqd-table">
             <thead>
               <tr>
-                <th>${zh ? '工具方案' : 'Tool'}</th>
-                <th>${zh ? '资金门槛' : 'Threshold'}</th>
-                <th>${zh ? '编程要求' : 'Coding'}</th>
-                <th>${zh ? '运行方式' : 'Hosting'}</th>
-                <th>${zh ? '最适用场景' : 'Best Fit'}</th>
-                <th>${zh ? '核心避坑提示' : 'Key Caution'}</th>
+                <th>${zh ? '工具方案' : 'Tool'}</th><th>${zh ? '资金门槛' : 'Threshold'}</th><th>${zh ? '编程要求' : 'Coding'}</th>
+                <th>${zh ? '运行方式' : 'Hosting'}</th><th>${zh ? '最适用场景' : 'Best Fit'}</th><th>${zh ? '核心避坑提示' : 'Key Caution'}</th>
               </tr>
             </thead>
             <tbody>${toolsRows}</tbody>
@@ -880,7 +1022,7 @@
     `;
   }
 
-  // ==================== MAGAZINE CARD EXPORTER (2x PNG) ====================
+  // ==================== MODULAR LONG-FORM & DYNAMIC POSTER ENGINE ====================
   function drawWrapText(ctx, text, x, y, maxW, lineH, maxLines = 4) {
     const chars = Array.from(String(text || ''));
     let line = '';
@@ -905,130 +1047,966 @@
     return y + drawn * lineH;
   }
 
-  function exportSummaryCard() {
-    if (!state.data) { toast('数据尚未就绪'); return; }
-    const zh = isZh();
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function drawSectionHeader(ctx, th, numStr, title, sub, x, y, w) {
+    ctx.fillStyle = th.accent;
+    ctx.fillRect(x, y, 5, 28);
+    ctx.font = '800 18px Georgia, serif';
+    ctx.fillText(numStr, x + 14, y + 21);
+    ctx.fillStyle = th.ink;
+    ctx.font = '800 25px "Noto Serif SC", Georgia, serif';
+    ctx.fillText(title, x + 52, y + 22);
+    if (sub) {
+      ctx.fillStyle = th.muted;
+      ctx.font = '500 15px -apple-system, "PingFang SC", sans-serif';
+      const sw = ctx.measureText(sub).width;
+      if (sw < w * 0.45) ctx.fillText(sub, x + w - sw, y + 21);
+    }
+    ctx.fillStyle = th.border;
+    ctx.fillRect(x, y + 36, w, 1.5);
+    return y + 50;
+  }
+
+  function estimateBlockHeight(blockId) {
+    switch (blockId) {
+      case 'kpi':              return 320;
+      case 'live_gauge':       return 420;
+      case 'retail_checklist': return 370;
+      case 'micro_traps':      return 480;
+      case 'stock_diag':       return 350;
+      case 'grid_sandbox':     return 340;
+      case 'principles':       return 330;
+      case 'scale_chart':      return 390;
+      case 'global_lhb':       return 440;
+      case 'strategies':       return 540;
+      case 'regulations':      return 400;
+      case 'pro_insights':     return 440;
+      case 'tools':            return 370;
+      default:                 return 300;
+    }
+  }
+
+  function renderModularDossierCanvas(cfg, progress = 1, isAnimated = false) {
     const d = state.data;
-    const temp = d.temperature || computeLocalTemperature(d.live);
+    const zh = isZh();
+    const th = POSTER_THEMES[cfg.theme] || POSTER_THEMES.paper;
+    const blocks = (cfg.blocks && cfg.blocks.length) ? cfg.blocks : ['kpi', 'live_gauge'];
+    const W = 1080;
+    const padX = 64;
+    const innerW = W - padX * 2;
+    const headerH = 228;
+    const footerH = 128;
+    const contentH = blocks.reduce((acc, id) => acc + estimateBlockHeight(id) + 26, 0);
+    const totalH = Math.max(1060, headerH + contentH + footerH);
+    state.lastLayoutHeight = totalH;
 
-    const W = 1080, H = 1520;
-    const canvas = document.createElement('canvas');
-    canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext('2d');
+    const off = document.createElement('canvas');
+    off.width = W;
+    off.height = totalH;
+    const ctx = off.getContext('2d');
 
-    // Warm magazine paper background
-    ctx.fillStyle = '#F7F4EC';
-    ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#23211E';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(36, 36, W - 72, H - 72);
+    // Background & outer frame
+    ctx.fillStyle = th.bg;
+    ctx.fillRect(0, 0, W, totalH);
+    ctx.strokeStyle = th.border;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 28, W - 56, totalH - 56);
 
-    // Header masthead
-    ctx.fillStyle = '#B4822A';
-    ctx.font = '700 20px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillText('FINHUB · QUANT ECOSYSTEM & RETAIL DEFENSE BRIEF', 70, 92);
+    // Subtle terminal grid lines for dark themes or dynamic mode
+    if (th.isDark || isAnimated) {
+      ctx.save();
+      ctx.strokeStyle = th.isDark ? 'rgba(56,189,248,0.045)' : 'rgba(180,130,42,0.05)';
+      ctx.lineWidth = 1;
+      for (let gx = 64; gx < W - 40; gx += 72) {
+        ctx.beginPath(); ctx.moveTo(gx, 30); ctx.lineTo(gx, totalH - 30); ctx.stroke();
+      }
+      ctx.restore();
+    }
 
-    ctx.fillStyle = '#1A1918';
-    ctx.font = '800 44px "Noto Serif SC", Georgia, serif';
-    ctx.fillText(zh ? 'A股量化生态与普通人防御罗盘' : 'China A-Share Quant & Retail Defense', 70, 152);
-
-    ctx.fillStyle = '#5C5750';
-    ctx.font = '500 22px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillText(`${d.meta?.updatedAt || ''}  ·  ${zh ? '2024–2026 核心统计与反收割行动手册' : '2024–2026 Statistics & Playbook'}`, 70, 192);
-
-    ctx.fillStyle = '#23211E';
-    ctx.fillRect(70, 214, W - 140, 2);
-
-    // 4 KPI cards
-    const kpis = d.kpiHighlights || [];
-    const cardW = (W - 140 - 36) / 2;
-    kpis.slice(0, 4).forEach((k, i) => {
-      const col = i % 2, row = Math.floor(i / 2);
-      const x = 70 + col * (cardW + 36);
-      const y = 242 + row * 144;
-      ctx.fillStyle = '#FCFBF8';
-      ctx.fillRect(x, y, cardW, 124);
-      ctx.strokeStyle = 'rgba(0,0,0,0.12)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(x, y, cardW, 124);
-      ctx.fillStyle = k.tone === 'danger' ? '#C0392B' : (k.tone === 'safe' ? '#1E7E53' : '#B4822A');
-      ctx.fillRect(x, y, cardW, 5);
-
-      ctx.fillStyle = '#5C5750';
-      ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
-      ctx.fillText(zh ? k.labelZh : k.labelEn, x + 20, y + 36);
-
-      ctx.fillStyle = '#1A1918';
-      ctx.font = '800 36px Georgia, "Noto Serif SC", serif';
-      ctx.fillText(zh ? k.value : k.valueEn, x + 20, y + 82);
-
-      ctx.fillStyle = '#6B655D';
-      ctx.font = '500 16px -apple-system, "PingFang SC", sans-serif';
-      ctx.fillText(zh ? k.subZh : k.subEn, x + 20, y + 108);
-    });
-
-    // Live temperature banner
-    const ty = 556;
-    ctx.fillStyle = '#23211E';
-    ctx.fillRect(70, ty, W - 140, 152);
-    ctx.fillStyle = '#E5B85B';
-    ctx.font = '700 18px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillText(zh ? '当前市场量化拥挤度监测' : 'LIVE QUANT CROWDING GAUGE', 98, ty + 38);
-
-    ctx.fillStyle = '#FCFBF8';
-    ctx.font = '800 54px Georgia, serif';
-    ctx.fillText(`${temp.temperature}`, 98, ty + 104);
-
-    ctx.fillStyle = '#E5B85B';
-    ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillText(`/ 100 · ${zh ? temp.regimeZh : temp.regimeEn}`, 182, ty + 98);
-
-    ctx.fillStyle = '#DDD6C8';
-    ctx.font = '500 18px -apple-system, "PingFang SC", sans-serif';
-    drawWrapText(ctx, zh ? temp.postureZh : temp.postureEn, 98, ty + 132, W - 196, 24, 1);
-
-    // 4 Retail Defense Principles
-    let py = 754;
-    ctx.fillStyle = '#1A1918';
-    ctx.font = '800 28px "Noto Serif SC", Georgia, serif';
-    ctx.fillText(zh ? '普通人应对量化的四大「反脆弱」原则' : '4 Anti-Fragile Retail Defense Principles', 70, py);
-    py += 26;
-
-    (d.defensePrinciples || []).forEach((p) => {
-      ctx.fillStyle = '#FCFBF8';
-      ctx.fillRect(70, py, W - 140, 118);
-      ctx.strokeStyle = 'rgba(0,0,0,0.1)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(70, py, W - 140, 118);
-      ctx.fillStyle = '#B4822A';
-      ctx.fillRect(70, py, 6, 118);
-
-      ctx.font = '800 28px Georgia, serif';
-      ctx.fillText(p.num, 96, py + 44);
-
-      ctx.fillStyle = '#1A1918';
-      ctx.font = '700 23px -apple-system, "PingFang SC", sans-serif';
-      ctx.fillText(zh ? p.titleZh : p.titleEn, 148, py + 42);
-
-      ctx.fillStyle = '#555049';
-      ctx.font = '500 19px -apple-system, "PingFang SC", sans-serif';
-      drawWrapText(ctx, zh ? p.summaryZh : p.summaryEn, 148, py + 76, W - 245, 27, 2);
-      py += 136;
-    });
-
-    // Footer disclaimer
-    ctx.fillStyle = '#7A746C';
-    ctx.font = '500 16px -apple-system, "PingFang SC", sans-serif';
-    drawWrapText(ctx, zh ? (d.meta?.disclaimerZh || '') : (d.meta?.disclaimerEn || ''), 70, H - 102, W - 140, 22, 2);
-    ctx.fillStyle = '#23211E';
+    // Masthead Header
+    const audLabel = AUDIENCE_PRESETS[cfg.audience]
+      ? (zh ? AUDIENCE_PRESETS[cfg.audience].zh : AUDIENCE_PRESETS[cfg.audience].en)
+      : (zh ? '自定义深度版' : 'Custom Edition');
+    ctx.fillStyle = th.accent;
     ctx.font = '700 17px monospace';
-    ctx.fillText('FINHUB.DAVYLAB · QUANT DEFENSE COMPASS', 70, H - 56);
+    ctx.fillText(`FINHUB · QUANT DEFENSE COMPASS  |  ${audLabel.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '')}`, padX, 76);
 
+    const headline = (cfg.customTitle || '').trim() || (
+      cfg.audience === 'pro'
+        ? (zh ? '中国 A 股量化生态与专业风控情报图鉴' : 'China A-Share Quant Ecosystem & Pro Risk Brief')
+        : (zh ? '中国 A 股量化生态与普通人防御实战图鉴' : 'China A-Share Quant & Retail Defense Playbook')
+    );
+    ctx.fillStyle = th.ink;
+    ctx.font = '800 40px "Noto Serif SC", Georgia, serif';
+    drawWrapText(ctx, headline, padX, 130, innerW, 48, 2);
+
+    ctx.fillStyle = th.muted;
+    ctx.font = '500 18px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`${d.meta?.updatedAt || '2026-12-21'}  ·  ${zh ? `已定制 ${blocks.length} 大高价值模块` : `${blocks.length} Custom Modules`}  ·  ${isAnimated ? (zh ? '动态情报模式' : 'Dynamic Motion Mode') : (zh ? '高清研报模式' : 'HD Editorial Mode')}`, padX, 180);
+
+    // Animated telemetry EKG ribbon in header
+    if (isAnimated) {
+      ctx.save();
+      ctx.strokeStyle = th.accent;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      const waveY = 202;
+      for (let x = padX; x <= padX + innerW; x += 8) {
+        const phase = ((x - padX) / 95) - progress * 14;
+        const spike = Math.sin(phase) * 4 + (Math.sin(phase * 3.1) > 0.85 ? Math.sin(phase * 9) * 8 : 0);
+        if (x === padX) ctx.moveTo(x, waveY + spike);
+        else ctx.lineTo(x, waveY + spike);
+      }
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.fillStyle = th.strong;
+      ctx.fillRect(padX, 200, innerW, 2.5);
+    }
+
+    let y = headerH;
+    const temp = d.temperature || computeLocalTemperature(d.live);
+    const live = d.live || d.fallbackLiveSnapshot || {};
+    const animGrow = isAnimated ? easeOutCubic(clamp(progress * 2.2, 0.15, 1)) : 1;
+    const pulseAlpha = isAnimated ? (0.55 + 0.45 * Math.sin(progress * Math.PI * 8)) : 1;
+
+    blocks.forEach((blockId, idx) => {
+      const numStr = String(idx + 1).padStart(2, '0');
+      const blockTop = y;
+
+      if (blockId === 'kpi') {
+        y = drawSectionHeader(ctx, th, numStr, zh ? 'A 股量化规模、成交占比与监管红线' : 'A-Share Quant Scale, Share & Redlines', zh ? '2024–2026 核心基准' : '2024–2026 Benchmark', padX, y, innerW);
+        const kpis = d.kpiHighlights || [];
+        const cw = (innerW - 24) / 2;
+        kpis.slice(0, 4).forEach((k, i) => {
+          const col = i % 2, row = Math.floor(i / 2);
+          const x = padX + col * (cw + 24);
+          const ky = y + row * 124;
+          drawRoundRect(ctx, x, ky, cw, 108, 8);
+          ctx.fillStyle = th.card; ctx.fill();
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = k.tone === 'danger' ? th.danger : (k.tone === 'safe' ? th.safe : th.accent);
+          ctx.fillRect(x, ky, cw, 4);
+
+          ctx.fillStyle = th.muted;
+          ctx.font = '600 16px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(zh ? k.labelZh : k.labelEn, x + 18, ky + 32);
+
+          ctx.fillStyle = th.ink;
+          ctx.font = '800 33px Georgia, "Noto Serif SC", serif';
+          ctx.fillText(zh ? k.value : k.valueEn, x + 18, ky + 72);
+
+          ctx.fillStyle = th.muted;
+          ctx.font = '500 14.5px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? k.subZh : k.subEn, x + 18, ky + 95, cw - 34, 18, 1);
+        });
+        y = blockTop + estimateBlockHeight('kpi') + 26;
+      }
+
+      else if (blockId === 'live_gauge') {
+        y = drawSectionHeader(ctx, th, numStr, zh ? '实时量化拥挤度温度计与七大宽基剪刀差' : 'Live Quant Crowding Gauge & Style Indices', live.fetchedAt || live.tradeDate || '', padX, y, innerW);
+        // Banner card with animated semicircular gauge
+        drawRoundRect(ctx, padX, y, innerW, 200, 10);
+        ctx.fillStyle = th.bannerBg; ctx.fill();
+
+        const targetScore = clamp(temp.temperature || 50, 0, 100);
+        const shownScore = Math.round(targetScore * animGrow);
+        const gx = padX + 125, gy = y + 148, gr = 82;
+        const segments = [
+          { a0: Math.PI, a1: Math.PI * 1.25, c: th.safe },
+          { a0: Math.PI * 1.27, a1: Math.PI * 1.56, c: th.accent },
+          { a0: Math.PI * 1.58, a1: Math.PI * 1.78, c: th.warn },
+          { a0: Math.PI * 1.80, a1: Math.PI * 2.0, c: th.danger }
+        ];
+        segments.forEach((seg) => {
+          ctx.beginPath();
+          ctx.arc(gx, gy, gr, seg.a0, seg.a1);
+          ctx.strokeStyle = seg.c;
+          ctx.lineWidth = 14;
+          ctx.stroke();
+        });
+        const angle = Math.PI + (shownScore / 100) * Math.PI;
+        const nx = gx + Math.cos(angle) * (gr - 12);
+        const ny = gy + Math.sin(angle) * (gr - 12);
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(nx, ny);
+        ctx.strokeStyle = th.bannerSub; ctx.lineWidth = 4; ctx.stroke();
+        ctx.beginPath(); ctx.arc(gx, gy, 7, 0, Math.PI * 2);
+        ctx.fillStyle = th.bannerSub; ctx.fill();
+
+        ctx.fillStyle = th.bannerInk;
+        ctx.font = '800 42px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(shownScore), gx, gy - 20);
+        ctx.textAlign = 'left';
+
+        // Right side metrics & posture
+        const rx = padX + 250;
+        const rw = innerW - 275;
+        ctx.fillStyle = th.bannerSub;
+        ctx.font = '700 22px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(`${zh ? temp.regimeZh : temp.regimeEn}  (${shownScore}/100)`, rx, y + 46);
+        ctx.fillStyle = th.bannerInk;
+        ctx.font = '500 17px -apple-system, "PingFang SC", sans-serif';
+        drawWrapText(ctx, zh ? temp.postureZh : temp.postureEn, rx, y + 80, rw, 25, 2);
+
+        // 4 breakdown tags
+        (temp.breakdown || []).slice(0, 4).forEach((b, bi) => {
+          const bx = rx + (bi % 2) * (rw / 2);
+          const by = y + 144 + Math.floor(bi / 2) * 26;
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.font = '600 14.5px monospace';
+          ctx.fillText(`• ${zh ? b.labelZh : b.labelEn}: ${b.value}`, bx, by);
+        });
+
+        // 7 index tiles strip
+        const keys = ['sh', 'sz', 'csi300', 'csi500', 'csi1000', 'gz2000', 'dividend'];
+        const tw = (innerW - 6 * 10) / 7;
+        const iy = y + 216;
+        keys.forEach((k, ki) => {
+          const it = live.indices?.[k];
+          if (!it) return;
+          const ix = padX + ki * (tw + 10);
+          drawRoundRect(ctx, ix, iy, tw, 114, 6);
+          ctx.fillStyle = th.card; ctx.fill();
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1; ctx.stroke();
+
+          ctx.fillStyle = th.muted;
+          ctx.font = '600 13.5px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(zh ? it.nameZh : it.nameEn, ix + 10, iy + 26);
+
+          ctx.fillStyle = th.ink;
+          ctx.font = '800 18px monospace';
+          ctx.fillText(Number(it.price).toFixed(1), ix + 10, iy + 54);
+
+          ctx.fillStyle = it.pct >= 0 ? th.danger : th.safe;
+          ctx.font = '700 16px monospace';
+          ctx.fillText(`${it.pct >= 0 ? '+' : ''}${Number(it.pct).toFixed(2)}%`, ix + 10, iy + 80);
+
+          ctx.fillStyle = th.muted;
+          ctx.font = '500 12px monospace';
+          ctx.fillText(`${zh ? '振' : 'A'}${Number(it.amp || 0).toFixed(1)}% · ${Math.round(it.amountYi || 0)}亿`, ix + 10, iy + 102);
+        });
+        y = blockTop + estimateBlockHeight('live_gauge') + 26;
+      }
+
+      else if (blockId === 'retail_checklist') {
+        y = drawSectionHeader(ctx, th, numStr, zh ? '普通股民交易日三阶段「防量化收割」红绿灯' : 'Retail 3-Phase Daily Anti-Quant Checklist', zh ? '盘前 · 盘中 · 尾盘' : 'Pre · Intraday · Close', padX, y, innerW);
+        const list = d.retailChecklist || [];
+        list.forEach((c, ci) => {
+          const cy = y + ci * 102;
+          drawRoundRect(ctx, padX, cy, innerW, 90, 7);
+          ctx.fillStyle = th.card; ctx.fill();
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = th.accent; ctx.fillRect(padX, cy, 6, 90);
+
+          ctx.fillStyle = th.ink;
+          ctx.font = '800 18px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(zh ? c.phaseZh : c.phaseEn, padX + 20, cy + 28);
+
+          ctx.fillStyle = th.safe;
+          ctx.font = '600 15.5px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, `✓ ${zh ? '该做：' : 'DO: '}${zh ? c.doZh : c.doEn}`, padX + 20, cy + 54, innerW - 36, 20, 1);
+
+          ctx.fillStyle = th.danger;
+          drawWrapText(ctx, `✕ ${zh ? '禁做：' : 'DON’T: '}${zh ? c.dontZh : c.dontEn}`, padX + 20, cy + 78, innerW - 36, 20, 1);
+        });
+        y = blockTop + estimateBlockHeight('retail_checklist') + 26;
+      }
+
+      else if (blockId === 'micro_traps') {
+        y = drawSectionHeader(ctx, th, numStr, zh ? '量化六大经典盘口陷阱识别与防收割动作' : '6 Classic Quant Microstructure Traps', zh ? '盘中遇到立刻暂停冲动下单' : 'Pause on these cues', padX, y, innerW);
+        const sigs = d.microSignals || [];
+        const cw = (innerW - 20) / 2;
+        sigs.slice(0, 6).forEach((m, mi) => {
+          const col = mi % 2, row = Math.floor(mi / 2);
+          const x = padX + col * (cw + 20);
+          const my = y + row * 136;
+          drawRoundRect(ctx, x, my, cw, 124, 7);
+          ctx.fillStyle = th.card; ctx.fill();
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1.2; ctx.stroke();
+
+          ctx.fillStyle = th.danger;
+          ctx.font = '700 13.5px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(`[${zh ? m.tagZh : m.tagEn}]`, x + 16, my + 26);
+
+          ctx.fillStyle = th.ink;
+          ctx.font = '700 17px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? m.titleZh : m.titleEn, x + 98, my + 26, cw - 112, 20, 1);
+
+          ctx.fillStyle = th.muted;
+          ctx.font = '500 14.5px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? m.symptomZh : m.symptomEn, x + 16, my + 56, cw - 30, 20, 2);
+
+          ctx.fillStyle = th.accent;
+          ctx.font = '700 14.5px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, `→ ${zh ? m.actionZh : m.actionEn}`, x + 16, my + 102, cw - 30, 19, 1);
+        });
+        y = blockTop + estimateBlockHeight('micro_traps') + 26;
+      }
+
+      else if (blockId === 'stock_diag') {
+        if (!state.scanner.result) runLocalStockDiagnose();
+        const res = state.scanner.result;
+        y = drawSectionHeader(ctx, th, numStr, zh ? '当前自检标的「量化陷阱暴露度」诊断书' : 'Stock Quant-Trap Exposure Diagnosis', `${res.name} (${res.ticker})`, padX, y, innerW);
+        drawRoundRect(ctx, padX, y, innerW, 272, 8);
+        ctx.fillStyle = th.card; ctx.fill();
+        ctx.strokeStyle = th.border; ctx.lineWidth = 1.5; ctx.stroke();
+
+        const rCol = res.riskLevel === 'extreme' ? th.danger : (res.riskLevel === 'high' ? th.warn : (res.riskLevel === 'medium' ? th.accent : th.safe));
+        ctx.fillStyle = rCol; ctx.fillRect(padX, y, 7, 272);
+
+        const shownExp = Math.round(res.exposureScore * animGrow);
+        ctx.fillStyle = rCol;
+        ctx.font = '800 58px Georgia, serif';
+        ctx.fillText(String(shownExp), padX + 28, y + 78);
+
+        ctx.fillStyle = th.ink;
+        ctx.font = '800 22px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(`${res.name} · ${zh ? res.verdictZh : res.verdictEn}`, padX + 122, y + 48);
+
+        ctx.fillStyle = th.muted;
+        ctx.font = '500 15.5px monospace';
+        ctx.fillText(`${zh ? '市值' : 'Cap'} ${res.metrics.marketCapYi}亿  |  ${zh ? '换手' : 'Turn'} ${res.metrics.turnoverPct}%  |  ${zh ? '振幅' : 'Amp'} ${res.metrics.ampPct}%  |  ${zh ? '涨跌' : 'Chg'} ${res.metrics.dayPct >= 0 ? '+' : ''}${res.metrics.dayPct}%`, padX + 122, y + 78);
+
+        // 4 factor bars
+        const fw = (innerW - 76) / 2;
+        (res.factors || []).forEach((f, fi) => {
+          const fx = padX + 28 + (fi % 2) * (fw + 24);
+          const fy = y + 106 + Math.floor(fi / 2) * 34;
+          const pct = clamp(f.score / Math.max(1, f.max), 0, 1) * animGrow;
+          ctx.fillStyle = th.muted;
+          ctx.font = '600 14px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(`${zh ? f.labelZh : f.labelEn} (${f.score}/${f.max})`, fx, fy);
+          ctx.fillStyle = th.cardAlt; ctx.fillRect(fx, fy + 8, fw, 9);
+          ctx.fillStyle = pct >= 0.72 ? th.danger : (pct >= 0.5 ? th.warn : th.safe);
+          ctx.fillRect(fx, fy + 8, fw * pct, 9);
+        });
+
+        // Counter actions
+        const actY = y + 186;
+        ctx.fillStyle = th.accent;
+        ctx.font = '700 15px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(zh ? '核心防御建议：' : 'Key Counter-Actions:', padX + 28, actY);
+        ctx.fillStyle = th.ink;
+        ctx.font = '500 15px -apple-system, "PingFang SC", sans-serif';
+        (res.counterActions || []).slice(0, 2).forEach((a, ai) => {
+          drawWrapText(ctx, `${ai + 1}. ${zh ? a.zh : a.en}`, padX + 28, actY + 26 + ai * 26, innerW - 56, 22, 1);
+        });
+        y = blockTop + estimateBlockHeight('stock_diag') + 26;
+      }
+
+      else if (blockId === 'grid_sandbox') {
+        if (!state.gridSim) runLocalGridSim();
+        const sim = state.gridSim;
+        const p = sim.params, sm = sim.summary;
+        y = drawSectionHeader(ctx, th, numStr, zh ? 'ETF 区间网格「防击穿」参数测算卡' : 'Bounded ETF Grid Anti-Breakdown Parameters', `${zh ? '安全评级' : 'Grade'} ${sm.safetyGrade}`, padX, y, innerW);
+        const cards = [
+          { lbl: zh ? '网格资金 / 总资产占比' : 'Grid / Portfolio', val: `¥${(p.capital / 10000).toFixed(1)}万 (${sm.allocationRatioPct}%)`, tone: sm.allocationRatioPct > 30 ? th.warn : th.safe },
+          { lbl: zh ? '运行区间 & 格数' : 'Bounds & Count', val: `${p.lowerPrice}–${p.upperPrice} (${p.gridCount}格)`, tone: th.accent },
+          { lbl: zh ? '单格间距 → 扣费净利' : 'Step → Net/Grid', val: `${sm.gridStepPct}% → ${sm.netProfitPerGridPct}%`, tone: th.accent },
+          { lbl: zh ? '硬止损价 / 最大可控亏' : 'Hard Stop / Max Loss', val: `${sm.hardStopPrice} (-¥${sm.maxLossAtHardStopYuan.toLocaleString()})`, tone: th.danger }
+        ];
+        const cw = (innerW - 20) / 2;
+        cards.forEach((c, ci) => {
+          const x = padX + (ci % 2) * (cw + 20);
+          const cy = y + Math.floor(ci / 2) * 90;
+          drawRoundRect(ctx, x, cy, cw, 78, 7);
+          ctx.fillStyle = th.card; ctx.fill();
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = c.tone; ctx.fillRect(x, cy, 5, 78);
+          ctx.fillStyle = th.muted; ctx.font = '600 14.5px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(c.lbl, x + 16, cy + 28);
+          ctx.fillStyle = th.ink; ctx.font = '800 23px monospace';
+          ctx.fillText(c.val, x + 16, cy + 60);
+        });
+        const warn0 = sim.warnings?.[0];
+        if (warn0) {
+          drawRoundRect(ctx, padX, y + 188, innerW, 64, 6);
+          ctx.fillStyle = th.accentSoft; ctx.fill();
+          ctx.fillStyle = th.ink; ctx.font = '600 15.5px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, `${zh ? '风控结论：' : 'Risk Check: '}${zh ? warn0.zh : warn0.en}`, padX + 18, y + 216, innerW - 36, 22, 2);
+        }
+        y = blockTop + estimateBlockHeight('grid_sandbox') + 26;
+      }
+
+      else if (blockId === 'principles') {
+        y = drawSectionHeader(ctx, th, numStr, zh ? '普通人应对量化的四大「反脆弱」结构原则' : '4 Anti-Fragile Retail Defense Principles', zh ? '用周期与仓位自由赢回赔率' : 'Horizon & Cash Optionality', padX, y, innerW);
+        const cw = (innerW - 20) / 2;
+        (d.defensePrinciples || []).slice(0, 4).forEach((p, pi) => {
+          const x = padX + (pi % 2) * (cw + 20);
+          const py = y + Math.floor(pi / 2) * 126;
+          drawRoundRect(ctx, x, py, cw, 112, 7);
+          ctx.fillStyle = th.card; ctx.fill();
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = th.accent; ctx.fillRect(x, py, 5, 112);
+
+          ctx.font = '800 24px Georgia, serif';
+          ctx.fillText(p.num, x + 16, py + 34);
+          ctx.fillStyle = th.ink;
+          ctx.font = '700 18px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(zh ? p.titleZh : p.titleEn, x + 56, py + 33);
+          ctx.fillStyle = th.muted;
+          ctx.font = '500 15px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? p.summaryZh : p.summaryEn, x + 16, py + 62, cw - 30, 21, 2);
+        });
+        y = blockTop + estimateBlockHeight('principles') + 26;
+      }
+
+      else if (blockId === 'scale_chart') {
+        y = drawSectionHeader(ctx, th, numStr, zh ? '2020–2026Q3 中国量化私募/公募规模与百亿家数' : '2020–2026Q3 China Quant AUM & ¥10B+ Count', zh ? '柱状：万亿规模 · 折线：百亿私募家数' : 'Bars: ¥T AUM · Line: ¥10B+ Count', padX, y, innerW);
+        drawRoundRect(ctx, padX, y, innerW, 306, 8);
+        ctx.fillStyle = th.card; ctx.fill();
+        ctx.strokeStyle = th.border; ctx.lineWidth = 1.2; ctx.stroke();
+
+        const tl = d.scaleTimeline || [];
+        const cx0 = padX + 58, cy0 = y + 36, cw = innerW - 96, ch = 216;
+        const maxAum = 2600, maxCnt = 85;
+        const stepX = cw / Math.max(1, tl.length);
+
+        [0, 0.25, 0.5, 0.75, 1].forEach((f) => {
+          const gy = cy0 + ch * (1 - f);
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx0, gy); ctx.lineTo(cx0 + cw, gy); ctx.stroke();
+          ctx.fillStyle = th.muted; ctx.font = '500 13px monospace';
+          ctx.fillText(`${(maxAum * f / 1000).toFixed(1)}T`, padX + 12, gy + 4);
+        });
+
+        const pts = [];
+        tl.forEach((item, ti) => {
+          const bx = cx0 + stepX * ti + stepX * 0.5;
+          const bw = Math.min(54, stepX * 0.44);
+          const pH = (item.privateStockQuantBn / maxAum) * ch * animGrow;
+          const uH = (item.publicQuantBn / maxAum) * ch * animGrow;
+          const yP = cy0 + ch - pH;
+          const yU = yP - uH;
+
+          ctx.fillStyle = th.strong;
+          ctx.fillRect(bx - bw / 2, yP, bw, pH);
+          ctx.fillStyle = th.accent;
+          ctx.fillRect(bx - bw / 2, yU, bw, uH);
+
+          ctx.fillStyle = th.ink;
+          ctx.font = '700 13px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${((item.privateStockQuantBn + item.publicQuantBn) / 1000).toFixed(2)}T`, bx, Math.max(cy0 + 12, yU - 6));
+          ctx.fillStyle = th.muted;
+          ctx.font = '600 14px monospace';
+          ctx.fillText(item.year, bx, cy0 + ch + 24);
+          ctx.textAlign = 'left';
+
+          const ly = cy0 + ch - (item.hundredBnCount / maxCnt) * ch * animGrow;
+          pts.push([bx, ly, item.hundredBnCount]);
+        });
+
+        if (pts.length > 1) {
+          ctx.beginPath();
+          pts.forEach(([px, py], pi) => { if (pi === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+          ctx.strokeStyle = th.danger; ctx.lineWidth = 3; ctx.stroke();
+          pts.forEach(([px, py, cnt]) => {
+            ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = th.danger; ctx.fill();
+            ctx.fillStyle = th.danger; ctx.font = '700 12.5px monospace';
+            ctx.fillText(`${cnt}家`, px + 8, py - 4);
+          });
+        }
+        y = blockTop + estimateBlockHeight('scale_chart') + 26;
+      }
+
+      else if (blockId === 'global_lhb') {
+        y = drawSectionHeader(ctx, th, numStr, zh ? '全球程序化占比对比与龙虎榜席位结构迁移' : 'Global Programmatic Share & LHB Shift', zh ? '2023 → 2026 资金机构化' : '2023 → 2026 Institutionalization', padX, y, innerW);
+        // Left: Global comparison bars; Right: LHB table
+        const halfW = (innerW - 22) / 2;
+        drawRoundRect(ctx, padX, y, halfW, 354, 8);
+        ctx.fillStyle = th.card; ctx.fill();
+        ctx.strokeStyle = th.border; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = th.ink; ctx.font = '700 17px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(zh ? '全球股市程序化交易占比' : 'Global Programmatic Share', padX + 18, y + 32);
+
+        (d.globalComparison || []).forEach((g, gi) => {
+          const gy = y + 66 + gi * 70;
+          ctx.fillStyle = th.ink; ctx.font = '700 15px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(zh ? g.marketZh : g.marketEn, padX + 18, gy);
+          ctx.fillStyle = th.accent; ctx.font = '800 15px monospace';
+          const lbl = `${g.quantSharePct}% (${zh ? '高频' : 'HFT'} ${g.hftSharePct}%)`;
+          ctx.fillText(lbl, padX + halfW - ctx.measureText(lbl).width - 18, gy);
+
+          ctx.fillStyle = th.cardAlt; ctx.fillRect(padX + 18, gy + 10, halfW - 36, 12);
+          ctx.fillStyle = g.marketZh.includes('中小') ? th.danger : (g.marketZh.includes('A股') ? th.accent : th.strong);
+          ctx.fillRect(padX + 18, gy + 10, (halfW - 36) * (g.quantSharePct / 100) * animGrow, 12);
+
+          ctx.fillStyle = th.muted; ctx.font = '500 13px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? g.noteZh : g.noteEn, padX + 18, gy + 40, halfW - 36, 17, 1);
+        });
+
+        const rx = padX + halfW + 22;
+        drawRoundRect(ctx, rx, y, halfW, 354, 8);
+        ctx.fillStyle = th.card; ctx.fill();
+        ctx.strokeStyle = th.border; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = th.ink; ctx.font = '700 17px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(zh ? '龙虎榜资金结构迁移 (2023→2026)' : 'LHB Capital Migration (2023→2026)', rx + 18, y + 32);
+
+        (d.lhbStructure || []).forEach((r, ri) => {
+          const ry = y + 64 + ri * 70;
+          ctx.fillStyle = th.ink; ctx.font = '700 14.5px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? r.categoryZh : r.categoryEn, rx + 18, ry, halfW - 140, 18, 1);
+          const delta = r1(r.share2026 - r.share2023);
+          ctx.fillStyle = delta >= 0 ? th.danger : th.safe;
+          ctx.font = '800 14.5px monospace';
+          const dStr = `${r.share2023}%→${r.share2026}%`;
+          ctx.fillText(dStr, rx + halfW - ctx.measureText(dStr).width - 18, ry);
+          ctx.fillStyle = th.muted; ctx.font = '500 13px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? r.trendZh : r.trendEn, rx + 18, ry + 24, halfW - 36, 18, 2);
+        });
+        y = blockTop + estimateBlockHeight('global_lhb') + 26;
+      }
+
+      else if (blockId === 'strategies') {
+        y = drawSectionHeader(ctx, th, numStr, zh ? 'A 股五大量化策略机制、散户痛点与反制对照' : '5 Quant Strategies & Retail Countermeasures', zh ? '专业对手盘解剖' : 'Counterparty Anatomy', padX, y, innerW);
+        (d.strategies || []).slice(0, 5).forEach((s, si) => {
+          const sy = y + si * 94;
+          drawRoundRect(ctx, padX, sy, innerW, 84, 7);
+          ctx.fillStyle = th.card; ctx.fill();
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = s.retailImpactScore >= 85 ? th.danger : th.accent;
+          ctx.fillRect(padX, sy, 6, 84);
+
+          ctx.fillStyle = th.ink; ctx.font = '800 17.5px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(`${zh ? s.nameZh : s.nameEn}  ·  ${zh ? s.holdingHorizonZh : s.holdingHorizonEn}`, padX + 20, sy + 26);
+
+          ctx.fillStyle = th.danger; ctx.font = '700 14px monospace';
+          const impLbl = `${zh ? '冲击' : 'Impact'} ${s.retailImpactScore}`;
+          ctx.fillText(impLbl, padX + innerW - ctx.measureText(impLbl).width - 18, sy + 26);
+
+          ctx.fillStyle = th.muted; ctx.font = '500 14.5px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, `${zh ? '机制：' : 'Logic: '}${zh ? s.mechanismZh : s.mechanismEn}`, padX + 20, sy + 50, innerW - 36, 18, 1);
+
+          ctx.fillStyle = th.accent; ctx.font = '600 14.5px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, `${zh ? '应对：' : 'Defense: '}${zh ? s.counterZh : s.counterEn}`, padX + 20, sy + 73, innerW - 36, 18, 1);
+        });
+        y = blockTop + estimateBlockHeight('strategies') + 26;
+      }
+
+      else if (blockId === 'regulations') {
+        y = drawSectionHeader(ctx, th, numStr, zh ? '2024–2026 程序化监管红线与四类重点监控行为' : '2024–2026 Rules, HFT Redlines & Monitored Acts', '≥300/s · ≥20,000/day', padX, y, innerW);
+        const reg = d.regulations || {};
+        // 4 timeline boxes
+        const tw = (innerW - 36) / 4;
+        (reg.timeline || []).slice(0, 4).forEach((t, ti) => {
+          const tx = padX + ti * (tw + 12);
+          drawRoundRect(ctx, tx, y, tw, 134, 7);
+          ctx.fillStyle = th.card; ctx.fill();
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = th.accent; ctx.fillRect(tx, y, tw, 4);
+          ctx.font = '800 14px monospace'; ctx.fillText(t.date, tx + 12, y + 26);
+          ctx.fillStyle = th.ink; ctx.font = '700 15.5px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? t.titleZh : t.titleEn, tx + 12, y + 50, tw - 24, 19, 1);
+          ctx.fillStyle = th.muted; ctx.font = '500 13px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? t.detailZh : t.detailEn, tx + 12, y + 74, tw - 24, 18, 3);
+        });
+        // 4 abnormal behaviors
+        const aw = (innerW - 20) / 2;
+        (reg.abnormalBehaviors || []).slice(0, 4).forEach((a, ai) => {
+          const ax = padX + (ai % 2) * (aw + 20);
+          const ay = y + 152 + Math.floor(ai / 2) * 86;
+          drawRoundRect(ctx, ax, ay, aw, 74, 7);
+          ctx.fillStyle = th.card; ctx.fill();
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = th.danger; ctx.font = '800 15px monospace';
+          ctx.fillText(a.code, ax + 14, ay + 28);
+          ctx.fillStyle = th.ink; ctx.font = '700 16px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(zh ? a.nameZh : a.nameEn, ax + 44, ay + 28);
+          ctx.fillStyle = th.muted; ctx.font = '500 13.5px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? a.descZh : a.descEn, ax + 14, ay + 52, aw - 28, 18, 1);
+        });
+        y = blockTop + estimateBlockHeight('regulations') + 26;
+      }
+
+      else if (blockId === 'pro_insights') {
+        y = drawSectionHeader(ctx, th, numStr, zh ? '专业 / 量化进阶用户核心风控参数与合规模板' : 'Pro Quant Risk Parameters & Compliance Guardrails', zh ? '高价值进阶情报' : 'High-Value Pro Intel', padX, y, innerW);
+        const cw = (innerW - 20) / 2;
+        (d.proInsights || []).slice(0, 4).forEach((p, pi) => {
+          const x = padX + (pi % 2) * (cw + 20);
+          const py = y + Math.floor(pi / 2) * 184;
+          drawRoundRect(ctx, x, py, cw, 170, 8);
+          ctx.fillStyle = th.card; ctx.fill();
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1.3; ctx.stroke();
+          ctx.fillStyle = th.accent; ctx.fillRect(x, py, cw, 4);
+
+          ctx.font = '700 13.5px monospace';
+          ctx.fillText(`${zh ? p.tagZh : p.tagEn}  |  ${zh ? p.metricZh : p.metricEn}`, x + 16, py + 28);
+          ctx.fillStyle = th.ink; ctx.font = '800 17.5px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? p.titleZh : p.titleEn, x + 16, py + 56, cw - 32, 22, 1);
+          ctx.fillStyle = th.muted; ctx.font = '500 14px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, zh ? p.detailZh : p.detailEn, x + 16, py + 84, cw - 32, 19, 2);
+          ctx.fillStyle = th.safe; ctx.font = '700 14px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, `→ ${zh ? p.actionZh : p.actionEn}`, x + 16, py + 132, cw - 32, 19, 2);
+        });
+        y = blockTop + estimateBlockHeight('pro_insights') + 26;
+      }
+
+      else if (blockId === 'tools') {
+        y = drawSectionHeader(ctx, th, numStr, zh ? '工具平权：条件单 vs ETF 网格 vs Ptrade vs QMT' : 'Automation Tools: Conditional Orders vs Ptrade vs QMT', zh ? '按资金体量选型' : 'Tiered Selection', padX, y, innerW);
+        (d.retailTools || []).slice(0, 4).forEach((t, ti) => {
+          const ty = y + ti * 76;
+          drawRoundRect(ctx, padX, ty, innerW, 66, 6);
+          ctx.fillStyle = th.card; ctx.fill();
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1.1; ctx.stroke();
+
+          ctx.fillStyle = th.ink; ctx.font = '800 16.5px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText(zh ? t.nameZh : t.nameEn, padX + 16, ty + 26);
+
+          ctx.fillStyle = th.accent; ctx.font = '700 14px monospace';
+          const meta = `${zh ? t.thresholdZh : t.thresholdEn} · ${zh ? t.codingZh : t.codingEn}`;
+          ctx.fillText(meta, padX + innerW - ctx.measureText(meta).width - 16, ty + 26);
+
+          ctx.fillStyle = th.muted; ctx.font = '500 14px -apple-system, "PingFang SC", sans-serif';
+          drawWrapText(ctx, `${zh ? '适用：' : 'Fit: '}${zh ? t.bestForZh : t.bestForEn}  |  ⚠ ${zh ? t.cautionZh : t.cautionEn}`, padX + 16, ty + 51, innerW - 32, 18, 1);
+        });
+        y = blockTop + estimateBlockHeight('tools') + 26;
+      }
+    });
+
+    // Footer compliance bar
+    const fy = totalH - footerH + 18;
+    ctx.fillStyle = th.border;
+    ctx.fillRect(padX, fy, innerW, 1.5);
+    ctx.fillStyle = th.muted;
+    ctx.font = '500 14.5px -apple-system, "PingFang SC", sans-serif';
+    drawWrapText(ctx, zh ? (d.meta?.sourcesZh || '') : (d.meta?.sourcesEn || ''), padX, fy + 26, innerW, 20, 1);
+    drawWrapText(ctx, zh ? (d.meta?.disclaimerZh || '') : (d.meta?.disclaimerEn || ''), padX, fy + 50, innerW, 20, 2);
+
+    ctx.fillStyle = th.accent;
+    ctx.font = '700 16px monospace';
+    ctx.fillText(`FINHUB.DAVYLAB  ·  QUANT DEFENSE STUDIO  ${isAnimated ? `· LIVE TELEMETRY ${Math.round(pulseAlpha * 100)}%` : ''}`, padX, totalH - 42);
+
+    return off;
+  }
+
+  function drawStudioFrameToCanvas(targetCanvas, cfg, progress = 1) {
+    if (!state.data || !targetCanvas) return;
+    const isDynamic = cfg.mode === 'dynamic';
+    const fmt = POSTER_FORMATS[cfg.format] || POSTER_FORMATS.auto_long;
+    const th = POSTER_THEMES[cfg.theme] || POSTER_THEMES.paper;
+    const zh = isZh();
+
+    const dossier = renderModularDossierCanvas(cfg, isDynamic ? progress : 1, isDynamic);
+
+    if (!isDynamic && cfg.format === 'auto_long') {
+      targetCanvas.width = dossier.width;
+      targetCanvas.height = dossier.height;
+      const ctx = targetCanvas.getContext('2d');
+      ctx.drawImage(dossier, 0, 0);
+      return;
+    }
+
+    // Target dimensions for fixed aspect ratios OR dynamic viewport
+    const outW = fmt.w || 1080;
+    const outH = fmt.h || (isDynamic ? 1920 : Math.min(2400, dossier.height));
+    targetCanvas.width = outW;
+    targetCanvas.height = outH;
+    const ctx = targetCanvas.getContext('2d');
+
+    ctx.fillStyle = th.bg;
+    ctx.fillRect(0, 0, outW, outH);
+
+    if (!isDynamic) {
+      // Static fixed aspect: fit full dossier cleanly without cutting off
+      const scale = Math.min((outW - 24) / dossier.width, (outH - 24) / dossier.height);
+      const dw = dossier.width * scale;
+      const dh = dossier.height * scale;
+      ctx.drawImage(dossier, (outW - dw) / 2, (outH - dh) / 2, dw, dh);
+      return;
+    }
+
+    // Dynamic Motion Mode: Smooth cinematic camera pan across full dossier + kinetic HUD overlays
+    const scaleX = outW / dossier.width;
+    const scaledH = dossier.height * scaleX;
+    const hudFooterH = 54;
+    const viewH = outH - hudFooterH;
+    const maxScroll = Math.max(0, scaledH - viewH);
+
+    // Pause briefly at top (0..0.14) so gauge/chart grow animation shines, then pan smoothly (0.14..0.88), settle at end
+    let scrollT = 0;
+    if (progress > 0.14) {
+      scrollT = easeInOutQuad(clamp((progress - 0.14) / 0.74, 0, 1));
+    }
+    const scrollY = maxScroll * scrollT;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, outW, viewH);
+    ctx.clip();
+    ctx.drawImage(dossier, 0, -scrollY, outW, scaledH);
+
+    // Kinetic glowing telemetry scanline
+    const scanY = ((progress * 2.6) % 1) * viewH;
+    const grad = ctx.createLinearGradient(0, scanY - 48, 0, scanY + 6);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(1, th.isDark ? 'rgba(56,189,248,0.16)' : 'rgba(180,130,42,0.11)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, scanY - 48, outW, 54);
+    ctx.fillStyle = th.accent;
+    ctx.globalAlpha = 0.55;
+    ctx.fillRect(0, scanY, outW, 2);
+    ctx.restore();
+
+    // Bottom live motion telemetry HUD bar
+    ctx.fillStyle = th.bannerBg;
+    ctx.fillRect(0, viewH, outW, hudFooterH);
+    ctx.fillStyle = th.accent;
+    ctx.fillRect(0, viewH, outW * clamp(progress, 0, 1), 3.5);
+
+    const pulseDot = 0.45 + 0.55 * Math.abs(Math.sin(progress * Math.PI * 10));
+    ctx.beginPath();
+    ctx.arc(28, viewH + 28, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = th.danger;
+    ctx.globalAlpha = pulseDot;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = th.bannerInk;
+    ctx.font = '700 15px monospace';
+    const pctStr = `${Math.round(progress * 100)}%`;
+    ctx.fillText(`LIVE MOTION BRIEF  ·  ${cfg.blocks.length} MODULES  ·  ${pctStr}`, 44, viewH + 33);
+
+    ctx.fillStyle = th.bannerSub;
+    ctx.font = '600 14px -apple-system, "PingFang SC", sans-serif';
+    const rightTag = zh ? 'FinHub 量化防御动态图鉴' : 'FinHub Quant Defense Motion';
+    ctx.fillText(rightTag, outW - ctx.measureText(rightTag).width - 24, viewH + 33);
+  }
+
+  // ==================== PREVIEW STUDIO MODAL UI & LIFECYCLE ====================
+  function stopMotionLoop() {
+    if (state.motionRafId) {
+      cancelAnimationFrame(state.motionRafId);
+      state.motionRafId = 0;
+    }
+    state.motionLastTs = 0;
+  }
+
+  function startMotionLoop() {
+    stopMotionLoop();
+    if (!state.studioOpen || state.studio.mode !== 'dynamic' || !state.motionPlaying) return;
+    const step = (ts) => {
+      if (!state.studioOpen || state.studio.mode !== 'dynamic' || !state.motionPlaying) {
+        state.motionRafId = 0;
+        return;
+      }
+      if (!state.motionLastTs) state.motionLastTs = ts;
+      const dt = (ts - state.motionLastTs) / 1000;
+      state.motionLastTs = ts;
+      const dur = Math.max(6, Number(state.studio.durationSec) || 15);
+      state.motionProgress = (state.motionProgress + dt / dur) % 1;
+      const canvas = document.getElementById('fhqd-preview-canvas');
+      if (canvas) drawStudioFrameToCanvas(canvas, state.studio, state.motionProgress);
+      const slider = document.getElementById('fhqd-motion-slider');
+      if (slider) slider.value = String(Math.round(state.motionProgress * 1000));
+      const pctEl = document.getElementById('fhqd-motion-pct');
+      if (pctEl) pctEl.textContent = `${Math.round(state.motionProgress * 100)}%`;
+      state.motionRafId = requestAnimationFrame(step);
+    };
+    state.motionRafId = requestAnimationFrame(step);
+  }
+
+  function renderStudioPreview() {
+    const canvas = document.getElementById('fhqd-preview-canvas');
+    if (!canvas || !state.data) return;
+    drawStudioFrameToCanvas(canvas, state.studio, state.studio.mode === 'dynamic' ? state.motionProgress : 1);
+    const dimEl = document.getElementById('fhqd-preview-dims');
+    if (dimEl) {
+      dimEl.textContent = `${canvas.width} × ${canvas.height}px · ${state.studio.blocks.length}/${STUDIO_BLOCKS.length} ${isZh() ? '模块' : 'blocks'}`;
+    }
+  }
+
+  function renderStudioModal() {
+    let modalWrap = document.getElementById('fhqd-poster-modal-host');
+    if (!state.studioOpen) {
+      stopMotionLoop();
+      if (modalWrap) modalWrap.remove();
+      return;
+    }
+    if (!modalWrap) {
+      modalWrap = document.createElement('div');
+      modalWrap.id = 'fhqd-poster-modal-host';
+      document.body.appendChild(modalWrap);
+    }
+
+    const zh = isZh();
+    const cfg = state.studio;
+    const selectedSet = new Set(cfg.blocks || []);
+
+    const audienceBtns = Object.entries(AUDIENCE_PRESETS).map(([k, p]) =>
+      `<button type="button" class="fhqd-pill-btn ${cfg.audience === k ? 'active' : ''}" onclick="window.FinHubQuantDefense && FinHubQuantDefense.applyStudioAudience('${k}')">${esc(zh ? p.zh : p.en)}</button>`
+    ).join('');
+
+    const themeBtns = Object.entries(POSTER_THEMES).map(([k, t]) =>
+      `<button type="button" class="fhqd-pill-btn ${cfg.theme === k ? 'active' : ''}" onclick="window.FinHubQuantDefense && FinHubQuantDefense.updateStudioField('theme','${k}')">${esc(zh ? t.zh : t.en)}</button>`
+    ).join('');
+
+    const formatBtns = Object.entries(POSTER_FORMATS).map(([k, f]) =>
+      `<button type="button" class="fhqd-pill-btn ${cfg.format === k ? 'active' : ''}" onclick="window.FinHubQuantDefense && FinHubQuantDefense.updateStudioField('format','${k}')">${esc(zh ? f.zh : f.en)}</button>`
+    ).join('');
+
+    const blockChecks = STUDIO_BLOCKS.map((b) => {
+      const checked = selectedSet.has(b.id);
+      const tierLabel = b.tier === 'retail' ? (zh ? '普通' : 'Retail') : (b.tier === 'pro' ? (zh ? '专业' : 'Pro') : (zh ? '通用' : 'Core'));
+      return `
+        <div class="fhqd-block-item ${checked ? 'checked' : ''}" onclick="window.FinHubQuantDefense && FinHubQuantDefense.toggleStudioBlock('${b.id}')">
+          <div class="fhqd-block-item-left">
+            <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); window.FinHubQuantDefense && FinHubQuantDefense.toggleStudioBlock('${b.id}')" />
+            <span>${esc(zh ? b.zh : b.en)}</span>
+          </div>
+          <span class="fhqd-tier-tag ${b.tier}">${tierLabel}</span>
+        </div>`;
+    }).join('');
+
+    const isDyn = cfg.mode === 'dynamic';
+
+    modalWrap.innerHTML = `
+      <div class="fhqd-modal-backdrop" onclick="if(event.target===this){ window.FinHubQuantDefense && FinHubQuantDefense.closePosterStudio(); }">
+        <div class="fhqd-modal" role="dialog" aria-modal="true" aria-label="Quant Poster Studio">
+          <div class="fhqd-modal-head">
+            <div>
+              <h3 class="fhqd-modal-title">🎨 ${zh ? 'A股量化防御海报 · 实时预览与自定义制片室' : 'Quant Defense Poster · Live Preview & Custom Studio'}</h3>
+              <div class="fhqd-panel-sub">${zh ? '普通股民与专业量化高价值信息自由组合 · 支持静态无截断长图与动态 MP4 / WebM / GIF' : 'Mix Retail & Pro intel · Static HD PNG & Dynamic MP4 / WebM / GIF'}</div>
+            </div>
+            <button type="button" class="fhqd-btn" onclick="window.FinHubQuantDefense && FinHubQuantDefense.closePosterStudio()">✕ ${zh ? '关闭' : 'Close'}</button>
+          </div>
+
+          <div class="fhqd-modal-body">
+            <div class="fhqd-studio-controls">
+              <div class="fhqd-ctrl-group">
+                <div class="fhqd-ctrl-label"><span>① ${zh ? '用户视角高价值预设' : 'Audience High-Value Preset'}</span></div>
+                <div class="fhqd-pill-row">${audienceBtns}</div>
+              </div>
+
+              <div class="fhqd-ctrl-group">
+                <div class="fhqd-ctrl-label"><span>② ${zh ? '海报形态与动效模式' : 'Static vs Dynamic Mode'}</span></div>
+                <div class="fhqd-pill-row">
+                  <button type="button" class="fhqd-pill-btn ${!isDyn ? 'active' : ''}" onclick="window.FinHubQuantDefense && FinHubQuantDefense.updateStudioField('mode','static')">🖼 ${zh ? '静态高清海报 (PNG)' : 'Static HD (PNG)'}</button>
+                  <button type="button" class="fhqd-pill-btn ${isDyn ? 'motion-on' : ''}" onclick="window.FinHubQuantDefense && FinHubQuantDefense.updateStudioField('mode','dynamic')">⚡ ${zh ? '动态海报模式 (MP4/GIF)' : 'Dynamic Motion (MP4/GIF)'}</button>
+                </div>
+                ${isDyn ? `
+                <div class="fhqd-pill-row" style="margin-top:4px;">
+                  <span style="font-size:11px;color:var(--ink-secondary);align-self:center;">${zh ? '动效时长：' : 'Duration:'}</span>
+                  ${[10, 15, 20].map((sec) => `<button type="button" class="fhqd-pill-btn ${Number(cfg.durationSec) === sec ? 'active' : ''}" onclick="window.FinHubQuantDefense && FinHubQuantDefense.updateStudioField('durationSec',${sec})">${sec}s</button>`).join('')}
+                </div>` : ''}
+              </div>
+
+              <div class="fhqd-ctrl-group">
+                <div class="fhqd-ctrl-label"><span>③ ${zh ? '视觉风格 & 画幅比例' : 'Theme & Aspect Ratio'}</span></div>
+                <div class="fhqd-pill-row">${themeBtns}</div>
+                <div class="fhqd-pill-row" style="margin-top:3px;">${formatBtns}</div>
+              </div>
+
+              <div class="fhqd-ctrl-group">
+                <div class="fhqd-ctrl-label"><span>④ ${zh ? '自定义主标题（选填）' : 'Custom Headline (Optional)'}</span></div>
+                <input class="fhqd-input" type="text" value="${esc(cfg.customTitle || '')}" placeholder="${zh ? '留空自动按普通/专业视角生成标题' : 'Leave blank for smart default headline'}"
+                  oninput="window.FinHubQuantDefense && FinHubQuantDefense.updateStudioField('customTitle', this.value, true)" />
+              </div>
+
+              <div class="fhqd-ctrl-group">
+                <div class="fhqd-ctrl-label">
+                  <span>⑤ ${zh ? `自由勾选导出信息 (${cfg.blocks.length}/${STUDIO_BLOCKS.length})` : `Custom Blocks (${cfg.blocks.length}/${STUDIO_BLOCKS.length})`}</span>
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="fhqd-btn mini" onclick="window.FinHubQuantDefense && FinHubQuantDefense.selectAllStudioBlocks(true)">${zh ? '全选' : 'All'}</button>
+                    <button type="button" class="fhqd-btn mini" onclick="window.FinHubQuantDefense && FinHubQuantDefense.selectAllStudioBlocks(false)">${zh ? '精简' : 'Min'}</button>
+                  </div>
+                </div>
+                <div class="fhqd-block-checklist">${blockChecks}</div>
+              </div>
+            </div>
+
+            <div class="fhqd-studio-preview">
+              <div class="fhqd-preview-toolbar">
+                <span>${isDyn ? (zh ? '⚡ 动态海报实时预览（温度计扫表 + 走势生长 + 全景漫游）' : '⚡ Live Dynamic Motion Preview') : (zh ? '👁 静态高清长图实时预览（所见即所得，滚轮可浏览全文）' : '👁 Live WYSIWYG Static Preview')}</span>
+                <span id="fhqd-preview-dims" style="font-family:monospace;color:#E5B85B;">--</span>
+              </div>
+              <div class="fhqd-preview-stage">
+                <canvas id="fhqd-preview-canvas" class="fhqd-preview-canvas"></canvas>
+              </div>
+              ${isDyn ? `
+              <div class="fhqd-motion-bar">
+                <button type="button" class="fhqd-btn mini" onclick="window.FinHubQuantDefense && FinHubQuantDefense.toggleMotionPlay()">${state.motionPlaying ? (zh ? '⏸ 暂停' : '⏸ Pause') : (zh ? '▶ 播放' : '▶ Play')}</button>
+                <input id="fhqd-motion-slider" type="range" min="0" max="1000" value="${Math.round(state.motionProgress * 1000)}"
+                  oninput="window.FinHubQuantDefense && FinHubQuantDefense.scrubMotion(this.value / 1000)" />
+                <span id="fhqd-motion-pct" style="font-family:monospace;min-width:38px;text-align:right;">${Math.round(state.motionProgress * 100)}%</span>
+              </div>` : ''}
+            </div>
+          </div>
+
+          <div class="fhqd-modal-foot">
+            <span class="fhqd-panel-sub">${zh ? '提示：已自动联动你在页面中测算的个股自检结果与 ETF 网格参数，导出前可随时增删模块。' : 'Synced with your live stock scan & ETF grid simulation.'}</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="fhqd-btn" onclick="window.FinHubQuantDefense && FinHubQuantDefense.downloadStaticPng()">⬇ ${zh ? (isDyn ? '保存当前帧 PNG' : '导出高清 PNG') : 'Download HD PNG'}</button>
+              <button type="button" class="fhqd-btn primary" onclick="window.FinHubQuantDefense && FinHubQuantDefense.launchDynamicExport()">🎬 ${zh ? '导出动态视频 / GIF (MP4·WebM·GIF)' : 'Export Dynamic Video / GIF'}</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    renderStudioPreview();
+    if (isDyn && state.motionPlaying) startMotionLoop();
+    else stopMotionLoop();
+  }
+
+  function downloadStaticPng() {
+    if (!state.data) { toast('数据尚未就绪'); return; }
+    const outCanvas = document.createElement('canvas');
+    drawStudioFrameToCanvas(outCanvas, state.studio, state.studio.mode === 'dynamic' ? state.motionProgress : 1);
     const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
-    a.download = `FINHUB-QUANT-DEFENSE-${(d.meta?.updatedAt || '2026').replace(/[^0-9-]/g, '')}.png`;
+    a.href = outCanvas.toDataURL('image/png');
+    const tag = `${state.studio.audience || 'custom'}-${state.studio.theme || 'paper'}`.toUpperCase();
+    a.download = `FINHUB-QUANT-DEFENSE-${tag}-${(state.data.meta?.updatedAt || '2026').replace(/[^0-9-]/g, '')}.png`;
     a.click();
-    toast(zh ? '已导出高清量化防御杂志卡片 (PNG)' : 'Exported Quant Defense Card (PNG)');
+    toast(isZh() ? `已导出高清海报 PNG (${outCanvas.width}×${outCanvas.height})` : `Exported HD PNG (${outCanvas.width}×${outCanvas.height})`);
+  }
+
+  function launchDynamicExport() {
+    if (!state.data) { toast('数据尚未就绪'); return; }
+    if (!window.DAVYLABMediaExporter || typeof window.DAVYLABMediaExporter.openExportModal !== 'function') {
+      toast(isZh() ? '媒体导出引擎未加载，已为您降级保存高清 PNG' : 'Media exporter unavailable; saving HD PNG instead');
+      downloadStaticPng();
+      return;
+    }
+
+    // Ensure dynamic mode config for motion rendering
+    const cfgSnap = {
+      ...state.studio,
+      mode: 'dynamic',
+      format: state.studio.format === 'auto_long' ? 'vertical_916' : state.studio.format
+    };
+    const fmt = POSTER_FORMATS[cfgSnap.format] || POSTER_FORMATS.vertical_916;
+    const th = POSTER_THEMES[cfgSnap.theme] || POSTER_THEMES.paper;
+    const temp = state.data.temperature || computeLocalTemperature(state.data.live);
+    const scratch = document.createElement('canvas');
+
+    stopMotionLoop();
+    window.DAVYLABMediaExporter.openExportModal({
+      workName: `FinHub_A股量化防御_${cfgSnap.audience === 'pro' ? '专业情报版' : '股民实战版'}`,
+      sourceWidth: fmt.w || 1080,
+      sourceHeight: fmt.h || 1920,
+      defaultAspect: fmt.aspect || '9:16',
+      defaultDuration: Number(cfgSnap.durationSec) || 15,
+      defaultBgm: 'tech_pulse',
+      defaultNarration: `FinHub A股量化生态与防御罗盘：截至2026年，50亿以上量化私募累计规模突破2.3万亿元，程序化交易占全市场成交约34%。当前市场量化拥挤度温度为${temp.temperature}分，处于${temp.regimeZh}。${temp.postureZh}`,
+      bgColor: th.bg,
+      isDark: th.isDark,
+      renderFrame: (ctx, srcW, srcH, progress) => {
+        drawStudioFrameToCanvas(scratch, cfgSnap, clamp(progress, 0, 1));
+        ctx.drawImage(scratch, 0, 0, srcW, srcH);
+      }
+    });
   }
 
   // ==================== MAIN RENDER ====================
@@ -1046,9 +2024,9 @@
     const d = state.data;
     const tabs = [
       { id: 'panorama',   zh: '① 量化全景与监管红线', en: '1. Ecosystem & Rules' },
-      { id: 'live_gauge', zh: '② 实时拥挤度与盘口陷阱', en: '2. Live Crowding & Traps' },
+      { id: 'live_gauge', zh: '② 实时拥挤度与防割清单', en: '2. Live Gauge & Checklist' },
       { id: 'scanner',    zh: '③ 个股量化陷阱自检',   en: '3. Stock Trap Scanner' },
-      { id: 'sandbox',    zh: '④ 防御网格沙盒与工具', en: '4. Grid Sandbox & Tools' }
+      { id: 'sandbox',    zh: '④ 防御沙盒与专业风控', en: '4. Sandbox & Pro Intel' }
     ];
 
     let bodyHtml = '';
@@ -1064,7 +2042,8 @@
             ${tabs.map((t) => `<button class="fhqd-tab ${state.activeTab === t.id ? 'active' : ''}" onclick="window.FinHubQuantDefense && FinHubQuantDefense.setTab('${t.id}')">${esc(zh ? t.zh : t.en)}</button>`).join('')}
           </div>
           <div class="fhqd-actions">
-            <button class="fhqd-btn gold" onclick="window.FinHubQuantDefense && FinHubQuantDefense.exportSummaryCard()">🖼 ${zh ? '导出杂志卡片 (PNG)' : 'Export Card (PNG)'}</button>
+            <button class="fhqd-btn gold" onclick="window.FinHubQuantDefense && FinHubQuantDefense.openPosterStudio('retail')">🖼 ${zh ? '预览/自定义海报' : 'Preview Poster Studio'}</button>
+            <button class="fhqd-btn primary" onclick="window.FinHubQuantDefense && FinHubQuantDefense.openPosterStudio('pro','dynamic')">⚡ ${zh ? '动态海报模式' : 'Dynamic Poster'}</button>
           </div>
         </div>
         ${bodyHtml}
@@ -1074,6 +2053,13 @@
         </div>
       </div>`;
   }
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && state.studioOpen) {
+      state.studioOpen = false;
+      renderStudioModal();
+    }
+  });
 
   // ==================== PUBLIC CONTROLLER ====================
   window.FinHubQuantDefense = {
@@ -1176,6 +2162,89 @@
       runLocalGridSim();
       render();
     },
-    exportSummaryCard
+    // Studio public API
+    openPosterStudio(audiencePreset, explicitMode) {
+      ensureLoaded(false).then(() => {
+        if (audiencePreset && AUDIENCE_PRESETS[audiencePreset]) {
+          state.studio.audience = audiencePreset;
+          state.studio.blocks = [...AUDIENCE_PRESETS[audiencePreset].blocks];
+        }
+        if (explicitMode === 'dynamic' || explicitMode === 'static') {
+          state.studio.mode = explicitMode;
+          if (explicitMode === 'dynamic') {
+            if (state.studio.format === 'auto_long') state.studio.format = 'vertical_916';
+            if (state.studio.theme === 'paper') state.studio.theme = 'obsidian';
+            state.motionPlaying = true;
+            state.motionProgress = 0.05;
+          }
+        }
+        saveStudio();
+        state.studioOpen = true;
+        renderStudioModal();
+      });
+    },
+    closePosterStudio() {
+      state.studioOpen = false;
+      renderStudioModal();
+    },
+    applyStudioAudience(key) {
+      if (!AUDIENCE_PRESETS[key]) return;
+      state.studio.audience = key;
+      state.studio.blocks = [...AUDIENCE_PRESETS[key].blocks];
+      saveStudio();
+      renderStudioModal();
+    },
+    toggleStudioBlock(blockId) {
+      const cur = state.studio.blocks || [];
+      if (cur.includes(blockId)) {
+        if (cur.length <= 1) { toast(isZh() ? '请至少保留 1 个导出模块' : 'Keep at least 1 block'); return; }
+        state.studio.blocks = cur.filter((x) => x !== blockId);
+      } else {
+        // Preserve canonical order from STUDIO_BLOCKS
+        const nextSet = new Set([...cur, blockId]);
+        state.studio.blocks = STUDIO_BLOCKS.map((b) => b.id).filter((id) => nextSet.has(id));
+      }
+      state.studio.audience = 'custom';
+      saveStudio();
+      renderStudioModal();
+    },
+    selectAllStudioBlocks(all) {
+      state.studio.blocks = all ? STUDIO_BLOCKS.map((b) => b.id) : ['kpi', 'live_gauge', 'retail_checklist'];
+      state.studio.audience = all ? 'full' : 'custom';
+      saveStudio();
+      renderStudioModal();
+    },
+    updateStudioField(key, val, previewOnly) {
+      state.studio[key] = val;
+      if (key === 'mode' && val === 'dynamic') {
+        if (state.studio.format === 'auto_long') state.studio.format = 'vertical_916';
+        state.motionPlaying = true;
+        state.motionProgress = 0.05;
+      }
+      saveStudio();
+      if (previewOnly) {
+        renderStudioPreview();
+      } else {
+        renderStudioModal();
+      }
+    },
+    toggleMotionPlay() {
+      state.motionPlaying = !state.motionPlaying;
+      renderStudioModal();
+    },
+    scrubMotion(p) {
+      state.motionPlaying = false;
+      state.motionProgress = clamp(Number(p) || 0, 0, 1);
+      stopMotionLoop();
+      renderStudioPreview();
+      const pctEl = document.getElementById('fhqd-motion-pct');
+      if (pctEl) pctEl.textContent = `${Math.round(state.motionProgress * 100)}%`;
+    },
+    downloadStaticPng,
+    launchDynamicExport,
+    // Backwards-compatible alias
+    exportSummaryCard() {
+      this.openPosterStudio('retail', 'static');
+    }
   };
 })();

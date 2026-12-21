@@ -6359,7 +6359,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <span class="sec-sub mono mobile-hide">¥2.3T+ Top Quant · 34% Algo Vol · 300/s HFT Rule · Grid Sandbox</span>
                 <button class="btn" onclick="if(window.FinHubQuantDefense) FinHubQuantDefense.refreshLive()">↻ ${isZh ? "刷新拥挤度" : "Refresh Live"}</button>
-                <button class="btn primary" onclick="if(window.FinHubQuantDefense) FinHubQuantDefense.exportSummaryCard()">🖼 ${isZh ? "导出防御卡片" : "Export Card"}</button>
+                <button class="btn" onclick="if(window.FinHubQuantDefense) FinHubQuantDefense.openPosterStudio('retail','static')">🖼 ${isZh ? "预览/自定义海报" : "Poster Studio"}</button>
+                <button class="btn primary" onclick="if(window.FinHubQuantDefense) FinHubQuantDefense.openPosterStudio('pro','dynamic')">⚡ ${isZh ? "动态海报" : "Motion Poster"}</button>
               </div>
             </div>
             <div class="card">

@@ -23,6 +23,8 @@ assert.equal(qdData.regulations.abnormalBehaviors.length, 4, 'Expected 4 abnorma
 assert.equal(qdData.microSignals.length, 6, 'Expected 6 quant microstructure signals');
 assert.equal(qdData.defensePrinciples.length, 4, 'Expected 4 defense principles');
 assert.equal(qdData.retailTools.length, 4, 'Expected 4 retail automation tool tiers');
+assert.equal(qdData.retailChecklist.length, 3, 'Expected 3-phase retail survival checklist');
+assert.equal(qdData.proInsights.length, 4, 'Expected 4 pro quant risk insights');
 assert.ok(qdData.fallbackLiveSnapshot?.indices?.csi300, 'Fallback CSI 300 required');
 console.log('PASS: Dataset integrity verified');
 
@@ -163,17 +165,30 @@ const gridJson = await gridRes.json();
 assert.equal(gridJson.ok, true);
 assert.equal(gridJson.simulation.summary.safetyGrade, 'A');
 
-console.log('--- Suite 6: public/index.html Integration Wiring ---');
+console.log('--- Suite 6: public/index.html & Poster Studio Integration Wiring ---');
 const indexHtml = fs.readFileSync(path.resolve('public/index.html'), 'utf8');
 for (const marker of [
   '/finhub-quant-defense.css',
   '/finhub-quant-defense.js',
   'sec-quant-defense',
   'quant-defense-root',
+  'openPosterStudio',
   'window.FinHubQuantDefense.render()',
   'window.FinHubQuantDefense.init()'
 ]) {
   assert.ok(indexHtml.includes(marker), `Missing integration marker in index.html: ${marker}`);
 }
-console.log('PASS: index.html integration verified');
+const frontJs = fs.readFileSync(path.resolve('public/finhub-quant-defense.js'), 'utf8');
+for (const marker of [
+  'STUDIO_BLOCKS',
+  'AUDIENCE_PRESETS',
+  'POSTER_THEMES',
+  'openPosterStudio',
+  'renderStudioModal',
+  'launchDynamicExport',
+  'DAVYLABMediaExporter'
+]) {
+  assert.ok(frontJs.includes(marker), `Missing Poster Studio marker in finhub-quant-defense.js: ${marker}`);
+}
+console.log('PASS: index.html & Poster Studio wiring verified');
 console.log('ALL QUANT DEFENSE TESTS PASSED!');
