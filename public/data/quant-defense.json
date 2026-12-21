@@ -1,0 +1,356 @@
+{
+  "meta": {
+    "id": "quant-defense",
+    "version": "2026.12",
+    "updatedAt": "2026-12-21",
+    "brandZh": "A股量化生态与散户防御罗盘",
+    "brandEn": "China A-Share Quant Ecosystem & Retail Defense Compass",
+    "subtitleZh": "量化规模与成交占比全景 · 实时拥挤度监测 · 个股量化陷阱自检 · ETF网格防击穿沙盒",
+    "subtitleEn": "Quant AUM & Volume Share · Live Crowding Gauge · Stock Quant-Trap Scanner · ETF Grid Defense Sandbox",
+    "sourcesZh": "综合中国证监会、沪深北交易所程序化交易实施细则、证券时报、财联社、中信证券研报及私募排排网公开披露口径（2024–2026）",
+    "sourcesEn": "Synthesized from CSRC, SSE/SZSE/BSE Programmatic Trading Rules, STCN, CLS, CITIC Securities & PaiPaiWang public disclosures (2024–2026)",
+    "disclaimerZh": "合规提示：本模块为公开市场统计可视化、盘口风险特征识别与规则参数测算工具，不构成任何个股买卖或投资建议。",
+    "disclaimerEn": "Compliance: For public market visualization, microstructure risk education, and rule-parameter simulation only; not investment advice."
+  },
+  "kpiHighlights": [
+    {
+      "id": "private_aum",
+      "labelZh": "50亿+量化私募累计规模",
+      "labelEn": "Top Private Quant AUM (5B+)",
+      "value": "2.3万亿+",
+      "valueEn": "¥2.3T+",
+      "subZh": "2026 Q3 百亿量化 71–75 家（占比近半）",
+      "subEn": "71–75 ¥10B+ quant funds in 2026 Q3",
+      "tone": "gold"
+    },
+    {
+      "id": "public_aum",
+      "labelZh": "公募量化基金总规模",
+      "labelEn": "Public Quant Mutual Funds",
+      "value": "5,300亿",
+      "valueEn": "¥530B",
+      "subZh": "指数增强策略占比过半，AI 因子加速渗透",
+      "subEn": "Index-enhanced >50%, AI factors accelerating",
+      "tone": "ink"
+    },
+    {
+      "id": "vol_share",
+      "labelZh": "程序化交易成交占比",
+      "labelEn": "Programmatic Volume Share",
+      "value": "~34%",
+      "valueEn": "~34%",
+      "subZh": "高频约 21%；中小微盘极端时段可达 40%+",
+      "subEn": "HFT ~21%; 40%+ in small/micro-cap spikes",
+      "tone": "danger"
+    },
+    {
+      "id": "hft_redline",
+      "labelZh": "交易所高频监管红线",
+      "labelEn": "Exchange HFT Threshold",
+      "value": "300笔/秒",
+      "valueEn": "300/sec",
+      "subZh": "或单日 ≥ 20,000 笔（差异化收费 + 重点监控）",
+      "subEn": "or ≥20,000/day (tiered fees & strict monitoring)",
+      "tone": "safe"
+    }
+  ],
+  "scaleTimeline": [
+    { "year": "2020", "privateStockQuantBn": 520, "publicQuantBn": 180, "hundredBnCount": 10, "programmaticSharePct": 16, "eventZh": "量化私募步入爆发期，中证500指增走红", "eventEn": "Private quant boom; CSI 500 index-enhanced rises" },
+    { "year": "2021", "privateStockQuantBn": 1050, "publicQuantBn": 260, "hundredBnCount": 28, "programmaticSharePct": 22, "eventZh": "股票量化私募首次突破万亿，日均成交破万亿常态化", "eventEn": "Private quant crosses ¥1T; daily turnover stays >¥1T" },
+    { "year": "2022", "privateStockQuantBn": 1120, "publicQuantBn": 310, "hundredBnCount": 30, "programmaticSharePct": 25, "eventZh": "熊市震荡中量化指增超额韧性凸显", "eventEn": "Quant alpha stays resilient in bear chop" },
+    { "year": "2023", "privateStockQuantBn": 1210, "publicQuantBn": 390, "hundredBnCount": 32, "programmaticSharePct": 29, "eventZh": "微盘股大牛市+DMA扩容，规模达阶段高点1.21万亿", "eventEn": "Micro-cap rally & DMA expansion push AUM to ¥1.21T" },
+    { "year": "2024H1", "privateStockQuantBn": 810, "publicQuantBn": 360, "hundredBnCount": 29, "programmaticSharePct": 34, "eventZh": "年初微盘股踩踏+DMA受限，规模回撤超30%；证监会出台管理规定", "eventEn": "Micro-cap stampede & DMA curbs cut AUM >30%; CSRC rules issued" },
+    { "year": "2025", "privateStockQuantBn": 1580, "publicQuantBn": 470, "hundredBnCount": 68, "programmaticSharePct": 33, "eventZh": "7月7日细则实施降频规范；行情回暖百亿量化首次反超主观多头", "eventEn": "July 7 rules curb HFT; ¥10B+ quant count overtakes discretionary" },
+    { "year": "2026Q3", "privateStockQuantBn": 2300, "publicQuantBn": 530, "hundredBnCount": 73, "programmaticSharePct": 35, "eventZh": "内外资统一报告常态化，50亿+量化私募累计突破2.3万亿，头部700-900亿", "eventEn": "Unified domestic/northbound reporting; top quant AUM exceeds ¥2.3T" }
+  ],
+  "globalComparison": [
+    { "marketZh": "美国股市", "marketEn": "US Equities", "quantSharePct": 75, "hftSharePct": 50, "retailSharePct": 22, "noteZh": "做市商与机构主导，散户多通过宽基ETF与长线配置参与", "noteEn": "Market-maker & institutional dominance; retail leans on ETFs" },
+    { "marketZh": "欧洲/日本股市", "marketEn": "Europe & Japan", "quantSharePct": 55, "hftSharePct": 35, "retailSharePct": 25, "noteZh": "算法执行与被动指数化程度高，短线博弈空间极窄", "noteEn": "High algo execution & passive indexing; narrow short-term alpha" },
+    { "marketZh": "中国A股（全市场）", "marketEn": "China A-Shares (All)", "quantSharePct": 34, "hftSharePct": 21, "retailSharePct": 55, "noteZh": "散户交易占比仍高，构成量化量价因子超额收益的核心来源", "noteEn": "High retail turnover remains a key source of quant price-volume alpha" },
+    { "marketZh": "A股中小微盘（局部）", "marketEn": "A-Share Small/Micro", "quantSharePct": 44, "hftSharePct": 28, "retailSharePct": 48, "noteZh": "中证1000/2000及热点连板区量化渗透极高，易发同向踩踏", "noteEn": "High quant density in CSI 1000/2000; prone to crowded sell-offs" }
+  ],
+  "lhbStructure": [
+    { "categoryZh": "机构专用 / 大券商总部 / 外资", "categoryEn": "Institutions / HQ / Foreign", "share2023": 14.2, "share2025": 20.6, "share2026": 24.5, "repZh": "机构专用、国泰海通总部、中信上海、中金上海、高盛等", "repEn": "Inst. Dedicated, CITIC SH, CICC SH, GS", "trendZh": "2025年机构龙虎榜首破1.14万亿（占20.57%），2026延续前移", "trendEn": "Crossed ¥1.14T (20.57%) in 2025; continued concentration in 2026" },
+    { "categoryZh": "量化活跃席位 / 算法交易单元", "categoryEn": "Active Quant / Algo Desks", "share2023": 18.5, "share2025": 22.8, "share2026": 23.5, "repZh": "华鑫证券上海分公司、各主流券商量化极速柜台单元", "repEn": "Huaxin Shanghai & broker quant PB units", "trendZh": "监管降频后更隐蔽精细，深度交融题材波段与打板套利", "trendEn": "More discreet post-regulation; blends into momentum & theme trades" },
+    { "categoryZh": "互联网散户席位（拉萨系）", "categoryEn": "Retail Hubs (Lhasa Desks)", "share2023": 36.8, "share2025": 27.4, "share2026": 22.0, "repZh": "东方财富证券拉萨团结路、金融城南环路等营业部", "repEn": "Eastmoney Lhasa branches", "trendZh": "上榜频次仍高但头部大单成交占比明显回落，话语权下降", "trendEn": "Still frequent, but top-volume influence visibly declining" },
+    { "categoryZh": "传统游资及其他营业部", "categoryEn": "Traditional Hot Money & Others", "share2023": 30.5, "share2025": 29.2, "share2026": 30.0, "repZh": "宁波/杭州/深圳等知名游资与常规营业部", "repEn": "Ningbo/Hangzhou/Shenzhen desks", "trendZh": "传统单兵接力式微，被迫向趋势容量大票与逻辑票转型", "trendEn": "Pure relay fading; shifting to large liquid trend leaders" }
+  ],
+  "strategies": [
+    {
+      "id": "index_enhanced",
+      "nameZh": "指数增强（指增）",
+      "nameEn": "Index Enhanced",
+      "shareLabelZh": "私募+公募绝对主力",
+      "shareLabelEn": "Dominant Core Strategy",
+      "holdingHorizonZh": "2–15 天高换手轮动",
+      "holdingHorizonEn": "2–15 day rotation",
+      "crowdingRisk": 78,
+      "retailImpactScore": 85,
+      "mechanismZh": "持有沪深300/中证500/1000/2000底仓，用多因子+深度学习预测短期强弱，高频超配强势股、卖出过热股赚取超额Alpha。",
+      "mechanismEn": "Tracks CSI 300/500/1000/2000 benchmark while rotating over/underweights via ML price-volume factors.",
+      "retailPainZh": "导致中小盘股票频繁“涨一天砸两天”，趋势不连贯，散户追高极易接走量化的兑现筹码。",
+      "retailPainEn": "Creates choppy mean-reversion in small caps; retail breakout buyers absorb quant profit-taking.",
+      "counterZh": "避免在中证1000/2000高拥挤区做短线追涨；若想分享指增收益，可直接定投宽基/红利ETF而非亲自搏杀。",
+      "counterEn": "Avoid short-term chasing in crowded CSI 1000/2000; use broad/dividend ETFs instead."
+    },
+    {
+      "id": "intraday_t0",
+      "nameZh": "日内 T+0 回转",
+      "nameEn": "Intraday T+0 Scalping",
+      "holdingHorizonZh": "秒级–分钟级",
+      "holdingHorizonEn": "Seconds to Minutes",
+      "shareLabelZh": "微观盘口核心对手盘",
+      "shareLabelEn": "Microstructure Counterparty",
+      "crowdingRisk": 65,
+      "retailImpactScore": 92,
+      "mechanismZh": "借助底仓或合规融券在A股T+1制度下变相日内高抛低吸，捕捉盘中订单流失衡、急拉回落与均值回归价差。",
+      "mechanismEn": "Uses inventory or securities lending for intraday round-trips, capturing order-flow imbalance and spikes.",
+      "retailPainZh": "盘中脉冲拉升刚吸引散户跟风，秒级即遭回转抛压；尾盘14:57–15:00对冲平仓引发诡异直线异动。",
+      "retailPainEn": "Intraday spikes reverse immediately after retail chases; 14:57–15:00 closing unwinds cause sudden moves.",
+      "counterZh": "放弃日内看分时图追涨杀跌；尽量在趋势确认后的回踩低吸或收盘前冷静评估，绝不追日内垂直脉冲。",
+      "counterEn": "Stop trading 1-minute spikes; wait for calm pullbacks or end-of-day confirmation."
+    },
+    {
+      "id": "market_neutral",
+      "nameZh": "市场中性对冲",
+      "nameEn": "Market Neutral",
+      "holdingHorizonZh": "3–20 天",
+      "holdingHorizonEn": "3–20 days",
+      "shareLabelZh": "稳健绝对收益线",
+      "shareLabelEn": "Absolute Return Line",
+      "crowdingRisk": 62,
+      "retailImpactScore": 60,
+      "mechanismZh": "买入一篮子量化多头股票，同时做空股指期货（IF/IC/IM）对冲大盘Beta，赚取纯Alpha减贴水成本。",
+      "mechanismEn": "Long quant basket hedged with index futures (IF/IC/IM) to isolate pure alpha minus basis cost.",
+      "retailPainZh": "当大盘暴涨（如924急涨）触发股指期货逼空与基差急剧扩大时，中性策略被动平仓会放大市场短期剧烈波动。",
+      "retailPainEn": "Sharp market rallies squeeze short futures hedges, forcing sudden deleveraging and volatility spikes.",
+      "counterZh": "理解急涨期贴水收敛带来的短线扰动，不把短期基差冲击误判为基本面逆转。",
+      "counterEn": "Recognize futures-basis unwinds as technical noise rather than fundamental shifts."
+    },
+    {
+      "id": "quant_momentum",
+      "nameZh": "量化打板 / 动量共振",
+      "nameEn": "Quant Limit-Up / Momentum",
+      "holdingHorizonZh": "1–3 天超短",
+      "holdingHorizonEn": "1–3 days ultra-short",
+      "shareLabelZh": "短线情绪加速器",
+      "shareLabelEn": "Sentiment Accelerator",
+      "crowdingRisk": 88,
+      "retailImpactScore": 95,
+      "mechanismZh": "结合新闻舆情NLP与封单/成交速率模型，在涨停瞬间高速扫板抢筹，次日竞价或开盘高溢价直接核按钮兑现。",
+      "mechanismEn": "NLP news + order-book velocity models sweep limit-up queues and dump at next-day open auction.",
+      "retailPainZh": "散户打板排不到好位置，排到的往往是量化撤单留下的“炸板烂板”，次日开盘动辄-5%~-10%核按钮。",
+      "retailPainEn": "Retail gets filled only on broken boards after quant cancels, facing -5% to -10% gap-downs next morning.",
+      "counterZh": "彻底远离无业绩支撑的纯情绪连板接力；不参与早盘集合竞价无脑抢筹。",
+      "counterEn": "Stay away from story-only limit-up relays and blind morning-auction chasing."
+    },
+    {
+      "id": "dma_leveraged",
+      "nameZh": "DMA（杠杆多头/中性）",
+      "nameEn": "DMA (Leveraged Quant)",
+      "holdingHorizonZh": "中短期（已强监管压降）",
+      "holdingHorizonEn": "Short-Mid (Strictly Curbed)",
+      "crowdingRisk": 90,
+      "retailImpactScore": 75,
+      "mechanismZh": "通过券商自营柜台加2–4倍杠杆放大Alpha收益；2024年初微盘股踩踏后监管严格压降杠杆与存量规模。",
+      "mechanismEn": "2–4x leveraged quant via broker swaps; strictly curbed after the early-2024 micro-cap liquidity crunch.",
+      "retailPainZh": "历史教训：高杠杆+小微盘同质化持仓在流动性枯竭时会引发连锁强平踩踏，连带重创普通微盘股散户。",
+      "retailPainEn": "Lesson: leveraged micro-cap crowding triggers cascading forced liquidations in liquidity dry-ups.",
+      "counterZh": "严控微盘股与高杠杆（融资融券）仓位，把“流动性安全边际”放在收益弹性之前。",
+      "counterEn": "Cap micro-cap and margin exposure; prioritize liquidity margin of safety."
+    }
+  ],
+  "regulations": {
+    "timeline": [
+      { "date": "2024-05", "titleZh": "顶层框架确立", "titleEn": "Top-Level Framework", "detailZh": "证监会发布《证券市场程序化交易管理规定（试行）》，明确报告制度、交易监测与高频差异化监管。", "detailEn": "CSRC issued Trial Provisions on Programmatic Trading establishing reporting & tiered HFT rules." },
+      { "date": "2025-04", "titleZh": "三大交易所细则发布", "titleEn": "Exchange Rules Published", "detailZh": "沪深北交易所正式发布《程序化交易管理实施细则》，定量划定高频交易标准与四类异常交易红线。", "detailEn": "SSE/SZSE/BSE published detailed rules defining quantitative HFT thresholds & 4 abnormal patterns." },
+      { "date": "2025-07-07", "titleZh": "细则正式落地施行", "titleEn": "Formal Enforcement", "detailZh": "程序化交易管理细则全面施行，降频降速、规范撤单率与流量费机制进入实操阶段。", "detailEn": "Full enforcement began, curbing order-cancel velocity and enforcing tiered fees." },
+      { "date": "2026-Q1+", "titleZh": "内外资一致常态化监管", "titleEn": "Unified Domestic & Northbound", "detailZh": "沪深股通北向程序化交易报告全面落地，实现内外资同等监控标准与穿透式监管。", "detailEn": "Northbound Connect programmatic reporting went live under identical domestic oversight." }
+    ],
+    "hftThresholds": [
+      { "metricZh": "单账户每秒最高报/撤单", "metricEn": "Max Orders/Cancels per Sec", "value": "≥ 300 笔/秒", "valueEn": "≥ 300 / sec" },
+      { "metricZh": "单账户全日最高报/撤单", "metricEn": "Max Orders/Cancels per Day", "value": "≥ 20,000 笔/日", "valueEn": "≥ 20,000 / day" }
+    ],
+    "abnormalBehaviors": [
+      { "code": "01", "nameZh": "瞬时申报速率异常", "nameEn": "Instantaneous Order Rate Spike", "descZh": "短时间超大申报量冲击撮合系统，防范程序错单与速度垄断。", "descEn": "Burst order floods threatening matching stability and speed fairness." },
+      { "code": "02", "nameZh": "频繁瞬时撤单", "nameEn": "Frequent Instantaneous Cancels", "descZh": "不以成交为目的的毫秒级挂撤（幌骗/探盘），引导延长订单停留时间。", "descEn": "Non-bona-fide millisecond spoofing/probing orders; enforces resting time." },
+      { "code": "03", "nameZh": "频繁拉抬打压", "nameEn": "Frequent Pump/Suppress", "descZh": "跨多股小幅频繁拉抬打压、消耗短期流动性并制造虚假价格信号。", "descEn": "Repeated cross-stock micro-pumps/dumps distorting short-term liquidity." },
+      { "code": "04", "nameZh": "短时间大额成交", "nameEn": "Concentrated Short-Term Volume", "descZh": "同一管理人多只产品触发同向信号集中大额成交，加剧市场剧烈波动。", "descEn": "Synchronized multi-fund same-direction blasts amplifying market swings." }
+    ]
+  },
+  "microSignals": [
+    {
+      "id": "fake_wall",
+      "tagZh": "盘口幌骗",
+      "tagEn": "Order-Book Spoofing",
+      "titleZh": "毫秒级巨单托/压后瞬间撤单",
+      "titleEn": "Flash Big-Lot Walls & Instant Cancels",
+      "symptomZh": "买一/卖一突现数千至上万手大单，诱导跟风或恐慌，但未成交前几秒内迅速撤单。",
+      "symptomEn": "Thousands of lots flash on Bid1/Ask1 to lure retail, then vanish before execution.",
+      "actionZh": "绝不以“五档大单托底/压盘”作为短线买卖依据，看日线成交量与收盘价而非盘口挂单。",
+      "actionEn": "Ignore Level-1/5 resting walls; rely on daily volume and closing prices."
+    },
+    {
+      "id": "same_sec_surge",
+      "tagZh": "因子共振",
+      "tagEn": "Factor Resonance",
+      "titleZh": "板块无消息却“同秒扇形齐涨齐跌”",
+      "titleEn": "Newsless Same-Second Sector Fan-Wave",
+      "symptomZh": "同一概念/行业数十只个股在无重大公告时，同一秒直线拉升 3%–5% 后迅速回落。",
+      "symptomEn": "Dozens of sector stocks spike 3%–5% in the exact same second without news, then fade.",
+      "actionZh": "90% 属多模型动量因子共振触发，切忌在脉冲陡峭段市价追入，至少等待次日回踩验证。",
+      "actionEn": "90% model resonance; never market-chase vertical spikes—wait for next-day retest."
+    },
+    {
+      "id": "honeycomb_orders",
+      "tagZh": "算法拆单",
+      "tagEn": "Algo Slicing",
+      "titleZh": "蜂窝状不规则碎单高频刷屏",
+      "titleEn": "Irregular Odd-Lot Honeycomb Prints",
+      "symptomZh": "分笔成交持续出现非整百手碎单（如 13手、27手、41手）且盘口每秒高频跳动。",
+      "symptomEn": "Tape floods with non-round odd lots (13, 27, 41 lots) ticking rapidly every second.",
+      "actionZh": "表明 TWAP/VWAP 或 T0 算法正在持续调仓，短线博弈胜率极低，避免在该股做日内高抛低吸。",
+      "actionEn": "Signals active TWAP/VWAP/T0 algos; skip intraday scalping on this ticker."
+    },
+    {
+      "id": "tail_spike",
+      "tagZh": "尾盘偷袭",
+      "tagEn": "Closing Auction Ambush",
+      "titleZh": "14:55–15:00 尾盘急拉或砸盘",
+      "titleEn": "14:55–15:00 Steep Closing Spike/Dump",
+      "symptomZh": "全天横盘无量，收盘最后 3–5 分钟突然直线拉升或砸盘 2%+。",
+      "symptomEn": "Flat all day, then abrupt 2%+ vertical move in final 3–5 minutes.",
+      "actionZh": "多为指增/T0/ETF 对齐收盘价与强平敞口，次日早盘大概率均值回归，警惕追尾盘吃套。",
+      "actionEn": "Often index/T0 closing alignment; high probability of next-morning mean reversion."
+    },
+    {
+      "id": "micro_stampede",
+      "tagZh": "拥挤踩踏",
+      "tagEn": "Crowded Stampede",
+      "titleZh": "小微盘高换手后突然缩量阴跌/放量核按钮",
+      "titleEn": "Micro-Cap Post-Climax Liquidity Cliff",
+      "symptomZh": "中证2000相对沪深300连续跑赢后，单日换手暴增但滞涨，随后集体无承接杀跌。",
+      "symptomEn": "After CSI 2000 outperforms CSI 300, turnover spikes with stalled gains, followed by air-pocket drops.",
+      "actionZh": "关注下方“量化拥挤度温度计”，进入高拥挤预警区时主动向大盘红利/宽基ETF切换降仓。",
+      "actionEn": "Watch the live Quant Crowding Gauge; rotate toward dividend/broad ETFs in red zones."
+    },
+    {
+      "id": "open_dump",
+      "tagZh": "连板收割",
+      "tagEn": "Auction Nuclear Dump",
+      "titleZh": "前日封板炸板后，次日竞价直接核按钮",
+      "titleEn": "Post-Limit-Up Morning Auction Dump",
+      "symptomZh": "量化打板次日按固定规则在 9:15–9:25 集合竞价无条件兑现，散户来不及反应即被按在深水区。",
+      "symptomEn": "Quant limit-up models exit mechanically at 9:15–9:25 open auction, trapping retail.",
+      "actionZh": "不参与无业绩催化的纯情绪连板博弈；若做趋势票，优先选 300 亿+ 机构主导容量票。",
+      "actionEn": "Skip pure story limit-ups; prefer ¥30B+ liquid trend leaders."
+    }
+  ],
+  "defensePrinciples": [
+    {
+      "num": "01",
+      "titleZh": "维度错位：撤离量化主战场",
+      "titleEn": "Asymmetric Arena: Exit HFT Turf",
+      "summaryZh": "放弃日内分时搏杀与纯情绪微盘接力，切换到量化超额最难做的宽基 ETF、红利低波及季度/年度基本面周期。",
+      "summaryEn": "Leave intraday/micro-cap arenas; move to broad/dividend ETFs and multi-quarter fundamentals where quant alpha thins."
+    },
+    {
+      "num": "02",
+      "titleZh": "仓位自由：用空仓等待高赔率",
+      "titleEn": "Cash Optionality: Wait for Fat Pitches",
+      "summaryZh": "公募与指增必须保持 90%+ 高仓位，散户最大结构性优势是“可以空仓”，只在极端恐慌或低估左侧分批出手。",
+      "summaryEn": "Quant index funds must stay 90%+ invested; retail's greatest edge is holding cash until asymmetric left-side setups."
+    },
+    {
+      "num": "03",
+      "titleZh": "范式拐点：押注统计模型失灵处",
+      "titleEn": "Regime Shifts: Where History Lags",
+      "summaryZh": "量化高度依赖历史量价统计，在宏观政策大转向、产业周期大反转初期往往反应滞后，深度认知更具先发优势。",
+      "summaryEn": "Statistical models lag structural macro/industry inflections; deep fundamental conviction shines at regime shifts."
+    },
+    {
+      "num": "04",
+      "titleZh": "工具平权：用规则锁死情绪",
+      "titleEn": "Rule Automation: Lock Out Emotion",
+      "summaryZh": "善用券商免费条件单（移动止盈、ETF网格+硬止损下限），用机械纪律替代盘中情绪化追高杀低。",
+      "summaryEn": "Use broker conditional orders (trailing take-profit, bounded ETF grids + hard stop) to eliminate emotional trades."
+    }
+  ],
+  "retailTools": [
+    {
+      "id": "cond_order",
+      "nameZh": "券商智能条件单",
+      "nameEn": "Broker Conditional Orders",
+      "thresholdZh": "0 门槛（主流券商 APP 免费）",
+      "thresholdEn": "¥0 (Free in major apps)",
+      "codingZh": "零代码",
+      "codingEn": "No-code",
+      "hostingZh": "券商云端托管（关机有效）",
+      "hostingEn": "Broker Cloud",
+      "bestForZh": "绝大多数普通股民：移动止盈、回落买入、止损兜底、定时定投",
+      "bestForEn": "Most retail investors: trailing stop, dip buy, scheduled DCA",
+      "cautionZh": "避免设置过窄触发价，防止被量化盘口毛刺“打止损”。",
+      "cautionEn": "Avoid ultra-tight triggers that get wicked out by quant noise."
+    },
+    {
+      "id": "etf_grid",
+      "nameZh": "ETF 区间网格策略",
+      "nameEn": "Bounded ETF Grid",
+      "thresholdZh": "1–5 万起（ETF 免印花税）",
+      "thresholdEn": "¥10k–50k+ (Stamp-duty free)",
+      "codingZh": "零代码（内置模板）",
+      "codingEn": "No-code template",
+      "hostingZh": "券商云端托管",
+      "hostingEn": "Broker Cloud",
+      "bestForZh": "高波动宽基 ETF（如沪深300/中证500/红利/恒科）震荡市摊低成本",
+      "bestForEn": "Range-bound broad/dividend/tech ETFs to harvest oscillation",
+      "cautionZh": "网格资金建议 ≤ 总资产 30%，必须设下沿击穿止损线防单边熊市。",
+      "cautionEn": "Cap at ≤30% of portfolio; enforce hard lower-bound stop."
+    },
+    {
+      "id": "ptrade",
+      "nameZh": "Ptrade（恒生量化终端）",
+      "nameEn": "Ptrade (Hundsun Cloud Quant)",
+      "thresholdZh": "部分券商 10 万起（主流 50 万）",
+      "thresholdEn": "¥100k–500k (20-day avg)",
+      "codingZh": "低代码 / Python（自带模板）",
+      "codingEn": "Low-code / Python",
+      "hostingZh": "券商云端托管（关机运行）",
+      "hostingEn": "Broker Cloud Hosted",
+      "bestForZh": "希望云端稳定跑轮动、多ETF动量、自动风控止损的进阶投资者",
+      "bestForEn": "Advanced retail running cloud ETF rotation & risk controls",
+      "cautionZh": "需联系券商专属量化经理开白名单，定位纪律执行而非拼微秒延迟。",
+      "cautionEn": "Requires broker whitelist; focus on discipline, not microsecond HFT."
+    },
+    {
+      "id": "qmt",
+      "nameZh": "QMT / MiniQMT（迅投）",
+      "nameEn": "QMT / MiniQMT",
+      "thresholdZh": "主流 50 万（MiniQMT 部分 10 万）",
+      "thresholdEn": "¥500k std (¥100k MiniQMT)",
+      "codingZh": "Python / VBA 专业编程",
+      "codingEn": "Python / VBA Coding",
+      "hostingZh": "本地电脑运行（开放性最强）",
+      "hostingEn": "Local PC Execution",
+      "bestForZh": "具备编程与回测能力、需接入外部数据/多因子筛选的极客投资者",
+      "bestForEn": "Developer-investors integrating custom data & factor models",
+      "cautionZh": "警惕历史回测过拟合与实盘滑点；严守交易所报撤单合规红线。",
+      "cautionEn": "Guard against backtest overfitting, slippage, and exchange cancel limits."
+    }
+  ],
+  "fallbackLiveSnapshot": {
+    "tradeDate": "2026-12-21",
+    "isLive": false,
+    "sourceNoteZh": "静态基准快照（实时行情暂未连通时自动兜底）",
+    "sourceNoteEn": "Fallback baseline snapshot (auto-used when live feed is unavailable)",
+    "indices": {
+      "sh": { "code": "sh000001", "nameZh": "上证指数", "nameEn": "SSE Composite", "price": 3428.5, "pct": 0.42, "amp": 1.18, "amountYi": 6420 },
+      "sz": { "code": "sz399001", "nameZh": "深证成指", "nameEn": "SZSE Component", "price": 10865.2, "pct": 0.78, "amp": 1.65, "amountYi": 8930 },
+      "csi300": { "code": "sh000300", "nameZh": "沪深300", "nameEn": "CSI 300", "price": 4012.8, "pct": 0.35, "amp": 1.05, "amountYi": 3850 },
+      "csi500": { "code": "sh000905", "nameZh": "中证500", "nameEn": "CSI 500", "price": 5980.4, "pct": 0.86, "amp": 1.72, "amountYi": 2610 },
+      "csi1000": { "code": "sh000852", "nameZh": "中证1000", "nameEn": "CSI 1000", "price": 6320.6, "pct": 1.24, "amp": 2.15, "amountYi": 3180 },
+      "gz2000": { "code": "sz399303", "nameZh": "国证2000", "nameEn": "CNI 2000", "price": 8415.0, "pct": 1.48, "amp": 2.42, "amountYi": 3620 },
+      "dividend": { "code": "sh000922", "nameZh": "中证红利", "nameEn": "CSI Dividend", "price": 5460.2, "pct": 0.18, "amp": 0.88, "amountYi": 680 }
+    }
+  }
+}
