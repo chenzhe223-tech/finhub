@@ -193,8 +193,163 @@ studio.setStateForTest({ mode: "city_dossier", cityId: "mx-cancun-tulum" });
 const copy = studio.buildBloggerCopy();
 assert.ok(copy.includes("预算参考") && copy.includes("#"), "Blogger copy generator produces structured social text + hashtags");
 
+// Verify new Serengeti & Cancun seasonal rules + FULL 100-city consistency & bestMonths QA
+const {
+  evaluateSeasonalWarnings,
+  handleTravelAiRequest,
+  isDateInBestMonths,
+  extractMentionedNightsSum,
+  buildFallbackSeasonalPlan
+} = await import("../travel-ai-api.js");
+
+// Regression #1: Cancun on 2027-02-13 ("11月下旬–4月") MUST be recognized as peak best season (NOT out-of-season!)
+assert.equal(isDateInBestMonths("11月下旬–4月（干爽无飓风无马尾藻）", 2, 13), true, "Feb 13 MUST be inside Cancun bestMonths (11月下旬–4月)");
+assert.equal(isDateInBestMonths("11月下旬–4月（干爽无飓风无马尾藻）", 8, 15), false, "Aug 15 must be outside Cancun bestMonths");
+assert.equal(isDateInBestMonths("3月底–4月初（樱花） / 11月中–12月初（红叶）", 4, 2), true, "Apr 2 inside Kyoto cherry blossom");
+assert.equal(isDateInBestMonths("9月下旬–10月中旬（世界级枫叶季） / 6–8月", 10, 5), true, "Oct 5 inside Quebec foliage");
+
+// Regression #2: Cancun 2027-02-13, 3 days comfort MUST have 0 seasonal warnings, 2 nights (NOT 3+2=5 nights), and 3-day budget (NOT /6天)!
+const cancunCtx = list.find((x) => x.id === "mx-cancun-tulum");
+const cancunReq = new Request("https://finhub.local/api/travel/ai-plan", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    destinationId: "mx-cancun-tulum",
+    city: cancunCtx.city,
+    country: cancunCtx.country,
+    planDate: "2027-02-13",
+    days: 3,
+    budgetTier: "comfort",
+    destinationContext: cancunCtx
+  })
+});
+const cancunResp = await (await handleTravelAiRequest(cancunReq, {}, new URL("https://finhub.local/api/travel/ai-plan"))).json();
+assert.equal(cancunResp.ok, true);
+assert.equal(cancunResp.data.days, 3, "Cancun 3-day plan must have days=3");
+assert.equal(cancunResp.data.nights, 2, "Cancun 3-day plan must have nights=2");
+assert.equal(cancunResp.data.seasonalWarnings.length, 0, "Cancun Feb 13 MUST have 0 out-of-season warnings");
+assert.equal(extractMentionedNightsSum(cancunResp.data.budgetBreakdown.hotel), 2, `Cancun 3-day hotel must allocate exactly 2 nights, got: ${cancunResp.data.budgetBreakdown.hotel}`);
+assert.ok(!cancunResp.data.budgetBreakdown.hotel.includes("3晚坎昆"), "Cancun 3-day hotel must NOT keep static 3晚+2晚=5晚");
+assert.ok(cancunResp.data.budgetBreakdown.total.includes("3天2晚") && !cancunResp.data.budgetBreakdown.total.includes("/ 6天"), `Cancun 3-day total budget must match 3天2晚, got: ${cancunResp.data.budgetBreakdown.total}`);
+assert.notEqual(cancunResp.data.dailyPlan[0].afternoon, cancunResp.data.dailyPlan[1].morning, "D1 afternoon and D2 morning must not duplicate the same activity");
+
+// Full 100-city x [1, 3, 5, 7] days x 3 tiers consistency audit (1,200 combinations!)
+for (const d of list) {
+  let hasAnyBestMonth = false;
+  for (let m = 1; m <= 12; m++) {
+    if (isDateInBestMonths(d.bestMonths, m, 20)) hasAnyBestMonth = true;
+  }
+  assert.ok(hasAnyBestMonth, `bestMonths parser failed to match any month for ${d.id}: ${d.bestMonths}`);
+
+  for (const days of [1, 3, 5, 7]) {
+    const nights = Math.max(0, days - 1);
+    for (const tier of ["compact", "comfort", "unlimited"]) {
+      const plan = buildFallbackSeasonalPlan({
+        destId: d.id,
+        city: d.city,
+        country: d.country,
+        dateInfo: { iso: "2027-02-13", year: 2027, month: 2, day: 13, weekday: "周六", seasonZh: "冬季", monthPhase: "2月中旬" },
+        days,
+        budgetTier: tier,
+        party: "好友结伴",
+        interests: "",
+        destCtx: d
+      });
+      assert.equal(plan.dailyPlan.length, days, `${d.id} ${days}d ${tier}: dailyPlan length mismatch`);
+      assert.equal(plan.nights, nights, `${d.id} ${days}d ${tier}: nights mismatch`);
+      const hNights = extractMentionedNightsSum(plan.budgetBreakdown.hotel);
+      if (nights === 0) {
+        assert.equal(hNights, 0, `${d.id} 1d ${tier}: 1-day trip hotel must be 0 nights, got "${plan.budgetBreakdown.hotel}"`);
+      } else {
+        assert.equal(hNights, nights, `${d.id} ${days}d ${tier}: hotel nights (${hNights}) !== ${nights}, got "${plan.budgetBreakdown.hotel}"`);
+      }
+      const d1Nights = extractMentionedNightsSum(plan.dailyPlan[0].morning);
+      assert.ok(d1Nights <= nights, `${d.id} ${days}d ${tier}: D1 morning mentions ${d1Nights} nights > ${nights}`);
+      const bDayM = String(plan.budgetBreakdown.total || "").match(/\/\s*(\d+)\s*天/);
+      if (bDayM) {
+        assert.equal(Number(bDayM[1]), days, `${d.id} ${days}d ${tier}: budget days mismatch in "${plan.budgetBreakdown.total}"`);
+      }
+    }
+  }
+}
+
+// Full 100-city Canvas text collision & right/bottom overflow audit!
+function createCollisionProbeCtx(W, H) {
+  const boxes = [];
+  const stateStack = [];
+  let curFont = "16px sans-serif";
+  let curAlign = "left";
+  const measureWidth = (s) => {
+    const m = curFont.match(/(\d+(?:\.\d+)?)px/);
+    const px = m ? Number(m[1]) : 16;
+    let w = 0;
+    for (const ch of String(s || "")) {
+      w += ch.charCodeAt(0) > 255 ? px * 1.0 : px * 0.56;
+    }
+    return w;
+  };
+  return {
+    boxes,
+    get font() { return curFont; },
+    set font(v) { curFont = String(v || "16px sans-serif"); },
+    get textAlign() { return curAlign; },
+    set textAlign(v) { curAlign = String(v || "left"); },
+    save() { stateStack.push({ curFont, curAlign }); },
+    restore() { const s = stateStack.pop(); if (s) { curFont = s.curFont; curAlign = s.curAlign; } },
+    fillRect() {}, strokeRect() {}, beginPath() {}, closePath() {},
+    moveTo() {}, lineTo() {}, bezierCurveTo() {}, arc() {}, roundRect() {}, fill() {}, stroke() {},
+    clearRect() {}, setTransform() {}, setLineDash() {},
+    createLinearGradient() { return { addColorStop() {} }; },
+    measureText(s) { return { width: measureWidth(s) }; },
+    fillText(text, x, y) {
+      const txt = String(text || "").trim();
+      if (!txt) return;
+      const w = measureWidth(txt);
+      const x0 = curAlign === "right" ? x - w : (curAlign === "center" ? x - w / 2 : x);
+      const x1 = x0 + w;
+      boxes.push({ txt, x0, x1, y, align: curAlign, font: curFont });
+    }
+  };
+}
+
+function assertNoTextCollisions(boxes, W, H, label) {
+  for (let i = 0; i < boxes.length; i++) {
+    const a = boxes[i];
+    assert.ok(a.x0 >= -2, `${label}: text left overflow (${a.x0.toFixed(1)}) "${a.txt}"`);
+    assert.ok(a.x1 <= W + 4, `${label}: text right overflow (${a.x1.toFixed(1)} > ${W}) "${a.txt}"`);
+    assert.ok(a.y <= H + 2, `${label}: text bottom overflow (${a.y.toFixed(1)} > ${H}) "${a.txt}"`);
+    for (let j = i + 1; j < boxes.length; j++) {
+      const b = boxes[j];
+      if (Math.abs(a.y - b.y) < 10) {
+        const overlap = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+        assert.ok(overlap <= 2, `${label}: text collision (${overlap.toFixed(1)}px) on y=${a.y}: "${a.txt}" [${a.x0.toFixed(0)}..${a.x1.toFixed(0)}] vs "${b.txt}" [${b.x0.toFixed(0)}..${b.x1.toFixed(0)}]`);
+      }
+    }
+  }
+}
+
+for (const d of list) {
+  for (const [aspect, W, H] of [["3:4", 1080, 1440], ["16:9", 1600, 900]]) {
+    studio.setStateForTest({ mode: "city_guides", cityId: d.id, guideTier: "all", aspect, pageIndex: 0 });
+    const probe = createCollisionProbeCtx(W, H);
+    studio.renderCurrentFrame(probe, W, H, 1, 0);
+    assertNoTextCollisions(probe.boxes, W, H, `city_guides(${d.id},${aspect})`);
+  }
+}
+// Verify Cancun 3-day AI plan poster renders all pages with 0 collisions and matches 3天2晚 (no 5晚 leak!)
+studio.setStateForTest({ mode: "ai_plan", cityId: "mx-cancun-tulum", aiPlan: cancunResp.data, planDate: "2027-02-13", planDays: 3, planTier: "comfort", aspect: "3:4", pageIndex: 0 });
+const cancunAiPages = studio.getPackPages();
+assert.equal(cancunAiPages.length, 2, "3-day Cancun AI plan packs cleanly into 2 pages (P1 Overview + P2 D1–D3)");
+let cancunPosterJoined = "";
+cancunAiPages.forEach((_, idx) => {
+  const probe = createCollisionProbeCtx(1080, 1440);
+  studio.renderCurrentFrame(probe, 1080, 1440, 1, idx);
+  assertNoTextCollisions(probe.boxes, 1080, 1440, `ai_plan(mx-cancun-tulum,P${idx + 1})`);
+  cancunPosterJoined += " " + probe.boxes.map((b) => b.txt).join(" ");
+});
+assert.ok(cancunPosterJoined.includes("3天2晚") && cancunPosterJoined.includes("2晚") && !cancunPosterJoined.includes("3晚坎昆"), "Cancun AI poster MUST stay strictly consistent with 3天2晚");
+
 // Verify new Serengeti & Cancun seasonal rules in travel-ai-api.js
-const { evaluateSeasonalWarnings, handleTravelAiRequest } = await import("../travel-ai-api.js");
 const serWarnsFeb = evaluateSeasonalWarnings("tz-serengeti", { year: 2026, month: 2, day: 15, monthPhase: "2月中旬" });
 assert.ok(serWarnsFeb.some((w) => w.replacement.includes("Ndutu")), "Feb Serengeti should direct users to Ndutu calving season");
 const canWarnsSep = evaluateSeasonalWarnings("mx-cancun-tulum", { year: 2026, month: 9, day: 10, monthPhase: "9月上旬" });
@@ -239,4 +394,4 @@ assert.equal(t10.calmTop10.length, 10, "Quant calmTop10 has 10 stocks");
 assert.ok(t10.hotTop10[0].activityScore > 30 && t10.hotTop10[0].quantScore > 20, "Quant Top 10 scores must be real non-zero values");
 assert.ok(t10.calmTop10[0].quantScore > 0 && t10.calmTop10[0].levelZh, "Calm Top 10 scores & labels must be populated");
 
-console.log("✅ verify_world_travel.mjs PASSED (100 cities + default fold + IME search guard + DeepSeek seasonal guardrails + Creator Studio + Quant Top 10 verified)");
+console.log("✅ verify_world_travel.mjs PASSED (100 cities x 1,200 day/tier consistency + 200 Canvas collision audits + IME/fold + Quant Top 10 verified)");

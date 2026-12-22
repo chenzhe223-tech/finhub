@@ -121,6 +121,250 @@
     return warns;
   }
 
+  function parseClientPhaseBound(phaseWord, isStart) {
+    if (!phaseWord) return isStart ? 1 : 31;
+    if (phaseWord.includes("上") || phaseWord.includes("初")) return isStart ? 1 : 12;
+    if (phaseWord.includes("中")) return isStart ? 10 : 22;
+    if (phaseWord.includes("下") || phaseWord.includes("底")) return isStart ? 18 : 31;
+    return isStart ? 1 : 31;
+  }
+
+  function isClientDateInBestMonths(bestMonthsStr, month, day = 15) {
+    const raw = String(bestMonthsStr || "").trim();
+    if (!raw || raw.includes("全年")) return true;
+    const clean = raw.replace(/（[^）]*）|\([^)]*\)/g, " ");
+    let matchedAny = false;
+    if (clean.includes("冬季")) { matchedAny = true; if (month === 12 || month === 1 || month === 2) return true; }
+    if (clean.includes("春季")) { matchedAny = true; if (month >= 3 && month <= 5) return true; }
+    if (clean.includes("夏季")) { matchedAny = true; if (month >= 6 && month <= 8) return true; }
+    if (clean.includes("秋季")) { matchedAny = true; if (month >= 9 && month <= 11) return true; }
+    const rangeRe = /(\d{1,2})\s*(?:月)?\s*(上旬|中旬|下旬|月初|月中|月底|初|中|底)?\s*[–\-~至到]\s*(\d{1,2})\s*(?:月)?\s*(上旬|中旬|下旬|月初|月中|月底|初|中|底)?/g;
+    let scrubbed = clean;
+    for (const m of clean.matchAll(rangeRe)) {
+      const a = Number(m[1]), b = Number(m[3]);
+      if (a < 1 || a > 12 || b < 1 || b > 12) continue;
+      matchedAny = true;
+      scrubbed = scrubbed.replace(m[0], " ");
+      const inSpan = a <= b ? (month >= a && month <= b) : (month >= a || month <= b);
+      if (!inSpan) continue;
+      const minD = month === a ? parseClientPhaseBound(m[2] || "", true) : 1;
+      const maxD = month === b ? parseClientPhaseBound(m[4] || "", false) : 31;
+      if (day >= minD && day <= maxD) return true;
+    }
+    for (const m of scrubbed.matchAll(/(\d{1,2})\s*月/g)) {
+      const sm = Number(m[1]);
+      if (sm < 1 || sm > 12) continue;
+      matchedAny = true;
+      if (sm === month) return true;
+    }
+    return matchedAny ? false : true;
+  }
+
+  function stripClientNightTokens(text) {
+    return String(text || "")
+      .replace(/(?:连住|住)?\s*\d+\s*(?:[–\-~]\s*\d+)?\s*晚\s*/g, "")
+      .replace(/^\s*[:：,，、\+\s]+/, "")
+      .replace(/[\+\s,，、]+$/, "")
+      .trim();
+  }
+
+  function adaptClientStayForNights(rawStay, nights, city) {
+    const n = Math.max(0, Math.round(Number(nights) || 0));
+    const cleanRaw = String(rawStay || "").trim();
+    if (n === 0) {
+      const baseArea = stripClientNightTokens(cleanRaw.split("+")[0] || "").replace(/（[^）]*）/g, "").trim();
+      return `0晚（当日往返日游，无需过夜住宿；如需前夜中转落脚可参考${baseArea || (city + "核心区酒店")}）`;
+    }
+    if (!cleanRaw) return `连住 ${n}晚 ${city}核心区酒店`;
+    const innerPairRe = /(\d+)\s*晚([^+，,）)]+)\+\s*(\d+)\s*晚([^，,）)]+)/;
+    const innerMatch = cleanRaw.match(innerPairRe);
+    if (innerMatch && !cleanRaw.includes(" + ")) {
+      const aName = innerMatch[2].trim(), bName = innerMatch[4].trim();
+      if (n === 1) return cleanRaw.replace(innerPairRe, `1晚${bName}（2天1晚不折腾换房）`);
+      const aN = Math.max(1, Math.floor(n / 2));
+      return cleanRaw.replace(innerPairRe, `${aN}晚${aName}+${n - aN}晚${bName}`);
+    }
+    const hasAnyNight = /\d+\s*(?:[–\-~]\s*\d+)?\s*晚/.test(cleanRaw);
+    const parts = cleanRaw.split(/\s*\+\s*/).filter(Boolean);
+    if (hasAnyNight && parts.length >= 2) {
+      const parsedParts = parts.map((seg) => {
+        const m = seg.match(/(\d+)(?:\s*[–\-~]\s*(\d+))?\s*晚/);
+        return { nights: m ? Number(m[1]) : 0, label: stripClientNightTokens(seg) };
+      });
+      if (n <= 2) {
+        const primary = parsedParts[0].label || stripClientNightTokens(cleanRaw);
+        const skipped = parsedParts.slice(1).map((p) => p.label.replace(/（[^）]*）/g, "").slice(0, 12)).filter(Boolean).join("/");
+        return `连住 ${n}晚 ${primary}（${n + 1}天${n}晚建议单城深玩，免去频繁退房换酒店${skipped ? `，不折腾转宿${skipped}` : ""}）`;
+      }
+      const targetSegs = parsedParts.slice(0, Math.min(parsedParts.length, n));
+      const weights = targetSegs.map((p) => Math.max(1, p.nights || 1));
+      const wSum = weights.reduce((a, b) => a + b, 0);
+      const alloc = targetSegs.map((_, i) => Math.max(1, Math.round((weights[i] / wSum) * n)));
+      let diff = n - alloc.reduce((a, b) => a + b, 0);
+      let idx = 0;
+      while (diff !== 0) {
+        if (diff > 0) { alloc[idx % alloc.length] += 1; diff -= 1; }
+        else { const c = alloc.findIndex((v) => v > 1); if (c === -1) break; alloc[c] -= 1; diff += 1; }
+        idx++;
+      }
+      return targetSegs.map((p, i) => `${alloc[i]}晚${p.label}`).join(" + ");
+    }
+    if (hasAnyNight) return cleanRaw.replace(/(?:住\s*)?\d+(?:\s*[–\-~]\s*\d+)?\s*晚/g, `${n}晚`);
+    return `共 ${n}晚 · ${cleanRaw}`;
+  }
+
+  function scaleClientBudgetForDays(tierObj, days, d) {
+    const nDays = Math.max(1, Math.min(14, Math.round(Number(days) || 5)));
+    const nights = Math.max(0, nDays - 1);
+    const dayTag = nights === 0 ? "1天日游" : `${nDays}天${nights}晚`;
+    const rawBudget = String(tierObj?.budget || d?.budgetMid || "").trim();
+    const rawDaily = String(tierObj?.daily || "").trim();
+    const refDayM = rawBudget.match(/\/\s*(\d+)\s*天/);
+    if (refDayM && Number(refDayM[1]) === nDays) {
+      return { total: rawBudget.replace(/\/\s*\d+\s*天/, `/ ${dayTag}`), daily: rawDaily || "按档位动态配置" };
+    }
+    const rnd = (v) => (v < 500 ? Math.round(v / 50) * 50 : Math.round(v / 100) * 100);
+    const fmt = (v) => "¥" + Math.round(v).toLocaleString("en-US");
+    const dr = rawDaily.match(/¥\s*([\d,]+)\s*[–\-~]\s*([\d,]+)/);
+    if (dr) {
+      const factor = nDays === 1 ? 0.72 : nDays;
+      const lo = rnd(Number(dr[1].replace(/,/g, "")) * factor);
+      const hi = rnd(Number(dr[2].replace(/,/g, "")) * factor);
+      const landed = rawDaily.includes("落地");
+      return { total: `${landed ? "落地约 " : ""}${fmt(lo)}–${fmt(hi).replace(/^¥/, "")} / ${dayTag}${landed ? "（不含往返大交通）" : ""}`, daily: rawDaily };
+    }
+    const dp = rawDaily.match(/¥\s*([\d,]+)\s*\+/);
+    if (dp) {
+      const factor = nDays === 1 ? 0.75 : nDays;
+      const base = rnd(Number(dp[1].replace(/,/g, "")) * factor);
+      const landed = rawDaily.includes("落地");
+      return { total: `${landed ? "落地 " : ""}${fmt(base)}+ / ${dayTag}${landed ? "（不含往返大交通）" : ""}`, daily: rawDaily };
+    }
+    return { total: `${rawBudget.replace(/\/\s*\d+\s*天/, "").trim()} / ${dayTag}`, daily: rawDaily || "按档位动态配置" };
+  }
+
+  function buildLocalSeasonalPreview(cityId, opts = {}) {
+    const d = findDestinationById(cityId);
+    if (!d) return null;
+    const isoDate = opts.planDate || atlasState.planDate || getLocalTodayIso();
+    const nDays = Math.max(1, Math.min(14, Math.round(Number(opts.days != null ? opts.days : atlasState.planDays) || 5)));
+    const nights = Math.max(0, nDays - 1);
+    const tierKey = ["compact", "comfort", "unlimited"].includes(opts.budgetTier || atlasState.planTier) ? (opts.budgetTier || atlasState.planTier) : "comfort";
+    const party = opts.party || atlasState.planParty || "自由行";
+    const s = getSeasonSummary(isoDate);
+    const warns = getClientSeasonalWarnings(d, isoDate);
+    if (!warns.length && d.bestMonths && !isClientDateInBestMonths(d.bestMonths, s.month, s.day)) {
+      warns.push({
+        avoid: `按常规旺季（${d.bestMonths}）照搬露天行程`,
+        reason: `${s.month}月${s.day <= 10 ? "上旬" : (s.day <= 20 ? "中旬" : "下旬")}不属于该目的地传统最佳季（${d.bestMonths}）`,
+        replacement: "优先放大室内博物馆、在地美食、温泉/酒庄/设计酒店体验，并预留天气弹性窗口"
+      });
+    }
+    const tierLabels = { compact: "紧凑档（高性价比精算）", comfort: "宽松档（舒适品质游）", unlimited: "不设限档（顶奢私享）" };
+    const tierObj = d.guides?.[tierKey] || d.guides?.comfort || {};
+    const adaptedStay = adaptClientStayForNights(tierObj.stay, nights, d.city);
+    const stayShort = adaptedStay.split("（")[0];
+    const scaledBudget = scaleClientBudgetForDays(tierObj, nDays, d);
+    const transitStr = String(tierObj.transport || d.profile?.transit?.public || "").replace(/(\d+)\s*[日天](?=深度|包车|游|自驾|私导|行程|环岛|环线|船宿)/g, (_, x) => `${Math.min(Number(x), nDays)}日`);
+
+    const safeMustDo = (d.profile?.highlights?.mustDo || []).filter((item) => !warns.some((w) => {
+      const k = w.avoid.replace(/赏|逛|游|盲目追|户外|白天|按常规旺季/g, "").slice(0, 3);
+      return k.length >= 2 && item.includes(k);
+    }));
+    const pool = [];
+    const pushU = (t) => { const x = String(t || "").trim(); if (x && !pool.some((p) => p === x || (p.length > 6 && x.includes(p.slice(0, 6))))) pool.push(x); };
+    warns.forEach((w) => String(w.replacement || "").replace(/^替换为：|^当季高价值替代：|^当季主打：/g, "").split(/[+＋、]/).forEach((seg) => { if (seg.trim().length >= 4 && !seg.includes("优先放大室内博物馆")) pushU(seg); }));
+    safeMustDo.forEach(pushU);
+    const foods = d.profile?.highlights?.food || ["当地招牌美食"];
+    const souv = (d.profile?.highlights?.souvenirs || ["当地特色手信"]).slice(0, 2).join("、");
+    let cur = 0;
+    const take = (fb) => (cur < pool.length ? pool[cur++] : fb);
+    const dailyPlan = [];
+    if (nDays === 1) {
+      dailyPlan.push({
+        day: "D1",
+        title: `${d.city}当季高密度一日精华`,
+        morning: `上午抵达${d.city}（当日往返 0 晚），直奔核心必游「${take(d.city + "核心地标")}」。`,
+        afternoon: `午后顺路串联「${take(d.city + "特色街区与日落机位")}」，选购特色伴手礼（${souv}）。`,
+        evening: `傍晚品尝地道「${foods[0]}」后从容返程。`,
+        paceTip: warns[0] ? `已避开过季项「${warns[0].avoid}」，聚焦单日高价值精华。` : (tierObj.tip || "单日聚焦 2–3 个顺路核心点。")
+      });
+    } else {
+      for (let i = 1; i <= nDays; i++) {
+        const fp = foods[(i - 1) % foods.length];
+        if (i === 1) {
+          dailyPlan.push({
+            day: "D1",
+            title: `抵达${d.city} · 入住与初探精华`,
+            morning: `抵达${d.city}办理入住（${stayShort}），轻装休整并熟悉周边交通。`,
+            afternoon: `顺路打卡首个核心王牌「${take(d.city + "老城地标")}」。`,
+            evening: `品尝地道「${fp}」，感受首晚在地氛围。`,
+            paceTip: tierObj.tip || "首日节奏宜松，预留抵港与休整时间。"
+          });
+        } else if (i === nDays) {
+          dailyPlan.push({
+            day: `D${i}`,
+            title: `慢享收官 · 伴手礼与返程`,
+            morning: `退房寄存行李后，轻松游览「${take(d.city + "慢游咖啡街区")}」。`,
+            afternoon: `选购特色伴手礼（${souv}），从容前往机场/车站返程。`,
+            evening: `返程前简餐回味「${fp}」。`,
+            paceTip: "国际航班建议提前 3 小时抵机场预留退税与值机。"
+          });
+        } else {
+          const sAm = take(`${d.city}深度人文巡礼`);
+          const sPm = take(`${d.city}当季自然/海滨/街区漫步`);
+          dailyPlan.push({
+            day: `D${i}`,
+            title: `${s.month}月当季精华 · ${sAm.replace(/[（(][^）)]*[）)]/g, "").slice(0, 14)}`,
+            morning: `早起错峰游览「${sAm}」，享受低人流黄金光线。`,
+            afternoon: `午后顺路串联「${sPm}」，兼顾松弛节奏。`,
+            evening: `品尝地道「${fp}」，体验当地晚间餐酒文化。`,
+            paceTip: i === 2 && warns[0] ? `已避开过季项「${warns[0].avoid}」，改走当季高价值玩法。` : (tierObj.tip || "热门门票与口碑餐厅建议提前预约。")
+          });
+        }
+      }
+    }
+
+    return {
+      engine: "client_seasonal_preview",
+      model: "FinHub 同源时令实时规划（点击「生成当季真实路线」可调用 DeepSeek 深化）",
+      planDate: isoDate,
+      seasonLabel: `${s.label}`,
+      destination: `${d.country} · ${d.city}`,
+      budgetTier: tierKey,
+      budgetTierLabel: tierLabels[tierKey] || tierLabels.comfort,
+      days: nDays,
+      nights,
+      dayNightLabel: nights === 0 ? "1天日游（0晚）" : `${nDays}天${nights}晚`,
+      party,
+      seasonalFit: {
+        score: warns.length ? 7.8 : 9.3,
+        verdict: warns.length
+          ? `${s.label}属于错峰/特定物候窗口，已主动避开过季景观并切换当季王牌玩法`
+          : `${s.label}正处${d.city}黄金旅行季（${d.bestMonths}），核心体验均在巅峰状态`,
+        weather: d.profile?.environment?.climate || "",
+        packing: `按${s.label}气候备分层衣物及${d.profile?.language?.tools || "离线地图与网约车App"}`
+      },
+      seasonalWarnings: warns,
+      dailyPlan,
+      budgetBreakdown: {
+        total: scaledBudget.total,
+        daily: scaledBudget.daily,
+        hotel: adaptedStay,
+        food: tierObj.dining || "",
+        transit: transitStr,
+        savingTip: tierObj.tip || ""
+      },
+      localTips: [
+        d.profile?.safety?.tips || "",
+        `交通打车：${d.profile?.transit?.rideHailing || ""}`,
+        `支付货币：${d.profile?.spending?.payment || ""}`
+      ].filter(Boolean),
+      bloggerHook: `${s.month}月去${d.city}这份${nights === 0 ? "1日精华" : `${nDays}天${nights}晚`}当季实测路线，直接抄作业不踩坑！`,
+      interests: atlasState.planInterests || ""
+    };
+  }
+
   const atlasState = {
     destinations: [],
     destMeta: null,
@@ -379,9 +623,9 @@
               <input type="date" value="${esc(atlasState.planDate)}" onchange="window.FinHubWorldTravel.setPlanField('planDate', this.value)" />
             </label>
             <label class="wt-ai-field">
-              <span>⏱ 计划天数</span>
+              <span>⏱ 计划天数（关联住宿晚数与预算）</span>
               <select onchange="window.FinHubWorldTravel.setPlanField('planDays', Number(this.value))">
-                ${[3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}" ${atlasState.planDays === n ? "selected" : ""}>${n} 天</option>`).join("")}
+                ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14].map((n) => `<option value="${n}" ${atlasState.planDays === n ? "selected" : ""}>${n === 1 ? "1 天（当日往返 · 0晚）" : `${n} 天（${n - 1} 晚）`}</option>`).join("")}
               </select>
             </label>
             <label class="wt-ai-field">
@@ -412,7 +656,7 @@
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                 <div>
                   <span class="mono" style="background:${aiPlan.engine === "deepseek" ? "#2E6B5E" : "#B8862D"};color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:4px;">${esc(aiPlan.model)}</span>
-                  <strong style="font-size:13.5px;margin-left:6px;">${esc(aiPlan.planDate)} 出发 · ${esc(aiPlan.seasonLabel)} · ${aiPlan.days}日${esc(aiPlan.budgetTierLabel)}</strong>
+                  <strong style="font-size:13.5px;margin-left:6px;">${esc(aiPlan.planDate)} 出发 · ${esc(aiPlan.seasonLabel)} · ${esc(aiPlan.dayNightLabel || (aiPlan.days === 1 ? "1天日游（0晚）" : `${aiPlan.days}天${Math.max(0, aiPlan.days - 1)}晚`))} · ${esc(aiPlan.budgetTierLabel)}</strong>
                 </div>
                 <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" onclick="window.FinHubWorldTravel.openCreatorStudio('ai_plan','${esc(d.id)}')">🎨 将此当季定制路线导出海报</button>
               </div>
@@ -1535,13 +1779,15 @@
     } catch (_) {}
   }
 
-  function getActiveAiPlan(cityId) {
+  function getActiveAiPlan(cityId, opts = null) {
     const id = cityId || atlasState.selectedId;
     if (!id) return null;
-    const exactKey = `${id}|${atlasState.planDate}|${atlasState.planDays}|${atlasState.planTier}`;
+    const pDate = opts?.planDate || atlasState.planDate;
+    const pDays = opts?.days != null ? Number(opts.days) : atlasState.planDays;
+    const pTier = opts?.budgetTier || atlasState.planTier;
+    const exactKey = `${id}|${pDate}|${pDays}|${pTier}`;
     if (atlasState.aiPlansByKey[exactKey]) return atlasState.aiPlansByKey[exactKey];
-    const anyKey = Object.keys(atlasState.aiPlansByKey).find((k) => k.startsWith(`${id}|`));
-    return anyKey ? atlasState.aiPlansByKey[anyKey] : null;
+    return null;
   }
 
   async function generateAiSeasonalPlan(cityId) {
@@ -1589,22 +1835,25 @@
   }
 
   function openCreatorStudio(mode = "city_dossier", primaryId = null, secondaryId = null) {
-    if (window.FinHubTravelStudio && typeof window.FinHubTravelStudio.open === "function") {
-      const defaultCityId = atlasState.selectedId || atlasState.destinations[0]?.id || "jp-kanazawa";
-      const targetCityId = mode === "ranking_top20" || mode === "macro_topic" ? defaultCityId : (primaryId || defaultCityId);
-      window.FinHubTravelStudio.open({
-        mode,
-        cityId: targetCityId,
-        pkCityB: secondaryId || atlasState.pkIds[1] || "jp-setouchi",
-        rankYear: mode === "ranking_top20" ? (primaryId === "2027" ? "2027" : "2026") : (atlasState.atlasSub === "2027" ? "2027" : "2026"),
-        macroTopic: mode === "macro_topic" ? (primaryId || "top10") : "top10",
-        aiPlan: getActiveAiPlan(targetCityId),
-        planDate: atlasState.planDate
-      });
-    } else if (typeof window.openWorldTravelPoster === "function") {
-      window.openWorldTravelPoster("pyramid_rank", true);
+      if (window.FinHubTravelStudio && typeof window.FinHubTravelStudio.open === "function") {
+        const defaultCityId = atlasState.selectedId || atlasState.destinations[0]?.id || "jp-kanazawa";
+        const targetCityId = mode === "ranking_top20" || mode === "macro_topic" ? defaultCityId : (primaryId || defaultCityId);
+        const exactPlan = getActiveAiPlan(targetCityId) || (mode === "ai_plan" ? buildLocalSeasonalPreview(targetCityId) : null);
+        window.FinHubTravelStudio.open({
+          mode,
+          cityId: targetCityId,
+          pkCityB: secondaryId || atlasState.pkIds[1] || "jp-setouchi",
+          rankYear: mode === "ranking_top20" ? (primaryId === "2027" ? "2027" : "2026") : (atlasState.atlasSub === "2027" ? "2027" : "2026"),
+          macroTopic: mode === "macro_topic" ? (primaryId || "top10") : "top10",
+          aiPlan: exactPlan,
+          planDate: atlasState.planDate,
+          planDays: atlasState.planDays,
+          planTier: atlasState.planTier
+        });
+      } else if (typeof window.openWorldTravelPoster === "function") {
+        window.openWorldTravelPoster("pyramid_rank", true);
+      }
     }
-  }
 
   window.FinHubWorldTravel = {
     init: () => ensureDataLoaded(),
@@ -1613,6 +1862,8 @@
     getDestinations: () => atlasState.destinations,
     findDestinationById,
     getClientSeasonalWarnings,
+    isClientDateInBestMonths,
+    buildLocalSeasonalPreview,
     getActiveAiPlan,
     setDomain,
     setAtlasSub,

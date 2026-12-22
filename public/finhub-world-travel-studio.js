@@ -39,7 +39,9 @@
     macroLegacyStyle: "pyramid_rank",
     watermark: "DAVYLAB · 全球旅行档案",
     aiPlan: null,
-    planDate: ""
+    planDate: "",
+    planDays: 5,
+    planTier: "comfort"
   };
 
   function getTheme(id) {
@@ -86,6 +88,8 @@
     return s.slice(0, Math.max(1, lo)) + "…";
   }
 
+  const NO_LINE_START = new Set(["。", "，", "、", "；", "：", "！", "？", "）", ")", "」", "』", "”", "’", ".", ",", ";", ":"]);
+
   function wrapText(ctx, text, maxW, maxLines = 10) {
     const chars = Array.from(String(text || ""));
     const lines = [];
@@ -99,10 +103,17 @@
         continue;
       }
       if (ctx.measureText(cur + ch).width > maxW && cur.length > 0) {
-        lines.push(cur);
-        cur = ch;
+        if (NO_LINE_START.has(ch) && cur.length > 2) {
+          // Pull last non-punctuation char down with punctuation to avoid orphan punctuation at line start
+          const prevChar = cur.slice(-1);
+          lines.push(cur.slice(0, -1));
+          cur = prevChar + ch;
+        } else {
+          lines.push(cur);
+          cur = ch;
+        }
         if (lines.length >= maxLines) {
-          lines[maxLines - 1] = fitText(ctx, lines[maxLines - 1] + chars.slice(i).join(""), maxW);
+          lines[maxLines - 1] = fitText(ctx, lines[maxLines - 1] + chars.slice(i + 1).join(""), maxW);
           return lines;
         }
       } else {
@@ -233,27 +244,108 @@
     }
   }
 
-  // Helper: Draw a labeled paragraph block and return actual Y after drawing
-  function drawLabeledLines(ctx, label, text, x, y, maxW, fontSize, lineH, labelColor, textColor, maxLines = 4) {
-    ctx.font = `700 ${fontSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+  function splitBudgetMainAndNote(budgetStr) {
+    const s = String(budgetStr || "").trim();
+    const m = s.match(/^(.*?)\s*[（(]([^）)]+)[）)]\s*$/);
+    if (m) return { main: m[1].trim(), note: m[2].trim() };
+    return { main: s, note: "" };
+  }
+
+  // Collision-proof left-right header row: mathematically guarantees ZERO text overlap
+  function drawHeaderLeftRight(ctx, leftText, rightText, leftX, rightX, y, leftSize, rightSize, leftCol, rightCol, gap = 20) {
+    const totalW = Math.max(120, rightX - leftX);
+    const maxRightW = Math.floor(totalW * 0.48);
+    let rSize = rightSize;
+    ctx.font = `900 ${rSize}px monospace, 'PingFang SC', sans-serif`;
+    while (rSize > 16 && ctx.measureText(rightText).width > maxRightW) {
+      rSize -= 2;
+      ctx.font = `900 ${rSize}px monospace, 'PingFang SC', sans-serif`;
+    }
+    const fittedRight = fitText(ctx, rightText, maxRightW);
+    const actualRightW = ctx.measureText(fittedRight).width;
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = rightCol;
+    ctx.fillText(fittedRight, rightX, y);
+    ctx.textAlign = "left";
+
+    const maxLeftW = Math.max(80, totalW - actualRightW - gap);
+    let lSize = leftSize;
+    ctx.font = `900 ${lSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+    while (lSize > 17 && ctx.measureText(leftText).width > maxLeftW) {
+      lSize -= 1.5;
+      ctx.font = `900 ${lSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+    }
+    const fittedLeft = fitText(ctx, leftText, maxLeftW);
+    ctx.fillStyle = leftCol;
+    ctx.fillText(fittedLeft, leftX, y);
+  }
+
+  function resolveAiPlanForStudio(cityId) {
+    const wt = window.FinHubWorldTravel;
+    const wtState = wt?.getState?.() || {};
+    const pDate = studioState.planDate || wtState.planDate || "";
+    const pDays = Math.max(1, Math.min(14, Number(studioState.planDays || wtState.planDays || 5)));
+    const pTier = studioState.planTier || wtState.planTier || "comfort";
+    const id = cityId || studioState.cityId;
+
+    // 1. If studioState.aiPlan matches current city + date + days + tier, use it directly
+    const sp = studioState.aiPlan;
+    const targetCity = getCity(id);
+    if (
+      sp &&
+      targetCity &&
+      String(sp.destination || "").includes(targetCity.city) &&
+      (!pDate || sp.planDate === pDate) &&
+      Number(sp.days) === pDays &&
+      (!sp.budgetTier || sp.budgetTier === pTier)
+    ) {
+      return sp;
+    }
+
+    // 2. Check cached server/DeepSeek plan with exact key match
+    const cached = wt?.getActiveAiPlan?.(id, { planDate: pDate, days: pDays, budgetTier: pTier });
+    if (cached) {
+      studioState.aiPlan = cached;
+      return cached;
+    }
+
+    // 3. Synchronously generate strictly consistent local seasonal plan matching current date/days/tier
+    if (wt && typeof wt.buildLocalSeasonalPreview === "function") {
+      const generated = wt.buildLocalSeasonalPreview(id, { planDate: pDate, days: pDays, budgetTier: pTier });
+      if (generated) {
+        studioState.aiPlan = generated;
+        return generated;
+      }
+    }
+    return sp || null;
+  }
+
+  // Helper: Draw a labeled paragraph block with strict width & optional bottom-clip guard
+  function drawLabeledLines(ctx, label, text, x, y, maxW, fontSize, lineH, labelColor, textColor, maxLines = 4, maxBottomY = Infinity) {
+    const boldFont = `800 ${fontSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+    const bodyFont = `500 ${fontSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+    ctx.font = boldFont;
     const full = `${label}${text}`;
     const lines = wrapText(ctx, full, maxW, maxLines);
-    lines.forEach((ln, i) => {
+    for (let i = 0; i < lines.length; i++) {
+      if (y > maxBottomY) break;
+      const ln = lines[i];
       if (i === 0 && label) {
+        ctx.font = boldFont;
         const lw = ctx.measureText(label).width;
         ctx.fillStyle = labelColor;
-        ctx.font = `800 ${fontSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
         ctx.fillText(label, x, y);
         ctx.fillStyle = textColor;
-        ctx.font = `500 ${fontSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
-        ctx.fillText(ln.slice(label.length), x + lw, y);
+        ctx.font = bodyFont;
+        ctx.fillText(fitText(ctx, ln.slice(label.length), Math.max(20, maxW - lw)), x + lw, y);
       } else {
         ctx.fillStyle = textColor;
-        ctx.font = `500 ${fontSize}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
-        ctx.fillText(ln, x, y);
+        ctx.font = bodyFont;
+        ctx.fillText(fitText(ctx, ln, maxW), x, y);
       }
       y += lineH;
-    });
+    }
     return y;
   }
 
@@ -283,13 +375,14 @@
       ];
     }
     if (mode === "ai_plan") {
-      const plan = studioState.aiPlan || (window.FinHubWorldTravel?.getActiveAiPlan?.(studioState.cityId));
+      const plan = resolveAiPlanForStudio(studioState.cityId);
       const days = plan?.dailyPlan || [];
       const pages = [{ label: "P1 时令总览", kind: "ai_overview" }];
-      const perPage = isWide ? 3 : (studioState.aspect === "9:16" ? 5 : (days.length <= 5 ? 5 : 4));
+      const perPage = isWide ? 3 : (studioState.aspect === "9:16" ? 5 : (days.length <= 5 ? Math.max(1, days.length) : 4));
       for (let i = 0; i < days.length; i += perPage) {
         const end = Math.min(days.length, i + perPage);
-        pages.push({ label: `P${pages.length + 1} D${i + 1}–D${end}`, kind: "ai_days", start: i, end });
+        const rangeLbl = i + 1 === end ? `D${i + 1}` : `D${i + 1}–D${end}`;
+        pages.push({ label: `P${pages.length + 1} ${rangeLbl}`, kind: "ai_days", start: i, end });
       }
       return pages;
     }
@@ -393,7 +486,7 @@
     const rev0 = (p.reviews || [])[0] || { source: "权威旅行媒体", tag: "年度精选", quote: d.headline };
     ctx.fillStyle = th.ink;
     ctx.font = `800 ${isWide ? 18 : 22}px 'PingFang SC', sans-serif`;
-    ctx.fillText(`📰 权威评价 · ${rev0.source}（${rev0.tag}）`, pad + 20, botY + 38);
+    ctx.fillText(fitText(ctx, `📰 权威评价 · ${rev0.source}（${rev0.tag}）`, W - pad * 2 - 40), pad + 20, botY + 38);
     ctx.fillStyle = th.sub;
     ctx.font = `${isWide ? 16 : 19}px 'PingFang SC', sans-serif`;
     wrapText(ctx, `“${rev0.quote}”`, W - pad * 2 - 40, isWide ? 1 : 2).forEach((ln, i) => {
@@ -467,24 +560,26 @@
     const availH = H - topY - 76;
 
     if (list.length === 3 && isWide) {
-      // 16:9 Widescreen: 3 crisp equal columns filled cleanly top-to-bottom
+      // 16:9 Widescreen: 3 crisp equal columns filled cleanly top-to-bottom, zero overflow
       const gap = 18;
       const cw = (W - pad * 2 - gap * 2) / 3;
       list.forEach((t, idx) => {
         const cx = pad + idx * (cw + gap);
+        const bSplit = splitBudgetMainAndNote(t.data.budget);
         drawCardBox(ctx, th, cx, topY, cw, availH, t.col, 12);
         ctx.fillStyle = t.col;
         ctx.font = "900 22px 'PingFang SC', sans-serif";
-        ctx.fillText(`${t.icon} ${t.data.label}`, cx + 18, topY + 38);
+        ctx.fillText(fitText(ctx, `${t.icon} ${t.data.label}`, cw - 36), cx + 18, topY + 38);
         ctx.fillStyle = th.accent;
-        ctx.font = "900 25px monospace";
-        ctx.fillText(t.data.budget, cx + 18, topY + 72);
+        ctx.font = "900 23px monospace, 'PingFang SC', sans-serif";
+        ctx.fillText(fitText(ctx, bSplit.main, cw - 36), cx + 18, topY + 70);
         ctx.fillStyle = th.sub;
         ctx.font = "600 15px 'PingFang SC', sans-serif";
-        ctx.fillText(t.data.daily, cx + 18, topY + 96);
+        const dailyLine = bSplit.note ? `${t.data.daily} · ${bSplit.note}` : t.data.daily;
+        ctx.fillText(fitText(ctx, dailyLine, cw - 36), cx + 18, topY + 96);
 
-        let by = topY + 128;
-        const maxY = topY + availH - 18;
+        let by = topY + 126;
+        const maxY = topY + availH - 16;
         const rows = [
           ["🏨 住宿：", t.data.stay, 2],
           ["🚇 交通：", t.data.transport, 2],
@@ -493,93 +588,107 @@
           ["💡 贴士：", t.data.tip, 3]
         ];
         for (const [k, v, ml] of rows) {
-          if (by > maxY - 20) break;
-          by = drawLabeledLines(ctx, k, v, cx + 18, by, cw - 36, 16.5, 24, t.col, th.ink, ml);
-          by += 8;
+          if (by > maxY - 18) break;
+          by = drawLabeledLines(ctx, k, v, cx + 18, by, cw - 36, 16.5, 23, t.col, th.ink, ml, maxY);
+          by += 7;
         }
       });
     } else if (list.length === 3) {
-      // Portrait 3:4 / 9:16: High-density 20-22px font + balanced 2-column layout inside each card -> ZERO dead bottom space!
+      // Portrait 3:4 / 9:16: Collision-proof left/right header + crisp vertical breathing room
       const gap = 16;
       const ch = Math.floor((availH - gap * 2) / 3);
       const isTall = H >= 1800;
-      const fs = isTall ? 22 : 19.5;
-      const lh = isTall ? 31 : 27;
+      const fs = isTall ? 21.5 : 19;
+      const lh = isTall ? 30 : 26;
 
       list.forEach((t, idx) => {
         const vis = Math.max(0, Math.min(1, progress * 3 - idx * 0.22));
         const cy = topY + idx * (ch + gap) + (1 - vis) * 16;
+        const bSplit = splitBudgetMainAndNote(t.data.budget);
         ctx.save();
         ctx.globalAlpha = vis;
         drawCardBox(ctx, th, pad, cy, W - pad * 2, ch, t.col, 12);
 
-        // Tier Header Strip with subtle tinted background
+        // Tier Header Strip with guaranteed non-overlapping left title & right budget
         ctx.fillStyle = th.cardAlt;
-        ctx.beginPath(); ctx.roundRect(pad + 1, cy + 6, W - pad * 2 - 2, 54, [0, 0, 0, 0]); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(pad + 1, cy + 6, W - pad * 2 - 2, 52, [0, 0, 0, 0]); ctx.fill();
 
-        ctx.fillStyle = t.col;
-        ctx.font = `900 ${isTall ? 26 : 24}px 'PingFang SC', sans-serif`;
-        ctx.fillText(`${t.icon} ${t.data.label}`, pad + 20, cy + 42);
+        drawHeaderLeftRight(
+          ctx,
+          `${t.icon} ${t.data.label}`,
+          bSplit.main,
+          pad + 20,
+          W - pad - 20,
+          cy + 40,
+          isTall ? 25 : 23,
+          isTall ? 26 : 24,
+          t.col,
+          th.accent,
+          20
+        );
 
-        ctx.textAlign = "right";
-        ctx.fillStyle = th.accent;
-        ctx.font = `900 ${isTall ? 28 : 26}px monospace`;
-        ctx.fillText(`${t.data.budget}`, W - pad - 20, cy + 41);
-        ctx.textAlign = "left";
-
-        // Body 2-column balanced grid (fills 85%+ of card area cleanly!)
-        const bodyY = cy + 84;
+        // Body 2-column balanced grid with comfortable top clearance below header strip
+        const bodyY = cy + 88;
+        const cardBottom = cy + ch - 12;
         const innerPad = 20;
         const leftW = Math.round((W - pad * 2 - innerPad * 2 - 20) * 0.47);
         const rightX = pad + innerPad + leftW + 20;
         const rightW = W - pad - innerPad - rightX;
 
-        // Left Column: Daily + Stay + Transit + Food
+        // Left Column: Daily (+ optional note) + Stay + Transit + Food
         let ly = bodyY;
         ctx.fillStyle = th.sub;
-        ctx.font = `700 ${fs - 2}px monospace, 'PingFang SC', sans-serif`;
-        ctx.fillText(`📅 ${t.data.daily}`, pad + innerPad, ly);
-        ly += lh + 2;
+        ctx.font = `700 ${fs - 2}px 'PingFang SC', monospace`;
+        const dailyTxt = bSplit.note ? `📅 ${t.data.daily}（${bSplit.note}）` : `📅 ${t.data.daily}`;
+        ctx.fillText(fitText(ctx, dailyTxt, leftW), pad + innerPad, ly);
+        ly += lh + 4;
 
-        ly = drawLabeledLines(ctx, "🏨 住宿：", t.data.stay, pad + innerPad, ly, leftW, fs, lh, t.col, th.ink, isTall ? 3 : 2);
-        ly += 8;
-        ly = drawLabeledLines(ctx, "🚇 交通：", t.data.transport, pad + innerPad, ly, leftW, fs, lh, t.col, th.ink, 2);
-        ly += 8;
-        drawLabeledLines(ctx, "🍽 餐饮：", t.data.dining, pad + innerPad, ly, leftW, fs, lh, t.col, th.ink, isTall ? 3 : 2);
+        ly = drawLabeledLines(ctx, "🏨 住宿：", t.data.stay, pad + innerPad, ly, leftW, fs, lh, t.col, th.ink, isTall ? 3 : 2, cardBottom);
+        ly += 7;
+        ly = drawLabeledLines(ctx, "🚇 交通：", t.data.transport, pad + innerPad, ly, leftW, fs, lh, t.col, th.ink, 2, cardBottom);
+        ly += 7;
+        drawLabeledLines(ctx, "🍽 餐饮：", t.data.dining, pad + innerPad, ly, leftW, fs, lh, t.col, th.ink, isTall ? 3 : 2, cardBottom);
 
-        // Right Column: Compact Itinerary Box + Highlighted Tip Banner (measured tightly, no wasted void!)
-        const rBoxTop = cy + 72;
-        const rBoxH = ch - 86;
+        // Right Column: Compact Itinerary Box + Highlighted Tip Banner (never overlapping!)
+        const rBoxTop = cy + 70;
+        const rBoxH = ch - 82;
         ctx.fillStyle = th.cardAlt;
         ctx.beginPath(); ctx.roundRect(rightX, rBoxTop, rightW, rBoxH, 9); ctx.fill();
 
-        let ry = rBoxTop + 30;
-        ry = drawLabeledLines(ctx, "🗺️ 推荐动线：", t.data.itinerary, rightX + 14, ry, rightW - 28, fs, lh, th.ink, th.ink, isTall ? 8 : 6);
-
-        // Bottom Tip Pill anchored cleanly at bottom of right box
+        const tipFontSize = fs - 1.5;
+        const tipLh = lh - 2;
+        ctx.font = `700 ${tipFontSize}px 'PingFang SC', sans-serif`;
         const tipLines = wrapText(ctx, `💡 贴士：${t.data.tip}`, rightW - 36, isTall ? 3 : 2);
-        const tipBoxH = tipLines.length * (lh - 2) + 20;
-        const tipBoxY = Math.max(ry + 6, rBoxTop + rBoxH - tipBoxH - 10);
+        const tipBoxH = tipLines.length * tipLh + 18;
+        const tipBoxY = rBoxTop + rBoxH - tipBoxH - 10;
+
+        let ry = rBoxTop + 28;
+        const itinMaxY = tipBoxY - 12;
+        const maxItinLines = Math.max(2, Math.floor((itinMaxY - ry + lh * 0.5) / lh));
+        drawLabeledLines(ctx, "🗺️ 推荐动线：", t.data.itinerary, rightX + 14, ry, rightW - 28, fs, lh, th.ink, th.ink, Math.min(isTall ? 8 : 6, maxItinLines), itinMaxY);
+
         ctx.fillStyle = th.isDark ? "rgba(255,255,255,0.08)" : "#FFFFFF";
         ctx.strokeStyle = t.col;
         ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.roundRect(rightX + 12, tipBoxY, rightW - 24, Math.min(tipBoxH, rBoxTop + rBoxH - tipBoxY - 8), 7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(rightX + 12, tipBoxY, rightW - 24, tipBoxH, 7); ctx.fill(); ctx.stroke();
         ctx.fillStyle = t.col;
-        ctx.font = `700 ${fs - 1.5}px 'PingFang SC', sans-serif`;
-        tipLines.forEach((ln, li) => ctx.fillText(ln, rightX + 20, tipBoxY + 24 + li * (lh - 2)));
+        ctx.font = `700 ${tipFontSize}px 'PingFang SC', sans-serif`;
+        tipLines.forEach((ln, li) => ctx.fillText(fitText(ctx, ln, rightW - 40), rightX + 20, tipBoxY + 23 + li * tipLh));
 
         ctx.restore();
       });
     } else {
-      // Single-tier deep-dive poster (5 large, spacious editorial blocks)
+      // Single-tier deep-dive poster (5 large, spacious editorial blocks, fitText guarded)
       const t = list[0];
+      const bSplit = splitBudgetMainAndNote(t.data.budget);
       drawCardBox(ctx, th, pad, topY, W - pad * 2, availH, t.col, 14);
       ctx.fillStyle = t.col;
-      ctx.font = "900 34px 'PingFang SC', sans-serif";
-      ctx.fillText(`${t.icon} ${t.data.label}`, pad + 26, topY + 54);
+      ctx.font = "900 32px 'PingFang SC', sans-serif";
+      ctx.fillText(fitText(ctx, `${t.icon} ${t.data.label}`, W - pad * 2 - 52), pad + 26, topY + 52);
       ctx.fillStyle = th.accent;
-      ctx.font = "900 32px monospace";
-      ctx.fillText(`${t.data.budget}  ·  ${t.data.daily}`, pad + 26, topY + 98);
+      ctx.font = "900 28px monospace, 'PingFang SC', sans-serif";
+      const subBud = `${bSplit.main}  ·  ${t.data.daily}${bSplit.note ? `（${bSplit.note}）` : ""}`;
+      ctx.fillText(fitText(ctx, subBud, W - pad * 2 - 52), pad + 26, topY + 94);
 
       const sections = [
         ["🏨 住宿选区与酒店建议", t.data.stay],
@@ -588,18 +697,21 @@
         ["🗺️ 自由行核心行程动线", t.data.itinerary],
         ["💡 博主实战省钱与避坑贴士", t.data.tip]
       ];
-      let sy = topY + 128;
-      const boxH = Math.floor((availH - 148) / sections.length) - 12;
+      let sy = topY + 122;
+      const boxH = Math.floor((availH - 142) / sections.length) - 12;
       sections.forEach(([ttl, body]) => {
         ctx.fillStyle = th.cardAlt;
         ctx.beginPath(); ctx.roundRect(pad + 24, sy, W - pad * 2 - 48, boxH, 10); ctx.fill();
         ctx.fillStyle = t.col;
-        ctx.font = "800 22px 'PingFang SC', sans-serif";
-        ctx.fillText(ttl, pad + 40, sy + 34);
+        ctx.font = "800 21px 'PingFang SC', sans-serif";
+        ctx.fillText(fitText(ctx, ttl, W - pad * 2 - 80), pad + 40, sy + 32);
         ctx.fillStyle = th.ink;
-        ctx.font = "21px 'PingFang SC', sans-serif";
-        wrapText(ctx, body, W - pad * 2 - 80, Math.max(2, Math.floor((boxH - 46) / 30))).forEach((ln, li) => {
-          ctx.fillText(ln, pad + 40, sy + 68 + li * 30);
+        ctx.font = "20px 'PingFang SC', sans-serif";
+        const maxL = Math.max(2, Math.floor((boxH - 44) / 28));
+        wrapText(ctx, body, W - pad * 2 - 80, maxL).forEach((ln, li) => {
+          if (sy + 64 + li * 28 <= sy + boxH - 8) {
+            ctx.fillText(ln, pad + 40, sy + 64 + li * 28);
+          }
         });
         sy += boxH + 12;
       });
@@ -618,141 +730,156 @@
     drawBackdrop(ctx, th, W, H, `AI 当季定制路线 · ${plan.planDate}`, studioState.watermark, pageTag);
 
     if (pageObj.kind === "ai_overview") {
+      const dnLbl = plan.dayNightLabel || (plan.days === 1 ? "1天日游（0晚）" : `${plan.days}天${Math.max(0, plan.days - 1)}晚`);
       ctx.fillStyle = th.ink;
-      ctx.font = `900 ${isWide ? 40 : 46}px 'PingFang SC', Georgia, serif`;
-      ctx.fillText(fitText(ctx, `${plan.destination}｜${plan.days}日当季真实路线`, W - pad * 2), pad, 124);
+      ctx.font = `900 ${isWide ? 38 : 44}px 'PingFang SC', Georgia, serif`;
+      ctx.fillText(fitText(ctx, `${plan.destination}｜${dnLbl}当季路线`, W - pad * 2), pad, 122);
       ctx.fillStyle = th.accent;
-      ctx.font = "800 20px 'PingFang SC', sans-serif";
-      ctx.fillText(fitText(ctx, `${plan.seasonLabel} · ${plan.budgetTierLabel} · ${plan.party}`, W - pad * 2), pad, 158);
+      ctx.font = "800 19.5px 'PingFang SC', sans-serif";
+      ctx.fillText(fitText(ctx, `${plan.seasonLabel} · ${plan.budgetTierLabel} · ${plan.party}`, W - pad * 2), pad, 155);
 
-      let y = 180;
+      let y = 176;
       const bodyW = W - pad * 2 - 40;
-      // Card 1: Seasonal Fit (compactly sized)
-      const fitH = isWide ? 160 : 216;
+      const fitH = isWide ? 185 : 244;
       drawCardBox(ctx, th, pad, y, W - pad * 2, fitH, th.green, 12);
       ctx.fillStyle = th.green;
-      ctx.font = "900 24px 'PingFang SC', sans-serif";
-      ctx.fillText(`🌡️ 当季适配度：${plan.seasonalFit?.score || 8.8} / 10`, pad + 20, y + 38);
-      let fy = y + 72;
-      fy = drawLabeledLines(ctx, "结论：", plan.seasonalFit?.verdict || "", pad + 20, fy, bodyW, 20, 28, th.ink, th.ink, 2);
-      fy += 5;
-      fy = drawLabeledLines(ctx, "气候：", plan.seasonalFit?.weather || "", pad + 20, fy, bodyW, 19.5, 27, th.accent2, th.sub, 2);
-      fy += 5;
-      drawLabeledLines(ctx, "穿衣：", plan.seasonalFit?.packing || "", pad + 20, fy, bodyW, 19.5, 27, th.gold, th.sub, 2);
-      y += fitH + 16;
+      ctx.font = "900 23px 'PingFang SC', sans-serif";
+      ctx.fillText(fitText(ctx, `🌡️ 当季适配度：${plan.seasonalFit?.score || 9.0} / 10`, bodyW), pad + 20, y + 36);
+      let fy = y + 70;
+      const fitBot = y + fitH - 12;
+      fy = drawLabeledLines(ctx, "结论：", plan.seasonalFit?.verdict || "", pad + 20, fy, bodyW, 19.5, 27, th.ink, th.ink, 2, fitBot);
+      fy += 4;
+      fy = drawLabeledLines(ctx, "气候：", plan.seasonalFit?.weather || "", pad + 20, fy, bodyW, 19, 26, th.accent2, th.sub, 2, fitBot);
+      fy += 4;
+      drawLabeledLines(ctx, "穿衣：", plan.seasonalFit?.packing || "", pad + 20, fy, bodyW, 19, 26, th.gold, th.sub, 2, fitBot);
+      y += fitH + 14;
 
-      // Card 2: Out-of-season Warnings
       const warns = plan.seasonalWarnings || [];
-      const warnH = warns.length ? (isWide ? 170 : 236) : 138;
-      drawCardBox(ctx, th, pad, y, W - pad * 2, warnH, th.accent, 12);
-      ctx.fillStyle = th.accent;
-      ctx.font = "900 24px 'PingFang SC', sans-serif";
-      ctx.fillText(warns.length ? "🚫 已主动剔除的过季/避坑项与当季替代" : "✅ 当季全景点均处于黄金体验期", pad + 20, y + 38);
-      let wy = y + 74;
+      const warnH = warns.length ? (isWide ? 175 : 228) : 122;
+      drawCardBox(ctx, th, pad, y, W - pad * 2, warnH, warns.length ? th.accent : th.green, 12);
+      ctx.fillStyle = warns.length ? th.accent : th.green;
+      ctx.font = "900 23px 'PingFang SC', sans-serif";
+      ctx.fillText(fitText(ctx, warns.length ? "🚫 已主动剔除的过季/避坑项与当季替代" : "✅ 当季全景点均处于黄金体验期", bodyW), pad + 20, y + 36);
+      let wy = y + 70;
+      const warnBot = y + warnH - 12;
       if (warns.length) {
         warns.slice(0, 2).forEach((w) => {
-          wy = drawLabeledLines(ctx, `❌ 剔除「${w.avoid}」：`, w.reason, pad + 20, wy, bodyW, 19.5, 27, th.accent, th.ink, 2);
+          wy = drawLabeledLines(ctx, `❌ 剔除「${w.avoid}」：`, w.reason, pad + 20, wy, bodyW, 19, 26, th.accent, th.ink, 2, warnBot);
           wy += 4;
-          wy = drawLabeledLines(ctx, "✅ 当季替换：", w.replacement, pad + 20, wy, bodyW, 19.5, 27, th.green, th.ink, 2);
-          wy += 8;
+          wy = drawLabeledLines(ctx, "✅ 当季替换：", w.replacement, pad + 20, wy, bodyW, 19, 26, th.green, th.ink, 2, warnBot);
+          wy += 6;
         });
       } else {
-        drawLabeledLines(ctx, "当季红利：", `所选日期（${plan.planDate}）契合黄金旅行窗，核心景点正常开放，请提前锁定热门门票与住宿。`, pad + 20, wy, bodyW, 20, 29, th.green, th.ink, 2);
+        drawLabeledLines(ctx, "当季红利：", `所选日期（${plan.planDate}）契合黄金旅行窗，核心景点正常开放，请提前锁定热门门票与住宿。`, pad + 20, wy, bodyW, 19.5, 27, th.green, th.ink, 2, warnBot);
       }
-      y += warnH + 16;
+      y += warnH + 14;
 
-      // Card 3: Budget Breakdown (compact height)
-      const budH = isWide ? 160 : 284;
+      const budH = isWide ? Math.max(190, H - y - 74) : 276;
       drawCardBox(ctx, th, pad, y, W - pad * 2, budH, th.accent2, 12);
       ctx.fillStyle = th.accent2;
-      ctx.font = "900 24px 'PingFang SC', sans-serif";
-      ctx.fillText(`💰 预算与实操拆解（总预算 ${plan.budgetBreakdown?.total || d.budgetMid}）`, pad + 20, y + 38);
-      let by = y + 74;
+      ctx.font = "900 22.5px 'PingFang SC', sans-serif";
+      ctx.fillText(fitText(ctx, `💰 ${dnLbl}预算与住宿拆解（${plan.budgetBreakdown?.total || d.budgetMid}）`, bodyW), pad + 20, y + 36);
+      let by = y + 70;
+      const budBot = y + budH - 12;
       for (const [k, v] of [
         ["🏨 住宿：", plan.budgetBreakdown?.hotel || ""],
         ["🚇 交通：", plan.budgetBreakdown?.transit || ""],
         ["🍽 餐饮：", plan.budgetBreakdown?.food || ""],
         ["💡 贴士：", plan.budgetBreakdown?.savingTip || ""]
       ]) {
-        if (by > y + budH - 18) break;
-        by = drawLabeledLines(ctx, k, v, pad + 20, by, bodyW, 19.5, 27, th.accent2, th.ink, 2);
-        by += 8;
+        if (by > budBot - 10) break;
+        by = drawLabeledLines(ctx, k, v, pad + 20, by, bodyW, 19, 26, th.accent2, th.ink, 2, budBot);
+        by += 7;
       }
-      y += budH + 16;
+      y += budH + 14;
 
-      // Card 4: Local Tips & Blogger Hook (fills remaining height neatly, zero empty void!)
-      const tipsH = Math.max(180, H - y - 76);
+      const tipsH = Math.max(170, H - y - 74);
       if (!isWide && tipsH >= 150) {
         drawCardBox(ctx, th, pad, y, W - pad * 2, tipsH, th.gold, 12);
         ctx.fillStyle = th.gold;
-        ctx.font = "900 23px 'PingFang SC', sans-serif";
-        ctx.fillText("📌 当地行前必读贴士 & 行程金句", pad + 20, y + 38);
-        let ty = y + 74;
+        ctx.font = "900 22.5px 'PingFang SC', sans-serif";
+        ctx.fillText("📌 当地行前必读贴士 & 行程金句", pad + 20, y + 36);
+        let ty = y + 70;
+        const tipsBot = y + tipsH - 68;
         (plan.localTips || []).slice(0, 3).forEach((tp, idx) => {
-          if (ty > y + tipsH - 64) return;
-          ty = drawLabeledLines(ctx, `0${idx + 1}. `, tp, pad + 20, ty, bodyW, 19, 26, th.gold, th.ink, 2);
-          ty += 6;
+          if (ty > tipsBot) return;
+          ty = drawLabeledLines(ctx, `0${idx + 1}. `, tp, pad + 20, ty, bodyW, 18.5, 25, th.gold, th.ink, 2, tipsBot);
+          ty += 5;
         });
         if (plan.bloggerHook) {
-          const hkY = y + tipsH - 58;
+          const hkY = y + tipsH - 56;
           ctx.fillStyle = th.cardAlt;
           ctx.beginPath(); ctx.roundRect(pad + 18, hkY, W - pad * 2 - 36, 44, 8); ctx.fill();
           ctx.fillStyle = th.accent;
-          ctx.font = "800 19px 'PingFang SC', sans-serif";
+          ctx.font = "800 18.5px 'PingFang SC', sans-serif";
           ctx.fillText(fitText(ctx, `✨ ${plan.bloggerHook}`, W - pad * 2 - 60), pad + 32, hkY + 29);
         }
       }
 
-      drawFooter(ctx, th, W, H, `按 ${plan.planDate} 真实物候排线 · 右滑查看逐日顺路动线`, studioState.watermark);
+      drawFooter(ctx, th, W, H, `按 ${plan.planDate} 真实物候排线（${dnLbl}）· 右滑查看逐日动线`, studioState.watermark);
       return;
     }
 
-    // Daily Route Pages (4-5 days tightly packed on 3:4 -> zero empty halves!)
+    // Daily Route Pages (1 to 5 days cleanly bounded per card!)
     const daysSlice = (plan.dailyPlan || []).slice(pageObj.start, pageObj.end);
+    const rangeTag = daysSlice.length === 1 ? daysSlice[0]?.day : `${daysSlice[0]?.day}–${daysSlice[daysSlice.length - 1]?.day}`;
     ctx.fillStyle = th.ink;
-    ctx.font = `900 ${isWide ? 38 : 42}px 'PingFang SC', Georgia, serif`;
-    ctx.fillText(fitText(ctx, `${plan.destination}｜逐日当季顺路动线 (${daysSlice[0]?.day}–${daysSlice[daysSlice.length - 1]?.day})`, W - pad * 2), pad, 122);
+    ctx.font = `900 ${isWide ? 36 : 40}px 'PingFang SC', Georgia, serif`;
+    ctx.fillText(fitText(ctx, `${plan.destination}｜逐日当季顺路动线 (${rangeTag})`, W - pad * 2), pad, 122);
 
     const topY = 146;
     const availH = H - topY - 76;
     const gap = 14;
 
     if (isWide) {
-      const cw = (W - pad * 2 - gap * (daysSlice.length - 1)) / daysSlice.length;
+      const cw = (W - pad * 2 - gap * Math.max(0, daysSlice.length - 1)) / Math.max(1, daysSlice.length);
       daysSlice.forEach((day, idx) => {
         const cx = pad + idx * (cw + gap);
+        const cardBot = topY + availH - 14;
         drawCardBox(ctx, th, cx, topY, cw, availH, idx % 2 === 0 ? th.accent : th.accent2, 12);
         ctx.fillStyle = th.accent;
         ctx.font = "900 22px 'PingFang SC', sans-serif";
         ctx.fillText(fitText(ctx, `${day.day} · ${day.title}`, cw - 36), cx + 18, topY + 40);
         let dy = topY + 78;
-        dy = drawLabeledLines(ctx, "☀ 上午：", day.morning, cx + 18, dy, cw - 36, 17.5, 25, th.gold, th.ink, 4); dy += 8;
-        dy = drawLabeledLines(ctx, "🌤 下午：", day.afternoon, cx + 18, dy, cw - 36, 17.5, 25, th.accent2, th.ink, 4); dy += 8;
-        dy = drawLabeledLines(ctx, "🌙 晚间：", day.evening, cx + 18, dy, cw - 36, 17.5, 25, th.accent, th.ink, 4); dy += 10;
-        drawLabeledLines(ctx, "💡 贴士：", day.paceTip, cx + 18, dy, cw - 36, 16.5, 24, th.green, th.sub, 3);
+        dy = drawLabeledLines(ctx, "☀ 上午：", day.morning, cx + 18, dy, cw - 36, 17.5, 25, th.gold, th.ink, 4, cardBot); dy += 8;
+        dy = drawLabeledLines(ctx, "🌤 下午：", day.afternoon, cx + 18, dy, cw - 36, 17.5, 25, th.accent2, th.ink, 4, cardBot); dy += 8;
+        dy = drawLabeledLines(ctx, "🌙 晚间：", day.evening, cx + 18, dy, cw - 36, 17.5, 25, th.accent, th.ink, 4, cardBot); dy += 10;
+        drawLabeledLines(ctx, "💡 贴士：", day.paceTip, cx + 18, dy, cw - 36, 16.5, 24, th.green, th.sub, 3, cardBot);
       });
     } else {
-      const ch = Math.floor((availH - gap * (daysSlice.length - 1)) / daysSlice.length);
+      const ch = Math.floor((availH - gap * Math.max(0, daysSlice.length - 1)) / Math.max(1, daysSlice.length));
       const compactCard = daysSlice.length >= 5;
-      const fs = compactCard ? 18.5 : (daysSlice.length === 4 ? 19.5 : 21.5);
-      const lh = compactCard ? 25 : (daysSlice.length === 4 ? 27 : 30);
+      const fs = compactCard ? 18 : (daysSlice.length === 4 ? 19.5 : (daysSlice.length <= 2 ? 23 : 21));
+      const lh = compactCard ? 24 : (daysSlice.length === 4 ? 26.5 : (daysSlice.length <= 2 ? 33 : 29));
       const headH = compactCard ? 42 : 48;
+      const ml = daysSlice.length === 1 ? 5 : (daysSlice.length === 2 ? 4 : (daysSlice.length === 3 ? 3 : 2));
       daysSlice.forEach((day, idx) => {
         const cy = topY + idx * (ch + gap);
+        const cardBot = cy + ch - 12;
         drawCardBox(ctx, th, pad, cy, W - pad * 2, ch, idx % 2 === 0 ? th.accent : th.accent2, 11);
         ctx.fillStyle = th.cardAlt;
         ctx.beginPath(); ctx.roundRect(pad + 1, cy + 6, W - pad * 2 - 2, headH, 0); ctx.fill();
         ctx.fillStyle = idx % 2 === 0 ? th.accent : th.accent2;
-        ctx.font = `900 ${compactCard ? 21 : 23}px 'PingFang SC', sans-serif`;
+        ctx.font = `900 ${compactCard ? 20.5 : 23}px 'PingFang SC', sans-serif`;
         ctx.fillText(fitText(ctx, `${day.day} · ${day.title}`, W - pad * 2 - 40), pad + 18, cy + headH - 8);
 
         let dy = cy + headH + 28;
         const maxW = W - pad * 2 - 36;
-        dy = drawLabeledLines(ctx, "☀ 上午：", day.morning, pad + 18, dy, maxW, fs, lh, th.gold, th.ink, 2); dy += 4;
-        dy = drawLabeledLines(ctx, "🌤 下午：", day.afternoon, pad + 18, dy, maxW, fs, lh, th.accent2, th.ink, 2); dy += 4;
-        dy = drawLabeledLines(ctx, "🌙 晚间：", day.evening, pad + 18, dy, maxW, fs, lh, th.accent, th.ink, 2); dy += 5;
-        if (dy < cy + ch - 12) {
-          drawLabeledLines(ctx, "💡 避坑：", day.paceTip, pad + 18, dy, maxW, fs - 1, lh - 1, th.green, th.sub, 2);
+        const tipReserve = ch >= 260 ? 64 : 0;
+        const bodyBot = cardBot - tipReserve;
+        dy = drawLabeledLines(ctx, "☀ 上午：", day.morning, pad + 18, dy, maxW, fs, lh, th.gold, th.ink, ml, bodyBot); dy += 7;
+        dy = drawLabeledLines(ctx, "🌤 下午：", day.afternoon, pad + 18, dy, maxW, fs, lh, th.accent2, th.ink, ml, bodyBot); dy += 7;
+        dy = drawLabeledLines(ctx, "🌙 晚间：", day.evening, pad + 18, dy, maxW, fs, lh, th.accent, th.ink, ml, bodyBot); dy += 8;
+        if (tipReserve > 0) {
+          const tipBoxH = 50;
+          const tipBoxY = cy + ch - tipBoxH - 12;
+          ctx.fillStyle = th.cardAlt;
+          ctx.beginPath(); ctx.roundRect(pad + 16, tipBoxY, W - pad * 2 - 32, tipBoxH, 8); ctx.fill();
+          ctx.fillStyle = th.green;
+          ctx.font = `700 ${fs - 1.5}px 'PingFang SC', sans-serif`;
+          ctx.fillText(fitText(ctx, `💡 避坑：${day.paceTip}`, W - pad * 2 - 58), pad + 28, tipBoxY + 32);
+        } else if (dy < cardBot - 4) {
+          drawLabeledLines(ctx, "💡 避坑：", day.paceTip, pad + 18, dy, maxW, fs - 1, lh - 1, th.green, th.sub, 1, cardBot);
         }
       });
     }
@@ -818,15 +945,19 @@
       ctx.fillText(`#${d.rank}`, cx + 14 + pillW / 2, cy + 35);
       ctx.textAlign = "left";
 
-      ctx.fillStyle = th.ink;
-      ctx.font = `900 ${isDense20 ? (isWide ? 17 : 21) : 25}px 'PingFang SC', sans-serif`;
-      ctx.fillText(fitText(ctx, `${d.country} · ${d.city}`, cw - 154), cx + 70, cy + 38);
-
-      ctx.textAlign = "right";
-      ctx.fillStyle = th.accent;
-      ctx.font = `900 ${isDense20 ? 18 : 23}px monospace`;
-      ctx.fillText(d.budgetMid, cx + cw - 14, cy + 38);
-      ctx.textAlign = "left";
+      drawHeaderLeftRight(
+        ctx,
+        `${d.country} · ${d.city}`,
+        d.budgetMid,
+        cx + 70,
+        cx + cw - 14,
+        cy + 38,
+        isDense20 ? (isWide ? 17 : 21) : 24,
+        isDense20 ? 18 : 22,
+        th.ink,
+        th.accent,
+        12
+      );
 
       if (ch >= 88) {
         ctx.fillStyle = th.sub;
@@ -874,8 +1005,8 @@
       ctx.font = "600 16px 'PingFang SC', sans-serif";
       ctx.fillText(fitText(ctx, `🗓 ${side.d.bestMonths} · 🛂 ${side.d.visaBrief}`, halfW - 32), side.x + 16, headY + 98);
       ctx.fillStyle = side.col;
-      ctx.font = "800 19px monospace";
-      ctx.fillText(`综合 ★ ${Number(side.d.scores?.overall || 9).toFixed(1)}  ｜  参考 ${side.d.budgetMid}`, side.x + 16, headY + 126);
+      ctx.font = "800 18.5px monospace, 'PingFang SC', sans-serif";
+      ctx.fillText(fitText(ctx, `综合 ★ ${Number(side.d.scores?.overall || 9).toFixed(1)}  ｜  参考 ${side.d.budgetMid}`, halfW - 32), side.x + 16, headY + 126);
     });
 
     ctx.fillStyle = th.accent;
@@ -1101,7 +1232,7 @@
       const rx = pad + 20 + idx * (rColW + 18);
       ctx.fillStyle = th.accent;
       ctx.font = "800 20px 'PingFang SC', sans-serif";
-      ctx.fillText(`${r.source} · ${r.tag}`, rx, rY + 82);
+      ctx.fillText(fitText(ctx, `${r.source} · ${r.tag}`, rColW - 10), rx, rY + 82);
       ctx.fillStyle = th.sub;
       ctx.font = "19px 'PingFang SC', sans-serif";
       wrapText(ctx, `“${r.quote}”`, rColW - 10, 4).forEach((ln, li) => ctx.fillText(ln, rx, rY + 116 + li * 29));
@@ -1141,7 +1272,7 @@
     const city = getCity(studioState.cityId);
     if (!city) return;
     if (mode === "ai_plan") {
-      const plan = studioState.aiPlan || window.FinHubWorldTravel?.getActiveAiPlan?.(city.id);
+      const plan = resolveAiPlanForStudio(city.id);
       if (plan) {
         renderAiPlanPageCanvas(ctx, city, plan, pageObj, pIdx, pages.length, th, W, H);
         return;
@@ -1161,7 +1292,7 @@
   function buildBloggerCopy() {
     const mode = studioState.mode;
     if (mode === "ai_plan") {
-      const plan = studioState.aiPlan || window.FinHubWorldTravel?.getActiveAiPlan?.(studioState.cityId);
+      const plan = resolveAiPlanForStudio(studioState.cityId);
       if (plan) {
         const wTxt = (plan.seasonalWarnings || []).length
           ? `\n🚫 已避开过季坑：${plan.seasonalWarnings.map((w) => `${w.avoid}（改玩${w.replacement}）`).join("；")}`
@@ -1277,6 +1408,12 @@
     if (opts.macroTopic) studioState.macroTopic = opts.macroTopic;
     if (opts.aiPlan) studioState.aiPlan = opts.aiPlan;
     if (opts.planDate) studioState.planDate = opts.planDate;
+    if (opts.planDays != null) studioState.planDays = Math.max(1, Math.min(14, Number(opts.planDays) || 5));
+    if (opts.planTier) studioState.planTier = opts.planTier;
+    const wtState0 = window.FinHubWorldTravel?.getState?.();
+    if (!studioState.planDate && wtState0?.planDate) studioState.planDate = wtState0.planDate;
+    if (opts.planDays == null && wtState0?.planDays) studioState.planDays = wtState0.planDays;
+    if (!opts.planTier && wtState0?.planTier) studioState.planTier = wtState0.planTier;
     studioState.pageIndex = 0;
 
     const old = document.getElementById("wt-creator-studio-backdrop");
@@ -1309,6 +1446,33 @@
             <span>📍 选择目标城市（${list.length}城可选）：</span>
             <select id="wts-city" class="inp" style="padding:5px 8px;font-size:12px;">${cityOpts(studioState.cityId)}</select>
           </label>
+        `;
+      }
+      if (studioState.mode === "ai_plan") {
+        const activeDate = studioState.planDate || window.FinHubWorldTravel?.getState?.()?.planDate || "";
+        const activeDays = Math.max(1, Math.min(14, Number(studioState.planDays || window.FinHubWorldTravel?.getState?.()?.planDays || 5)));
+        const activeTier = studioState.planTier || window.FinHubWorldTravel?.getState?.()?.planTier || "comfort";
+        modeControlsHtml += `
+          <div class="wt-studio-ai-bar">
+            <label class="wt-studio-field">
+              <span>📅 出发日期（同步时令校核）：</span>
+              <input id="wts-ai-date" class="inp" type="date" value="${esc(activeDate)}" style="padding:5px 8px;font-size:12px;" />
+            </label>
+            <label class="wt-studio-field">
+              <span>⏱ 计划天数（关联住宿晚数与预算）：</span>
+              <select id="wts-ai-days" class="inp" style="padding:5px 8px;font-size:12px;">
+                ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14].map((n) => `<option value="${n}" ${activeDays === n ? "selected" : ""}>${n === 1 ? "1 天（当日往返 · 0晚）" : `${n} 天（${n - 1} 晚）`}</option>`).join("")}
+              </select>
+            </label>
+            <label class="wt-studio-field">
+              <span>💰 预算档位：</span>
+              <select id="wts-ai-tier" class="inp" style="padding:5px 8px;font-size:12px;">
+                <option value="compact" ${activeTier === "compact" ? "selected" : ""}>🎒 紧凑档（高性价比）</option>
+                <option value="comfort" ${activeTier === "comfort" ? "selected" : ""}>🧳 宽松档（舒适品质）</option>
+                <option value="unlimited" ${activeTier === "unlimited" ? "selected" : ""}>🥂 不设限档（顶奢私享）</option>
+              </select>
+            </label>
+          </div>
         `;
       }
       if (studioState.mode === "city_guides") {
@@ -1422,21 +1586,19 @@
                     ${STUDIO_THEMES.map((t) => `<option value="${t.id}" ${studioState.themeId === t.id ? "selected" : ""}>${esc(t.label)}</option>`).join("")}
                   </select>
                 </label>
-                <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:8px;">
-                  <label class="wt-studio-field">
-                    <span>📐 画幅比例：</span>
-                    <select id="wts-aspect" class="inp" style="padding:5px 8px;font-size:12px;">
-                      ${Object.entries(ASPECTS).map(([k, v]) => `<option value="${k}" ${studioState.aspect === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}
-                    </select>
-                  </label>
-                  <label class="wt-studio-field">
-                    <span>🔍 导出清晰度：</span>
-                    <select id="wts-dpr" class="inp" style="padding:5px 8px;font-size:12px;">
-                      <option value="2" ${dpr === 2 ? "selected" : ""}>2× 超清</option>
-                      <option value="3" ${dpr === 3 ? "selected" : ""}>3× 印刷级</option>
-                    </select>
-                  </label>
-                </div>
+                <label class="wt-studio-field">
+                  <span>📐 画幅比例：</span>
+                  <select id="wts-aspect" class="inp" style="padding:5px 8px;font-size:12px;">
+                    ${Object.entries(ASPECTS).map(([k, v]) => `<option value="${k}" ${studioState.aspect === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}
+                  </select>
+                </label>
+                <label class="wt-studio-field">
+                  <span>🔍 导出清晰度：</span>
+                  <select id="wts-dpr" class="inp" style="padding:5px 8px;font-size:12px;">
+                    <option value="2" ${dpr === 2 ? "selected" : ""}>2× 超清（推荐 · 2160px）</option>
+                    <option value="3" ${dpr === 3 ? "selected" : ""}>3× 印刷级（3240px）</option>
+                  </select>
+                </label>
                 <label class="wt-studio-field">
                   <span>✍ 自定义博主署名：</span>
                   <input id="wts-watermark" class="inp" type="text" value="${esc(studioState.watermark)}" style="padding:5px 8px;font-size:12px;" />
@@ -1489,12 +1651,22 @@
         const el = backdrop.querySelector(sel);
         if (el) el.onchange = (e) => {
           studioState[key] = asNum ? Number(e.target.value) : e.target.value;
-          if (key === "cityId") studioState.aiPlan = window.FinHubWorldTravel?.getActiveAiPlan?.(studioState.cityId) || null;
+          if (key === "cityId" || key === "planDate" || key === "planDays" || key === "planTier") {
+            studioState.aiPlan = null;
+            if (window.FinHubWorldTravel && typeof window.FinHubWorldTravel.setPlanField === "function") {
+              if (key === "planDate") window.FinHubWorldTravel.setPlanField("planDate", studioState.planDate);
+              if (key === "planDays") window.FinHubWorldTravel.setPlanField("planDays", studioState.planDays);
+              if (key === "planTier") window.FinHubWorldTravel.setPlanField("planTier", studioState.planTier);
+            }
+          }
           studioState.pageIndex = 0;
           drawModal();
         };
       };
       bindSel("#wts-city", "cityId");
+      bindSel("#wts-ai-date", "planDate");
+      bindSel("#wts-ai-days", "planDays", true);
+      bindSel("#wts-ai-tier", "planTier");
       bindSel("#wts-city-b", "pkCityB");
       bindSel("#wts-tier", "guideTier");
       bindSel("#wts-ryear", "rankYear");
