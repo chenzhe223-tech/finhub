@@ -17,11 +17,18 @@ assert.ok(Array.isArray(list), "destinations must be an array");
 const list2026 = list.filter((d) => d.listGroup === "2026");
 const list2027 = list.filter((d) => d.listGroup === "2027");
 const listGw = list.filter((d) => d.listGroup === "gateway");
+const listExp = list.filter((d) => d.listGroup === "explore");
+const africaList = list.filter((d) => d.continent === "非洲");
 
 assert.equal(list2026.length, 20, "2026 Best Destinations must have exactly 20 cities");
 assert.equal(list2027.length, 20, "2027 Recommended Destinations must have exactly 20 cities");
 assert.equal(listGw.length, 12, "Gateway city archive must have 12 cities");
-assert.equal(list.length, 52, "Total archived cities must be 52");
+assert.equal(listExp.length, 48, "Global explore archive must have 48 cities");
+assert.equal(list.length, 100, "Total archived cities must be 100");
+assert.ok(africaList.length >= 18, `Africa coverage must be >= 18 cities, got ${africaList.length}`);
+for (const mustId of ["mx-cancun-tulum", "mx-oaxaca-cdmx", "tz-dar-es-salaam", "tz-serengeti"]) {
+  assert.ok(list.some((d) => d.id === mustId), `Must include requested destination: ${mustId}`);
+}
 
 // Check ranks 1..20 for both 2026 and 2027
 assert.deepEqual(list2026.map((d) => d.rank).sort((a, b) => a - b), Array.from({ length: 20 }, (_, i) => i + 1));
@@ -123,9 +130,27 @@ vm.runInNewContext(readUtf8("public/finhub-world-travel.js"), sandbox);
 vm.runInNewContext(readUtf8("public/finhub-world-travel-studio.js"), sandbox);
 
 await sandboxWindow.FinHubWorldTravel.init();
-assert.equal(sandboxWindow.FinHubWorldTravel.getDestinations().length, 52, "Runtime loaded 52 cities");
+assert.equal(sandboxWindow.FinHubWorldTravel.getDestinations().length, 100, "Runtime loaded 100 cities");
 assert.ok(rootEl.innerHTML.includes("2026 全球最佳目的地 (20城)"), "Rendered 2026 20-city tab");
 assert.ok(rootEl.innerHTML.includes("2027 全球推荐目的地 (20城)"), "Rendered 2027 20-city tab");
+assert.ok(rootEl.innerHTML.includes("全部目的地档案库 (100城)"), "Rendered 100-city archive tab");
+assert.equal(sandboxWindow.FinHubWorldTravel.getState().destListCollapsed, true, "Destination list must be collapsed by default");
+assert.ok(rootEl.innerHTML.includes("wt-dest-fold-banner"), "Default view renders collapsed banner instead of flooding 100 cards");
+
+// Verify IME composition guard (during pinyin composition, oninput must NOT overwrite query or break input)
+sandboxWindow.FinHubWorldTravel.onSearchComposition(true);
+sandboxWindow.FinHubWorldTravel.onSearchInput("k");
+assert.equal(sandboxWindow.FinHubWorldTravel.getState().query, "", "IME composition must defer query update until compositionend");
+sandboxWindow.FinHubWorldTravel.onSearchComposition(false, "坎昆");
+assert.equal(sandboxWindow.FinHubWorldTravel.getState().query, "坎昆", "IME compositionend commits Chinese query cleanly");
+assert.ok(rootEl.innerHTML.includes("坎昆与图卢姆"), "Chinese search '坎昆' auto-expands and matches Cancun");
+
+// Search newly added African & global destinations
+sandboxWindow.FinHubWorldTravel.onSearchInput("塞伦盖蒂");
+assert.ok(rootEl.innerHTML.includes("塞伦盖蒂国家公园"), "Search '塞伦盖蒂' matches Serengeti");
+
+sandboxWindow.FinHubWorldTravel.onSearchInput("达累斯萨拉姆");
+assert.ok(rootEl.innerHTML.includes("达累斯萨拉姆"), "Search '达累斯萨拉姆' matches Dar es Salaam");
 
 // Search by country name & English city name
 sandboxWindow.FinHubWorldTravel.onSearchInput("日本");
@@ -133,6 +158,11 @@ assert.ok(rootEl.innerHTML.includes("金泽与北陆") && rootEl.innerHTML.inclu
 
 sandboxWindow.FinHubWorldTravel.onSearchInput("Zurich");
 assert.ok(rootEl.innerHTML.includes("苏黎世与卢塞恩"), "English search 'Zurich' matches city");
+
+// Verify reset re-collapses cleanly
+sandboxWindow.FinHubWorldTravel.resetFilters();
+assert.equal(sandboxWindow.FinHubWorldTravel.getState().destListCollapsed, true, "Reset filters re-collapses destination list");
+assert.ok(rootEl.innerHTML.includes("wt-dest-fold-banner"), "Reset shows collapsed banner");
 
 // Open city dossier and verify 7 dims + 3 tiers render
 sandboxWindow.FinHubWorldTravel.selectCity("jp-kanazawa");
@@ -153,18 +183,24 @@ assert.ok(rootEl.innerHTML.includes("世界十大酒店集团商业全景"), "Ho
 const studio = sandboxWindow.FinHubTravelStudio;
 assert.ok(studio && typeof studio.renderCurrentFrame === "function", "Studio module mounted");
 for (const mode of ["city_dossier", "city_guides", "ranking_top20", "city_pk", "carousel"]) {
-  studio.setStateForTest({ mode, pageIndex: 0 });
+  studio.setStateForTest({ mode, cityId: "tz-serengeti", pageIndex: 0 });
   const pages = studio.getPackPages();
   assert.ok(pages.length >= 1, `Mode ${mode} must produce >=1 page`);
   studio.renderCurrentFrame(mockCtx, 1080, 1440, 1, 0);
   studio.renderCurrentFrame(mockCtx, 1600, 900, 1, 0);
 }
-studio.setStateForTest({ mode: "city_dossier" });
+studio.setStateForTest({ mode: "city_dossier", cityId: "mx-cancun-tulum" });
 const copy = studio.buildBloggerCopy();
 assert.ok(copy.includes("预算参考") && copy.includes("#"), "Blogger copy generator produces structured social text + hashtags");
 
-// 5. Verify DeepSeek Seasonal Travel API guardrail (Tengchong on Dec 21 MUST reject 银杏村!)
+// Verify new Serengeti & Cancun seasonal rules in travel-ai-api.js
 const { evaluateSeasonalWarnings, handleTravelAiRequest } = await import("../travel-ai-api.js");
+const serWarnsFeb = evaluateSeasonalWarnings("tz-serengeti", { year: 2026, month: 2, day: 15, monthPhase: "2月中旬" });
+assert.ok(serWarnsFeb.some((w) => w.replacement.includes("Ndutu")), "Feb Serengeti should direct users to Ndutu calving season");
+const canWarnsSep = evaluateSeasonalWarnings("mx-cancun-tulum", { year: 2026, month: 9, day: 10, monthPhase: "9月上旬" });
+assert.ok(canWarnsSep.some((w) => w.reason.includes("飓风") || w.reason.includes("马尾藻")), "Sep Cancun should warn about sargassum/hurricane season");
+
+// 5. Verify DeepSeek Seasonal Travel API guardrail (Tengchong on Dec 21 MUST reject 银杏村!)
 const decWarns = evaluateSeasonalWarnings("cn-tengchong-dali", { year: 2026, month: 12, day: 21, monthPhase: "12月下旬" });
 assert.ok(decWarns.some((w) => w.avoid.includes("银杏")), "Dec 21 Tengchong MUST warn that Ginkgo Village is out of season");
 
@@ -203,4 +239,4 @@ assert.equal(t10.calmTop10.length, 10, "Quant calmTop10 has 10 stocks");
 assert.ok(t10.hotTop10[0].activityScore > 30 && t10.hotTop10[0].quantScore > 20, "Quant Top 10 scores must be real non-zero values");
 assert.ok(t10.calmTop10[0].quantScore > 0 && t10.calmTop10[0].levelZh, "Calm Top 10 scores & labels must be populated");
 
-console.log("✅ verify_world_travel.mjs PASSED (52 cities + DeepSeek seasonal guardrails + Creator Studio pagination + Quant Top 10 verified)");
+console.log("✅ verify_world_travel.mjs PASSED (100 cities + default fold + IME search guard + DeepSeek seasonal guardrails + Creator Studio + Quant Top 10 verified)");

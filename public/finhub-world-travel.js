@@ -1,8 +1,8 @@
 /* =========================================================================
    FinHub · 全球旅行档案与指南 (Global Travel Atlas) 核心交互模块
    - 4 大清晰主域导航：精选目的地与城市档案 / 出入境工具 / 榜单与世界之最 / 酒店商业
-   - 2026 最佳20城 + 2027 推荐20城 + 12 全球高频门户城 = 52 城结构化深度档案
-   - 国家/城市实时模糊检索 + 洲际/主题/预算/签证组合筛选
+   - 2026 最佳20城 + 2027 推荐20城 + 12 门户城 + 48 全球精选城 = 100 城结构化深度档案
+   - 国家/城市实时模糊检索（支持中文 IME 组合态无跳字）+ 列表默认折叠与按需展开
    - 7 大维度城市档案 + 自由行三档预算攻略（紧凑 / 宽松 / 不设限）
    - 完整保留并平滑衔接原有 32国签证 / 中国双向游 / 欧洲三圈 / 十大酒店 / 3D纸雕剧场
    ========================================================================= */
@@ -73,6 +73,50 @@
         reason: "夏季午间气温超 44°C",
         replacement: "切换绿山海拔 2000m 避暑 / 室内未来博物馆与卢浮宫 / 夜间冲沙"
       });
+    } else if (d.id === "tz-serengeti" && (s.month === 4 || s.month === 5 || (s.month === 3 && s.day >= 22))) {
+      warns.push({
+        avoid: "盲目追马拉河渡河或泥泞偏远土路",
+        reason: `当前日期（${isoDate}）正值东非长雨季，草原部分泥路易陷车且角马群尚未北上马拉河`,
+        replacement: "当季优势：塞伦盖蒂绿意盎然、淡季奢华营地价格直降 40%，主攻中心区 Seronera 与恩戈罗恩戈罗火山口常驻狮群花豹"
+      });
+    } else if (d.id === "tz-serengeti" && (s.month === 1 || s.month === 2 || (s.month === 3 && s.day < 22))) {
+      warns.push({
+        avoid: "专程飞北部马拉河蹲守角马渡河",
+        reason: `当前日期（${isoDate}）大迁徙主力位于南部 Ndutu 草原产崽，北部马拉河几乎无迁徙群`,
+        replacement: "当季高价值主打：南部 Ndutu 草原看每天数千头小角马出生 + 猎豹与狮群高频捕猎现场"
+      });
+    } else if (d.id === "mx-cancun-tulum" && (s.month >= 6 && s.month <= 10)) {
+      warns.push({
+        avoid: "仅押注东岸开放海滩躺平",
+        reason: `当前日期（${isoDate}）处于加勒比海夏季马尾藻多发期（5–9月）或 8–10月大西洋飓风季`,
+        replacement: "当季高价值替代：女人岛西岸（北滩背风少藻）+ 尤卡坦地下水翡翠溶洞（Cenote 恒温不受藻类影响）+ 奇琴伊察文化深度游"
+      });
+    } else if ((d.id === "tz-dar-es-salaam" || d.id === "tz-zanzibar") && (s.month === 4 || s.month === 5)) {
+      warns.push({
+        avoid: "全天无备选的露天跳岛暴晒计划",
+        reason: "4–5月为坦桑尼亚长雨季高峰，短时倾盆热带阵雨较多且部分海滩营地歇业修整",
+        replacement: "聚焦石头城世界遗产文化漫步、香料庄园、Masaki 美食与雨隙短暂出海，享超高淡季酒店折扣"
+      });
+    } else if (d.id === "bo-uyuni" && s.month >= 5 && s.month <= 11) {
+      warns.push({
+        avoid: "期待整片盐沼水天一色“天空之镜”",
+        reason: `当前日期（${isoDate}）为旱季，盐原基本干涸无薄积水（天空之镜最佳期为 1–3 月雨季）`,
+        replacement: "旱季限定王炸玩法：登仙人掌鱼岛（雨季封岛去不了）+ 纯白六边形盐壳创意借位摄影 + 3天南下红湖绿湖绝美银河"
+      });
+    } else if (d.id === "fr-provence-riviera" && !((s.month === 6 && s.day >= 18) || (s.month === 7 && s.day <= 20))) {
+      warns.push({
+        avoid: "专程驱车瓦朗索勒看盛开紫色薰衣草花海",
+        reason: `当前日期（${isoDate}）不在薰衣草花期（仅约 6月20日–7月18日，7月底收割完毕）`,
+        replacement: "当季高价值替代：蔚蓝海岸尼斯天使湾 + 埃兹悬崖植物园 + 摩纳哥 + 芒通柠檬小镇 + 圣十字湖翡翠峡谷"
+      });
+    } else if (d.id === "jp-hokkaido" && (s.month <= 5 || s.month >= 9)) {
+      if (s.month >= 12 || s.month <= 3) {
+        warns.push({
+          avoid: "前往富良野富田农场看薰衣草花海",
+          reason: "冬季花田被厚雪完全覆盖（花季仅 7 月中旬）",
+          replacement: "冬季核心王炸：二世谷/留寿都顶级香槟粉雪 + 登别/洞爷湖露天雪见温泉 + 小樽雪灯运河 + 旭山企鹅巡游"
+        });
+      }
     }
     return warns;
   }
@@ -95,6 +139,7 @@
     visaFilter: "all",    // "all" | "free" | "evisa" | "sticker"
 
     selectedId: null,     // currently opened city dossier id
+    destListCollapsed: true, // default collapsed for clean 100-city layout
     guideMode: "compare", // "compare" | "compact" | "comfort" | "unlimited"
     pkIds: ["jp-kanazawa", "jp-setouchi"],
     stageCollapsed: true,
@@ -250,7 +295,9 @@
       ? `<span class="wt-rank-pill y2026 mono">2026 最佳 #${d.rank}</span>`
       : (d.listGroup === "2027"
         ? `<span class="wt-rank-pill y2027 mono">2027 推荐 #${d.rank}</span>`
-        : `<span class="wt-rank-pill gw mono">全球高频门户</span>`);
+        : (d.listGroup === "gateway"
+          ? `<span class="wt-rank-pill gw mono">全球高频门户</span>`
+          : `<span class="wt-rank-pill exp mono">全球精选档案</span>`));
 
     const tiers = [
       { key: "compact", cls: "compact", icon: "🎒", data: d.guides.compact },
@@ -262,7 +309,10 @@
       : tiers.filter((t) => t.key === atlasState.guideMode);
 
     const citySelectOpts = atlasState.destinations
-      .map((x) => `<option value="${esc(x.id)}" ${x.id === d.id ? "selected" : ""}>${esc(x.country)} · ${esc(x.city)} (${x.listGroup === "gateway" ? "门户" : x.listGroup + "#" + x.rank})</option>`)
+      .map((x) => {
+        const tag = x.listGroup === "gateway" ? "门户" : (x.listGroup === "explore" ? "精选" : `${x.listGroup}#${x.rank}`);
+        return `<option value="${esc(x.id)}" ${x.id === d.id ? "selected" : ""}>${esc(x.country)} · ${esc(x.city)} (${tag})</option>`;
+      })
       .join("");
 
     const seasonSum = getSeasonSummary(atlasState.planDate);
@@ -350,7 +400,7 @@
             </label>
             <label class="wt-ai-field">
               <span>✨ 个人偏好（选填）</span>
-              <input type="text" value="${esc(atlasState.planInterests)}" placeholder="如：温泉、少走路、摄影、美食..." onchange="window.FinHubWorldTravel.setPlanField('planInterests', this.value)" />
+              <input type="text" value="${esc(atlasState.planInterests)}" placeholder="如：温泉、少走路、摄影、美食..." oninput="window.FinHubWorldTravel.setPlanInterestsQuiet(this.value)" />
             </label>
             <button class="btn-mini" style="background:#24486E;color:#fff;border-color:#24486E;font-weight:800;padding:8px 12px;font-size:12px;" ${atlasState.aiPlanning ? "disabled" : ""} onclick="window.FinHubWorldTravel.generateAiSeasonalPlan('${esc(d.id)}')">
               ${atlasState.aiPlanning ? "⏳ DeepSeek 正在结合时令排线..." : "✨ 生成当季真实路线"}
@@ -532,18 +582,53 @@
     `;
   }
 
-  function renderAtlasDomain(ds) {
-    const filtered = getFilteredDestinations();
-    const selectedDest = atlasState.selectedId ? findDestinationById(atlasState.selectedId) : null;
-    const pkA = findDestinationById(atlasState.pkIds[0]) || atlasState.destinations[0];
-    const pkB = findDestinationById(atlasState.pkIds[1]) || atlasState.destinations[20] || atlasState.destinations[1];
+  let isSearchComposing = false;
 
+  function hasActiveSearchOrFilter() {
+    return Boolean(
+      atlasState.query.trim() ||
+      atlasState.continent !== "all" ||
+      atlasState.theme !== "all" ||
+      atlasState.budgetBand !== "all" ||
+      atlasState.visaFilter !== "all"
+    );
+  }
+
+  function renderDestCardsRegionHtml(ds, filtered) {
     const q = atlasState.query.trim();
-    const c2026 = atlasState.destinations.filter((x) => x.listGroup === "2026").length;
-    const c2027 = atlasState.destinations.filter((x) => x.listGroup === "2027").length;
     const cAll = atlasState.destinations.length;
+    const autoExpanded = hasActiveSearchOrFilter();
+    const isCollapsed = atlasState.destListCollapsed && !autoExpanded;
 
-    // Smart fallback when search query matches visa country even if exact city isn't in 52-city atlas
+    if (isCollapsed) {
+      const subLabel = atlasState.atlasSub === "2026"
+        ? `2026 全球最佳目的地 (${filtered.length} 城)`
+        : (atlasState.atlasSub === "2027"
+          ? `2027 全球推荐目的地 (${filtered.length} 城)`
+          : `全球完整旅行档案库 (${filtered.length} 城)`);
+      const africaCnt = atlasState.destinations.filter((x) => x.continent === "非洲").length;
+      const asiaCnt = atlasState.destinations.filter((x) => x.continent === "亚洲").length;
+      const euCnt = atlasState.destinations.filter((x) => x.continent === "欧洲").length;
+      const amCnt = atlasState.destinations.filter((x) => x.continent === "北美洲" || x.continent === "南美洲").length;
+      const ocCnt = atlasState.destinations.filter((x) => x.continent === "大洋洲").length;
+      return `
+        <div class="wt-fold-banner" id="wt-dest-fold-banner">
+          <div class="wt-fold-banner-info">
+            <div class="wt-fold-banner-title">📚 目的地卡片列表已默认折叠 · 当前分组：${esc(subLabel)}</div>
+            <div class="wt-fold-banner-sub">
+              全库收录 <strong>${cAll} 城</strong>（亚洲 ${asiaCnt} · 欧洲 ${euCnt} · 非洲 ${africaCnt} · 美洲 ${amCnt} · 大洋洲 ${ocCnt}），涵盖坎昆、塞伦盖蒂、达累斯萨拉姆等深度档案。上方输入中文/英文检索或选筛选条件将自动展开结果。
+            </div>
+          </div>
+          <div class="wt-fold-actions">
+            <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;padding:6px 12px;" onclick="window.FinHubWorldTravel.toggleDestList(false)">📂 展开当前 ${filtered.length} 城 ▾</button>
+            <button class="btn-mini" style="background:#24486E;color:#fff;border-color:#24486E;font-weight:700;padding:6px 11px;" onclick="window.FinHubWorldTravel.expandAll100()">🌍 展开全部 ${cAll} 城</button>
+            <button class="btn-mini" style="background:#2E6B5E;color:#fff;border-color:#2E6B5E;font-weight:700;padding:6px 11px;" onclick="window.FinHubWorldTravel.setFilter('continent','非洲')">🦁 直看非洲 ${africaCnt} 城</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Smart fallback when search query matches visa country even if exact city isn't in 100-city atlas
     let emptyFallbackHtml = "";
     if (!filtered.length && q) {
       const ql = q.toLowerCase();
@@ -552,8 +637,8 @@
       );
       emptyFallbackHtml = `
         <div style="grid-column:1/-1;background:var(--bg-canvas);border:1px dashed var(--border-strong);border-radius:8px;padding:18px;text-align:center;">
-          <div style="font-size:14px;font-weight:800;margin-bottom:6px;">未在 52 城深度档案中直接命中「${esc(q)}」</div>
-          <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:10px;">你可以清空筛选条件、改搜所属国家（如“日本”“西班牙”“瑞士”“中国”），或查看以下出入境签证数据：</div>
+          <div style="font-size:14px;font-weight:800;margin-bottom:6px;">未在 ${cAll} 城深度档案中直接命中「${esc(q)}」</div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:10px;">你可以清空筛选条件、改搜所属国家或大洲（如“非洲”“墨西哥”“坦桑尼亚”“日本”），或查看以下出入境签证数据：</div>
           ${visaMatches.length ? `
             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
               ${visaMatches.slice(0, 4).map((v) => `
@@ -566,34 +651,136 @@
       `;
     }
 
+    const cardsHtml = filtered.length ? filtered.map((d) => {
+      const pillCls = d.listGroup === "2026" ? "y2026" : (d.listGroup === "2027" ? "y2027" : (d.listGroup === "gateway" ? "gw" : "exp"));
+      const pillTxt = d.listGroup === "gateway" ? "门户" : (d.listGroup === "explore" ? "精选" : `${d.listGroup} #${d.rank}`);
+      const isSel = atlasState.selectedId === d.id;
+      return `
+        <div class="wt-dest-card ${isSel ? "selected" : ""}">
+          <div class="wt-dest-top">
+            <div onclick="window.FinHubWorldTravel.selectCity('${esc(d.id)}')" style="cursor:pointer;">
+              <div class="wt-dest-title"><span class="wt-rank-pill ${pillCls} mono">${pillTxt}</span>${esc(d.country)} · ${esc(d.city)}</div>
+              <div class="wt-dest-en mono">${esc(d.enCity)} · ${esc(d.continent)}</div>
+            </div>
+            <span class="wt-score-badge mono">★ ${Number(d.scores?.overall || 9.0).toFixed(1)}</span>
+          </div>
+          <div class="wt-dest-headline">${esc(d.headline)}</div>
+          <div class="wt-dest-meta">
+            <span class="wt-meta-pill">${esc(d.tagZh)}</span>
+            <span class="wt-meta-pill">🗓 ${esc(d.bestMonths)}</span>
+            <span class="wt-meta-pill">🛂 ${esc(d.visaBrief.slice(0, 14))}${d.visaBrief.length > 14 ? "…" : ""}</span>
+          </div>
+          <div class="wt-dest-budget-bar mono">
+            <div><div class="t-lbl">🎒 紧凑档</div><div class="t-val">${esc(d.guides.compact.budget.split("/")[0].trim())}</div></div>
+            <div><div class="t-lbl">🧳 宽松档</div><div class="t-val" style="color:#24486E;">${esc(d.guides.comfort.budget.split("/")[0].trim())}</div></div>
+            <div><div class="t-lbl">🥂 不设限</div><div class="t-val" style="color:#B8862D;">${esc(d.guides.unlimited.budget.split("/")[0].trim())}</div></div>
+          </div>
+          <div class="wt-dest-actions">
+            <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" onclick="window.FinHubWorldTravel.selectCity('${esc(d.id)}')">📖 档案与三档攻略</button>
+            <button class="btn-mini" onclick="window.FinHubWorldTravel.openCreatorStudio('carousel','${esc(d.id)}')">📱 套图</button>
+            <button class="btn-mini" onclick="window.FinHubWorldTravel.addToPk('${esc(d.id)}')" title="加入双城PK">⚔️ PK</button>
+          </div>
+        </div>
+      `;
+    }).join("") : emptyFallbackHtml;
+
+    return `
+      <div class="wt-grid-toolbar">
+        <span>已展开 <strong>${filtered.length}</strong> 座目的地${autoExpanded ? "（由当前搜索/筛选自动展开）" : ""}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${autoExpanded ? `<button class="btn-mini" onclick="window.FinHubWorldTravel.resetFilters()">↺ 清空并折叠</button>` : `<button class="btn-mini" onclick="window.FinHubWorldTravel.toggleDestList(true)">▴ 收起目的地列表</button>`}
+        </div>
+      </div>
+      <div class="wt-dest-grid" id="wt-dest-cards-grid">${cardsHtml}</div>
+      ${filtered.length > 12 ? `
+        <div style="text-align:center;margin-top:10px;">
+          <button class="btn-mini" onclick="window.FinHubWorldTravel.toggleDestList(true)">▴ 收起 ${filtered.length} 城列表</button>
+        </div>
+      ` : ""}
+    `;
+  }
+
+  function updateAtlasResultsOnly() {
+    const regionEl = document.getElementById("wt-dest-cards-region");
+    if (!regionEl) {
+      // Fallback for non-browser unit-test DOM sandboxes
+      render();
+      return;
+    }
+    const g = getGlobalState();
+    const ds = g?.worldTravel?.data;
+    const filtered = getFilteredDestinations();
+    const q = atlasState.query.trim();
+    const cAll = atlasState.destinations.length;
+
+    const hitEl = document.getElementById("wt-atlas-hit-count");
+    if (hitEl) hitEl.textContent = `命中 ${filtered.length} / ${cAll} 城`;
+
+    const clearBtn = document.getElementById("wt-atlas-clear-btn");
+    if (clearBtn) clearBtn.style.display = q ? "inline-block" : "none";
+
+    const resetBtn = document.getElementById("wt-filter-reset-btn");
+    if (resetBtn) resetBtn.style.display = hasActiveSearchOrFilter() ? "inline-block" : "none";
+
+    // Sync subtab active state when searching across all 100 cities
+    const sub2026 = document.getElementById("wt-subtab-2026");
+    const sub2027 = document.getElementById("wt-subtab-2027");
+    const subAll = document.getElementById("wt-subtab-all");
+    if (sub2026) sub2026.classList.toggle("active", atlasState.atlasSub === "2026" && !q);
+    if (sub2027) sub2027.classList.toggle("active", atlasState.atlasSub === "2027" && !q);
+    if (subAll) subAll.classList.toggle("active", atlasState.atlasSub === "all" || Boolean(q));
+
+    // Sync hot chip active states without touching the input node
+    const chipsWrap = document.getElementById("wt-hot-chips-wrap");
+    if (chipsWrap && typeof chipsWrap.querySelectorAll === "function") {
+      chipsWrap.querySelectorAll(".wt-chip").forEach((btn) => {
+        const kw = btn.getAttribute("data-kw") || "";
+        btn.classList.toggle("active", q === kw);
+      });
+    }
+
+    regionEl.innerHTML = renderDestCardsRegionHtml(ds, filtered);
+  }
+
+  function renderAtlasDomain(ds) {
+    const filtered = getFilteredDestinations();
+    const selectedDest = atlasState.selectedId ? findDestinationById(atlasState.selectedId) : null;
+    const pkA = findDestinationById(atlasState.pkIds[0]) || atlasState.destinations[0];
+    const pkB = findDestinationById(atlasState.pkIds[1]) || atlasState.destinations[20] || atlasState.destinations[1];
+
+    const q = atlasState.query.trim();
+    const c2026 = atlasState.destinations.filter((x) => x.listGroup === "2026").length;
+    const c2027 = atlasState.destinations.filter((x) => x.listGroup === "2027").length;
+    const cAll = atlasState.destinations.length;
+
     return `
       <div class="wt-subbar">
         <div class="wt-subtabs">
-          <button class="wt-subtab-btn ${atlasState.atlasSub === "2026" && !q ? "active" : ""}" onclick="window.FinHubWorldTravel.setAtlasSub('2026')">✨ 2026 全球最佳目的地 (${c2026}城)</button>
-          <button class="wt-subtab-btn ${atlasState.atlasSub === "2027" && !q ? "active" : ""}" onclick="window.FinHubWorldTravel.setAtlasSub('2027')">🚀 2027 全球推荐目的地 (${c2027}城)</button>
-          <button class="wt-subtab-btn ${atlasState.atlasSub === "all" || q ? "active" : ""}" onclick="window.FinHubWorldTravel.setAtlasSub('all')">🌍 全部目的地档案库 (${cAll}城)</button>
+          <button id="wt-subtab-2026" class="wt-subtab-btn ${atlasState.atlasSub === "2026" && !q ? "active" : ""}" onclick="window.FinHubWorldTravel.setAtlasSub('2026')">✨ 2026 全球最佳目的地 (${c2026}城)</button>
+          <button id="wt-subtab-2027" class="wt-subtab-btn ${atlasState.atlasSub === "2027" && !q ? "active" : ""}" onclick="window.FinHubWorldTravel.setAtlasSub('2027')">🚀 2027 全球推荐目的地 (${c2027}城)</button>
+          <button id="wt-subtab-all" class="wt-subtab-btn ${atlasState.atlasSub === "all" || q ? "active" : ""}" onclick="window.FinHubWorldTravel.setAtlasSub('all')">🌍 全部目的地档案库 (${cAll}城)</button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" onclick="window.FinHubWorldTravel.openCreatorStudio('ranking_top20','${atlasState.atlasSub === "2027" ? "2027" : "2026"}')">🏆 导出 ${atlasState.atlasSub === "2027" ? "2027" : "2026"} Top20 排行榜海报</button>
-          <button class="btn-mini" style="background:#D97706;color:#fff;border-color:#D97706;font-weight:700;" onclick="window.FinHubWorldTravel.spinBlindBox40()">🎲 40城盲盒抽下一站</button>
+          <button class="btn-mini" style="background:#D97706;color:#fff;border-color:#D97706;font-weight:700;" onclick="window.FinHubWorldTravel.spinBlindBox40()">🎲 ${cAll}城盲盒抽下一站</button>
         </div>
       </div>
 
       <div class="wt-search-panel">
         <div class="wt-search-row">
           <div class="wt-search-input-wrap">
-            <input id="wt-atlas-search-inp" class="wt-search-input" type="text" value="${esc(atlasState.query)}"
-              placeholder="🔍 输入国家、城市、英文名或玩法直查（如：日本、瑞士、清迈、东京、极光、免签、米其林...）"
-              oninput="window.FinHubWorldTravel.onSearchInput(this.value)" />
-            ${q ? `<button class="wt-search-clear" title="清空" onclick="window.FinHubWorldTravel.onSearchInput('')">✕</button>` : ""}
+            <input id="wt-atlas-search-inp" class="wt-search-input" type="text" autocomplete="off" value="${esc(atlasState.query)}"
+              placeholder="🔍 输入国家、城市、英文名或玩法直查（如：坎昆、塞伦盖蒂、达累斯萨拉姆、非洲、墨西哥、免签...）"
+              oninput="window.FinHubWorldTravel.onSearchInput(this.value, event)" />
+            <button id="wt-atlas-clear-btn" class="wt-search-clear" title="清空" style="display:${q ? "inline-block" : "none"};" onclick="window.FinHubWorldTravel.applySearchKeyword('')">✕</button>
           </div>
-          <span class="mono" style="font-size:11.5px;color:var(--ink-secondary);font-weight:700;">命中 ${filtered.length} / ${cAll} 城</span>
+          <span id="wt-atlas-hit-count" class="mono" style="font-size:11.5px;color:var(--ink-secondary);font-weight:700;">命中 ${filtered.length} / ${cAll} 城</span>
         </div>
 
-        <div class="wt-hot-chips">
+        <div class="wt-hot-chips" id="wt-hot-chips-wrap">
           <span>热门直达：</span>
-          ${["日本", "中国", "免签", "欧洲", "极光", "瑞士", "泰国", "海岛", "美食", "东京", "巴黎", "开普敦"].map((kw) => `
-            <button class="wt-chip ${q === kw ? "active" : ""}" onclick="window.FinHubWorldTravel.onSearchInput('${kw}')">${kw}</button>
+          ${["非洲", "坦桑尼亚", "塞伦盖蒂", "达累斯萨拉姆", "坎昆", "墨西哥", "日本", "中国", "免签", "欧洲", "极光", "海岛"].map((kw) => `
+            <button class="wt-chip ${q === kw ? "active" : ""}" data-kw="${esc(kw)}" onclick="window.FinHubWorldTravel.applySearchKeyword('${esc(kw)}')">${esc(kw)}</button>
           `).join("")}
         </div>
 
@@ -601,7 +788,7 @@
           <div class="wt-filter-group">
             <span>大洲：</span>
             <select class="wt-filter-select" onchange="window.FinHubWorldTravel.setFilter('continent', this.value)">
-              ${[["all", "全部大洲"], ["亚洲", "亚洲"], ["欧洲", "欧洲"], ["北美洲", "北美洲"], ["南美洲", "南美洲"], ["大洋洲", "大洋洲"], ["非洲", "非洲"]].map(([k, l]) =>
+              ${[["all", "全部大洲"], ["亚洲", "亚洲"], ["欧洲", "欧洲"], ["非洲", "非洲 (18城)"], ["北美洲", "北美洲"], ["南美洲", "南美洲"], ["大洋洲", "大洋洲"]].map(([k, l]) =>
                 `<option value="${k}" ${atlasState.continent === k ? "selected" : ""}>${l}</option>`
               ).join("")}
             </select>
@@ -643,8 +830,7 @@
               ].map(([k, l]) => `<option value="${k}" ${atlasState.visaFilter === k ? "selected" : ""}>${l}</option>`).join("")}
             </select>
           </div>
-          ${(q || atlasState.continent !== "all" || atlasState.theme !== "all" || atlasState.budgetBand !== "all" || atlasState.visaFilter !== "all")
-            ? `<button class="btn-mini" onclick="window.FinHubWorldTravel.resetFilters()">↺ 清空筛选</button>` : ""}
+          <button id="wt-filter-reset-btn" class="btn-mini" style="display:${hasActiveSearchOrFilter() ? "inline-block" : "none"};" onclick="window.FinHubWorldTravel.resetFilters()">↺ 清空筛选</button>
         </div>
       </div>
 
@@ -662,39 +848,8 @@
 
       ${selectedDest ? renderDossierHtml(selectedDest) : ""}
 
-      <div class="wt-dest-grid" id="wt-dest-cards-grid">
-        ${filtered.length ? filtered.map((d) => {
-          const pillCls = d.listGroup === "2026" ? "y2026" : (d.listGroup === "2027" ? "y2027" : "gw");
-          const pillTxt = d.listGroup === "gateway" ? "门户" : `${d.listGroup} #${d.rank}`;
-          const isSel = atlasState.selectedId === d.id;
-          return `
-            <div class="wt-dest-card ${isSel ? "selected" : ""}">
-              <div class="wt-dest-top">
-                <div onclick="window.FinHubWorldTravel.selectCity('${esc(d.id)}')" style="cursor:pointer;">
-                  <div class="wt-dest-title"><span class="wt-rank-pill ${pillCls} mono">${pillTxt}</span>${esc(d.country)} · ${esc(d.city)}</div>
-                  <div class="wt-dest-en mono">${esc(d.enCity)} · ${esc(d.continent)}</div>
-                </div>
-                <span class="wt-score-badge mono">★ ${Number(d.scores?.overall || 9.0).toFixed(1)}</span>
-              </div>
-              <div class="wt-dest-headline">${esc(d.headline)}</div>
-              <div class="wt-dest-meta">
-                <span class="wt-meta-pill">${esc(d.tagZh)}</span>
-                <span class="wt-meta-pill">🗓 ${esc(d.bestMonths)}</span>
-                <span class="wt-meta-pill">🛂 ${esc(d.visaBrief.slice(0, 14))}${d.visaBrief.length > 14 ? "…" : ""}</span>
-              </div>
-              <div class="wt-dest-budget-bar mono">
-                <div><div class="t-lbl">🎒 紧凑档</div><div class="t-val">${esc(d.guides.compact.budget.split("/")[0].trim())}</div></div>
-                <div><div class="t-lbl">🧳 宽松档</div><div class="t-val" style="color:#24486E;">${esc(d.guides.comfort.budget.split("/")[0].trim())}</div></div>
-                <div><div class="t-lbl">🥂 不设限</div><div class="t-val" style="color:#B8862D;">${esc(d.guides.unlimited.budget.split("/")[0].trim())}</div></div>
-              </div>
-              <div class="wt-dest-actions">
-                <button class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;" onclick="window.FinHubWorldTravel.selectCity('${esc(d.id)}')">📖 档案与三档攻略</button>
-                <button class="btn-mini" onclick="window.FinHubWorldTravel.openCreatorStudio('carousel','${esc(d.id)}')">📱 套图</button>
-                <button class="btn-mini" onclick="window.FinHubWorldTravel.addToPk('${esc(d.id)}')" title="加入双城PK">⚔️ PK</button>
-              </div>
-            </div>
-          `;
-        }).join("") : emptyFallbackHtml}
+      <div id="wt-dest-cards-region">
+        ${renderDestCardsRegionHtml(ds, filtered)}
       </div>
     `;
   }
@@ -1093,7 +1248,7 @@
 
     if (!atlasState.destLoaded || !ds) {
       ensureDataLoaded();
-      root.innerHTML = `<div style="padding:28px;text-align:center;color:var(--ink-muted);">正在加载全球 52 城旅行档案与出行全景数据...</div>`;
+      root.innerHTML = `<div style="padding:28px;text-align:center;color:var(--ink-muted);">正在加载全球 100 城旅行档案与出行全景数据...</div>`;
       return;
     }
 
@@ -1123,7 +1278,7 @@
         <div class="wt-domain-bar">
           <button class="wt-domain-btn ${atlasState.domain === "atlas" ? "active" : ""}" onclick="window.FinHubWorldTravel.setDomain('atlas')">
             <span class="wt-d-title">🧭 精选目的地与城市档案</span>
-            <span class="wt-d-sub">2026(20城) · 2027(20城) · 52城检索与三档攻略</span>
+            <span class="wt-d-sub">2026(20城) · 2027(20城) · ${atlasState.destinations.length || 100}城检索与三档攻略</span>
           </button>
           <button class="wt-domain-btn ${atlasState.domain === "entry" ? "active" : ""}" onclick="window.FinHubWorldTravel.setDomain('entry')">
             <span class="wt-d-title">🛂 出入境与行前工具</span>
@@ -1142,7 +1297,7 @@
         <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:7px;padding:7px 11px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <strong style="font-size:12px;">🎭 3D 纸雕剧场 & 40城盲盒</strong>
+              <strong style="font-size:12px;">🎭 3D 纸雕剧场 & ${atlasState.destinations.length || 100}城盲盒</strong>
               ${blindPick ? `
                 <span class="wt-meta-pill" style="border-color:#D97706;color:var(--ink-primary);">
                   🎫 已抽中：<strong>${esc(blindPick.name)}</strong> (${esc(blindPick.budget)})
@@ -1184,11 +1339,21 @@
       window.startWorldTravelStageLoop();
     }
 
-    if (keepSearchFocus) {
-      const inp = document.getElementById("wt-atlas-search-inp");
-      if (inp) {
-        inp.focus();
-        if (typeof selStart === "number") inp.setSelectionRange(selStart, selStart);
+    if (typeof document !== "undefined" && typeof document.getElementById === "function") {
+      const searchInp = document.getElementById("wt-atlas-search-inp");
+      if (searchInp && typeof searchInp.addEventListener === "function") {
+        searchInp.addEventListener("compositionstart", () => {
+          isSearchComposing = true;
+        });
+        searchInp.addEventListener("compositionend", (e) => {
+          isSearchComposing = false;
+          atlasState.query = String((e && e.target ? e.target.value : searchInp.value) || "");
+          updateAtlasResultsOnly();
+        });
+      }
+      if (keepSearchFocus && searchInp) {
+        searchInp.focus();
+        if (typeof selStart === "number") searchInp.setSelectionRange(selStart, selStart);
       }
     }
   }
@@ -1217,22 +1382,56 @@
     render();
   }
 
-  function onSearchInput(val) {
+  function onSearchComposition(composing, val) {
+    isSearchComposing = Boolean(composing);
+    if (!isSearchComposing) {
+      atlasState.query = String(val || "");
+      updateAtlasResultsOnly();
+    }
+  }
+
+  function onSearchInput(val, evt) {
+    if (isSearchComposing || (evt && evt.isComposing)) return;
     atlasState.query = String(val || "");
+    updateAtlasResultsOnly();
+  }
+
+  function applySearchKeyword(val) {
+    isSearchComposing = false;
+    atlasState.query = String(val || "");
+    const inp = document.getElementById("wt-atlas-search-inp");
+    if (inp) inp.value = atlasState.query;
+    updateAtlasResultsOnly();
+  }
+
+  function toggleDestList(collapsed) {
+    atlasState.destListCollapsed = typeof collapsed === "boolean" ? collapsed : !atlasState.destListCollapsed;
+    updateAtlasResultsOnly();
+  }
+
+  function expandAll100() {
+    atlasState.atlasSub = "all";
+    atlasState.destListCollapsed = false;
     render();
   }
 
   function setFilter(key, val) {
     atlasState[key] = val;
+    if (val !== "all") {
+      atlasState.atlasSub = "all";
+      atlasState.destListCollapsed = false;
+    }
     render();
   }
 
   function resetFilters() {
+    isSearchComposing = false;
     atlasState.query = "";
     atlasState.continent = "all";
     atlasState.theme = "all";
     atlasState.budgetBand = "all";
     atlasState.visaFilter = "all";
+    atlasState.destListCollapsed = true;
     render();
   }
 
@@ -1275,7 +1474,7 @@
   }
 
   function spinBlindBox40() {
-    const pool = atlasState.destinations.filter((x) => x.listGroup === "2026" || x.listGroup === "2027");
+    const pool = atlasState.destinations.length ? atlasState.destinations : [];
     if (!pool.length) return;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     const g = getGlobalState();
@@ -1293,7 +1492,8 @@
     atlasState.selectedId = pick.id;
     atlasState.domain = "atlas";
     render();
-    toast(`🎲 40城盲盒抽中：${pick.country}·${pick.city}（${pick.listGroup} #${pick.rank} · 参考 ${pick.budgetMid}）`);
+    const badge = pick.listGroup === "2026" || pick.listGroup === "2027" ? `${pick.listGroup} #${pick.rank}` : pick.continent;
+    toast(`🎲 ${pool.length}城盲盒抽中：${pick.country}·${pick.city}（${badge} · 参考 ${pick.budgetMid}）`);
   }
 
   function toggleStage() {
@@ -1316,6 +1516,10 @@
   function setPlanField(key, val) {
     atlasState[key] = val;
     render();
+  }
+
+  function setPlanInterestsQuiet(val) {
+    atlasState.planInterests = String(val || "");
   }
 
   function toggleKeyBox() {
@@ -1414,7 +1618,11 @@
     setAtlasSub,
     setEntrySub,
     setRankSub,
+    onSearchComposition,
     onSearchInput,
+    applySearchKeyword,
+    toggleDestList,
+    expandAll100,
     setFilter,
     resetFilters,
     selectCity,
@@ -1425,6 +1633,7 @@
     toggleStage,
     jumpToVisa,
     setPlanField,
+    setPlanInterestsQuiet,
     toggleKeyBox,
     setDeepSeekKey,
     generateAiSeasonalPlan,

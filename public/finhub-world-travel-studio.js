@@ -306,7 +306,9 @@
   function renderCityDossierCanvas(ctx, d, th, W, H, progress = 1, pageTag = "") {
     const pad = 46;
     const isWide = W > H;
-    const rankTag = d.listGroup === "gateway" ? "GLOBAL GATEWAY" : `${d.listGroup} BEST #${d.rank}`;
+    const rankTag = d.listGroup === "gateway"
+      ? "GLOBAL GATEWAY"
+      : (d.listGroup === "explore" ? "GLOBAL ATLAS" : `${d.listGroup} BEST #${d.rank}`);
     drawBackdrop(ctx, th, W, H, `TRAVEL DOSSIER · ${rankTag}`, studioState.watermark, pageTag);
 
     const heroY = 84;
@@ -841,7 +843,7 @@
       ctx.restore();
     });
 
-    drawFooter(ctx, th, W, H, `完整 52 城 7 维旅行档案与三档自由行攻略见 DAVYLAB 全球旅行档案`, studioState.watermark);
+    drawFooter(ctx, th, W, H, `完整 100 城 7 维旅行档案与三档自由行攻略见 DAVYLAB 全球旅行档案`, studioState.watermark);
   }
 
   /* -------------------------------------------------------------------------
@@ -985,7 +987,9 @@
 
     if (slideIdx === 0) {
       drawBackdrop(ctx, th, W, H, `全球旅行档案 · 精选封面`, studioState.watermark, pTag);
-      const yrTag = d.listGroup === "gateway" ? "全球必去门户城市" : `${d.listGroup} 年度全球精选 #${d.rank}`;
+      const yrTag = d.listGroup === "gateway"
+        ? "全球必去门户城市"
+        : (d.listGroup === "explore" ? `全球精选档案 · ${d.continent}` : `${d.listGroup} 年度全球精选 #${d.rank}`);
 
       ctx.fillStyle = th.accent;
       ctx.font = "800 24px 'PingFang SC', monospace";
@@ -1041,7 +1045,7 @@
       ctx.fillText("👉 右滑解锁：P2 七维避坑档案 · P3 吃玩必买清单 · P4 三档攻略", W / 2, cueY + 47);
       ctx.textAlign = "left";
 
-      drawFooter(ctx, th, W, H, `先收藏再出发 · 完整 52 城档案见 DAVYLAB 全球旅行档案`, studioState.watermark);
+      drawFooter(ctx, th, W, H, `先收藏再出发 · 完整 100 城档案见 DAVYLAB 全球旅行档案`, studioState.watermark);
       return;
     }
 
@@ -1290,9 +1294,10 @@
       if (studioState.pageIndex >= pages.length) studioState.pageIndex = 0;
       const dim = ASPECTS[studioState.aspect] || ASPECTS["3:4"];
       const dpr = studioState.exportScale || 2;
-      const cityOpts = (selId) => list.map((x) =>
-        `<option value="${esc(x.id)}" ${x.id === selId ? "selected" : ""}>${esc(x.country)} · ${esc(x.city)} (${x.listGroup === "gateway" ? "门户" : x.listGroup + "#" + x.rank})</option>`
-      ).join("");
+      const cityOpts = (selId) => list.map((x) => {
+        const tag = x.listGroup === "gateway" ? "门户" : (x.listGroup === "explore" ? "精选" : `${x.listGroup}#${x.rank}`);
+        return `<option value="${esc(x.id)}" ${x.id === selId ? "selected" : ""}>${esc(x.country)} · ${esc(x.city)} (${tag})</option>`;
+      }).join("");
 
       const legacyStyles = window.WORLD_TRAVEL_POSTER_STYLES || [];
       const legacyTopics = window.WORLD_TRAVEL_POSTER_TOPICS || [];
@@ -1301,7 +1306,7 @@
       if (["city_dossier", "city_guides", "carousel", "ai_plan"].includes(studioState.mode)) {
         modeControlsHtml += `
           <label class="wt-studio-field">
-            <span>📍 选择目标城市（52城可选）：</span>
+            <span>📍 选择目标城市（${list.length}城可选）：</span>
             <select id="wts-city" class="inp" style="padding:5px 8px;font-size:12px;">${cityOpts(studioState.cityId)}</select>
           </label>
         `;
