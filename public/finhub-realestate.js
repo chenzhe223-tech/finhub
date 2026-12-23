@@ -32,10 +32,14 @@
     loadingLive: false,
     globalBase: null,
     chinaBase: null,
+    usBase: null,
     liveData: null,
-    scope: 'global',           // 'global' | 'china'
+    scope: 'global',           // 'global' | 'us' | 'china'
     currency: 'CNY',           // 'CNY' | 'USD'
     globalTab: 'trend10y',     // 'trend10y' | 'structure' | 'cities'
+    usTab: 'model',            // 'model' | 'cn_us_stage' | 'cities_outlook'
+    usStageMode: 'nominal',    // 'nominal' | 'real' | 'peak_clearing'
+    usSelectedMetros: ['la', 'miami', 'sf', 'seattle', 'nyc', 'austin', 'chicago', 'detroit'],
     globalMetric: 'real',      // 'real' | 'nominal'
     globalPreset: 'major',
     selectedCountries: ['US', 'CN', 'JP', 'GB', 'DE', 'FR'],
@@ -441,7 +445,9 @@
     }
 
     let xAxis = '';
+    const xStep = labels.length > 16 ? 2 : 1;
     labels.forEach((lbl, i) => {
+      if (xStep > 1 && i % xStep === 1 && i !== labels.length - 1) return;
       const x = xOf(i);
       xAxis += `<text x="${x.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.68" font-family="var(--font-mono, monospace)">${esc(lbl)}</text>`;
     });
@@ -474,9 +480,19 @@
     });
 
     endLabels.sort((a, b) => a.y - b.y);
+    const minLblY = pad.top + 8;
+    const maxLblY = H - pad.bottom - 4;
     for (let i = 1; i < endLabels.length; i++) {
       if (endLabels[i].y - endLabels[i - 1].y < 12) {
         endLabels[i].y = endLabels[i - 1].y + 12;
+      }
+    }
+    if (endLabels.length && endLabels[endLabels.length - 1].y > maxLblY) {
+      endLabels[endLabels.length - 1].y = maxLblY;
+      for (let i = endLabels.length - 2; i >= 0; i--) {
+        if (endLabels[i + 1].y - endLabels[i].y < 12) {
+          endLabels[i].y = Math.max(minLblY, endLabels[i + 1].y - 12);
+        }
       }
     }
     let rightLabels = '';
@@ -1806,7 +1822,10 @@
             <span class="fhre-jp-zone-badge">📍 ${zh ? '中国当前区间定位：' : 'China Current Zone: '}${esc(zh ? pos.zoneLabelZh : pos.zoneLabelEn)}</span>
             <div class="fhre-panel-title" style="margin-bottom:5px;">${esc(zh ? jp.titleZh : jp.titleEn)}</div>
           </div>
-          <button class="btn-mini" onclick="FinHubRealEstate.openPoster('cn_jp_cycle')">🖼 ${zh ? '导出中日30年周期对照海报' : 'Export CN vs JP Poster'}</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-mini" onclick="FinHubRealEstate.setState({scope:'us',usTab:'cn_us_stage'})">🇺🇸 ${zh ? '切换中美同阶段对照 →' : 'Switch to US-CN Stage →'}</button>
+            <button class="btn-mini" onclick="FinHubRealEstate.openPoster('cn_jp_cycle')">🖼 ${zh ? '导出中日30年周期对照海报' : 'Export CN vs JP Poster'}</button>
+          </div>
         </div>
         <div style="font-size:12px;color:var(--ink-secondary);line-height:1.58;">${esc(zh ? pos.summaryZh : pos.summaryEn)}</div>
       </div>
@@ -2444,6 +2463,432 @@
     `;
   }
 
+  function getMergedUsData() {
+    const base = reState.usBase;
+    if (!base) return null;
+    const kpis = { ...(base.overviewKpis || {}) };
+    const usPulse = reState.liveData?.globalLive?.usPulse || {};
+    let liveCount = 0;
+    if (Number.isFinite(usPulse?.mortgage30y?.value)) {
+      kpis.marketMortgage30yPct = usPulse.mortgage30y.value;
+      kpis.lockInSpreadPct = Number((kpis.marketMortgage30yPct - (kpis.avgEffectiveMortgagePct || 4.15)).toFixed(2));
+      liveCount++;
+    }
+    if (Number.isFinite(usPulse?.medianPrice?.value)) {
+      kpis.medianHomePriceUsd = Math.round(usPulse.medianPrice.value);
+      liveCount++;
+    }
+    if (Number.isFinite(usPulse?.housingStarts?.value)) {
+      kpis.housingStartsK = Math.round(usPulse.housingStarts.value);
+      liveCount++;
+    }
+    return { ...base, overviewKpis: kpis, livePulseCount: liveCount };
+  }
+
+  function renderUsModelTab(us, zh) {
+    const om = us.operatingModel || {};
+    const triCards = (om.ironTriangle || []).map((t) => `
+      <div class="fhre-us-tri-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="fhre-us-badge" style="margin-bottom:0;">${esc(t.step)}</span>
+          <span class="fhre-pill">${esc(t.metric)}</span>
+        </div>
+        <div style="font-size:13.5px;font-weight:800;color:var(--ink-primary);">${esc(t.titleZh)}</div>
+        <div style="font-size:12px;color:var(--ink-secondary);line-height:1.58;">${esc(t.summaryZh)}</div>
+      </div>
+    `).join('');
+
+    const pillarCards = (om.pillars || []).map((p) => `
+      <div class="fhre-us-pillar-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+          <span class="fhre-tier-pill" style="background:rgba(29,78,216,0.11);color:#1d4ed8;">${esc(p.tag)}</span>
+          <span class="mono" style="font-size:11px;font-weight:700;color:var(--ink-secondary);">${esc(p.metricBadge)}</span>
+        </div>
+        <div style="font-size:13.5px;font-weight:800;color:var(--ink-primary);">${esc(p.titleZh)}</div>
+        <ul class="fhre-us-pillar-list">
+          ${(p.highlights || []).map((h) => `<li>${esc(h)}</li>`).join('')}
+        </ul>
+      </div>
+    `).join('');
+
+    const matrixRows = (om.cnUsComparisonMatrix || []).map((m) => `
+      <tr>
+        <td><strong>${esc(m.dimension)}</strong></td>
+        <td style="font-size:11.8px;line-height:1.48;">${esc(m.usModel)}</td>
+        <td style="font-size:11.8px;line-height:1.48;color:var(--ink-secondary);">${esc(m.cnModel)}</td>
+        <td style="font-size:11.8px;line-height:1.48;color:#1d4ed8;font-weight:600;">${esc(m.cnEvolutionTrend)}</td>
+      </tr>
+    `).join('');
+
+    return `
+      <div class="fhre-us-banner">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="fhre-us-badge">🇺🇸 ${zh ? '美国房地产专题深度研报 · 结构与运行机制' : 'US Real Estate Deep Dive · Structure & Operating Model'}</span>
+            <div class="fhre-panel-title" style="margin-bottom:4px;">${zh ? '全球最成熟的“存量二手 + MBS 证券化 + 地方房产税”三支柱闭环体系' : 'Stock-Dominated + MBS Securitized + Property-Tax Closed-Loop System'}</div>
+          </div>
+          <button class="btn-mini" onclick="FinHubRealEstate.openPoster('us_model_report')">🖼 ${zh ? '导出美国地产运行模式海报' : 'Export US Model Poster'}</button>
+        </div>
+        <div style="font-size:12px;color:var(--ink-secondary);line-height:1.58;">${zh ? '与传统“卖地—预售—高杠杆开发”的增量模式不同，美国 51.8 万亿美元住宅市场以 84% 存量二手为核心，通过两房 30 年固息 MBS 隔离银行风险、以地方房产税构建学区永续财政、以轻资产建商与 1.48 万亿美元公开 REITs 承接开发与长租运营。' : 'Backed by $51.8T housing equity, 84% existing-home turnover, 30Y fixed GSE MBS, local property taxes (72% of local tax revenue), asset-light builders, and $1.48T public REITs.'}</div>
+      </div>
+
+      <div class="fhre-panel">
+        <div class="fhre-panel-head">
+          <div>
+            <div class="fhre-panel-title">${zh ? '一、美国房地产运行机制“铁三角”闭环' : '1. US Real Estate Operating Model Iron Triangle'}</div>
+            <div class="fhre-panel-sub">${zh ? '金融证券化 × 财税供给约束 × 存量与机构化流通，决定了美国高利率下“缩量不崩价”的独特韧性' : 'Securitized 30Y fixed finance, property-tax/zoning constraints, and stock-driven liquidity'}</div>
+          </div>
+        </div>
+        <div class="fhre-us-triangle">${triCards}</div>
+      </div>
+
+      <div class="fhre-panel">
+        <div class="fhre-panel-head">
+          <div>
+            <div class="fhre-panel-title">${zh ? '二、四大底层支柱深度拆解（市场 · 金融 · 房企/REITs · 税制）' : '2. Four Structural Pillars Deep Dive'}</div>
+            <div class="fhre-panel-sub">${zh ? '从 MLS 透明交易、次贷后 765+ FICO 风控到轻资产期权拿地与跨州税收人口迁移' : 'MLS transparency, post-GFC underwriting, asset-light optioned land, and interstate tax migration'}</div>
+          </div>
+        </div>
+        <div class="fhre-us-pillars">${pillarCards}</div>
+      </div>
+
+      <div class="fhre-panel">
+        <div class="fhre-panel-head">
+          <div>
+            <div class="fhre-panel-title">${zh ? '三、中美房地产运行模式 8 维核心对比矩阵' : '3. US vs China Real Estate 8-Dimension Model Comparison'}</div>
+            <div class="fhre-panel-sub">${zh ? '对比制度底层差异，看清中国从增量开发时代迈向存量运营时代的演进方向' : 'Structural divergence and China evolution path from new-build to stock-led equilibrium'}</div>
+          </div>
+        </div>
+        <div class="fhre-table-wrap">
+          <table class="fhre-table">
+            <thead>
+              <tr>
+                <th style="min-width:110px;">${zh ? '核心维度' : 'Dimension'}</th>
+                <th>${zh ? '美国成熟运行模式' : 'US Mature Model'}</th>
+                <th>${zh ? '中国现行/历史模式' : 'China Historical / Current'}</th>
+                <th>${zh ? '中国中长期演进方向' : 'China Evolution Trend'}</th>
+              </tr>
+            </thead>
+            <tbody>${matrixRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderUsChinaStageTab(us, zh) {
+    const sc = us.stageComparison || {};
+    const s = sc.series || {};
+    const pk = sc.peakAligned || {};
+    const mode = reState.usStageMode || 'nominal';
+
+    let chartTitle = '';
+    let chartSub = '';
+    let chartSvg = '';
+    let chartLegend = '';
+
+    if (mode === 'peak_clearing') {
+      chartTitle = zh ? '中美楼市见顶出清路径对照（美国 2006=100 vs 中国 2021=100，T-4 → T+10）' : 'US 2006 vs China 2021 Peak-Aligned Clearing Path (T0=100)';
+      chartSub = zh ? '美国次贷周期在 T+5（2011–2012）触及 -26.8% 大底后开启 14 年长牛；中国当前行至 T+5（2026），正步入底部磨合区' : 'US hit -26.8% trough at T+5 before rebounding; China is now at T+5 (2026)';
+      const series = [
+        { label: zh ? '美国全国 (2006=100)' : 'US National (2006=100)', shortLabel: 'US全国', values: pk.usSubprimeNational || [], color: '#1D4ED8', width: 2.5 },
+        { label: zh ? '美国核心都市 (2006=100)' : 'US Core Metros', shortLabel: 'US核心', values: pk.usSubprimeCore || [], color: '#0891B2', width: 2.0, dashed: true },
+        { label: zh ? '中国全国 (2021=100)' : 'CN National (2021=100)', shortLabel: '中国全国', values: pk.chinaNational || [], color: '#B42318', width: 2.8 },
+        { label: zh ? '中国一线 (2021=100)' : 'CN Tier-1 (2021=100)', shortLabel: '中国一线', values: pk.chinaTier1 || [], color: '#D97706', width: 2.2 },
+        { label: zh ? '中国强二线 (2021=100)' : 'CN Tier-2 (2021=100)', shortLabel: '中国二线', values: pk.chinaTier2 || [], color: '#7C3AED', width: 1.9, dashed: true }
+      ];
+      chartSvg = buildMultiLineSvg(pk.offsets || [], series, { height: 270, baseline: 100, yFormat: (v) => v.toFixed(0) });
+      chartLegend = series.map((it) => `<span class="fhre-legend-item"><span class="fhre-swatch" style="background:${it.color};"></span>${esc(it.label)}</span>`).join('');
+    } else {
+      const isReal = mode === 'real';
+      chartTitle = zh
+        ? `中美同发展阶段 30 年走势对照（${isReal ? '实际房价指数 · 扣除CPI' : '名义房价指数'}，起点 Y0=100）`
+        : `US vs China 30-Year Development-Stage Comparison (${isReal ? 'Real' : 'Nominal'}, Y0=100)`;
+      chartSub = zh
+        ? '中国基准：1998商品房开启→2026（Y0–Y28）｜美国主锚：1950–1980 工业化城镇化跃升30年｜美国副锚：1996–2026 金融化与次贷出清30年'
+        : 'China 1998-2026 (Y0-Y28) vs US Growth Stage (1950-1980) & Financialized Cycle (1996-2026)';
+      const labels = (sc.offsetLabels || []).map((o, i) => `${o}/${(sc.chinaYears?.[i] || '').slice(-2)}`);
+      const series = isReal ? [
+        { label: zh ? '中国一线实际 (1998–2026)' : 'CN Tier-1 Real (98-26)', shortLabel: '中国一线', values: s.chinaTier1Real || [], color: '#D97706', width: 2.5 },
+        { label: zh ? '中国全国实际 (1998–2026)' : 'CN National Real (98-26)', shortLabel: '中国全国', values: s.chinaNationalReal || [], color: '#B42318', width: 2.8 },
+        { label: zh ? '美国增长期实际 (1950–1980 主锚)' : 'US 1950-1980 Real', shortLabel: '美50-80', values: s.us1950Real || [], color: '#1D4ED8', width: 2.4 },
+        { label: zh ? '美国金融期实际 (1996–2026 副锚)' : 'US 1996-2026 Real', shortLabel: '美96-26', values: s.us1996Real || [], color: '#059669', width: 2.0, dashed: true }
+      ] : [
+        { label: zh ? '美国增长期名义 (1950–1980 主锚)' : 'US 1950-1980 Nominal', shortLabel: '美50-80', values: s.us1950Nominal || [], color: '#1D4ED8', width: 2.5 },
+        { label: zh ? '中国全国名义 (1998–2026 商品房)' : 'CN 1998-2026 Nominal', shortLabel: '中国全国', values: s.chinaNationalNominal || [], color: '#B42318', width: 2.8 },
+        { label: zh ? '美国金融期名义 (1996–2026 副锚)' : 'US 1996-2026 Nominal', shortLabel: '美96-26', values: s.us1996Nominal || [], color: '#059669', width: 2.1, dashed: true }
+      ];
+      chartSvg = buildMultiLineSvg(labels, series, { height: 270, baseline: 100, yFormat: (v) => v.toFixed(0) });
+      chartLegend = series.map((it) => `<span class="fhre-legend-item"><span class="fhre-swatch" style="background:${it.color};"></span>${esc(it.label)}</span>`).join('');
+    }
+
+    const diagCards = (sc.stageDiagnosis || []).map((d) => `
+      <div class="fhre-driver-card" style="border-left:3px solid #1d4ed8;">
+        <div class="fhre-driver-title">${esc(d.titleZh)}</div>
+        <div class="fhre-driver-body">${esc(d.bodyZh)}</div>
+      </div>
+    `).join('');
+
+    const coordRows = (sc.stageCoordinates || []).map((c) => `
+      <tr>
+        <td><strong>${esc(c.metric)}</strong></td>
+        <td class="num">${esc(c.us1950)}</td>
+        <td class="num">${esc(c.us1980)}</td>
+        <td class="num">${esc(c.us2006)}</td>
+        <td class="num">${esc(c.us2026)}</td>
+        <td class="num" style="color:var(--accent-cn);font-weight:800;">${esc(c.cn2026)}</td>
+        <td style="font-size:11.6px;color:var(--ink-secondary);">${esc(c.locateZh)}</td>
+      </tr>
+    `).join('');
+
+    return `
+      <div class="fhre-us-banner">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="fhre-us-badge">🧭 ${zh ? '中国 2026（商品房第 28 年）阶段坐标：美国 1978–1982 存量拐点 × 2010–2012 出清下半场' : 'China 2026 Coordinate: US 1978-82 Stock Pivot × 2010-12 Clearing Phase'}</span>
+            <div class="fhre-panel-title" style="margin-bottom:4px;">${zh ? '中美楼市同发展阶段 30 年走势双锚对照（中国 1998–2026 vs 美国 1950–1980 & 1996–2026）' : 'US vs China 30-Year Development-Stage Dual-Anchor Comparison'}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-mini" onclick="FinHubRealEstate.setState({scope:'china',chinaTab:'jpcompare'})">🇯🇵 ${zh ? '对比中日30年' : 'Compare CN-JP'}</button>
+            <button class="btn-mini" onclick="FinHubRealEstate.openPoster('cn_us_cycle_outlook')">🖼 ${zh ? '导出中美对照与预判海报' : 'Export US-CN Outlook Poster'}</button>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--ink-secondary);line-height:1.56;">${esc(pk.noteZh || '')}</div>
+      </div>
+
+      <div class="fhre-panel">
+        <div class="fhre-panel-head">
+          <div>
+            <div class="fhre-panel-title">${esc(chartTitle)}</div>
+            <div class="fhre-panel-sub">${esc(chartSub)}</div>
+          </div>
+          <div class="fhre-controls">
+            <button class="fhre-chip ${mode === 'nominal' ? 'active' : ''}" onclick="FinHubRealEstate.setState({usStageMode:'nominal'})">📈 ${zh ? '同阶段名义30年' : 'Stage Nominal 30Y'}</button>
+            <button class="fhre-chip ${mode === 'real' ? 'active' : ''}" onclick="FinHubRealEstate.setState({usStageMode:'real'})">🧮 ${zh ? '同阶段实际30年(扣CPI)' : 'Stage Real 30Y'}</button>
+            <button class="fhre-chip ${mode === 'peak_clearing' ? 'active' : ''}" onclick="FinHubRealEstate.setState({usStageMode:'peak_clearing'})">🎯 ${zh ? '见顶出清对齐 (T0→T+10)' : 'Peak Clearing (T0→T+10)'}</button>
+          </div>
+        </div>
+        <div class="fhre-svg-box">${chartSvg}</div>
+        <div class="fhre-legend">${chartLegend}</div>
+      </div>
+
+      <div class="fhre-drivers-grid">${diagCards}</div>
+
+      <div class="fhre-panel">
+        <div class="fhre-panel-head">
+          <div>
+            <div class="fhre-panel-title">${zh ? '中美发展阶段 6 大硬指标坐标定位表（美国 1950→2026 vs 中国 2026）' : '6-Metric Macro Stage Coordinate Table (US 1950-2026 vs China 2026)'}</div>
+            <div class="fhre-panel-sub">${zh ? '横跨城镇化率、存量二手占比、人均面积、居民杠杆、千人新开工与租售利差，精准锚定中国当前所处历史区间' : 'Locating China 2026 against US historical milestones across 6 structural anchors'}</div>
+          </div>
+        </div>
+        <div class="fhre-table-wrap">
+          <table class="fhre-table">
+            <thead>
+              <tr>
+                <th>${zh ? '结构性指标' : 'Metric'}</th>
+                <th class="num">US 1950</th>
+                <th class="num">US 1980</th>
+                <th class="num">US 2006</th>
+                <th class="num">US 2026</th>
+                <th class="num">${zh ? '中国 2026' : 'China 2026'}</th>
+                <th>${zh ? '阶段定位与核心含义' : 'Stage Diagnosis'}</th>
+              </tr>
+            </thead>
+            <tbody>${coordRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderUsCitiesOutlookTab(us, zh) {
+    const cm = us.coreMetros || {};
+    const metros = cm.metros || [];
+    const out = us.chinaOutlook || {};
+    const selected = reState.usSelectedMetros && reState.usSelectedMetros.length ? reState.usSelectedMetros : metros.map((m) => m.id);
+    const activeMetros = metros.filter((m) => selected.includes(m.id));
+
+    const chartSeries = [
+      ...activeMetros.map((m) => ({
+        label: `${m.zh} (${m.index1996[m.index1996.length - 1]})`,
+        shortLabel: m.zh.replace('都市圈', ''),
+        values: m.index1996,
+        color: m.color,
+        width: 2.3
+      })),
+      {
+        label: zh ? '全美均值 (参考线)' : 'US National Avg',
+        shortLabel: '全美均值',
+        values: cm.usNationalRef || [],
+        color: '#111827',
+        width: 1.8,
+        dashed: true
+      }
+    ];
+    const metroSvg = buildMultiLineSvg(cm.yearLabels || [], chartSeries, { height: 280, baseline: 100, yFormat: (v) => v.toFixed(0) });
+    const metroChips = metros.map((m) => {
+      const on = selected.includes(m.id);
+      return `<button class="fhre-chip ${on ? 'active' : ''}" style="${on ? `border-color:${m.color};background:${m.color};color:#fff;` : ''}" onclick="FinHubRealEstate.toggleUsMetro('${m.id}')">${esc(m.zh)}</button>`;
+    }).join('');
+
+    const metroRows = metros.map((m) => {
+      const endIdx = m.index1996[m.index1996.length - 1];
+      return `<tr>
+        <td><strong style="color:${m.color};">${esc(m.zh)}</strong><div style="font-size:10.5px;color:var(--ink-muted);">${esc(m.archetypeZh)}</div></td>
+        <td class="num"><strong>${endIdx}</strong></td>
+        <td class="num ${deltaClass(m.cagr30yPct)}"><strong>+${m.cagr30yPct.toFixed(1)}%</strong></td>
+        <td class="num fhre-neg">${m.gfcDrawdownPct.toFixed(1)}%</td>
+        <td class="num ${deltaClass(m.post2022ChangePct)}">${fmtSigned(m.post2022ChangePct, 1)}</td>
+        <td class="num">${fmtGlobalPrice(m.corePriceUsdSqm)}</td>
+        <td class="num">${m.grossRentalYieldPct.toFixed(1)}%</td>
+        <td style="font-size:11.5px;">${esc(m.supplyElasticity)}</td>
+        <td><span class="fhre-tier-pill">${esc(m.cnMirror)}</span></td>
+      </tr>`;
+    }).join('');
+
+    const signalCards = (out.bottomSignals || []).map((sig) => `
+      <div class="fhre-signal-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong style="font-size:12.5px;color:var(--ink-primary);">${esc(sig.signalZh)}</strong>
+          <span class="fhre-pill live">${esc(sig.statusZh)}</span>
+        </div>
+        <div class="mono" style="font-size:11.5px;margin-top:5px;color:var(--ink-primary);font-weight:700;">${zh ? '现状：' : 'Now: '}${esc(sig.current)}</div>
+        <div style="font-size:11px;color:var(--ink-muted);">${zh ? '企稳阈值：' : 'Target: '}${esc(sig.threshold)}</div>
+        <div class="fhre-progress-track"><div class="fhre-progress-fill" style="width:${sig.progressPct}%;"></div></div>
+        <div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.48;">${esc(sig.detailZh)}</div>
+      </div>
+    `).join('');
+
+    const mappingCards = (out.archetypeMappings || []).map((mp) => `
+      <div class="fhre-outlook-card" style="border-left-color:${mp.color};">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:11px;font-weight:800;color:${mp.color};">${esc(mp.tierZh)}</span>
+          <span class="fhre-pill">${esc(mp.horizonTag)}</span>
+        </div>
+        <div style="font-size:15px;font-weight:800;color:var(--ink-primary);">${esc(mp.cnCities)}</div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);">${esc(mp.usMirror)}</div>
+        <div style="font-size:12px;font-weight:700;color:${mp.color};background:rgba(128,128,128,0.06);padding:6px 8px;border-radius:4px;">${zh ? '5–10年走势预判：' : '5-10Y Outlook: '}${esc(mp.outlook5to10y)}</div>
+        <div style="font-size:11.8px;color:var(--ink-secondary);line-height:1.52;">${esc(mp.logicZh)}</div>
+      </div>
+    `).join('');
+
+    const shiftCards = (out.structuralShifts || []).map((sh) => `
+      <div class="fhre-driver-card">
+        <div class="fhre-driver-title">${esc(sh.titleZh)}</div>
+        <div class="fhre-driver-body">${esc(sh.descZh)}</div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="fhre-panel">
+        <div class="fhre-panel-head">
+          <div>
+            <div class="fhre-panel-title">${zh ? '一、美国 8 大代表性核心都市圈 30 年分化轨迹（1996–2026，1996=100）' : '1. 8 Representative US Core Metros 30-Year Divergence (1996=100)'}</div>
+            <div class="fhre-panel-sub">${zh ? '同样处于美国同一宏观与货币框架，30 年后洛杉矶/迈阿密涨超 5 倍、纽约低波创新高、奥斯汀受高供给压回、芝加哥/底特律长期跑输' : 'Massive 30Y divergence across 8 US metros reveals supply elasticity, industry vitality, and tax migration laws'}</div>
+          </div>
+          <button class="btn-mini" onclick="FinHubRealEstate.openPoster('cn_us_cycle_outlook')">🖼 ${zh ? '导出中美对照与预判海报' : 'Export US-CN Outlook Poster'}</button>
+        </div>
+        <div class="fhre-controls" style="margin-bottom:8px;">${metroChips}</div>
+        <div class="fhre-svg-box">${metroSvg}</div>
+        <div class="fhre-table-wrap" style="margin-top:10px;">
+          <table class="fhre-table">
+            <thead>
+              <tr>
+                <th>${zh ? '美国都市圈 · 原型' : 'US Metro · Archetype'}</th>
+                <th class="num">${zh ? '30年指数' : '30Y Idx'}</th>
+                <th class="num">30Y CAGR</th>
+                <th class="num">${zh ? '08次贷回撤' : '08 GFC DD'}</th>
+                <th class="num">${zh ? '22年后涨跌' : 'Post-22'}</th>
+                <th class="num">${zh ? '核心均价' : 'Core Price'}</th>
+                <th class="num">${zh ? '毛租金' : 'Yield'}</th>
+                <th>${zh ? '土地供给弹性' : 'Supply Elasticity'}</th>
+                <th>${zh ? '中国映射城市' : 'China Mirror'}</th>
+              </tr>
+            </thead>
+            <tbody>${metroRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="fhre-us-banner">
+        <span class="fhre-us-badge">🔮 ${zh ? '以美为镜 · 中国楼市未来 5–10 年走势预判体系' : 'US-to-China 5-10Y Strategic Forecast'}</span>
+        <div class="fhre-panel-title" style="margin-bottom:8px;">${esc(out.headlineZh || '')}</div>
+        <div class="fhre-signal-grid">${signalCards}</div>
+      </div>
+
+      <div class="fhre-panel">
+        <div class="fhre-panel-head">
+          <div>
+            <div class="fhre-panel-title">${zh ? '二、美国都市原型 → 中国 4 类城市未来 5–10 年分层预判' : '2. US Metro Archetypes → China 4-Tier 5-10Y Outlook'}</div>
+            <div class="fhre-panel-sub">${zh ? '决定未来 10 年房价分化的三把标尺：土地供给稀缺度 × 高薪产业造血能力 × 净人口/资本流入方向' : 'Supply scarcity × high-income industry vitality × net migration determine 10Y divergence'}</div>
+          </div>
+        </div>
+        <div class="fhre-outlook-grid">${mappingCards}</div>
+      </div>
+
+      <div class="fhre-panel">
+        <div class="fhre-panel-head">
+          <div>
+            <div class="fhre-panel-title">${zh ? '三、行业运行模式 4 大结构性演进预判' : '3. Four Structural Industry Model Shifts Ahead'}</div>
+            <div class="fhre-panel-sub">${zh ? '从美国 1980s 后 40 年演进规律推演中国地产下一个十年的商业模式重构' : 'From new-build leverage to stock turnover, asset-light builders, public REITs, and cashflow pricing'}</div>
+          </div>
+        </div>
+        <div class="fhre-drivers-grid">${shiftCards}</div>
+      </div>
+    `;
+  }
+
+  function renderUsScope(zh) {
+    const us = getMergedUsData();
+    if (!us) {
+      return `<div style="padding:24px;text-align:center;color:var(--ink-secondary);">⏳ ${zh ? '正在加载美国房地产专题数据...' : 'Loading US Real Estate Deep Dive...'}</div>`;
+    }
+    const k = us.overviewKpis || {};
+    const kpis = `
+      <div class="fhre-kpi-grid">
+        <div class="fhre-kpi-card">
+          <div class="fhre-kpi-label"><span>${zh ? '美国住宅总市值 / 综合LTV' : 'US Housing Value / LTV'}</span><span class="fhre-pill">STOCK</span></div>
+          <div class="fhre-kpi-val">$${Number(k.totalHousingValueUsdTn || 51.8).toFixed(1)}T</div>
+          <div class="fhre-kpi-sub">${zh ? `按揭余额 $${k.mortgageDebtUsdTn}T · 综合LTV仅 ${k.aggregateLtvPct}%` : `Debt $${k.mortgageDebtUsdTn}T · Agg LTV ${k.aggregateLtvPct}%`}</div>
+        </div>
+        <div class="fhre-kpi-card">
+          <div class="fhre-kpi-label"><span>${zh ? '30年固定按揭利率' : '30Y Fixed Mortgage'}</span><span class="fhre-pill ${us.livePulseCount > 0 ? 'live' : 'benchmark'}">${us.livePulseCount > 0 ? 'FRED LIVE' : 'BENCHMARK'}</span></div>
+          <div class="fhre-kpi-val">${Number(k.marketMortgage30yPct || 6.25).toFixed(2)}%</div>
+          <div class="fhre-kpi-sub">${zh ? `存量有效利率 ${k.avgEffectiveMortgagePct}% · 锁死利差 +${k.lockInSpreadPct}%` : `Effective ${k.avgEffectiveMortgagePct}% · Lock-in +${k.lockInSpreadPct}%`}</div>
+        </div>
+        <div class="fhre-kpi-card">
+          <div class="fhre-kpi-label"><span>${zh ? '二手成交占比 / 固息占比' : 'Resale / Fixed-Rate Share'}</span></div>
+          <div class="fhre-kpi-val">${k.resaleSharePct}% / ${k.fixed30ySharePct}%</div>
+          <div class="fhre-kpi-sub">${zh ? `独栋 ${k.detachedSharePct}% · 公募REITs市值 $${k.reitsMarketCapUsdTn}T` : `Detached ${k.detachedSharePct}% · REITs $${k.reitsMarketCapUsdTn}T`}</div>
+        </div>
+        <div class="fhre-kpi-card">
+          <div class="fhre-kpi-label"><span>${zh ? '全美中位房价 / 年化新开工' : 'Median Price / Starts'}</span><span class="fhre-pill ${us.livePulseCount > 0 ? 'live' : 'benchmark'}">${us.livePulseCount > 0 ? 'FRED LIVE' : 'BENCHMARK'}</span></div>
+          <div class="fhre-kpi-val">$${fmtNum(Math.round((k.medianHomePriceUsd || 422000) / 1000))}K</div>
+          <div class="fhre-kpi-sub">${zh ? `年化开工 ${fmtNum(k.housingStartsK)} 千套 · 房产税占地方税 ${k.propertyTaxShareLocalRevPct}%` : `Starts ${fmtNum(k.housingStartsK)}k SAAR · Prop Tax ${k.propertyTaxShareLocalRevPct}%`}</div>
+        </div>
+      </div>
+    `;
+
+    const subtabs = `
+      <div class="fhre-subtabs">
+        <button class="fhre-subtab is-us ${reState.usTab === 'model' ? 'active' : ''}" onclick="FinHubRealEstate.setState({usTab:'model'})">🏛 ${zh ? '美国地产结构与运行模式研报' : 'US Structure & Model Report'}</button>
+        <button class="fhre-subtab is-us ${reState.usTab === 'cn_us_stage' ? 'active' : ''}" onclick="FinHubRealEstate.setState({usTab:'cn_us_stage'})">🇺🇸🇨🇳 ${zh ? '中美同发展阶段30年对照(1998起)' : 'US-CN 30Y Stage Comparison'}</button>
+        <button class="fhre-subtab is-us ${reState.usTab === 'cities_outlook' ? 'active' : ''}" onclick="FinHubRealEstate.setState({usTab:'cities_outlook'})">🌆 ${zh ? '美国8大核心都市圈 & 中国走向预判' : 'US 8 Metros & China Outlook'}</button>
+      </div>
+    `;
+
+    let body = '';
+    if (reState.usTab === 'model') {
+      body = renderUsModelTab(us, zh);
+    } else if (reState.usTab === 'cn_us_stage') {
+      body = renderUsChinaStageTab(us, zh);
+    } else {
+      body = renderUsCitiesOutlookTab(us, zh);
+    }
+
+    return `${kpis}${subtabs}${body}<div class="fhre-footnote">📌 ${esc(zh ? us.meta?.sourceZh : us.meta?.sourceEn)}<br/>📐 ${esc(us.meta?.methodologyZh || '')}</div>`;
+  }
+
   // ==================== MAIN RENDER & LIFECYCLE ====================
 
   function render() {
@@ -2451,7 +2896,7 @@
     if (!root) return;
     const zh = isZh();
 
-    if (!reState.globalBase || !reState.chinaBase) {
+    if (!reState.globalBase || !reState.chinaBase || !reState.usBase) {
       root.innerHTML = `<div style="padding:28px;text-align:center;color:var(--ink-secondary);font-size:13px;">⏳ ${zh ? '正在加载全球与中国房地产全景数据...' : 'Loading Global & China Real Estate datasets...'}</div>`;
       return;
     }
@@ -2465,6 +2910,7 @@
       <div class="fhre-topbar">
         <div class="fhre-scope-switch">
           <button class="fhre-scope-btn ${reState.scope === 'global' ? 'active' : ''}" onclick="FinHubRealEstate.setState({scope:'global'})">🌍 ${zh ? `全球房地产全景 (20国 · ${(reState.globalBase?.cities || []).length}城)` : `Global Panorama (20 Nations · ${(reState.globalBase?.cities || []).length} Cities)`}</button>
+          <button class="fhre-scope-btn is-us ${reState.scope === 'us' ? 'active' : ''}" onclick="FinHubRealEstate.setState({scope:'us'})">🇺🇸 ${zh ? '美国地产专题 & 中美30年对照' : 'US Deep Dive & US-CN 30Y'}</button>
           <button class="fhre-scope-btn is-cn ${reState.scope === 'china' ? 'active' : ''}" onclick="FinHubRealEstate.setState({scope:'china'})">🇨🇳 ${zh ? '中国房地产深度 (全国 · 11城 · 江浙沪)' : 'China Deep Dive (11 Cities + YRD)'}</button>
         </div>
         <div class="fhre-status-bar">
@@ -2478,21 +2924,25 @@
       </div>
     `;
 
-    const content = reState.scope === 'global' ? renderGlobalScope(zh) : renderChinaScope(zh);
+    const content = reState.scope === 'global'
+      ? renderGlobalScope(zh)
+      : (reState.scope === 'us' ? renderUsScope(zh) : renderChinaScope(zh));
     root.innerHTML = `<div class="fhre-root">${topbar}${content}</div>`;
   }
 
   async function ensureBaselineLoaded() {
-    if (reState.globalBase && reState.chinaBase) return;
+    if (reState.globalBase && reState.chinaBase && reState.usBase) return;
     if (reState.loadingBase) return;
     reState.loadingBase = true;
     try {
-      const [gRes, cRes] = await Promise.all([
+      const [gRes, cRes, uRes] = await Promise.all([
         fetch('/data/realestate-global.json'),
-        fetch('/data/realestate-china.json')
+        fetch('/data/realestate-china.json'),
+        fetch('/data/realestate-us.json')
       ]);
       if (gRes.ok) reState.globalBase = await gRes.json();
       if (cRes.ok) reState.chinaBase = await cRes.json();
+      if (uRes.ok) reState.usBase = await uRes.json();
     } catch (e) {
       console.error('Failed to load real-estate baseline datasets:', e);
     } finally {
@@ -2572,6 +3022,18 @@
     render();
   }
 
+  function toggleUsMetro(metroId) {
+    const list = (reState.usSelectedMetros || []).slice();
+    const idx = list.indexOf(metroId);
+    if (idx >= 0) {
+      if (list.length > 1) list.splice(idx, 1);
+    } else {
+      list.push(metroId);
+    }
+    reState.usSelectedMetros = list;
+    render();
+  }
+
   // ==================== CANVAS POSTER STUDIO & HUB ENGINE ====================
 
   const POSTER_TOPICS = {
@@ -2592,6 +3054,18 @@
       en: 'CN vs JP 30Y Cycle',
       titleZh: '中日楼市 30 年周期对照组（东京·大阪 vs 中国当前区间）',
       subZh: '峰值对齐（T0=100）定位中国当前所处区间 · 日本1991–2026出清与都市圈分化规律'
+    },
+    us_model_report: {
+      zh: '美国地产结构与运行模式',
+      en: 'US Structure & Operating Model',
+      titleZh: '美国房地产结构、金融证券化与运行模式深度研报',
+      subZh: '存量二手 84% × 30年固息 MBS 锁死机制 × 地方房产税闭环 × 中美运行模式 8 维矩阵'
+    },
+    cn_us_cycle_outlook: {
+      zh: '中美同阶段30年对照与预判',
+      en: 'US-CN 30Y Stage & Outlook',
+      titleZh: '中美楼市同发展阶段 30 年对照与核心城市走向预判',
+      subZh: '中国1998–2026 vs 美国1950–1980/1996–2026双锚对照 · 美国8大都市圈分化映射中国5–10年分层预判'
     },
     china_city_top10: {
       zh: '城市热销项目×开发商Top10',
@@ -2720,9 +3194,13 @@
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    const pad = { top: 20, right: 86, bottom: 28, left: 52 };
+    const pad = { top: opts.legendItems ? 32 : 20, right: 92, bottom: 28, left: 52 };
     const pw = w - pad.left - pad.right;
     const ph = h - pad.top - pad.bottom;
+
+    if (opts.legendItems && opts.legendItems.length) {
+      drawCanvasLegendItems(ctx, st, x + pad.left, y + 18, opts.legendItems);
+    }
 
     const vals = [];
     seriesList.forEach((s) => s.values.forEach((v) => { if (Number.isFinite(v)) vals.push(v); }));
@@ -2770,16 +3248,19 @@
 
     ctx.textAlign = 'center';
     ctx.fillStyle = st.sub;
+    const xTickStep = labels.length > 14 ? 2 : (labels.length > 8 ? 2 : 1);
     labels.forEach((lbl, i) => {
-      if (labels.length > 8 && i % 2 === 1 && i !== labels.length - 1) return;
+      if (xTickStep > 1 && i % xTickStep === 1 && i !== labels.length - 1) return;
       ctx.fillText(lbl, xOf(i), y + h - 9);
     });
 
     const endLabels = [];
     seriesList.forEach((s, idx) => {
       const col = s.color || PALETTE[idx % PALETTE.length];
+      ctx.save();
       ctx.strokeStyle = col;
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = s.width || 2.4;
+      if (s.dashed) ctx.setLineDash([6, 4]);
       ctx.beginPath();
       let started = false;
       let lastPt = null;
@@ -2791,6 +3272,7 @@
         lastPt = { px, py, v };
       });
       ctx.stroke();
+      ctx.restore();
       if (lastPt) {
         ctx.fillStyle = col;
         ctx.beginPath();
@@ -2800,9 +3282,22 @@
       }
     });
 
+    const minEndY = y + pad.top + 8;
+    const maxEndY = y + h - pad.bottom - 4;
     endLabels.sort((a, b) => a.y - b.y);
-    for (let i = 1; i < endLabels.length; i++) {
-      if (endLabels[i].y - endLabels[i - 1].y < 14) endLabels[i].y = endLabels[i - 1].y + 14;
+    for (let i = 0; i < endLabels.length; i++) {
+      if (endLabels[i].y < minEndY) endLabels[i].y = minEndY;
+      if (i > 0 && endLabels[i].y - endLabels[i - 1].y < 14) {
+        endLabels[i].y = endLabels[i - 1].y + 14;
+      }
+    }
+    if (endLabels.length && endLabels[endLabels.length - 1].y > maxEndY) {
+      endLabels[endLabels.length - 1].y = maxEndY;
+      for (let i = endLabels.length - 2; i >= 0; i--) {
+        if (endLabels[i + 1].y - endLabels[i].y < 14) {
+          endLabels[i].y = Math.max(minEndY, endLabels[i + 1].y - 14);
+        }
+      }
     }
     ctx.textAlign = 'left';
     ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
@@ -3256,6 +3751,247 @@
     });
     ctx.textAlign = 'left';
     return y + totalH + 14;
+  }
+
+  function wrapCanvasText(ctx, text, maxW, maxLines = 3, fontPx = 11) {
+    const raw = String(text == null ? '' : text).trim();
+    if (!raw) return [''];
+    const measure = (s) => {
+      if (ctx && typeof ctx.measureText === 'function') {
+        const m = ctx.measureText(s);
+        if (m && Number.isFinite(m.width) && m.width > 0) return m.width;
+      }
+      let est = 0;
+      for (let i = 0; i < s.length; i++) {
+        est += s.charCodeAt(i) > 255 ? fontPx * 1.02 : fontPx * 0.58;
+      }
+      return est;
+    };
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      if (ch === '\n') {
+        lines.push(cur);
+        cur = '';
+        if (lines.length >= maxLines) break;
+        continue;
+      }
+      const next = cur + ch;
+      if (measure(next) > maxW && cur.length > 0) {
+        lines.push(cur);
+        cur = ch;
+        if (lines.length >= maxLines) break;
+      } else {
+        cur = next;
+      }
+    }
+    if (cur && lines.length < maxLines) lines.push(cur);
+    if (lines.length === maxLines) {
+      const consumedLen = lines.join('').length;
+      if (consumedLen < raw.replace(/\n/g, '').length) {
+        let last = lines[maxLines - 1];
+        while (last.length > 1 && measure(last + '…') > maxW) {
+          last = last.slice(0, -1);
+        }
+        lines[maxLines - 1] = last + '…';
+      }
+    }
+    return lines.length ? lines : [''];
+  }
+
+  function drawCanvasWrappedTable(ctx, st, x, y, w, columns, rows, opts = {}, dryRun = false) {
+    const dark = isDarkPalette(st);
+    const borderCol = dark ? 'rgba(255,255,255,0.13)' : 'rgba(0,0,0,0.11)';
+    const zebraCol = dark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.024)';
+    const headerH = 30;
+    const lineH = opts.lineH || 15;
+    const padV = opts.padV || 9;
+    const maxLines = opts.maxLines || 2;
+    const fontPx = opts.fontPx || 10.8;
+
+    const prepared = rows.map((r) => {
+      const cells = columns.map((col, ci) => {
+        const cell = r[ci];
+        const isObj = cell && typeof cell === 'object';
+        const txt = isObj ? cell.text : String(cell ?? '—');
+        const bold = (isObj && cell.bold) || ci === 0;
+        const color = (isObj && cell.color) ? cell.color : st.ink;
+        if (ctx) {
+          ctx.font = bold
+            ? `bold ${fontPx + 0.4}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`
+            : `500 ${fontPx}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+        }
+        const lines = col.wrap === false ? [txt] : wrapCanvasText(ctx, txt, col.w - 4, col.maxLines || maxLines, fontPx);
+        return { lines, bold, color };
+      });
+      const maxL = Math.max(1, ...cells.map((c) => c.lines.length));
+      const rh = Math.max(28, padV * 2 + maxL * lineH);
+      return { cells, rh };
+    });
+
+    const totalH = headerH + prepared.reduce((s, r) => s + r.rh, 0) + 6;
+    if (dryRun) return y + totalH + 14;
+
+    cRoundRect(ctx, x, y, w, totalH, 6);
+    ctx.fillStyle = st.card;
+    ctx.fill();
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.065)' : 'rgba(0,0,0,0.045)';
+    ctx.fillRect(x + 1, y + 1, w - 2, headerH);
+    ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.fillStyle = st.sub;
+    columns.forEach((col) => {
+      ctx.textAlign = col.align || 'left';
+      const tx = col.align === 'right' ? (x + col.x + col.w) : (x + col.x);
+      ctx.fillText(col.label, tx, y + 19, col.w);
+    });
+
+    let cy = y + headerH;
+    prepared.forEach((rowObj, ri) => {
+      const rh = rowObj.rh;
+      if (ri % 2 === 1) {
+        ctx.fillStyle = zebraCol;
+        ctx.fillRect(x + 1, cy, w - 2, rh);
+      }
+      if (ri > 0) {
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+        ctx.beginPath(); ctx.moveTo(x + 8, cy); ctx.lineTo(x + w - 8, cy); ctx.stroke();
+      }
+      rowObj.cells.forEach((cObj, ci) => {
+        const col = columns[ci];
+        ctx.fillStyle = cObj.color;
+        ctx.font = cObj.bold
+          ? `bold ${fontPx + 0.4}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`
+          : `500 ${fontPx}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+        ctx.textAlign = col.align || 'left';
+        const tx = col.align === 'right' ? (x + col.x + col.w) : (x + col.x);
+        const blockH = cObj.lines.length * lineH;
+        const startY = cy + (rh - blockH) / 2 + fontPx;
+        cObj.lines.forEach((ln, li) => {
+          ctx.fillText(ln, tx, startY + li * lineH, col.w);
+        });
+      });
+      cy += rh;
+    });
+
+    ctx.textAlign = 'left';
+    return y + totalH + 14;
+  }
+
+  function drawCanvasCardGrid(ctx, st, x, y, w, cards, colsCount = 3, opts = {}, dryRun = false) {
+    const dark = isDarkPalette(st);
+    const borderCol = dark ? 'rgba(255,255,255,0.13)' : 'rgba(0,0,0,0.11)';
+    const gap = 12;
+    const cardW = (w - gap * (colsCount - 1)) / colsCount;
+    const bodyFontPx = opts.bodyFontPx || 10.8;
+    const lineH = opts.lineH || 15.5;
+    const maxBodyLines = opts.maxBodyLines || 4;
+    let curY = y;
+
+    const measureStr = (s, px) => {
+      if (ctx && typeof ctx.measureText === 'function') {
+        const m = ctx.measureText(s);
+        if (m && Number.isFinite(m.width) && m.width > 0) return m.width;
+      }
+      let est = 0;
+      const str = String(s || '');
+      for (let i = 0; i < str.length; i++) est += str.charCodeAt(i) > 255 ? px : px * 0.58;
+      return est;
+    };
+
+    for (let r = 0; r < cards.length; r += colsCount) {
+      const slice = cards.slice(r, r + colsCount);
+      const measured = slice.map((c) => {
+        const innerCardW = cardW - 26;
+        if (ctx) ctx.font = 'bold 10.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        const tagW = measureStr(c.tag || '', 10.5);
+        if (ctx) ctx.font = 'bold 10px ui-monospace, SFMono-Regular, monospace';
+        const badgeW = c.badge ? measureStr(c.badge, 10) : 0;
+        const badgeInline = Boolean(c.badge) && (tagW + badgeW + 10 <= innerCardW);
+
+        if (ctx) ctx.font = 'bold 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        const titleLines = wrapCanvasText(ctx, c.title || '', innerCardW, 2, 12.5);
+        if (ctx) ctx.font = 'bold 10.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        const subLines = c.sub ? wrapCanvasText(ctx, c.sub, innerCardW, 2, 10.5) : [];
+        if (ctx) ctx.font = `500 ${bodyFontPx}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+        const bodyLines = wrapCanvasText(ctx, c.body || '', innerCardW, maxBodyLines, bodyFontPx);
+
+        const badgeRowH = (c.badge && !badgeInline) ? 15 : 0;
+        const titleH = titleLines.length * 16.5;
+        const subH = subLines.length ? (subLines.length * 15 + 3) : 0;
+        const h = 26 + badgeRowH + titleH + subH + bodyLines.length * lineH + 14;
+        return { c, badgeInline, titleLines, subLines, bodyLines, h };
+      });
+      const rowH = Math.max(...measured.map((m) => m.h), opts.minCardH || 104);
+
+      if (!dryRun) {
+        measured.forEach((m, idx) => {
+          const cx = x + idx * (cardW + gap);
+          const innerCardW = cardW - 26;
+          const accent = m.c.color || st.accent;
+          cRoundRect(ctx, cx, curY, cardW, rowH, 6);
+          ctx.fillStyle = st.card;
+          ctx.fill();
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Left accent bar
+          ctx.fillStyle = accent;
+          ctx.fillRect(cx + 1, curY + 6, 3.5, rowH - 12);
+
+          // Tag & Badge
+          ctx.textAlign = 'left';
+          ctx.fillStyle = accent;
+          ctx.font = 'bold 10.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+          ctx.fillText(m.c.tag || '', cx + 14, curY + 20, innerCardW);
+
+          let by = curY + 20;
+          if (m.c.badge) {
+            ctx.fillStyle = st.sub;
+            ctx.font = 'bold 10px ui-monospace, SFMono-Regular, monospace';
+            if (m.badgeInline) {
+              ctx.textAlign = 'right';
+              ctx.fillText(m.c.badge, cx + cardW - 12, curY + 20, innerCardW);
+              ctx.textAlign = 'left';
+            } else {
+              by += 15;
+              ctx.fillText(m.c.badge, cx + 14, by, innerCardW);
+            }
+          }
+
+          // Title
+          by += 18;
+          ctx.fillStyle = st.ink;
+          ctx.font = 'bold 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+          m.titleLines.forEach((ln, li) => {
+            ctx.fillText(ln, cx + 14, by + li * 16.5, innerCardW);
+          });
+          by += m.titleLines.length * 16.5;
+
+          if (m.subLines.length) {
+            ctx.fillStyle = accent;
+            ctx.font = 'bold 10.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+            m.subLines.forEach((ln, li) => {
+              ctx.fillText(ln, cx + 14, by + li * 15, innerCardW);
+            });
+            by += m.subLines.length * 15 + 3;
+          }
+
+          ctx.fillStyle = st.sub;
+          ctx.font = `500 ${bodyFontPx}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+          m.bodyLines.forEach((ln, li) => {
+            ctx.fillText(ln, cx + 14, by + li * lineH, innerCardW);
+          });
+        });
+      }
+      curY += rowH + 12;
+    }
+    return curY + 2;
   }
 
   function renderRealEstatePosterBody(ctx, st, W, dryRun = false) {
@@ -3842,7 +4578,7 @@
         ];
       });
       y = dryRun ? y + 36 + rows.length * 29 + 14 : drawCanvasTable(ctx, st, padX, y, innerW, cols, rows, 29);
-    } else {
+    } else if (cfg.topic === 'china_land') {
       // china_land
       const resPct = ((landYtd.byUseType?.residential?.revenueYi || 0) / Math.max(1, landYtd.revenueYi || 1) * 100).toFixed(1);
       const indGfaPct = ((landYtd.byUseType?.industrial?.gfaWanSqm || 0) / Math.max(1, landYtd.plannedGfaWanSqm || 1) * 100).toFixed(1);
@@ -3894,6 +4630,162 @@
         ];
       });
       y = dryRun ? y + 36 + rows.length * 29 + 14 : drawCanvasTable(ctx, st, padX, y, innerW, cols, rows, 29);
+
+    } else if (cfg.topic === 'us_model_report') {
+      const us = getMergedUsData() || reState.usBase || {};
+      const k = us.overviewKpis || {};
+      const om = us.operatingModel || {};
+
+      const kpis = [
+        { label: '美国住宅总市值 / 综合LTV', value: `$${Number(k.totalHousingValueUsdTn || 51.8).toFixed(1)}T`, sub: `按揭余额 $${k.mortgageDebtUsdTn}T · 综合LTV ${k.aggregateLtvPct}%`, color: '#1D4ED8' },
+        { label: '30年固定按揭利率', value: `${Number(k.marketMortgage30yPct || 6.25).toFixed(2)}%`, sub: `存量有效 ${k.avgEffectiveMortgagePct}% · 锁死利差 +${k.lockInSpreadPct}%`, color: '#B42318' },
+        { label: '存量二手 / 30Y固息占比', value: `${k.resaleSharePct}% / ${k.fixed30ySharePct}%`, sub: `独栋 ${k.detachedSharePct}% · 公募REITs $${k.reitsMarketCapUsdTn}T`, color: '#059669' },
+        { label: '地方房产税占比 / 中位房价', value: `${k.propertyTaxShareLocalRevPct}%`, sub: `全美中位价 $${fmtNum(Math.round((k.medianHomePriceUsd || 422000) / 1000))}K · 均税率 1.1%`, color: st.accent }
+      ];
+      y = dryRun ? y + 98 : drawCanvasKpiRow(ctx, st, padX, y, innerW, kpis);
+
+      // Section 01: Iron Triangle 3-card closed loop
+      y = dryRun ? y + 28 : drawCanvasSectionTitle(ctx, st, padX, y, innerW, '01 美国房地产运行机制“铁三角”闭环', '金融证券化 × 财税约束 × 存量机构化');
+      const triCards = (om.ironTriangle || []).map((t, i) => ({
+        tag: t.step,
+        badge: t.metric,
+        title: t.titleZh,
+        body: t.summaryZh,
+        color: ['#1D4ED8', '#0891B2', '#059669'][i % 3]
+      }));
+      y = drawCanvasCardGrid(ctx, st, padX, y, innerW, triCards, 3, { maxBodyLines: compact ? 4 : 5, minCardH: 126 }, dryRun);
+
+      // Section 02: 4 Pillars (skip in compact square_11 to maintain clean aspect ratio)
+      if (!compact) {
+        y = dryRun ? y + 28 : drawCanvasSectionTitle(ctx, st, padX, y, innerW, '02 四大底层支柱核心机制（市场 · 金融 · 建商/REITs · 税制）', 'MLS透明交易 · 次贷后风控 · 轻资产期权拿地');
+        const pilCards = (om.pillars || []).map((p, i) => ({
+          tag: p.tag,
+          badge: p.metricBadge,
+          title: p.titleZh,
+          body: (p.highlights || []).join(' '),
+          color: ['#1D4ED8', '#7C3AED', '#059669', '#D97706'][i % 4]
+        }));
+        y = drawCanvasCardGrid(ctx, st, padX, y, innerW, pilCards, 2, { maxBodyLines: 4, minCardH: 112 }, dryRun);
+      }
+
+      // Section 03: 8-dimension US vs China Operating Model Comparison Matrix
+      y = dryRun ? y + 28 : drawCanvasSectionTitle(ctx, st, padX, y, innerW, `${compact ? '02' : '03'} 中美房地产运行模式 8 维核心对比矩阵`, '制度底层差异与演进方向');
+      const matrixAll = om.cnUsComparisonMatrix || [];
+      const showMatrix = compact ? matrixAll.slice(0, 6) : matrixAll;
+      const cols = [
+        { label: '核心维度', x: 12, w: 108, align: 'left', maxLines: 2 },
+        { label: '美国成熟运行模式', x: 128, w: 300, align: 'left', maxLines: 2 },
+        { label: '中国现行/历史模式', x: 438, w: 288, align: 'left', maxLines: 2 },
+        { label: '中国中长期演进方向', x: 736, w: innerW - 748, align: 'left', maxLines: 2 }
+      ];
+      const rows = showMatrix.map((m) => [
+        { text: m.dimension, bold: true },
+        m.usModel,
+        { text: m.cnModel, color: st.sub },
+        { text: m.cnEvolutionTrend, bold: true, color: '#1D4ED8' }
+      ]);
+      y = drawCanvasWrappedTable(ctx, st, padX, y, innerW, cols, rows, { lineH: 15, padV: 8, maxLines: 2, fontPx: 10.6 }, dryRun);
+
+    } else if (cfg.topic === 'cn_us_cycle_outlook') {
+      const us = getMergedUsData() || reState.usBase || {};
+      const sc = us.stageComparison || {};
+      const s = sc.series || {};
+      const cm = us.coreMetros || {};
+      const out = us.chinaOutlook || {};
+      const metros = cm.metros || [];
+
+      const kpis = [
+        { label: '中国当前复合阶段坐标', value: '美78-82 × 10-12', sub: '存量切换拐点 + 信用出清下半场', color: '#B42318' },
+        { label: '中国商品房28年名义指数', value: '511 (98=100)', sub: '2021峰值561 · 较峰回调 -8.9%', color: '#D97706' },
+        { label: '美国06–12次贷出清基准', value: '-26.8% / 5年', sub: 'T+5触底 · 核心城T+10重返前高', color: '#1D4ED8' },
+        { label: '中国千人新开工套数', value: '4.4 套/千人', sub: '已贴近美国成熟稳态 4.0 套', color: '#059669' }
+      ];
+      y = dryRun ? y + 98 : drawCanvasKpiRow(ctx, st, padX, y, innerW, kpis);
+
+      // Section 01: US vs China 30Y Development-Stage Dual-Anchor Line Chart
+      y = dryRun ? y + 28 : drawCanvasSectionTitle(ctx, st, padX, y, innerW, '01 中美同发展阶段 30 年走势双锚对照（起点 Y0=100）', '中国1998–2026 vs 美国1950–1980(主锚) & 1996–2026(副锚)');
+      const stageLabels = (sc.offsetLabels || []).map((o, i) => `${o}/${(sc.chinaYears?.[i] || '').slice(-2)}`);
+      const stageSeries = [
+        { label: '美国增长期 1950–1980', shortLabel: '美50-80', values: s.us1950Nominal || [], color: '#1D4ED8', width: 2.5 },
+        { label: '中国商品房 1998–2026', shortLabel: '中国98-26', values: s.chinaNationalNominal || [], color: '#B42318', width: 2.8 },
+        { label: '美国金融期 1996–2026', shortLabel: '美96-26', values: s.us1996Nominal || [], color: '#059669', width: 2.1, dashed: true }
+      ];
+      const stageH = compact ? 210 : 242;
+      y = dryRun ? y + stageH + 14 : drawCanvasLineChart(ctx, st, padX, y, innerW, stageH, stageLabels, stageSeries, {
+        baseline: 100,
+        yFormat: (v) => v.toFixed(0),
+        legendItems: [
+          { label: '美国 1950–1980(增长主锚)', color: '#1D4ED8' },
+          { label: '中国 1998–2026(商品房28年)', color: '#B42318' },
+          { label: '美国 1996–2026(金融次贷副锚)', color: '#059669' }
+        ]
+      });
+
+      // Section 02: US 8 Core Metros 30Y Divergence Chart & Table
+      y = dryRun ? y + 28 : drawCanvasSectionTitle(ctx, st, padX, y, innerW, '02 美国 8 大代表性核心都市圈 30 年分化走势（1996–2026）', '1996=100 · 供给弹性 × 产业造血 × 税收迁移');
+      const metroSeries = [
+        ...metros.map((m) => ({
+          label: m.zh,
+          shortLabel: `${m.zh.replace('都市圈', '')} ${m.index1996[m.index1996.length - 1]}`,
+          values: m.index1996,
+          color: m.color,
+          width: 2.2
+        })),
+        { label: '全美均值', shortLabel: '全美415', values: cm.usNationalRef || [], color: dark ? '#E2E8F0' : '#111827', width: 1.7, dashed: true }
+      ];
+      const metroChartH = compact ? 200 : 238;
+      y = dryRun ? y + metroChartH + 14 : drawCanvasLineChart(ctx, st, padX, y, innerW, metroChartH, cm.yearLabels || [], metroSeries, {
+        baseline: 100,
+        yFormat: (v) => v.toFixed(0)
+      });
+
+      if (!compact) {
+        const mCols = [
+          { label: '美国都市圈 · 原型', x: 12, w: 196, align: 'left', wrap: false },
+          { label: '30年指数', x: 214, w: 66, align: 'right', wrap: false },
+          { label: '30Y CAGR', x: 286, w: 72, align: 'right', wrap: false },
+          { label: '08次贷回撤', x: 364, w: 76, align: 'right', wrap: false },
+          { label: '22年后涨跌', x: 446, w: 76, align: 'right', wrap: false },
+          { label: '核心均价', x: 528, w: 86, align: 'right', wrap: false },
+          { label: '供给弹性', x: 624, w: 158, align: 'left', maxLines: 1 },
+          { label: '中国映射城市', x: 790, w: innerW - 802, align: 'left', maxLines: 1 }
+        ];
+        const mRows = metros.map((m) => [
+          { text: `${m.zh} · ${m.archetypeZh}`, bold: true, color: m.color },
+          { text: String(m.index1996[m.index1996.length - 1]), bold: true },
+          { text: `+${m.cagr30yPct.toFixed(1)}%`, bold: true, color: posCol },
+          { text: `${m.gfcDrawdownPct.toFixed(1)}%`, color: negCol },
+          { text: fmtSigned(m.post2022ChangePct, 1), color: m.post2022ChangePct >= 0 ? posCol : negCol },
+          fmtGlobalPrice(m.corePriceUsdSqm),
+          { text: m.supplyElasticity, color: st.sub },
+          { text: m.cnMirror, bold: true }
+        ]);
+        y = drawCanvasWrappedTable(ctx, st, padX, y, innerW, mCols, mRows, { lineH: 14, padV: 7, maxLines: 1, fontPx: 10.5 }, dryRun);
+      }
+
+      // Section 03: China 5-10Y Tiered Outlook (4 Archetype Mapping Cards + 3 Bottom Signals)
+      y = dryRun ? y + 28 : drawCanvasSectionTitle(ctx, st, padX, y, innerW, '03 以美为镜：中国楼市未来 5–10 年分层走势预判', '核心资产化 · 科创高弹性 · 供给定上限 · 租金定价');
+      const outlookCards = (out.archetypeMappings || []).map((mp) => ({
+        tag: mp.tierZh,
+        badge: mp.horizonTag,
+        title: `${mp.cnCities}  ←  ${mp.usMirror.replace('对标：', '').replace('警示对标：', '')}`,
+        sub: `预判：${mp.outlook5to10y}`,
+        body: mp.logicZh,
+        color: mp.color
+      }));
+      y = drawCanvasCardGrid(ctx, st, padX, y, innerW, outlookCards, 2, { maxBodyLines: compact ? 3 : 4, minCardH: compact ? 116 : 126 }, dryRun);
+
+      if (!compact) {
+        const sigCards = (out.bottomSignals || []).map((sig) => ({
+          tag: sig.signalZh,
+          badge: `${sig.statusZh} · ${sig.progressPct}%`,
+          title: sig.current,
+          sub: `企稳阈值：${sig.threshold}`,
+          body: sig.detailZh,
+          color: '#059669'
+        }));
+        y = drawCanvasCardGrid(ctx, st, padX, y, innerW, sigCards, 3, { maxBodyLines: 3, minCardH: 112 }, dryRun);
+      }
     }
 
     // Footer provenance
@@ -3921,7 +4813,7 @@
     const cfg = reState.poster;
     const dpr = 2;
 
-    if (!reState.globalBase || !reState.chinaBase) {
+    if (!reState.globalBase || !reState.chinaBase || !reState.usBase) {
       const W = 1080, H = 640;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
@@ -3981,7 +4873,7 @@
       </div>
 
       <div class="poster-cfg-group">
-        <div class="poster-cfg-title"><span>${zh ? '1. 专题版式模板（11选1）' : '1. Topic Template (11)'}</span></div>
+        <div class="poster-cfg-title"><span>${zh ? '1. 专题版式模板（13选1）' : '1. Topic Template (13)'}</span></div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">${topicBtns}</div>
       </div>
 
@@ -4062,6 +4954,8 @@
       if (reState.globalTab === 'structure') reState.poster.topic = 'global_structure_tax';
       else if (reState.globalTab === 'cities') reState.poster.topic = 'global_cities_cashflow';
       else reState.poster.topic = 'global_10y';
+    } else if (reState.scope === 'us') {
+      reState.poster.topic = reState.usTab === 'model' ? 'us_model_report' : 'cn_us_cycle_outlook';
     } else if (reState.chinaTab === 'fundamentals') {
       reState.poster.topic = 'china_fundamentals';
     } else if (reState.chinaTab === 'jpcompare') {
@@ -4103,7 +4997,7 @@
       : 28;
     const cy = y + 14 + hh + 6;
 
-    if (!reState.globalBase || !reState.chinaBase) {
+    if (!reState.globalBase || !reState.chinaBase || !reState.usBase) {
       ctx.fillStyle = st.sub;
       ctx.font = '500 12.5px sans-serif';
       ctx.fillText('正在加载全球与中国房地产基准数据...', padX + 18, cy + 28);
@@ -4207,6 +5101,7 @@
     applyPreset,
     toggleCountry,
     toggleFundCity,
+    toggleUsMetro,
     refreshLive,
     openPoster,
     drawPosterCanvas,

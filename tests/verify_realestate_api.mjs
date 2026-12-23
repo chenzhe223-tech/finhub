@@ -13,6 +13,7 @@ import {
 const root = process.cwd();
 const globalData = JSON.parse(fs.readFileSync(path.join(root, 'public/data/realestate-global.json'), 'utf8'));
 const chinaData = JSON.parse(fs.readFileSync(path.join(root, 'public/data/realestate-china.json'), 'utf8'));
+const usData = JSON.parse(fs.readFileSync(path.join(root, 'public/data/realestate-us.json'), 'utf8'));
 
 // 1. Validate Global Real Estate Dataset
 assert.equal(globalData.meta.years.length, 11, 'Global dataset must cover 11 points (2016-2026)');
@@ -94,6 +95,27 @@ for (const city of chinaData.cities) {
   }
 }
 assert.ok(totalSubDistricts >= 66, `Expected at least 66 sub-districts, got ${totalSubDistricts}`);
+
+// 2b. Validate US Real Estate Deep Dive & US-China Stage Dataset
+assert.ok(usData.overviewKpis.totalHousingValueUsdTn > 40, 'US housing value valid');
+assert.equal(usData.operatingModel.ironTriangle.length, 3, 'US ironTriangle must have 3 steps');
+assert.equal(usData.operatingModel.pillars.length, 4, 'US pillars must have 4 cards');
+assert.equal(usData.operatingModel.cnUsComparisonMatrix.length, 8, 'US-CN comparison matrix must have 8 dimensions');
+assert.equal(usData.stageComparison.offsets.length, 19, 'US-CN stageComparison must have 19 offsets (Y0-Y30)');
+assert.equal(usData.stageComparison.series.chinaNationalNominal.length, 19, 'CN nominal stage series must have 19 points');
+assert.equal(usData.stageComparison.series.us1950Nominal.length, 19, 'US 1950-1980 anchor must have 19 points');
+assert.equal(usData.stageComparison.series.us1996Nominal.length, 19, 'US 1996-2026 anchor must have 19 points');
+assert.equal(usData.stageComparison.peakAligned.offsets.length, 15, 'Peak aligned clearing series must have 15 offsets');
+assert.equal(usData.stageComparison.stageCoordinates.length, 6, 'Stage coordinates must have 6 macro metrics');
+assert.equal(usData.coreMetros.years.length, 16, 'US core metros must span 16 checkpoints (1996-2026)');
+assert.equal(usData.coreMetros.metros.length, 8, 'US core metros must have 8 representative metros');
+for (const m of usData.coreMetros.metros) {
+  assert.equal(m.index1996.length, 16, `${m.id} index1996 must have 16 points`);
+  assert.ok(m.cnMirror && m.supplyElasticity, `${m.id} must include cnMirror and supplyElasticity`);
+}
+assert.equal(usData.chinaOutlook.bottomSignals.length, 3, 'China outlook must have 3 bottoming signals');
+assert.equal(usData.chinaOutlook.archetypeMappings.length, 4, 'China outlook must have 4 archetype tiers');
+assert.equal(usData.chinaOutlook.structuralShifts.length, 4, 'China outlook must have 4 structural shifts');
 
 // 3. Validate Pure Parsers & Normalizers
 const norm = normalizeAnnualRebased([
@@ -221,6 +243,7 @@ const sandbox = {
   fetch: async (u) => {
     if (u === '/data/realestate-global.json') return { ok: true, json: async () => globalData };
     if (u === '/data/realestate-china.json') return { ok: true, json: async () => chinaData };
+    if (u === '/data/realestate-us.json') return { ok: true, json: async () => usData };
     if (u.startsWith('/api/real-estate')) return { ok: true, json: async () => hitJson };
     return { ok: false };
   }
@@ -260,7 +283,12 @@ const viewMatrix = [
   { name: 'china/foreclosure/yrd',   patch: { scope: 'china', chinaTab: 'foreclosure', foreclosureFocus: 'yrd' }, mustContain: ['<svg', '江浙沪 5 城'] },
   { name: 'china/land/national',     patch: { scope: 'china', chinaTab: 'land', landFocus: 'national', landMetric: 'revenueYi' }, mustContain: ['<svg', '住宅用地', '商业用地', '办公用地', '工业用地'] },
   { name: 'china/land/yrd/gfa',      patch: { scope: 'china', chinaTab: 'land', landFocus: 'yrd', landMetric: 'gfaWanSqm' }, mustContain: ['<svg', '江浙沪 5 城', '规划建面'] },
-  { name: 'china/land/qingdao/cnt',  patch: { scope: 'china', chinaTab: 'land', landFocus: 'qingdao', landMetric: 'parcels' }, mustContain: ['<svg', '青岛土地拍卖', '成交宗数'] }
+  { name: 'china/land/qingdao/cnt',  patch: { scope: 'china', chinaTab: 'land', landFocus: 'qingdao', landMetric: 'parcels' }, mustContain: ['<svg', '青岛土地拍卖', '成交宗数'] },
+  { name: 'us/model',                patch: { scope: 'us', usTab: 'model' }, mustContain: ['铁三角', 'MBS', '房产税', '8 维核心对比矩阵', 'REITs'] },
+  { name: 'us/stage/nominal',        patch: { scope: 'us', usTab: 'cn_us_stage', usStageMode: 'nominal' }, mustContain: ['<svg', '1950–1980', '1998–2026', '6 大硬指标坐标定位表', '存量拐点'] },
+  { name: 'us/stage/real',           patch: { scope: 'us', usTab: 'cn_us_stage', usStageMode: 'real' }, mustContain: ['<svg', '扣除CPI', '中国一线实际', '美国增长期实际'] },
+  { name: 'us/stage/peak_clearing',  patch: { scope: 'us', usTab: 'cn_us_stage', usStageMode: 'peak_clearing' }, mustContain: ['<svg', '2006=100', '2021=100', 'T+5'] },
+  { name: 'us/cities_outlook',       patch: { scope: 'us', usTab: 'cities_outlook' }, mustContain: ['<svg', '旧金山湾区', '奥斯汀', '底特律', '纽约都市圈', '租售利差收敛锚', '上海 · 北京'] }
 ];
 
 for (const v of viewMatrix) {
@@ -284,21 +312,38 @@ sandbox.document.getElementById = (id) => {
 
 function createMockCanvas() {
   const texts = [];
+  const textCalls = [];
+  const rectCalls = [];
+  const measureText = (s) => {
+    const m = String(ctx.font || '').match(/(\d+(?:\.\d+)?)px/);
+    const px = m ? Number(m[1]) : 11;
+    let w = 0;
+    const str = String(s || '');
+    for (let i = 0; i < str.length; i++) w += str.charCodeAt(i) > 255 ? px * 1.0 : px * 0.56;
+    return { width: w };
+  };
   const ctx = {
     fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: 'left',
-    setTransform() {}, fillRect() {}, strokeRect() {}, beginPath() {}, closePath() {},
+    setTransform() {},
+    fillRect(x, y, w, h) { rectCalls.push({ x, y, w, h }); },
+    strokeRect() {}, beginPath() {}, closePath() {},
     moveTo() {}, lineTo() {}, arcTo() {}, arc() {}, fill() {}, stroke() {}, save() {}, restore() {},
     setLineDash() {},
-    fillText(txt) { texts.push(String(txt)); }
+    measureText,
+    fillText(txt, x, y, maxW) {
+      const s = String(txt);
+      texts.push(s);
+      textCalls.push({ text: s, x, y, maxW, estW: measureText(s).width, align: ctx.textAlign, font: ctx.font });
+    }
   };
-  return { width: 0, height: 0, getContext: () => ctx, _texts: texts };
+  return { width: 0, height: 0, getContext: () => ctx, _texts: texts, _textCalls: textCalls, _rectCalls: rectCalls };
 }
 
 const themes = [
   { id: 'paper', bg: '#F5F2EB', card: '#EAE5D9', ink: '#1A1918', sub: '#5C5852', accent: '#B8862D', border: '#23211E' },
   { id: 'obsidian', bg: '#101114', card: '#1A1C22', ink: '#F2EFE9', sub: '#9E9A90', accent: '#D4AF37', border: '#D4AF37' }
 ];
-const posterTopics = ['overview', 'china_fundamentals', 'cn_jp_cycle', 'china_city_top10', 'global_10y', 'global_structure_tax', 'global_cities_cashflow', 'china_policy_prices', 'yrd_subdistricts', 'china_foreclosure', 'china_land'];
+const posterTopics = ['overview', 'china_fundamentals', 'cn_jp_cycle', 'us_model_report', 'cn_us_cycle_outlook', 'china_city_top10', 'global_10y', 'global_structure_tax', 'global_cities_cashflow', 'china_policy_prices', 'yrd_subdistricts', 'china_foreclosure', 'china_land'];
 const posterFormats = ['long_2x', 'wechat_34', 'square_11'];
 
 for (const topic of posterTopics) {
@@ -307,6 +352,7 @@ for (const topic of posterTopics) {
     if (topic === 'china_city_top10') mod.updatePosterField('focusCity', 'hangzhou', false);
     mod.updatePosterField('format', fmt, true);
     assert.ok(customPanelEl.innerHTML.includes('房地产专题海报配置'), `Poster controls failed for ${topic}`);
+    assert.ok(customPanelEl.innerHTML.includes('13选1'), 'Poster controls must list 13 topics');
     if (topic === 'china_city_top10') {
       assert.ok(customPanelEl.innerHTML.includes('Top10 榜单焦点城市'), 'City Top10 poster must expose focusCity selector');
     }
@@ -315,10 +361,48 @@ for (const topic of posterTopics) {
     mod.drawPosterCanvas(cv, st);
     assert.ok(cv.width >= 2160, `${topic}/${fmt} canvas width should be 2x Retina (>=2160), got ${cv.width}`);
     assert.ok(cv.height >= 1600, `${topic}/${fmt} canvas height unexpectedly small: ${cv.height}`);
+    const logicalW = cv.width / 2;
+    const logicalH = cv.height / 2;
     const joined = cv._texts.join(' | ');
     assert.ok(!joined.includes('NaN'), `${topic}/${fmt} canvas text contains NaN`);
     assert.ok(!joined.includes('undefined'), `${topic}/${fmt} canvas text contains undefined`);
+    assert.ok(!joined.includes('[object Object]'), `${topic}/${fmt} canvas text contains [object Object]`);
+    assert.ok(!joined.includes('■'), `${topic}/${fmt} canvas text must not use Unicode gray square ■`);
     assert.ok(cv._texts.length > 20, `${topic}/${fmt} drew too few text elements`);
+
+    // Poster Visual Quality QA: verify zero vertical/horizontal clipping
+    let maxTextY = 0;
+    for (const tc of cv._textCalls) {
+      assert.ok(Number.isFinite(tc.x) && Number.isFinite(tc.y), `${topic}/${fmt} non-finite text coords for "${tc.text}"`);
+      assert.ok(tc.y >= 0 && tc.y <= logicalH, `${topic}/${fmt} text vertical clip at y=${tc.y} (H=${logicalH}): "${tc.text}"`);
+      assert.ok(tc.x >= 0 && tc.x <= logicalW, `${topic}/${fmt} text horizontal clip at x=${tc.x} (W=${logicalW}): "${tc.text}"`);
+      if (tc.y > maxTextY) maxTextY = tc.y;
+    }
+    for (const rc of cv._rectCalls) {
+      assert.ok(rc.y + rc.h <= logicalH + 1, `${topic}/${fmt} rect bottom clip at y+h=${rc.y + rc.h} (H=${logicalH})`);
+    }
+    assert.ok(joined.includes('FINHUB · REAL ESTATE LAB'), `${topic}/${fmt} missing footer watermark`);
+    assert.ok(maxTextY <= logicalH - 10, `${topic}/${fmt} bottom text too close to edge (maxY=${maxTextY}, H=${logicalH})`);
+
+    if (topic === 'us_model_report') {
+      assert.ok(joined.includes('铁三角') && joined.includes('中美房地产运行模式 8 维核心对比矩阵'), 'us_model_report poster missing core sections');
+      assert.ok(joined.includes('$51.8T') && joined.includes('84% / 92%'), 'us_model_report poster missing core KPIs');
+      // QA: wrapped Chinese table/card text must not be severely horizontally squished
+      for (const tc of cv._textCalls) {
+        if (tc.maxW && tc.maxW > 60 && tc.text.length > 4) {
+          assert.ok(tc.estW / tc.maxW <= 1.25, `${topic}/${fmt} squished text (ratio ${(tc.estW / tc.maxW).toFixed(2)}): "${tc.text}"`);
+        }
+      }
+    }
+    if (topic === 'cn_us_cycle_outlook') {
+      assert.ok(joined.includes('中美同发展阶段 30 年走势双锚对照') && joined.includes('美国 8 大代表性核心都市圈 30 年分化走势'), 'cn_us_cycle_outlook poster missing core charts');
+      assert.ok(joined.includes('上海 · 北京') && joined.includes('深圳 · 杭州') && joined.includes('底特律'), 'cn_us_cycle_outlook poster missing outlook mapping');
+      for (const tc of cv._textCalls) {
+        if (tc.maxW && tc.maxW > 60 && tc.text.length > 4) {
+          assert.ok(tc.estW / tc.maxW <= 1.25, `${topic}/${fmt} squished text (ratio ${(tc.estW / tc.maxW).toFixed(2)}): "${tc.text}"`);
+        }
+      }
+    }
     if (topic === 'china_fundamentals') {
       assert.ok(joined.includes('全国新开工面积') && joined.includes('商品房销售额'), 'china_fundamentals poster missing core KPIs');
     }
@@ -350,4 +434,4 @@ assert.ok(hubCv._texts.join(' ').includes('全球20国10年实际均值'), 'Hub 
 assert.ok(hubCv._texts.join(' ').includes('全国26YTD销售/投资'), 'Hub block must render national sales/investment KPI');
 assert.ok(!hubCv._texts.join(' ').includes('NaN'), 'Hub block text must not contain NaN');
 
-console.log(`PASS verify_realestate_api.mjs (20 countries, ${globalData.cities.length} global cities, 11 CN cities + YRD [2016 base 11 periods], Japan 30Y control group, ${totalSubDistricts} sub-districts, ${totalProjects} projects, ${totalCityDevs} city devs, live API + KV cache + ${viewMatrix.length} frontend views + ${posterTopics.length * posterFormats.length} poster canvases + hub block verified)`);
+console.log(`PASS verify_realestate_api.mjs (20 countries, ${globalData.cities.length} global cities, US deep dive + 8 US metros + 30Y CN-US stage comparison, 11 CN cities + YRD [2016 base 11 periods], Japan 30Y control group, ${totalSubDistricts} sub-districts, ${totalProjects} projects, ${totalCityDevs} city devs, live API + KV cache + ${viewMatrix.length} frontend views + ${posterTopics.length * posterFormats.length} QA-verified poster canvases + hub block verified)`);

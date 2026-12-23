@@ -678,6 +678,124 @@
   padding: 8px 10px;
 }
 
+/* US Real Estate Deep Dive & US-China Stage Comparison */
+.fhre-scope-btn.is-us.active {
+  background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+  color: #fff;
+  border-color: #1d4ed8;
+}
+
+.fhre-subtab.is-us.active {
+  background: #1d4ed8;
+  color: #fff;
+  border-color: #1d4ed8;
+}
+
+.fhre-us-banner {
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.09), rgba(8, 145, 178, 0.07));
+  border: 1px solid rgba(29, 78, 216, 0.28);
+  border-radius: 6px;
+  padding: 13px 15px;
+}
+
+.fhre-us-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #1d4ed8;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.fhre-us-triangle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.fhre-us-tri-card {
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.1));
+  border-top: 3px solid #1d4ed8;
+  border-radius: 6px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fhre-us-pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+}
+
+.fhre-us-pillar-card {
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.1));
+  border-radius: 6px;
+  padding: 12px 13px;
+}
+
+.fhre-us-pillar-list {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  font-size: 11.8px;
+  color: var(--ink-secondary, #555);
+  line-height: 1.55;
+}
+
+.fhre-us-pillar-list li {
+  margin-bottom: 4px;
+}
+
+.fhre-signal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+
+.fhre-signal-card {
+  background: var(--bg-paper, rgba(0, 0, 0, 0.02));
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.1));
+  border-radius: 6px;
+  padding: 11px 12px;
+}
+
+.fhre-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(128, 128, 128, 0.16);
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.fhre-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #1d4ed8, #059669);
+}
+
+.fhre-outlook-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 10px;
+}
+
+.fhre-outlook-card {
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.1));
+  border-left: 4px solid #1d4ed8;
+  border-radius: 6px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
 @media (max-width: 900px) {
   .fhre-grid-2,
   .fhre-grid-3 {
