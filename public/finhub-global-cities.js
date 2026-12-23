@@ -93,6 +93,7 @@
     worldTier: 'all',      // all | tier1 | tier2
     sortBy: 'gdp26',       // gdp26 | cagr | pc26 | popChg | pti | momentum
     query: '',
+    tableExpanded: false,  // default collapsed so 50 rows don't flood the page
 
     selectedGlobalId: 'ho_chi_minh',
     selectedCnId: 'shenzhen',
@@ -594,6 +595,10 @@
         </tr>`;
     }).join('');
 
+    const hasSearch = Boolean(state.query.trim());
+    const hasNarrowFilter = state.economyType !== 'all' || state.worldTier !== 'all' || state.region !== 'all';
+    const showTable = state.tableExpanded || hasSearch || hasNarrowFilter;
+
     return `
       <div class="fhgc-kpi-grid">
         <div class="fhgc-kpi">
@@ -618,6 +623,22 @@
         </div>
       </div>
 
+      <div class="fhgc-filters" style="gap:10px;padding:12px 14px;border-left:3px solid var(--accent-gold,#A17A38);">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:240px;">
+          <span style="font-size:13px;font-weight:700;white-space:nowrap;">🔍 速查全球 50 城</span>
+          <input id="fhgc-city-search" class="fhgc-input" style="flex:1;width:auto;min-width:180px;padding:7px 11px;font-size:12.5px;" type="text"
+            placeholder="输入城市、国家或产业（如：胡志明、雅加达、东京、新加坡、半导体、AI...）"
+            value="${esc(state.query)}" oninput="FinHubGlobalCities.setSearchQuery(this.value)" />
+          ${hasSearch ? `<button class="fhgc-btn mini" onclick="FinHubGlobalCities.setSearchQuery('')">✕ 清空</button>` : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:11.5px;color:var(--ink-secondary);">命中 <strong>${filtered.length}</strong> / 50 城</span>
+          <button class="fhgc-btn ${showTable ? '' : 'primary'}" onclick="FinHubGlobalCities.toggleTableExpanded()">
+            ${showTable ? '▴ 收起 50 城明细表' : `▾ 展开 50 城明细表 (${filtered.length})`}
+          </button>
+        </div>
+      </div>
+
       <div class="fhgc-panel">
         <div class="fhgc-panel-head">
           <h3 class="fhgc-panel-title">全球 50 城十年格局四象限矩阵（等分 2×2 · 2016 → 2026E）</h3>
@@ -626,49 +647,69 @@
         ${buildCityQuadrantMatrix(filtered)}
       </div>
 
-      <div class="fhgc-filters">
-        <div class="fhgc-pill-group">
-          <button class="fhgc-pill ${state.economyType === 'all' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('economyType','all')">全部 (50)</button>
-          <button class="fhgc-pill ${state.economyType === 'developed' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('economyType','developed')">发达经济体 (29)</button>
-          <button class="fhgc-pill ${state.economyType === 'emerging' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('economyType','emerging')">发展中/新兴 (21)</button>
+      <div class="fhgc-panel" style="padding:12px 14px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;${showTable ? 'padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border-hairline);' : ''}">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-family:var(--font-serif,Georgia,serif);font-size:14.5px;">全球 50 城宏微观指标全量明细表</strong>
+            <span class="fhgc-tag">${showTable ? `已展开 · ${filtered.length} 城` : `已默认折叠 · 共 ${filtered.length} 城`}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${hasNarrowFilter ? `<button class="fhgc-btn mini" onclick="FinHubGlobalCities.resetOverviewFilters()">重置筛选</button>` : ''}
+            <button class="fhgc-btn mini ${showTable ? '' : 'primary'}" onclick="FinHubGlobalCities.toggleTableExpanded()">
+              ${showTable ? '▴ 收起列表' : `▾ 展开全部 (${filtered.length}城)`}
+            </button>
+          </div>
         </div>
-        <div class="fhgc-pill-group">
-          <button class="fhgc-pill ${state.worldTier === 'all' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('worldTier','all')">一二线全览</button>
-          <button class="fhgc-pill ${state.worldTier === 'tier1' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('worldTier','tier1')">世界一线</button>
-          <button class="fhgc-pill ${state.worldTier === 'tier2' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('worldTier','tier2')">世界二线/高增极</button>
-        </div>
-        <select class="fhgc-select" onchange="FinHubGlobalCities.setFilter('region', this.value)">${regionOpts}</select>
-        <select class="fhgc-select" onchange="FinHubGlobalCities.setFilter('sortBy', this.value)">
-          <option value="gdp26" ${state.sortBy === 'gdp26' ? 'selected' : ''}>排序：2026E GDP</option>
-          <option value="cagr" ${state.sortBy === 'cagr' ? 'selected' : ''}>排序：10年 CAGR</option>
-          <option value="pc26" ${state.sortBy === 'pc26' ? 'selected' : ''}>排序：人均 GDP</option>
-          <option value="popChg" ${state.sortBy === 'popChg' ? 'selected' : ''}>排序：10年人口增幅</option>
-          <option value="pti" ${state.sortBy === 'pti' ? 'selected' : ''}>排序：居住友好(房价收入比低优先)</option>
-          <option value="momentum" ${state.sortBy === 'momentum' ? 'selected' : ''}>排序：2026–2030 动能分</option>
-        </select>
-        <input class="fhgc-input" type="text" placeholder="搜索城市/国家/产业..." value="${esc(state.query)}" oninput="FinHubGlobalCities.setFilter('query', this.value)" />
-        <span style="margin-left:auto;font-size:11.5px;color:var(--ink-secondary);">当前显示 <strong>${filtered.length}</strong> / 50 城</span>
-      </div>
 
-      <div class="fhgc-table-wrap">
-        <table class="fhgc-table">
-          <thead>
-            <tr>
-              <th class="fhgc-num">位次/变动</th>
-              <th>城市 / 国家</th>
-              <th>分类</th>
-              <th class="fhgc-num">2026E GDP</th>
-              <th class="fhgc-num">10Y CAGR</th>
-              <th class="fhgc-num">26E增速</th>
-              <th class="fhgc-num">人均GDP</th>
-              <th class="fhgc-num">人口 / 10Y</th>
-              <th class="fhgc-num">房价收入比</th>
-              <th class="fhgc-num">动能分</th>
-              <th style="text-align:right;">档案 / 海报</th>
-            </tr>
-          </thead>
-          <tbody>${rows || '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--ink-secondary);">无匹配城市，请调整筛选条件</td></tr>'}</tbody>
-        </table>
+        ${showTable ? `
+        <div class="fhgc-filters" style="margin-bottom:10px;">
+          <div class="fhgc-pill-group">
+            <button class="fhgc-pill ${state.economyType === 'all' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('economyType','all')">全部 (50)</button>
+            <button class="fhgc-pill ${state.economyType === 'developed' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('economyType','developed')">发达经济体 (29)</button>
+            <button class="fhgc-pill ${state.economyType === 'emerging' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('economyType','emerging')">发展中/新兴 (21)</button>
+          </div>
+          <div class="fhgc-pill-group">
+            <button class="fhgc-pill ${state.worldTier === 'all' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('worldTier','all')">一二线全览</button>
+            <button class="fhgc-pill ${state.worldTier === 'tier1' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('worldTier','tier1')">世界一线</button>
+            <button class="fhgc-pill ${state.worldTier === 'tier2' ? 'active' : ''}" onclick="FinHubGlobalCities.setFilter('worldTier','tier2')">世界二线/高增极</button>
+          </div>
+          <select class="fhgc-select" onchange="FinHubGlobalCities.setFilter('region', this.value)">${regionOpts}</select>
+          <select class="fhgc-select" onchange="FinHubGlobalCities.setFilter('sortBy', this.value)">
+            <option value="gdp26" ${state.sortBy === 'gdp26' ? 'selected' : ''}>排序：2026E GDP</option>
+            <option value="cagr" ${state.sortBy === 'cagr' ? 'selected' : ''}>排序：10年 CAGR</option>
+            <option value="pc26" ${state.sortBy === 'pc26' ? 'selected' : ''}>排序：人均 GDP</option>
+            <option value="popChg" ${state.sortBy === 'popChg' ? 'selected' : ''}>排序：10年人口增幅</option>
+            <option value="pti" ${state.sortBy === 'pti' ? 'selected' : ''}>排序：居住友好(房价收入比低优先)</option>
+            <option value="momentum" ${state.sortBy === 'momentum' ? 'selected' : ''}>排序：2026–2030 动能分</option>
+          </select>
+        </div>
+
+        <div class="fhgc-table-wrap">
+          <table class="fhgc-table">
+            <thead>
+              <tr>
+                <th class="fhgc-num">位次/变动</th>
+                <th>城市 / 国家</th>
+                <th>分类</th>
+                <th class="fhgc-num">2026E GDP</th>
+                <th class="fhgc-num">10Y CAGR</th>
+                <th class="fhgc-num">26E增速</th>
+                <th class="fhgc-num">人均GDP</th>
+                <th class="fhgc-num">人口 / 10Y</th>
+                <th class="fhgc-num">房价收入比</th>
+                <th class="fhgc-num">动能分</th>
+                <th style="text-align:right;">档案 / 海报</th>
+              </tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--ink-secondary);">无匹配城市，请调整搜索关键词或筛选条件</td></tr>'}</tbody>
+          </table>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button class="fhgc-btn mini" onclick="FinHubGlobalCities.toggleTableExpanded()">▴ 收起明细表</button>
+        </div>` : `
+        <div style="font-size:12px;color:var(--ink-secondary);margin-top:6px;">
+          提示：在上方搜索栏输入城市/国家/产业将自动展开匹配行；或点击右侧「展开全部」浏览完整 50 城 2016–2026E 排行、筛选与单城海报入口。
+        </div>`}
       </div>`;
   }
 
@@ -2894,6 +2935,39 @@
     },
     setFilter(key, val) {
       state[key] = val;
+      if (key !== 'sortBy' && val !== 'all') state.tableExpanded = true;
+      render();
+    },
+    setSearchQuery(val) {
+      const el = document.getElementById('fhgc-city-search');
+      const pos = el ? el.selectionStart : null;
+      state.query = val;
+      render();
+      const next = document.getElementById('fhgc-city-search');
+      if (next) {
+        next.focus();
+        const p = pos !== null ? Math.min(pos, next.value.length) : next.value.length;
+        try { next.setSelectionRange(p, p); } catch (_) {}
+      }
+    },
+    toggleTableExpanded() {
+      const hasNarrow = state.economyType !== 'all' || state.worldTier !== 'all' || state.region !== 'all' || Boolean(state.query.trim());
+      if (state.tableExpanded || hasNarrow) {
+        state.tableExpanded = false;
+        state.query = '';
+        state.economyType = 'all';
+        state.worldTier = 'all';
+        state.region = 'all';
+      } else {
+        state.tableExpanded = true;
+      }
+      render();
+    },
+    resetOverviewFilters() {
+      state.query = '';
+      state.economyType = 'all';
+      state.worldTier = 'all';
+      state.region = 'all';
       render();
     },
     setTrendView(v) {
