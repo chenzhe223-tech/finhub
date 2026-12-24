@@ -6439,7 +6439,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <span class="sec-sub mono mobile-hide">OECD CRS / PwC / KPMG / Statutory Rates 2025–2026</span>
                 <button class="btn" onclick="if(window.FinHubGlobalTax) FinHubGlobalTax.setTab('calc')">🧮 ${isZh ? "税负试算" : "Calculator"}</button>
-                <button class="btn primary" onclick="if(window.FinHubGlobalTax) FinHubGlobalTax.setTab('radar')">🚨 ${isZh ? "跨境新规雷达" : "Risk Radar"}</button>
+                <button class="btn" onclick="if(window.FinHubGlobalTax) FinHubGlobalTax.setTab('radar')">🚨 ${isZh ? "跨境新规雷达" : "Risk Radar"}</button>
+                <button class="btn primary" onclick="if(window.FinHubGlobalTax) FinHubGlobalTax.openPoster('tax_compare')">🖼 ${isZh ? "税负专题海报" : "Tax Poster"}</button>
               </div>
             </div>
             <div class="card">
@@ -15289,6 +15290,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const isZh = state.lang === "zh";
       document.getElementById("poster-mode-tabs").innerHTML = [
         { id: "edu_compass_full",      zh: "🎓 学峰智脑升学海报 (2×)", en: "🎓 XueFeng AI Edu (2x)" },
+        { id: "global_tax_full",       zh: "🌍 全球税负与避坑海报 (2×)", en: "🌍 Global Tax & Risk (2x)" },
         { id: "global_cities_full",    zh: "🏙 全球50城与对标海报 (2×)", en: "🏙 Global 50 Cities (2x)" },
         { id: "realestate_full",       zh: "🏠 全球与中国房产海报 (2×)", en: "🏠 Real Estate Panorama (2x)" },
         { id: "mfg_quarterly_full",    zh: "🏭 制造业景气与中美季报",   en: "🏭 Mfg & US-CN Quarterly" },
@@ -15353,6 +15355,16 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         if (btnCopy) btnCopy.style.display = "none";
         if (animBar) animBar.style.display = "none";
         if (window.FinHubRealEstate) window.FinHubRealEstate.renderPosterControls();
+      } else if (state.posterMode === "global_tax_full") {
+        stopPosterAnimation();
+        if (dialog) dialog.style.maxWidth = "1220px";
+        if (body) body.classList.add("with-custom");
+        if (panel) panel.style.display = "block";
+        if (btnVid) btnVid.style.display = "none";
+        if (btnGif) btnGif.style.display = "none";
+        if (btnCopy) btnCopy.style.display = "none";
+        if (animBar) animBar.style.display = "none";
+        if (window.FinHubGlobalTax) window.FinHubGlobalTax.renderPosterControls();
       } else if (state.posterMode === "global_cities_full") {
         stopPosterAnimation();
         if (dialog) dialog.style.maxWidth = "1220px";
@@ -22005,6 +22017,11 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         return;
       }
 
+      if (state.posterMode === "global_tax_full") {
+        if (window.FinHubGlobalTax) window.FinHubGlobalTax.drawPosterCanvas(canvas, st);
+        return;
+      }
+
       if (state.posterMode === "global_cities_full") {
         if (window.FinHubGlobalCities) window.FinHubGlobalCities.drawPosterCanvas(canvas, st);
         return;
@@ -22416,6 +22433,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const slugMap = {
         corp: state.selectedComp.ticker,
         realestate_full: window.FinHubRealEstate ? window.FinHubRealEstate.getPosterFilenameSlug() : "REAL-ESTATE-PANORAMA",
+        global_tax_full: window.FinHubGlobalTax ? window.FinHubGlobalTax.getPosterFilenameSlug() : "GLOBAL-TAX-COMPASS",
         global_cities_full: window.FinHubGlobalCities ? window.FinHubGlobalCities.getPosterFilenameSlug() : "GLOBAL-50-CITIES",
         edu_compass_full: window.FinHubEduCompass ? window.FinHubEduCompass.getPosterFilenameSlug() : "XUEFENG-AI-COMPASS",
         mfg_quarterly_full: `MFG-US-CN-QUARTERLY-${state.mfgPoster.format.toUpperCase()}`,
@@ -29144,6 +29162,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
     const POSTER_HUB_SINGLE_CATALOG = [
       { id: "edu_compass_full",     kind: "static", badge: "4专题 · 可脱敏 · 2×", icon: "🎓", zh: "学峰智脑 · AI升学与专业红黑榜海报", desc: "支持个人定制升学AI诊断书（可脱敏）、AI时代48专业红黑避坑榜、中国高校×城市健康度三角及全球高ROI留学榜", action: "launchHubSingle('edu_compass_full')" },
+      { id: "global_tax_full",      kind: "static", badge: "3专题 · 3画幅 · 2×", icon: "🌍", zh: "全球税负对照与跨境避坑海报", desc: "含9大代表性辖区税负全景横评、5大跨境税务避坑速查卡及联动全球50城的税后生活净结余图", action: "launchHubSingle('global_tax_full')" },
       { id: "global_cities_full",   kind: "static", badge: "50城档案 · 对标 · 健康度", icon: "🏙", zh: "全球50城单城档案与中外对标海报", desc: "支持全50座国际城市独立2016–2026E经济档案海报、中外双城产业/普通人建议对标海报及中国36城健康度榜", action: "launchHubSingle('global_cities_full')" },
       { id: "realestate_full",      kind: "static", badge: "13专题 · 3画幅 · 2×", icon: "🏠", zh: "全球与中国房地产全景专题海报", desc: "涵盖美国地产运行模式与中美同阶段30年对照预判、全球20国结构税制、23城现金流、中日30年周期、2016起基本面/土拍及Top10榜", action: "launchHubSingle('realestate_full')" },
       { id: "mfg_quarterly_full",   kind: "static", badge: "微信3:4 / 2×全景", icon: "🏭", zh: "全球与中国制造业及中美季报图",desc: "国家统计局季报/PMI × 美联储FRED季度GDP与产能利用率，四维制造业兴旺度全景", action: "launchHubSingle('mfg_quarterly_full')" },
@@ -29169,6 +29188,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       // Sync unified hub visual style into Poster Studio before opening!
       state.posterStyle = state.posterHub.style || state.posterStyle;
       if (mode === "realestate_full") { if (window.FinHubRealEstate) window.FinHubRealEstate.openPoster("overview"); }
+      else if (mode === "global_tax_full") { if (window.FinHubGlobalTax) window.FinHubGlobalTax.openPoster("tax_compare"); }
       else if (mode === "global_cities_full") { if (window.FinHubGlobalCities) window.FinHubGlobalCities.openPoster("city_dossier"); }
       else if (mode === "edu_compass_full") { if (window.FinHubEduCompass) window.FinHubEduCompass.openPoster("personal_diag"); }
       else if (mode === "mfg_quarterly_full") openMfgPoster("wechat_34");

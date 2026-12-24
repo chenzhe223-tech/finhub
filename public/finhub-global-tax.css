@@ -927,6 +927,176 @@
   color: var(--ink-secondary, #5C5750);
 }
 
+/* V2: Policy Timeline */
+.fhgt-section-divider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.12));
+}
+
+.fhgt-section-subtitle {
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.fhgt-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  padding-left: 18px;
+}
+
+.fhgt-timeline::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--border-hairline, rgba(0, 0, 0, 0.14));
+}
+
+.fhgt-tl-item {
+  position: relative;
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.12));
+  border-radius: 7px;
+  background: var(--bg-card, #FCFBF8);
+  padding: 11px 14px;
+}
+
+.fhgt-tl-item::before {
+  content: '';
+  position: absolute;
+  left: -17px;
+  top: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #0F766E;
+  border: 2px solid var(--bg-card, #FCFBF8);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.fhgt-tl-item.impact-high::before {
+  background: #B42318;
+}
+
+.fhgt-tl-item.impact-medium::before {
+  background: #D97706;
+}
+
+.fhgt-tl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+}
+
+.fhgt-tl-date {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-primary, #1A1918);
+}
+
+.fhgt-tl-doc {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  color: var(--ink-secondary, #5C5750);
+  margin-left: auto;
+}
+
+.fhgt-tl-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.fhgt-tl-text {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-secondary, #5C5750);
+}
+
+.fhgt-tl-imp {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: #9A3412;
+  background: rgba(180, 83, 9, 0.06);
+  padding: 5px 8px;
+  border-radius: 4px;
+}
+
+/* V2: Global 50 Cities Net Savings Link Panel */
+.fhgt-netsav-panel {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.14));
+  border-left: 3px solid #0F766E;
+  border-radius: 8px;
+  background: var(--bg-card, #FCFBF8);
+}
+
+.fhgt-netsav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.fhgt-ns-card {
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.12));
+  border-radius: 6px;
+  padding: 11px 12px;
+  background: var(--bg-paper, rgba(0, 0, 0, 0.015));
+}
+
+.fhgt-ns-card.best {
+  border-color: #0F766E;
+  background: rgba(15, 118, 110, 0.05);
+}
+
+.fhgt-ns-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.fhgt-ns-city {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.fhgt-ns-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0F766E;
+  line-height: 1.2;
+}
+
+.fhgt-ns-val.neg {
+  color: #B42318;
+}
+
+.fhgt-ns-meta {
+  font-size: 11px;
+  color: var(--ink-secondary, #5C5750);
+  line-height: 1.45;
+  margin-top: 5px;
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
   .fhgt-compare-layout,

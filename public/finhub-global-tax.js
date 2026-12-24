@@ -26,12 +26,70 @@
     { id: 'offshore',    zh: '中 · 开曼 · BVI · 泽西', codes: ['CN', 'KY', 'VG', 'JE'] }
   ];
 
+  // Representative city mapping (linked live to global-cities.json COL index where NYC=100)
+  // CN/HK use transparent reference baselines clearly marked in UI
+  const DEFAULT_CITY_BY_CC = {
+    US: 'new_york',
+    SG: 'singapore',
+    AE: 'dubai',
+    GB: 'london',
+    JP: 'tokyo',
+    KR: 'seoul',
+    CH: 'zurich',
+    DE: 'frankfurt',
+    FR: 'paris',
+    CA: 'toronto',
+    AU: 'sydney',
+    NZ: 'auckland',
+    IE: 'dublin',
+    NL: 'amsterdam',
+    ES: 'madrid',
+    IT: 'milan',
+    MY: 'kuala_lumpur',
+    TH: 'bangkok',
+    VN: 'ho_chi_minh',
+    ID: 'jakarta',
+    IN: 'mumbai',
+    SA: 'riyadh',
+    MX: 'mexico_city',
+    BR: 'sao_paulo'
+  };
+
+  const REF_COL_PROXIES = {
+    CN: { zh: '上海（参考基准）', en: 'Shanghai (Ref)', col: 52, rentPct: 32, isRef: true },
+    HK: { zh: '香港（参考基准）', en: 'Hong Kong (Ref)', col: 92, rentPct: 45, isRef: true },
+    TW: { zh: '台北（参考基准）', en: 'Taipei (Ref)', col: 58, rentPct: 30, isRef: true },
+    LU: { zh: '卢森堡市（参考基准）', en: 'Luxembourg (Ref)', col: 88, rentPct: 36, isRef: true },
+    PT: { zh: '里斯本（参考基准）', en: 'Lisbon (Ref)', col: 56, rentPct: 38, isRef: true },
+    GR: { zh: '雅典（参考基准）', en: 'Athens (Ref)', col: 52, rentPct: 30, isRef: true },
+    MT: { zh: '瓦莱塔（参考基准）', en: 'Valletta (Ref)', col: 66, rentPct: 33, isRef: true },
+    CY: { zh: '利马索尔（参考基准）', en: 'Limassol (Ref)', col: 64, rentPct: 36, isRef: true },
+    MC: { zh: '摩纳哥（参考基准）', en: 'Monaco (Ref)', col: 145, rentPct: 48, isRef: true },
+    KY: { zh: '乔治城（参考基准）', en: 'George Town (Ref)', col: 120, rentPct: 42, isRef: true },
+    VG: { zh: '罗德城（参考基准）', en: 'Road Town (Ref)', col: 96, rentPct: 38, isRef: true },
+    BM: { zh: '汉密尔顿（参考基准）', en: 'Hamilton (Ref)', col: 138, rentPct: 44, isRef: true },
+    JE: { zh: '圣赫利尔（参考基准）', en: 'St. Helier (Ref)', col: 95, rentPct: 38, isRef: true }
+  };
+
+  const LIFESTYLE_TIERS = [
+    { id: 'single', zh: '单身品质 ($42k NYC基准)', en: 'Single ($42k NYC base)', nycUsd: 42000 },
+    { id: 'family', zh: '中产家庭 ($78k NYC基准)', en: 'Family ($78k NYC base)', nycUsd: 78000 },
+    { id: 'hnwi',   zh: '高净值家庭 ($140k NYC基准)', en: 'HNWI ($140k NYC base)', nycUsd: 140000 }
+  ];
+
+  const POSTER_TOPICS = {
+    tax_compare:      { zh: '全球税负对照海报',   en: 'Global Tax Compare' },
+    risk_cheatsheet:  { zh: '跨境避坑速查卡',     en: 'Risk Cheatsheet' },
+    city_net_savings: { zh: '税后生活净结余图',   en: 'City Net Savings' }
+  };
+
   const gtState = {
     initialized: false,
     loading: false,
     loadError: null,
     data: null,
     worldMap: null,
+    globalCities: null,
     tab: 'map',               // 'map' | 'compare' | 'calc' | 'radar' | 'quiz'
     mapMetric: 'burdenIndex',
     regionFilter: 'all',
@@ -47,14 +105,24 @@
       cgt: 2000000,
       rental: 0
     },
+    lifestyleTier: 'family',
     openTopics: { residency: true, indirect: true },
+    tlFilter: 'all',          // 'all' | '2025' | '2024' | 'CN' | 'high'
     quizAnswers: {
       domicile: 'cn',
       income_type: 'equity',
       relocate: 'maybe',
       estate: 'family'
     },
-    detailCode: null
+    detailCode: null,
+    poster: {
+      topic: 'tax_compare',
+      format: 'wechat_34',    // 'wechat_34' | 'long_2x' | 'slide_169'
+      customTitle: '',
+      customSubtitle: '',
+      footerNote: 'FinHub · 全球税负全景与跨境财富罗盘 · By DAVYLAB（仅供科普模拟，不构成税务意见）',
+      showWatermark: true
+    }
   };
 
   function isZh() {
@@ -148,6 +216,45 @@
     const etr = (totalTax / gross) * 100;
 
     return { gross, incomeTax, socialTax, dividendTax, cgtTax, rentalTax, totalTax, net, etr };
+  }
+
+  /* V2: Global 50 Cities Living Cost & Net Savings link */
+  function resolveCityForJurisdiction(code) {
+    const cities = gtState.globalCities?.cities || [];
+    const prefId = DEFAULT_CITY_BY_CC[code];
+    let matched = prefId ? cities.find((c) => c.id === prefId) : null;
+    if (!matched && cities.length) {
+      matched = cities.find((c) => c.cc === code) || null;
+    }
+    if (matched && matched.micro?.costOfLivingIndex) {
+      return {
+        zh: matched.zh,
+        en: matched.en,
+        col: Number(matched.micro.costOfLivingIndex),
+        rentPct: matched.micro.rentBurdenPct,
+        isRef: false,
+        sourceLabel: 'global-cities.json'
+      };
+    }
+    const proxy = REF_COL_PROXIES[code] || { zh: code, en: code, col: 70, rentPct: 32, isRef: true };
+    return {
+      zh: proxy.zh,
+      en: proxy.en,
+      col: proxy.col,
+      rentPct: proxy.rentPct,
+      isRef: true,
+      sourceLabel: 'ref-baseline'
+    };
+  }
+
+  function computeNetSavings(j, inputs, lifestyleTierId) {
+    const taxRes = computeTaxScenario(j, inputs);
+    const tier = LIFESTYLE_TIERS.find((t) => t.id === lifestyleTierId) || LIFESTYLE_TIERS[1];
+    const city = resolveCityForJurisdiction(j.code);
+    const annualLivingUsd = Math.round(tier.nycUsd * (city.col / 100));
+    const netSavingsUsd = taxRes.net - annualLivingUsd;
+    const savingsRatePct = taxRes.gross > 0 ? (netSavingsUsd / taxRes.gross) * 100 : 0;
+    return { ...taxRes, city, annualLivingUsd, netSavingsUsd, savingsRatePct, tier };
   }
 
   function colorForMetric(j, metric) {
@@ -608,6 +715,38 @@
           </div>
 
           ${warnings.length ? `<div class="fhgt-alert-box">${warnings.join('<br>')}</div>` : ''}
+
+          <div class="fhgt-netsav-panel">
+            <div class="fhgt-panel-title" style="margin-bottom:6px;">
+              <span>${zh ? '🏙 税后生活净结余对照（联动全球 50 城生活成本指数）' : '🏙 After-Tax Net Savings (Linked to Global 50 Cities)'}</span>
+              <button type="button" class="fhgt-btn sm" data-gt-open-poster="city_net_savings">${zh ? '🖼 导出净结余海报' : 'Export Poster'}</button>
+            </div>
+            <div class="fhgt-pills">
+              ${LIFESTYLE_TIERS.map((t) => `<button type="button" class="fhgt-pill ${gtState.lifestyleTier === t.id ? 'active' : ''}" data-gt-tier="${t.id}">${esc(zh ? t.zh : t.en)}</button>`).join('')}
+            </div>
+            <div class="fhgt-netsav-grid">
+              ${(() => {
+                const items = compareList.map(({ j }) => ({ j, ns: computeNetSavings(j, gtState.calcInputs, gtState.lifestyleTier) }));
+                const best = items.reduce((acc, x) => (!acc || x.ns.netSavingsUsd > acc.ns.netSavingsUsd ? x : acc), null);
+                return items.map(({ j, ns }) => {
+                  const isBest = best && j.code === best.j.code;
+                  return `<div class="fhgt-ns-card ${isBest ? 'best' : ''}">
+                    <div class="fhgt-ns-top">
+                      <span class="fhgt-ns-city">${esc(zh ? j.zh : j.en)} · ${esc(zh ? ns.city.zh : ns.city.en)}</span>
+                      ${isBest ? `<span class="fhgt-badge ok">${zh ? '结余最高' : 'Top'}</span>` : ''}
+                    </div>
+                    <div class="fhgt-ns-val ${ns.netSavingsUsd < 0 ? 'neg' : ''}">${fmtMoney(ns.netSavingsUsd, gtState.calcCurrency)}</div>
+                    <div class="fhgt-ns-meta">
+                      ${zh ? '真实留存率' : 'Retained Rate'}: <b>${ns.savingsRatePct.toFixed(1)}%</b> · COL ${ns.city.col} (NYC=100)<br>
+                      ${zh ? '税后' : 'After-tax'} ${fmtMoney(ns.net, gtState.calcCurrency)} − ${zh ? '生活费' : 'Living'} ${fmtMoney(ns.annualLivingUsd, gtState.calcCurrency)}
+                      ${ns.city.isRef ? `<br><span style="opacity:0.8">(${zh ? '参考生活成本基准' : 'Ref COL baseline'})</span>` : ''}
+                    </div>
+                  </div>`;
+                }).join('');
+              })()}
+            </div>
+          </div>
+
           <div style="margin-top:8px;font-size:11px;color:var(--ink-secondary);line-height:1.5;">
             ${esc(zh ? gtState.data.meta.fxNoteZh : gtState.data.meta.fxNoteEn)}
           </div>
@@ -618,9 +757,30 @@
 
   function renderRadarTab() {
     const zh = isZh();
+    const timeline = gtState.data.policyTimeline || [];
+    const filteredTl = timeline.filter((it) => {
+      if (gtState.tlFilter === 'all') return true;
+      if (gtState.tlFilter === '2025') return it.year === 2025;
+      if (gtState.tlFilter === '2024') return it.year === 2024;
+      if (gtState.tlFilter === 'CN') return it.cc === 'CN' || it.cc === 'HK';
+      if (gtState.tlFilter === 'high') return it.impact === 'high';
+      return true;
+    });
+
+    const tlFilters = [
+      { id: 'all',  zh: `全部 (${timeline.length})`, en: `All (${timeline.length})` },
+      { id: '2025', zh: '2025 生效', en: '2025' },
+      { id: '2024', zh: '2024 生效', en: '2024' },
+      { id: 'CN',   zh: '中国内地/香港', en: 'CN / HK' },
+      { id: 'high', zh: '高影响法规', en: 'High Impact' }
+    ];
+
     return `
-      <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.6;">
-        ${zh ? '以下 5 个机制是近年高净值人群、出海创业者与跨境投资者最频繁触碰的合规引爆点。仅引用公开成文法与 OECD 规则逻辑，不采信未经核实的个案传闻。' : 'Five core mechanisms behind modern cross-border tax enforcement based on statutory rules and OECD standards.'}
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.6;">
+          ${zh ? '以下 5 个机制是近年高净值人群、出海创业者与跨境投资者最频繁触碰的合规引爆点。仅引用公开成文法与 OECD 规则逻辑，不采信未经核实的个案传闻。' : 'Five core mechanisms behind modern cross-border tax enforcement based on statutory rules and OECD standards.'}
+        </div>
+        <button type="button" class="fhgt-btn sm primary" data-gt-open-poster="risk_cheatsheet">${zh ? '🖼 导出避坑速查卡' : 'Export Cheatsheet'}</button>
       </div>
       <div class="fhgt-topic-list">
         ${gtState.data.riskTopics.map((t) => {
@@ -646,6 +806,29 @@
             </div>` : ''}
           </div>`;
         }).join('')}
+      </div>
+
+      <div class="fhgt-section-divider">
+        <div class="fhgt-section-subtitle">📜 ${zh ? '官方核验 · 跨境税改与执法政策时间线' : 'Verified Cross-Border Tax Policy Timeline'}</div>
+        <div class="fhgt-pills">
+          ${tlFilters.map((f) => `<button type="button" class="fhgt-pill ${gtState.tlFilter === f.id ? 'active' : ''}" data-gt-tl="${f.id}">${esc(zh ? f.zh : f.en)}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="fhgt-timeline">
+        ${filteredTl.map((it) => `
+          <div class="fhgt-tl-item impact-${esc(it.impact)}">
+            <div class="fhgt-tl-head">
+              <span class="fhgt-tl-date">${esc(it.date)}</span>
+              <button type="button" class="fhgt-badge soft" style="cursor:pointer" data-gt-open="${esc(it.cc)}">${esc(it.regionZh)}</button>
+              <span class="fhgt-badge ${it.impact === 'high' ? 'warn' : 'ok'}">${esc(it.tagZh)}</span>
+              <span class="fhgt-tl-doc">${esc(it.docNo)} · ${esc(it.authority)}</span>
+            </div>
+            <div class="fhgt-tl-title">${esc(it.titleZh)}</div>
+            <div class="fhgt-tl-text">${esc(it.factZh)}</div>
+            <div class="fhgt-tl-imp"><b>${zh ? '规划含义：' : 'Implication: '}</b>${esc(it.implicationZh)}</div>
+          </div>
+        `).join('')}
       </div>
     `;
   }
@@ -965,6 +1148,29 @@
       });
     });
 
+    // V2: Timeline filters
+    root.querySelectorAll('[data-gt-tl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        gtState.tlFilter = btn.getAttribute('data-gt-tl');
+        render();
+      });
+    });
+
+    // V2: Lifestyle tier selector (net savings panel)
+    root.querySelectorAll('[data-gt-tier]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        gtState.lifestyleTier = btn.getAttribute('data-gt-tier');
+        render();
+      });
+    });
+
+    // V2: Open poster triggers
+    root.querySelectorAll('[data-gt-open-poster]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openPoster(btn.getAttribute('data-gt-open-poster'));
+      });
+    });
+
     // Quiz options
     root.querySelectorAll('[data-gt-q]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1051,6 +1257,7 @@
           </div>
           <div class="fhgt-actions">
             <span class="fhgt-meta-pill">${esc(gtState.data.meta.taxYear)} · ${gtState.data.jurisdictions.length} ${zh ? '司法区' : 'Jurisdictions'}</span>
+            <button type="button" class="fhgt-btn sm primary" data-gt-open-poster="tax_compare">🖼 ${zh ? '专题海报' : 'Poster'}</button>
           </div>
         </div>
         ${bodyHtml}
@@ -1065,6 +1272,301 @@
     bindEvents(root);
   }
 
+  // ==================== V2: POSTER STUDIO INTEGRATION ====================
+  function openPoster(explicitTopic) {
+    if (explicitTopic && POSTER_TOPICS[explicitTopic]) {
+      gtState.poster.topic = explicitTopic;
+    } else if (gtState.tab === 'radar') {
+      gtState.poster.topic = 'risk_cheatsheet';
+    } else if (gtState.tab === 'calc') {
+      gtState.poster.topic = 'city_net_savings';
+    } else {
+      gtState.poster.topic = 'tax_compare';
+    }
+    init().then(() => {
+      if (typeof window.openPosterModal === 'function') {
+        window.openPosterModal('global_tax_full');
+      }
+    });
+  }
+
+  function updatePosterField(key, val) {
+    gtState.poster[key] = val;
+    renderPosterControls();
+    if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas();
+  }
+
+  function getPosterFilenameSlug() {
+    return `GLOBAL-TAX-${String(gtState.poster.topic || 'tax_compare').toUpperCase()}-${String(gtState.poster.format || 'wechat_34').toUpperCase()}`;
+  }
+
+  function renderPosterControls() {
+    const panel = document.getElementById('poster-custom-panel');
+    if (!panel) return;
+    const cfg = gtState.poster;
+    const topicBtns = Object.entries(POSTER_TOPICS).map(([k, m]) => `
+      <button class="btn-mini" style="${cfg.topic === k ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}"
+        onclick="FinHubGlobalTax.updatePosterField('topic','${k}')">${esc(m.zh)}</button>`).join('');
+
+    const fmtBtns = [
+      { id: 'wechat_34', lbl: '社媒 3:4 (1080×1440)' },
+      { id: 'long_2x',   lbl: '2× 长图 (1080×1920)' },
+      { id: 'slide_169', lbl: '横版 16:9 (1600×900)' }
+    ].map((f) => `
+      <button class="btn-mini" style="${cfg.format === f.id ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}"
+        onclick="FinHubGlobalTax.updatePosterField('format','${f.id}')">${esc(f.lbl)}</button>`).join('');
+
+    panel.innerHTML = `
+      <div class="poster-cfg-group">
+        <div class="poster-cfg-title"><span>1. 税务专题</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${topicBtns}</div>
+      </div>
+      <div class="poster-cfg-group">
+        <div class="poster-cfg-title"><span>2. 输出画幅</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${fmtBtns}</div>
+      </div>
+      <div class="poster-cfg-group">
+        <div class="poster-cfg-title"><span>3. 自定义标题 / 副标题</span></div>
+        <input class="inp" style="width:100%;margin-bottom:6px;" value="${esc(cfg.customTitle || '')}" placeholder="留空自动使用专题默认标题" oninput="FinHubGlobalTax.updatePosterField('customTitle', this.value)" />
+        <input class="inp" style="width:100%;" value="${esc(cfg.customSubtitle || '')}" placeholder="留空自动使用默认副标题" oninput="FinHubGlobalTax.updatePosterField('customSubtitle', this.value)" />
+      </div>
+      <div class="poster-cfg-group" style="margin-bottom:0;">
+        <div class="poster-cfg-title">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" ${cfg.showWatermark ? 'checked' : ''} onchange="FinHubGlobalTax.updatePosterField('showWatermark', this.checked)" />
+            <span>底部品牌背书与口径声明</span>
+          </label>
+        </div>
+        <input class="inp" style="width:100%;" value="${esc(cfg.footerNote || '')}" oninput="FinHubGlobalTax.updatePosterField('footerNote', this.value)" />
+      </div>
+    `;
+  }
+
+  function wrapCanvasText(ctx, text, maxW, maxLines) {
+    const chars = String(text || '').split('');
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < chars.length; i++) {
+      const next = cur + chars[i];
+      if (ctx.measureText(next).width > maxW && cur) {
+        lines.push(cur);
+        cur = chars[i];
+        if (maxLines && lines.length >= maxLines - 1) {
+          lines.push(cur + chars.slice(i + 1).join(''));
+          return lines;
+        }
+      } else {
+        cur = next;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function drawPosterCanvas(canvas, st) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const cfg = gtState.poster;
+    const dpr = 2;
+    const isSlide = cfg.format === 'slide_169';
+    const is34 = cfg.format === 'wechat_34';
+    const [W, H] = isSlide ? [1600, 900] : (is34 ? [1080, 1440] : [1080, 1920]);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const bg = st?.bg || '#FAF8F4';
+    const card = st?.card || '#FFFFFF';
+    const ink = st?.ink || '#1A1918';
+    const sub = st?.sub || '#5F5A52';
+    const accent = '#0F766E';
+    const red = st?.isDark ? '#F87171' : '#B42318';
+    const amber = st?.isDark ? '#FBBF24' : '#B45309';
+    const border = st?.line || 'rgba(26,25,24,0.14)';
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    if (!gtState.data) {
+      ctx.fillStyle = ink;
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('正在加载全球税负数据...', W / 2, H / 2);
+      ctx.textAlign = 'left';
+      init().then(() => { if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas(); });
+      return;
+    }
+
+    const pad = isSlide ? 52 : 48;
+    const innerW = W - pad * 2;
+
+    // Editorial Masthead
+    ctx.fillStyle = ink; ctx.fillRect(pad, 30, innerW, 3);
+    ctx.fillStyle = accent; ctx.fillRect(pad, 36, 130, 2.5);
+    ctx.fillStyle = sub; ctx.font = '700 13px sans-serif';
+    ctx.fillText(`FINHUB · GLOBAL TAX & WEALTH COMPASS · ${gtState.data.meta.taxYear}`, pad, 58);
+    ctx.textAlign = 'right';
+    ctx.fillText('BY DAVYLAB', W - pad, 58);
+    ctx.textAlign = 'left';
+
+    let defaultTitle = '全球核心税负全景对照';
+    let defaultSub = '不只看名义税率，同时对照征税模式、利得、遗产与离境税';
+    if (cfg.topic === 'risk_cheatsheet') {
+      defaultTitle = '跨境税务避坑速查卡';
+      defaultSub = 'CRS 透明与反避税穿透时代 · 5 大高频引爆点核验清单';
+    } else if (cfg.topic === 'city_net_savings') {
+      defaultTitle = '全球城市税后生活净结余';
+      defaultSub = '税负试算 × 全球 50 城生活成本指数（NYC=100）真实留存对比';
+    }
+
+    ctx.fillStyle = ink;
+    ctx.font = `900 ${isSlide ? 40 : 44}px sans-serif`;
+    ctx.fillText(cfg.customTitle || defaultTitle, pad, 114);
+    ctx.fillStyle = sub;
+    ctx.font = `500 ${isSlide ? 17 : 18}px sans-serif`;
+    ctx.fillText(cfg.customSubtitle || defaultSub, pad, 146);
+
+    let y = 178;
+
+    if (cfg.topic === 'tax_compare') {
+      const targetCodes = ['CN', 'US', 'JP', 'GB', 'DE', 'CH', 'SG', 'HK', 'AE'];
+      const items = targetCodes.map((c) => getJurisdiction(c)).filter(Boolean);
+      const cols = isSlide ? 3 : 1;
+      const rowH = isSlide ? 190 : (is34 ? 112 : 158);
+      const gap = 14;
+      const cardW = isSlide ? (innerW - gap * 2) / 3 : innerW;
+
+      items.forEach((j, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const cx = pad + col * (cardW + gap);
+        const cy = y + row * (rowH + gap);
+        if (cy + rowH > H - 80) return;
+
+        ctx.fillStyle = card;
+        ctx.fillRect(cx, cy, cardW, rowH);
+        ctx.strokeStyle = border; ctx.lineWidth = 1;
+        ctx.strokeRect(cx, cy, cardW, rowH);
+        const barCol = gtState.data.regimeMeta?.[j.regime]?.color || accent;
+        ctx.fillStyle = barCol;
+        ctx.fillRect(cx, cy, 5, rowH);
+
+        ctx.fillStyle = ink; ctx.font = '800 20px sans-serif';
+        ctx.fillText(`${j.zh}`, cx + 18, cy + 32);
+        ctx.fillStyle = sub; ctx.font = '600 13px sans-serif';
+        ctx.fillText(`${j.regimeLabelZh}`, cx + 18, cy + 54);
+
+        const metricStr = `个税顶 ${fmtPct(j.pitTop)}  ·  利得 ${fmtPct(j.cgtRate)}  ·  股息 ${fmtPct(j.dividendRate)}  ·  遗产 ${fmtPct(j.estateTaxTop)}  ·  离境 ${j.exitTax ? '有' : '无'}`;
+        ctx.fillStyle = ink; ctx.font = '700 14px sans-serif';
+        ctx.fillText(metricStr, cx + 18, cy + (isSlide ? 88 : 80));
+
+        // Burden bar
+        const bx = isSlide ? cx + 18 : cx + cardW - 220;
+        const bw = isSlide ? cardW - 36 : 196;
+        const by = isSlide ? cy + 108 : cy + 28;
+        ctx.fillStyle = st?.isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)';
+        ctx.fillRect(bx, by, bw, 12);
+        ctx.fillStyle = j.burdenIndex >= 70 ? red : (j.burdenIndex >= 40 ? amber : accent);
+        ctx.fillRect(bx, by, Math.max(8, (j.burdenIndex / 100) * bw), 12);
+        ctx.fillStyle = sub; ctx.font = '700 12px monospace';
+        ctx.fillText(`综合指数 ${j.burdenIndex}/100`, bx, by + 29);
+
+        if (!is34) {
+          ctx.fillStyle = sub; ctx.font = '500 13px sans-serif';
+          const pLines = wrapCanvasText(ctx, `雷区：${j.pitfallZh}`, cardW - 36, 2);
+          pLines.forEach((ln, li) => ctx.fillText(ln, cx + 18, cy + (isSlide ? 156 : 112) + li * 20));
+        }
+      });
+    } else if (cfg.topic === 'risk_cheatsheet') {
+      const topics = gtState.data.riskTopics || [];
+      const rowH = isSlide ? 116 : (is34 ? 206 : 272);
+      const gap = 16;
+      topics.slice(0, 5).forEach((t, i) => {
+        const cy = y + i * (rowH + gap);
+        ctx.fillStyle = card;
+        ctx.fillRect(pad, cy, innerW, rowH);
+        ctx.strokeStyle = border; ctx.lineWidth = 1;
+        ctx.strokeRect(pad, cy, innerW, rowH);
+        ctx.fillStyle = red; ctx.fillRect(pad, cy, 6, rowH);
+
+        ctx.fillStyle = red; ctx.font = '800 13px monospace';
+        ctx.fillText(`0${i + 1} · ${t.tag}`, pad + 20, cy + 28);
+        ctx.fillStyle = ink; ctx.font = `800 ${isSlide ? 19 : 22}px sans-serif`;
+        ctx.fillText(t.titleZh, pad + 20, cy + 56);
+
+        ctx.fillStyle = sub; ctx.font = `500 ${isSlide ? 13.5 : 15}px sans-serif`;
+        const sLines = wrapCanvasText(ctx, t.redFlagZh, innerW - 44, isSlide ? 2 : 3);
+        sLines.forEach((ln, li) => ctx.fillText(ln, pad + 20, cy + 84 + li * 22));
+
+        if (!isSlide) {
+          ctx.fillStyle = accent; ctx.font = '600 13px sans-serif';
+          ctx.fillText(`法条依据：${t.authorityZh}`, pad + 20, cy + rowH - 22);
+        }
+      });
+    } else if (cfg.topic === 'city_net_savings') {
+      const codes = [gtState.calcBase, ...gtState.calcTargets].filter((v, i, a) => v && a.indexOf(v) === i);
+      const items = codes.map((c) => getJurisdiction(c)).filter(Boolean)
+        .map((j) => ({ j, ns: computeNetSavings(j, gtState.calcInputs, gtState.lifestyleTier) }));
+      const maxGross = Math.max(1, ...items.map((x) => x.ns.gross));
+      const rowH = isSlide ? 128 : (is34 ? 210 : 280);
+      const gap = 18;
+
+      ctx.fillStyle = sub; ctx.font = '600 15px sans-serif';
+      const tierObj = LIFESTYLE_TIERS.find((t) => t.id === gtState.lifestyleTier) || LIFESTYLE_TIERS[1];
+      ctx.fillText(`模拟总收入 ${fmtMoney(items[0]?.ns.gross || 0, gtState.calcCurrency)} · 生活标准：${tierObj.zh}`, pad, y + 6);
+      y += 28;
+
+      items.slice(0, 4).forEach((x) => {
+        const { j, ns } = x;
+        const cy = y;
+        ctx.fillStyle = card;
+        ctx.fillRect(pad, cy, innerW, rowH);
+        ctx.strokeStyle = border; ctx.lineWidth = 1;
+        ctx.strokeRect(pad, cy, innerW, rowH);
+
+        ctx.fillStyle = ink; ctx.font = '800 24px sans-serif';
+        ctx.fillText(`${j.zh} · ${ns.city.zh}`, pad + 22, cy + 40);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = ns.netSavingsUsd >= 0 ? accent : red;
+        ctx.font = '900 26px sans-serif';
+        ctx.fillText(`净结余 ${fmtMoney(ns.netSavingsUsd, gtState.calcCurrency)} (${ns.savingsRatePct.toFixed(1)}%)`, pad + innerW - 22, cy + 40);
+        ctx.textAlign = 'left';
+
+        const barX = pad + 22, barW = innerW - 44, barY = cy + 62, barH = 26;
+        const wTax = (ns.totalTax / maxGross) * barW;
+        const wLiv = (ns.annualLivingUsd / maxGross) * barW;
+        const wSav = Math.max(0, (ns.netSavingsUsd / maxGross) * barW);
+        ctx.fillStyle = st?.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+        ctx.fillRect(barX, barY, barW, barH);
+        ctx.fillStyle = red; ctx.fillRect(barX, barY, wTax, barH);
+        ctx.fillStyle = amber; ctx.fillRect(barX + wTax, barY, wLiv, barH);
+        ctx.fillStyle = accent; ctx.fillRect(barX + wTax + wLiv, barY, wSav, barH);
+
+        ctx.fillStyle = sub; ctx.font = '600 14px sans-serif';
+        ctx.fillText(`综合有效税率 ${ns.etr.toFixed(1)}%（税费 ${fmtMoney(ns.totalTax, gtState.calcCurrency)}）  ·  生活费 ${fmtMoney(ns.annualLivingUsd, gtState.calcCurrency)}（COL ${ns.city.col}）`, barX, cy + 114);
+        if (!isSlide) {
+          ctx.fillStyle = sub; ctx.font = '500 13.5px sans-serif';
+          const lines = wrapCanvasText(ctx, `核心提醒：${j.pitfallZh}`, barW, 2);
+          lines.forEach((ln, li) => ctx.fillText(ln, barX, cy + 146 + li * 22));
+        }
+        y += rowH + gap;
+      });
+    }
+
+    if (cfg.showWatermark) {
+      ctx.fillStyle = border;
+      ctx.fillRect(pad, H - 62, innerW, 1);
+      ctx.fillStyle = sub;
+      ctx.font = '12px monospace';
+      ctx.fillText(cfg.footerNote || 'FinHub · 全球税负全景与跨境财富罗盘 · By DAVYLAB', pad, H - 34);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = accent;
+      ctx.fillText('finhub.chenzhe223.workers.dev', W - pad, H - 34);
+      ctx.textAlign = 'left';
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
   async function init() {
     if (gtState.initialized) {
       render();
@@ -1074,14 +1576,18 @@
     gtState.loading = true;
     render();
     try {
-      const [taxRes, mapRes] = await Promise.all([
+      const [taxRes, mapRes, cityRes] = await Promise.all([
         fetch('/data/global-tax.json'),
-        fetch('/data/world-map.json')
+        fetch('/data/world-map.json'),
+        fetch('/data/global-cities.json').catch(() => null)
       ]);
       if (!taxRes.ok) throw new Error('HTTP ' + taxRes.status + ' loading global-tax.json');
       gtState.data = await taxRes.json();
       if (mapRes.ok) {
         gtState.worldMap = await mapRes.json();
+      }
+      if (cityRes && cityRes.ok) {
+        gtState.globalCities = await cityRes.json();
       }
       gtState.loadError = null;
     } catch (err) {
@@ -1097,7 +1603,14 @@
     render,
     setTab: (tab) => { gtState.tab = tab; render(); },
     openCountry: (code) => { gtState.detailCode = code; render(); },
+    openPoster,
+    renderPosterControls,
+    updatePosterField,
+    getPosterFilenameSlug,
+    drawPosterCanvas,
     computeTaxScenario,
+    computeNetSavings,
+    resolveCityForJurisdiction,
     getState: () => gtState
   };
 })();

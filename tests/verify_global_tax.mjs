@@ -6,12 +6,14 @@ import vm from 'node:vm';
 const rootDir = process.cwd();
 const taxPath = path.join(rootDir, 'public', 'data', 'global-tax.json');
 const mapPath = path.join(rootDir, 'public', 'data', 'world-map.json');
+const citiesPath = path.join(rootDir, 'public', 'data', 'global-cities.json');
 const jsPath = path.join(rootDir, 'public', 'finhub-global-tax.js');
 const cssPath = path.join(rootDir, 'public', 'finhub-global-tax.css');
 const htmlPath = path.join(rootDir, 'public', 'index.html');
 
 const taxData = JSON.parse(fs.readFileSync(taxPath, 'utf8'));
 const mapData = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
+const citiesData = JSON.parse(fs.readFileSync(citiesPath, 'utf8'));
 const jsCode = fs.readFileSync(jsPath, 'utf8');
 const cssCode = fs.readFileSync(cssPath, 'utf8');
 const htmlCode = fs.readFileSync(htmlPath, 'utf8');
@@ -22,6 +24,15 @@ assert.equal(taxData.meta.jurisdictionCount, taxData.jurisdictions.length, 'meta
 assert.ok(taxData.templates.length >= 5, 'Expected >=5 templates');
 assert.ok(taxData.riskTopics.length >= 5, 'Expected >=5 riskTopics');
 assert.ok(taxData.quizQuestions.length >= 4, 'Expected >=4 quizQuestions');
+assert.ok(Array.isArray(taxData.policyTimeline) && taxData.policyTimeline.length >= 10, 'Expected >=10 policyTimeline entries');
+const seenTl = new Set();
+for (const it of taxData.policyTimeline) {
+  assert.ok(it.id && !seenTl.has(it.id), `Duplicate policyTimeline id: ${it.id}`);
+  seenTl.add(it.id);
+  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(it.date), `Invalid date: ${it.date}`);
+  assert.ok(it.authority && it.docNo && it.factZh && it.implicationZh && it.cc, `Missing fields in timeline ${it.id}`);
+  assert.ok(['high', 'medium', 'low'].includes(it.impact), `Invalid impact: ${it.impact}`);
+}
 
 const iso3Set = new Set(mapData.countries.map((c) => c.iso3));
 const seenCodes = new Set();
@@ -68,7 +79,12 @@ for (const token of [
   'sec-macro-global-tax',
   'global-tax-module-root',
   'FinHubGlobalTax.render()',
-  'FinHubGlobalTax.init()'
+  'FinHubGlobalTax.init()',
+  'global_tax_full',
+  'FinHubGlobalTax.renderPosterControls()',
+  'FinHubGlobalTax.drawPosterCanvas(canvas, st)',
+  'FinHubGlobalTax.getPosterFilenameSlug()',
+  "FinHubGlobalTax.openPoster("
 ]) {
   assert.ok(htmlCode.includes(token), `public/index.html missing required hook: ${token}`);
 }
@@ -90,7 +106,7 @@ const sandbox = {
   fetch: async (url) => ({
     ok: true,
     status: 200,
-    json: async () => (url.includes('world-map.json') ? mapData : taxData)
+    json: async () => (url.includes('world-map.json') ? mapData : (url.includes('global-cities.json') ? citiesData : taxData))
   }),
   console,
   Math,
@@ -152,11 +168,52 @@ assert.ok(rUS.etr > 18 && rUS.etr < 35, `Unexpected US founder ETR: ${rUS.etr}`)
 const execHigh = api.computeTaxScenario(byCode.HK, { salary: 1000000, dividend: 0, cgt: 0, rental: 0 });
 assert.equal(execHigh.socialTax, byCode.HK.pitModel.socialCapUsd, 'HK MPF cap not enforced');
 
+// V2: Global 50 Cities live linkage & Net Savings sanity
+for (const liveCode of ['SG', 'US', 'AE', 'GB', 'JP', 'MY', 'TH', 'CH', 'DE', 'CA', 'AU']) {
+  const c = api.resolveCityForJurisdiction(liveCode);
+  assert.equal(c.isRef, false, `Expected ${liveCode} to match live global-cities.json`);
+  assert.ok(c.col > 20 && c.col < 200, `Unexpected COL for ${liveCode}: ${c.col}`);
+}
+const nsCN = api.computeNetSavings(byCode.CN, founder, 'family');
+const nsMY = api.computeNetSavings(byCode.MY, { salary: 80000, dividend: 0, cgt: 0, rental: 0 }, 'family');
+const nsSG = api.computeNetSavings(byCode.SG, { salary: 80000, dividend: 0, cgt: 0, rental: 0 }, 'family');
+assert.ok(nsCN.city.isRef === true, 'CN should clearly mark reference COL baseline');
+assert.ok(nsMY.netSavingsUsd > nsSG.netSavingsUsd, 'At $80k salary, low-COL KL should yield higher net savings than high-COL SG');
+
+// V2: Policy timeline appears in radar tab
+api.setTab('radar');
+assert.ok(rootEl.innerHTML.includes('Finance Act 2025'), 'Radar tab missing UK Finance Act 2025 timeline item');
+assert.ok(rootEl.innerHTML.includes('2015 年第 7 号公告'), 'Radar tab missing Bulletin 7 timeline item');
+api.setTab('calc');
+assert.ok(rootEl.innerHTML.includes('fhgt-netsav-panel'), 'Calc tab missing V2 net-savings panel');
+
+// V2: Poster Canvas rendering across 3 topics x 3 formats
+const noopCtx = {
+  setTransform() {}, fillRect() {}, strokeRect() {}, fillText() {},
+  measureText: (s) => ({ width: String(s || '').length * 8 }),
+  fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: 'left'
+};
+const mockCanvas = { width: 0, height: 0, getContext: () => noopCtx };
+const expectedDims = { wechat_34: [2160, 2880], long_2x: [2160, 3840], slide_169: [3200, 1800] };
+for (const topic of ['tax_compare', 'risk_cheatsheet', 'city_net_savings']) {
+  api.updatePosterField('topic', topic);
+  for (const [fmt, [ew, eh]] of Object.entries(expectedDims)) {
+    api.updatePosterField('format', fmt);
+    api.drawPosterCanvas(mockCanvas, { bg: '#FAF8F4', card: '#FFFFFF', ink: '#1A1918', sub: '#5F5A52', isDark: false });
+    assert.equal(mockCanvas.width, ew, `Wrong width for ${topic}/${fmt}`);
+    assert.equal(mockCanvas.height, eh, `Wrong height for ${topic}/${fmt}`);
+  }
+}
+assert.ok(api.getPosterFilenameSlug().startsWith('GLOBAL-TAX-'), 'Unexpected poster slug');
+
 console.log('verify_global_tax PASS:', {
   jurisdictions: taxData.jurisdictions.length,
+  policyTimeline: taxData.policyTimeline.length,
   cnFounderEtr: rCN.etr.toFixed(1) + '%',
   usFounderEtr: rUS.etr.toFixed(1) + '%',
   hkFounderEtr: rHK.etr.toFixed(1) + '%',
   sgFounderEtr: rSG.etr.toFixed(1) + '%',
-  aeFounderEtr: rAE.etr.toFixed(1) + '%'
+  aeFounderEtr: rAE.etr.toFixed(1) + '%',
+  my80kNetSav: '$' + nsMY.netSavingsUsd,
+  sg80kNetSav: '$' + nsSG.netSavingsUsd
 });
