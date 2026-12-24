@@ -2533,9 +2533,9 @@
       }
       return `
         <tr>
-          <td><span class="fhre-rank-badge ${rCls}">${d.rank}</span></td>
-          <td><strong>${esc(zh ? d.name : (d.en || d.name))}</strong>${srcTagHtml}</td>
-          <td><span class="fhre-own-pill ${ownershipBadgeClass(d.ownership)}">${esc(d.ownership)}</span></td>
+          <td class="fhre-col-rank"><span class="fhre-rank-badge ${rCls}">${d.rank}</span></td>
+          <td class="fhre-col-dev"><span class="fhre-dev-cell"><strong>${esc(zh ? d.name : (d.en || d.name))}</strong>${srcTagHtml}</span></td>
+          <td class="fhre-col-own"><span class="fhre-own-pill ${ownershipBadgeClass(d.ownership)}">${esc(d.ownership)}</span></td>
           <td class="num">
             <div class="fhre-inline-bar-wrap">
               <div class="fhre-inline-bar"><div class="fhre-inline-bar-fill is-dev" style="width:${pctW}%"></div></div>
@@ -2545,7 +2545,7 @@
           <td class="num">${fmtNum(d.equitySalesYi, 0)}</td>
           <td class="num">${d.areaWanSqm != null ? fmtNum(d.areaWanSqm, 1) : '—'}</td>
           <td class="num"><strong>${Number(d.marketSharePct || 0).toFixed(2)}%</strong></td>
-          <td style="font-size:11px;color:var(--ink-secondary);">${esc(d.repProjects || '—')}</td>
+          <td class="fhre-col-rep">${esc(d.repProjects || '—')}</td>
         </tr>
       `;
     }).join('');
@@ -2580,11 +2580,11 @@
           if (!p1) return '';
           return `
             <tr style="cursor:pointer;" onclick="FinHubRealEstate.setState({rankCity:'${c.id}'})">
-              <td class="num" style="color:var(--ink-secondary);">${idx + 1}</td>
-              <td><strong>${esc(zh ? c.zh : c.en)}</strong> <span class="fhre-tag" style="font-size:10px;">${esc(c.cluster || c.region)}</span></td>
-              <td><strong>${esc(p1.name)}</strong> <span class="fhre-tier-pill">${esc(p1.tierTag)}</span></td>
-              <td>${esc(p1.district)}</td>
-              <td>${esc(p1.developer)}</td>
+              <td class="fhre-col-rank" style="color:var(--ink-secondary);">${idx + 1}</td>
+              <td class="fhre-col-city"><strong>${esc(zh ? c.zh : c.en)}</strong> <span class="fhre-tag" style="font-size:10px;">${esc(c.cluster || c.region)}</span></td>
+              <td class="fhre-col-proj"><strong>${esc(p1.name)}</strong> <span class="fhre-tier-pill">${esc(p1.tierTag)}</span></td>
+              <td class="fhre-col-district">${esc(p1.district)}</td>
+              <td class="fhre-col-dev">${esc(p1.developer)}</td>
               <td class="num"><strong>${fmtNum(p1.salesYi, 1)}</strong></td>
               <td class="num">${fmtNum(p1.areaWanSqm, 1)}</td>
               <td class="num">¥${fmtNum(p1.avgPriceYuan, 0)}</td>
@@ -2638,9 +2638,9 @@
             <table class="fhre-table">
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>${zh ? '开发商 / 口径' : 'Developer'}</th>
-                  <th>${zh ? '属性' : 'Type'}</th>
+                  <th class="fhre-col-rank">#</th>
+                  <th class="fhre-col-dev">${zh ? '开发商 / 口径' : 'Developer'}</th>
+                  <th class="fhre-col-own">${zh ? '属性' : 'Type'}</th>
                   <th class="num">${zh ? '全口径销售(亿)' : 'Full Sales'}</th>
                   <th class="num">${zh ? '权益销售(亿)' : 'Equity'}</th>
                   <th class="num">${zh ? '面积(万㎡)' : 'Area'}</th>
@@ -2669,11 +2669,11 @@
             <table class="fhre-table">
               <thead>
                 <tr>
-                  <th class="num">#</th>
-                  <th>${zh ? '城市 / 区域' : 'City'}</th>
+                  <th class="fhre-col-rank">#</th>
+                  <th class="fhre-col-city">${zh ? '城市 / 区域' : 'City'}</th>
                   <th>${zh ? '状元项目' : '#1 Project'}</th>
                   <th>${zh ? '所在板块' : 'District'}</th>
-                  <th>${zh ? '开发商' : 'Developer'}</th>
+                  <th class="fhre-col-dev">${zh ? '开发商' : 'Developer'}</th>
                   <th class="num">${zh ? '销售额(亿)' : 'Sales(100M)'}</th>
                   <th class="num">${zh ? '面积(万㎡)' : 'Area(10k㎡)'}</th>
                   <th class="num">${zh ? '均价(元/㎡)' : 'Avg Price'}</th>
@@ -2706,10 +2706,10 @@
       const pctW = Math.max(8, Math.round(((Number(p.salesYi) || 0) / maxProjSales) * 100));
       return `
         <tr>
-          <td><span class="fhre-rank-badge ${rCls}">${displayRank}</span></td>
-          <td><strong>${esc(p.name)}</strong> <span class="fhre-tier-pill">${esc(p.tierTag)}</span></td>
-          <td>${esc(p.district)}</td>
-          <td>${esc(p.developer)}</td>
+          <td class="fhre-col-rank"><span class="fhre-rank-badge ${rCls}">${displayRank}</span></td>
+          <td class="fhre-col-proj"><strong>${esc(p.name)}</strong> <span class="fhre-tier-pill">${esc(p.tierTag)}</span></td>
+          <td class="fhre-col-district">${esc(p.district)}</td>
+          <td class="fhre-col-dev">${esc(p.developer)}</td>
           <td class="num">
             <div class="fhre-inline-bar-wrap">
               <div class="fhre-inline-bar"><div class="fhre-inline-bar-fill" style="width:${pctW}%"></div></div>
@@ -2747,10 +2747,10 @@
           <table class="fhre-table">
             <thead>
               <tr>
-                <th>#</th>
+                <th class="fhre-col-rank">#</th>
                 <th>${zh ? '项目案名' : 'Project'}</th>
                 <th>${zh ? '板块' : 'District'}</th>
-                <th>${zh ? '开发商' : 'Developer'}</th>
+                <th class="fhre-col-dev">${zh ? '开发商' : 'Developer'}</th>
                 <th class="num">${zh ? '销售额(亿)' : 'Sales(100M)'}</th>
                 <th class="num">${zh ? '面积(万㎡)' : 'Area(10k㎡)'}</th>
                 <th class="num">${zh ? '均价(元/㎡)' : 'Avg Px'}</th>
@@ -2775,9 +2775,9 @@
           <table class="fhre-table">
             <thead>
               <tr>
-                <th>#</th>
-                <th>${zh ? '开发商' : 'Developer'}</th>
-                <th>${zh ? '属性' : 'Type'}</th>
+                <th class="fhre-col-rank">#</th>
+                <th class="fhre-col-dev">${zh ? '开发商' : 'Developer'}</th>
+                <th class="fhre-col-own">${zh ? '属性' : 'Type'}</th>
                 <th class="num">${zh ? '全口径(亿)' : 'Full'}</th>
                 <th class="num">${zh ? '权益(亿)' : 'Equity'}</th>
                 <th class="num">${zh ? '面积(万㎡)' : 'Area'}</th>
@@ -2826,7 +2826,7 @@
         </div>
       </div>
 
-      ${viewMode === 'projects' ? projectsPanel : (viewMode === 'developers' ? developersPanel : `<div class="fhre-grid-2">${projectsPanel}${developersPanel}</div>`)}
+      ${viewMode === 'projects' ? projectsPanel : (viewMode === 'developers' ? developersPanel : `<div class="fhre-rank-stack">${projectsPanel}${developersPanel}</div>`)}
     `;
   }
 

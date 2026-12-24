@@ -62,7 +62,9 @@
       "2026YTD"
     ],
     "baselineYear": "2016",
-    "rankingCityCount": 32
+    "rankingCityCount": 32,
+    "qaVerifiedAt": "2026-12-24",
+    "qaNotes": "已核准32城项目与操盘开发商归属一致性（含前滩百合园→绿城中国、和樾玉鸣→绿城/越秀、陆家嘴太古源·源邸及各联合体双品牌标注）"
   },
   "national": {
     "lpr5ySeries": [
@@ -1694,8 +1696,8 @@
           },
           {
             "rank": 6,
-            "name": "中海·悦府二期",
-            "district": "滨湖金融港",
+            "name": "中海·观贤府",
+            "district": "包河政务东",
             "developer": "中海地产",
             "tierTag": "产城改善",
             "salesYi": 30.2,
@@ -1734,8 +1736,8 @@
           },
           {
             "rank": 10,
-            "name": "绿城·锦海棠",
-            "district": "高新创新大道",
+            "name": "绿城·潮鸣庐州",
+            "district": "包河政务东",
             "developer": "绿城中国",
             "tierTag": "品质改善",
             "salesYi": 20.8,
@@ -1808,7 +1810,7 @@
             "equitySalesYi": 64,
             "areaWanSqm": 39.1,
             "marketSharePct": 6.2,
-            "repProjects": "中海悦府 · 臻如府"
+            "repProjects": "中海观贤府 · 臻如府"
           },
           {
             "rank": 7,
@@ -1841,7 +1843,7 @@
             "equitySalesYi": 41,
             "areaWanSqm": 28.4,
             "marketSharePct": 4.5,
-            "repProjects": "锦海棠 · 燕语春风"
+            "repProjects": "绿城潮鸣庐州 · 燕语春风"
           },
           {
             "rank": 10,
@@ -2130,7 +2132,7 @@
             "rank": 4,
             "name": "招商·保利天樾玺",
             "district": "瓯海中央绿轴",
-            "developer": "招商蛇口",
+            "developer": "招商/保利",
             "tierTag": "核心改善",
             "salesYi": 28.6,
             "areaWanSqm": 8.5,
@@ -3078,7 +3080,7 @@
             "rank": 8,
             "name": "招商·华发湖心明荟",
             "district": "斗门湖心新城",
-            "developer": "招商蛇口",
+            "developer": "招商/华发",
             "tierTag": "刚改大盘",
             "salesYi": 14.8,
             "areaWanSqm": 8.8,
@@ -3699,7 +3701,7 @@
             "rank": 2,
             "name": "武汉城建·龙湖江宸天街",
             "district": "汉口青年路",
-            "developer": "武汉城建",
+            "developer": "武汉城建/龙湖",
             "tierTag": "TOD改善",
             "salesYi": 49.6,
             "areaWanSqm": 15.1,
@@ -3934,8 +3936,8 @@
           },
           {
             "rank": 3,
-            "name": "华润·瑞府",
-            "district": "岳麓滨江金融中心",
+            "name": "华润·长沙瑞府",
+            "district": "雨花市府核心",
             "developer": "华润置地",
             "tierTag": "江景顶豪",
             "salesYi": 34.2,
@@ -4884,7 +4886,7 @@
             "rank": 7,
             "name": "保利·国贸天琴",
             "district": "集美新城",
-            "developer": "保利发展",
+            "developer": "保利/国贸",
             "tierTag": "岛外改善",
             "salesYi": 29.6,
             "areaWanSqm": 8.1,
@@ -5585,7 +5587,7 @@
             "rank": 9,
             "name": "金地·保利墅",
             "district": "西岗主城",
-            "developer": "金地集团",
+            "developer": "金地/保利",
             "tierTag": "核心改善",
             "salesYi": 12.4,
             "areaWanSqm": 4.8,
@@ -5962,18 +5964,18 @@
             "developer": "华润置地",
             "tierTag": "国家海岸顶豪",
             "salesYi": 56.8,
-            "areaWanSqm": 8.3,
-            "avgPriceYuan": 68500
+            "areaWanSqm": 11.7,
+            "avgPriceYuan": 48500
           },
           {
             "rank": 2,
-            "name": "保利·海棠湾崖州顶序",
+            "name": "保利·天奕",
             "district": "海棠湾核心",
             "developer": "保利发展",
             "tierTag": "顶豪度假",
             "salesYi": 48.2,
-            "areaWanSqm": 7.7,
-            "avgPriceYuan": 62400
+            "areaWanSqm": 8.8,
+            "avgPriceYuan": 54800
           },
           {
             "rank": 3,
@@ -6077,7 +6079,7 @@
             "equitySalesYi": 71,
             "areaWanSqm": 24.4,
             "marketSharePct": 16.2,
-            "repProjects": "保利海棠湾 · 崖州湾"
+            "repProjects": "保利天奕 · 国家海岸保利海棠"
           },
           {
             "rank": 3,
@@ -7021,9 +7023,9 @@
         },
         {
           "rank": 3,
-          "name": "海淀功德寺樾",
-          "district": "海淀中关村",
-          "developer": "绿城中国",
+          "name": "和樾玉鸣",
+          "district": "海淀功德寺",
+          "developer": "绿城/越秀",
           "salesYi": 98.4,
           "areaWanSqm": 9.4,
           "avgPriceYuan": 104681,
@@ -7189,7 +7191,7 @@
           "equitySalesYi": 134,
           "areaWanSqm": 24.6,
           "marketSharePct": 5.1,
-          "repProjects": "海淀功德寺樾 · 晓风印月"
+          "repProjects": "和樾玉鸣 · 晓风印月"
         },
         {
           "rank": 10,
@@ -8067,12 +8069,12 @@
         {
           "rank": 5,
           "name": "前滩百合园",
-          "district": "前滩板块",
-          "developer": "陆家嘴集团",
+          "district": "前滩南/三林滨江",
+          "developer": "绿城中国",
           "salesYi": 128.4,
           "areaWanSqm": 9.6,
           "avgPriceYuan": 133750,
-          "tierTag": "核心改善"
+          "tierTag": "低密改善"
         },
         {
           "rank": 6,
@@ -8174,7 +8176,7 @@
           "equitySalesYi": 286,
           "areaWanSqm": 48.2,
           "marketSharePct": 7.2,
-          "repProjects": "绿城潮鸣东方 · 沁兰园"
+          "repProjects": "绿城潮鸣东方 · 前滩百合园"
         },
         {
           "rank": 6,
@@ -8194,7 +8196,7 @@
           "equitySalesYi": 246,
           "areaWanSqm": 26.8,
           "marketSharePct": 4.9,
-          "repProjects": "前滩百合园 · 世纪前滩天汇"
+          "repProjects": "陆家嘴太古源·源邸 · 世纪前滩天汇"
         },
         {
           "rank": 8,
@@ -9249,7 +9251,7 @@
           "equitySalesYi": 56,
           "areaWanSqm": 21.8,
           "marketSharePct": 3.1,
-          "repProjects": "御湖境 · 亚伦央璟颂"
+          "repProjects": "龙湖御湖境 · 龙湖金地天峯"
         }
       ]
     },
@@ -11102,7 +11104,7 @@
         {
           "rank": 1,
           "name": "滨江潮语映月",
-          "district": "钱江新城",
+          "district": "钱江新城二期",
           "developer": "滨江集团",
           "salesYi": 116.8,
           "areaWanSqm": 16.2,
@@ -11112,7 +11114,7 @@
         {
           "rank": 2,
           "name": "绿城玉澜月华",
-          "district": "奥体世纪城",
+          "district": "钱江新城二期",
           "developer": "绿城中国",
           "salesYi": 108.4,
           "areaWanSqm": 15.8,
@@ -12127,7 +12129,7 @@
         {
           "rank": 1,
           "name": "绿城玫瑰园",
-          "district": "工业园区湖东",
+          "district": "工业园区双湖",
           "developer": "绿城中国",
           "salesYi": 86.4,
           "areaWanSqm": 11.2,
@@ -12137,7 +12139,7 @@
         {
           "rank": 2,
           "name": "建发朗云",
-          "district": "工业园区湖东",
+          "district": "高新区狮山",
           "developer": "建发房产",
           "salesYi": 74.2,
           "areaWanSqm": 15.8,
@@ -13171,8 +13173,8 @@
         },
         {
           "rank": 3,
-          "name": "保利达状元府",
-          "district": "梁溪主城",
+          "name": "保利·达观天下",
+          "district": "经开太湖新城",
           "developer": "保利发展",
           "salesYi": 31.2,
           "areaWanSqm": 12.6,
@@ -13269,7 +13271,7 @@
           "equitySalesYi": 66,
           "areaWanSqm": 36.2,
           "marketSharePct": 10.7,
-          "repProjects": "保利达状元府 · 保利时光印象"
+          "repProjects": "保利·达观天下 · 保利时光印象"
         },
         {
           "rank": 3,
@@ -14188,7 +14190,7 @@
           "rank": 2,
           "name": "绿城华发金陵月华",
           "district": "河西南",
-          "developer": "绿城中国",
+          "developer": "绿城/华发",
           "salesYi": 68.2,
           "areaWanSqm": 10.6,
           "avgPriceYuan": 64340,
@@ -15281,7 +15283,7 @@
         },
         {
           "rank": 9,
-          "name": "龙湖滨江云河颂",
+          "name": "龙湖云河颂",
           "district": "成华二仙桥",
           "developer": "龙湖集团",
           "salesYi": 47.4,
@@ -15389,7 +15391,7 @@
           "equitySalesYi": 94,
           "areaWanSqm": 52.4,
           "marketSharePct": 3.8,
-          "repProjects": "滨江云河颂 · 泊萃"
+          "repProjects": "龙湖云河颂 · 泊萃"
         },
         {
           "rank": 10,
@@ -17263,7 +17265,7 @@
           "rank": 2,
           "name": "保利青铁和著理想地",
           "district": "市北浮山后",
-          "developer": "保利发展",
+          "developer": "保利/青铁",
           "salesYi": 36.4,
           "areaWanSqm": 13.8,
           "avgPriceYuan": 26377,
@@ -17313,7 +17315,7 @@
           "rank": 7,
           "name": "越秀青铁和樾府",
           "district": "崂山张村河",
-          "developer": "越秀地产",
+          "developer": "越秀/青铁",
           "salesYi": 24.8,
           "areaWanSqm": 7.6,
           "avgPriceYuan": 32632,

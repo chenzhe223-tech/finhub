@@ -68,6 +68,61 @@ for (const ec of chinaData.national.extraRankingCities) {
   assert.ok(ec.salesValueYi > 0 && ec.salesAreaWanSqm > 0, `${ec.id} extra city sales metrics valid`);
 }
 
+// 2c. Automated Data Accuracy & Brand-Attribution QA Gate (All 32 Cities)
+const all32Cities = [...chinaData.cities, ...chinaData.national.extraRankingCities];
+assert.equal(all32Cities.length, 32, 'Total ranking cities must be exactly 32');
+
+// Factual attribution regression assertions
+const shCityQa = all32Cities.find((c) => c.id === 'shanghai');
+const shBaihe = shCityQa.top10Projects.find((p) => p.name === '前滩百合园');
+assert.ok(shBaihe && shBaihe.developer.includes('绿城') && !shBaihe.developer.includes('陆家嘴'), 'QA: 前滩百合园 must be attributed to 绿城中国, NOT 陆家嘴集团');
+const shLjzDev = shCityQa.top10Developers.find((d) => d.name === '陆家嘴集团');
+assert.ok(shLjzDev && !shLjzDev.repProjects.includes('前滩百合园'), 'QA: 陆家嘴集团 repProjects must NOT list 前滩百合园');
+
+const bjCityQa = all32Cities.find((c) => c.id === 'beijing');
+assert.ok(bjCityQa.top10Projects.some((p) => p.name === '和樾玉鸣' && p.developer.includes('绿城') && p.developer.includes('越秀')), 'QA: 北京功德寺项目 must be 和樾玉鸣 (绿城/越秀)');
+
+const hzCityQa = all32Cities.find((c) => c.id === 'hangzhou');
+assert.equal(hzCityQa.top10Projects.find((p) => p.name === '绿城玉澜月华')?.district, '钱江新城二期', 'QA: 绿城玉澜月华 must be in 钱江新城二期');
+
+const szCityQa = all32Cities.find((c) => c.id === 'suzhou');
+assert.equal(szCityQa.top10Projects.find((p) => p.name === '建发朗云')?.district, '高新区狮山', 'QA: 建发朗云 must be in 高新区狮山');
+
+const wxCityQa = all32Cities.find((c) => c.id === 'wuxi');
+assert.ok(!wxCityQa.top10Projects.some((p) => p.name.includes('保利达') && p.developer === '保利发展'), 'QA: 保利达 must NOT be misattributed to 保利发展');
+
+const gzCityQa = all32Cities.find((c) => c.id === 'guangzhou');
+assert.ok(!JSON.stringify(gzCityQa).includes('亚伦央璟颂'), 'QA: Guangzhou must NOT include Shenyang project 亚伦央璟颂');
+
+// Automated brand-prefix & repProjects consistency check across all 320 projects
+const qaBrandPrefixes = [
+  ['保利达', '保利达'], ['中海', '中海'], ['保利', '保利'], ['华润', '华润'], ['绿城', '绿城'],
+  ['招商', '招商'], ['建发', '建发'], ['越秀', '越秀'], ['万科', '万科'], ['龙湖', '龙湖'],
+  ['仁恒', '仁恒'], ['华发', '华发'], ['国贸', '国贸'], ['联发', '联发'], ['象屿', '象屿'],
+  ['铁建', '铁建'], ['首开', '首开'], ['银丰', '银丰'], ['海信', '海信'], ['伟星', '伟星']
+];
+for (const c of all32Cities) {
+  for (const p of c.top10Projects) {
+    for (const [prefix, devKey] of qaBrandPrefixes) {
+      if (p.name.startsWith(prefix)) {
+        assert.ok(p.developer.includes(devKey), `QA brand mismatch in ${c.zh}: project "${p.name}" has developer "${p.developer}" (expected "${devKey}")`);
+        break;
+      }
+    }
+  }
+  for (const dev of c.top10Developers) {
+    const devCore = dev.name.replace(/地产|集团|置地|置业|房产|发展|中国|控股|股份|实业|投资|城投|城建/g, '').slice(0, 2);
+    for (const p of c.top10Projects) {
+      if (dev.repProjects && dev.repProjects.includes(p.name) && devCore.length >= 2) {
+        assert.ok(
+          p.developer.includes(devCore) || p.name.includes(devCore),
+          `QA repProjects mismatch in ${c.zh}: dev "${dev.name}" cites "${p.name}" whose developer is "${p.developer}"`
+        );
+      }
+    }
+  }
+}
+
 const requiredLandTypes = ['residential', 'commercial', 'office', 'industrial', 'other'];
 let totalSubDistricts = 0;
 let totalProjects = 0;
@@ -581,6 +636,7 @@ mod.updatePosterField('format', 'long_2x', false);
 for (const extraCityId of ['zhuhai', 'sanya', 'wuhan', 'xiamen']) {
   mod.setState({ rankCity: extraCityId, rankView: 'both' });
   assert.ok(rootEl.innerHTML.includes('2026 YTD 地产销售项目 Top 10') && rootEl.innerHTML.includes('2026 YTD 房企销售 Top 10'), `Drill-down into ${extraCityId} must render full dual Top 10`);
+  assert.ok(rootEl.innerHTML.includes('fhre-rank-stack') && rootEl.innerHTML.includes('fhre-col-dev'), `Rankings view (${extraCityId}) must use full-width stack and non-wrapping developer column`);
   mod.openPoster('china_city_top10', extraCityId);
   const ecv = createMockCanvas();
   mod.drawPosterCanvas(ecv, themes[0]);

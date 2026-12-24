@@ -210,6 +210,12 @@
   gap: 12px;
 }
 
+.fhre-rank-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .fhre-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -344,6 +350,54 @@
 .fhre-table td.num {
   text-align: right;
   font-family: var(--font-mono, monospace);
+  white-space: nowrap;
+}
+
+.fhre-table th.fhre-col-rank,
+.fhre-table td.fhre-col-rank {
+  width: 36px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fhre-table th.fhre-col-dev,
+.fhre-table td.fhre-col-dev {
+  white-space: nowrap;
+  min-width: 104px;
+}
+
+.fhre-dev-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.fhre-table th.fhre-col-own,
+.fhre-table td.fhre-col-own {
+  white-space: nowrap;
+  width: 1%;
+}
+
+.fhre-table th.fhre-col-city,
+.fhre-table td.fhre-col-city {
+  white-space: nowrap;
+  min-width: 112px;
+}
+
+.fhre-table td.fhre-col-proj {
+  white-space: nowrap;
+  min-width: 150px;
+}
+
+.fhre-table td.fhre-col-district {
+  white-space: nowrap;
+}
+
+.fhre-table td.fhre-col-rep {
+  font-size: 11.5px;
+  color: var(--ink-secondary, #666);
+  min-width: 165px;
   white-space: nowrap;
 }
 
@@ -595,11 +649,12 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 7px;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .fhre-inline-bar {
-  width: 56px;
+  width: 48px;
   height: 6px;
   border-radius: 3px;
   background: rgba(128, 128, 128, 0.14);
