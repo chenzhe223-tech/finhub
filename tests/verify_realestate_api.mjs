@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  fetchNationalTop10DevelopersLive,
   handleRealEstateRequest,
   normalizeAnnualRebased,
+  normalizeDeveloperOverridePayload,
+  parseDeveloperSalesAnnouncement,
   parseEastmoney70City,
   parseEastmoneyHouseInvest,
   parseEastmoneyLpr,
@@ -157,16 +160,59 @@ assert.equal(parsedInvest.salesAreaYiSqm, 8.28);
 assert.equal(parsedInvest.salesValueWanYi, 8.02);
 assert.equal(parseEastmoneyHouseInvest([]), null);
 
+// 3b. Validate Developer Monthly Sales Filing Parser & Override Normalizer
+const polyParsed = parseDeveloperSalesAnnouncement(
+  '保利发展：2026年12月份销售情况简报',
+  '2026年1-12月，公司累计实现签约面积1,720.5万平方米，同比减少4.1%；累计实现签约金额3,180.6亿元，同比减少2.3%。',
+  { targetYear: 2026, defaultEquityRatio: 0.77 }
+);
+assert.ok(polyParsed, 'Poly A-share filing must parse');
+assert.equal(polyParsed.periodLabel, '2026年1–12月');
+assert.equal(polyParsed.salesYi, 3180.6);
+assert.equal(polyParsed.areaWanSqm, 1720.5);
+assert.equal(polyParsed.equityEstimated, true);
+assert.ok(polyParsed.equitySalesYi > 2400 && polyParsed.equitySalesYi < 2500);
+
+const coliParsed = parseDeveloperSalesAnnouncement(
+  '中国海外发展：截至2026年12月31日止十二个月物业销售更新',
+  '截至2026年12月31日止十二个月，累计合约物业销售金额约人民币3,020.4亿元，权益合约销售金额约人民币2,628.0亿元，累计签约面积1,165.2万平方米。',
+  { targetYear: 2026, defaultEquityRatio: 0.87 }
+);
+assert.ok(coliParsed, 'COLI HK-share filing must parse');
+assert.equal(coliParsed.periodLabel, '2026年1–12月');
+assert.equal(coliParsed.salesYi, 3020.4);
+assert.equal(coliParsed.equitySalesYi, 2628);
+assert.equal(coliParsed.equityEstimated, false);
+assert.equal(coliParsed.areaWanSqm, 1165.2);
+
+assert.equal(parseDeveloperSalesAnnouncement('无关公告', '董事会决议公告', { targetYear: 2026 }), null);
+
+const normOv = normalizeDeveloperOverridePayload({
+  periodLabel: '2026年1–12月',
+  nationalSalesYi: 86000,
+  items: [
+    { name: '中海地产', salesYi: 3050, equitySalesYi: 2650, areaWanSqm: 1180 },
+    { name: '保利发展', salesYi: 3210, equitySalesYi: 2472, areaWanSqm: 1740 },
+    { name: '华润置地', salesYi: 2640, equitySalesYi: 1874, areaWanSqm: 1110 }
+  ]
+});
+assert.equal(normOv.ok, true);
+assert.equal(normOv.data.items[0].name, '保利发展');
+assert.equal(normOv.data.items[0].rank, 1);
+assert.equal(normOv.data.items[0].marketSharePct, 3.73);
+
 // 4. Validate Worker Handler Routing, Mocked Live Refresh & KV Caching
 const kvStore = new Map();
 const mockEnv = {
+  ADMIN_PASSCODE: 'test-admin-secret-2026',
   MARKET_KV: {
     async get(k, opts) {
       const v = kvStore.get(k);
       if (!v) return null;
       return opts?.type === 'json' ? JSON.parse(v) : v;
     },
-    async put(k, v) { kvStore.set(k, v); }
+    async put(k, v) { kvStore.set(k, v); },
+    async delete(k) { kvStore.delete(k); }
   }
 };
 
@@ -204,6 +250,24 @@ const mockFetch = async (url) => {
       }
     }), { status: 200 });
   }
+  if (url.includes('np-anotice-stock.eastmoney.com') && url.includes('stock_list=600048')) {
+    return new Response(JSON.stringify({
+      data: {
+        list: [{
+          title: '保利发展2026年12月份销售情况简报',
+          notice_date: '2026-12-23 00:00:00',
+          art_code: 'AN_POLY_202612'
+        }]
+      }
+    }), { status: 200 });
+  }
+  if (url.includes('np-cnotice-stock.eastmoney.com') && url.includes('AN_POLY_202612')) {
+    return new Response(JSON.stringify({
+      data: {
+        notice_content: '2026年1-12月，公司累计实现签约面积1,720.5万平方米，累计实现签约金额3,180.6亿元。'
+      }
+    }), { status: 200 });
+  }
   return new Response('not found', { status: 404 });
 };
 
@@ -215,9 +279,70 @@ assert.equal(livePayload.sourcesStatus.usFred, 'live');
 assert.equal(livePayload.sourcesStatus.chinaNbs70, 'live');
 assert.equal(livePayload.sourcesStatus.chinaLpr, 'live');
 assert.equal(livePayload.sourcesStatus.chinaNbsInvest, 'live');
+assert.equal(livePayload.sourcesStatus.chinaTop10Devs, 'partial');
 assert.equal(livePayload.chinaLive.lpr.lpr5y, 3.4);
 assert.equal(livePayload.chinaLive.nbsInvest.salesValueWanYi, 8.02);
+assert.equal(livePayload.chinaLive.top10Developers.liveFilingCount, 1);
+assert.equal(livePayload.chinaLive.top10Developers.items[0].name, '保利发展');
+assert.equal(livePayload.chinaLive.top10Developers.items[0].salesYi, 3180.6);
+assert.equal(livePayload.chinaLive.top10Developers.items[0].marketSharePct, 3.97);
 assert.ok(kvStore.has('latest_real_estate_v1'), 'Payload must be cached into MARKET_KV');
+
+// Validate direct live developer fetch helper
+const directDevs = await fetchNationalTop10DevelopersLive(mockFetch, parsedInvest);
+assert.equal(directDevs.mode, 'partial');
+assert.equal(directDevs.items[0].periodLabel, '2026年1–12月');
+
+// Validate POST /api/real-estate/developers admin auth + KV override + clear
+const badAuthResp = await handleRealEstateRequest(
+  new Request('https://example.com/api/real-estate/developers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Passcode': 'wrong' },
+    body: JSON.stringify({ items: [] })
+  }),
+  mockEnv,
+  new URL('https://example.com/api/real-estate/developers')
+);
+assert.equal(badAuthResp.status, 401, 'Wrong admin passcode must return 401');
+
+const goodOvResp = await handleRealEstateRequest(
+  new Request('https://example.com/api/real-estate/developers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Passcode': 'test-admin-secret-2026' },
+    body: JSON.stringify({
+      periodLabel: '2026年1–12月',
+      sourceLabel: 'CRIC 2026全年快报',
+      nationalSalesYi: 86000,
+      items: [
+        { name: '保利发展', salesYi: 3210, equitySalesYi: 2472, areaWanSqm: 1740 },
+        { name: '中海地产', salesYi: 3050, equitySalesYi: 2650, areaWanSqm: 1180 },
+        { name: '华润置地', salesYi: 2640, equitySalesYi: 1874, areaWanSqm: 1110 }
+      ]
+    })
+  }),
+  mockEnv,
+  new URL('https://example.com/api/real-estate/developers')
+);
+assert.equal(goodOvResp.status, 200);
+const goodOvJson = await goodOvResp.json();
+assert.equal(goodOvJson.ok, true);
+assert.equal(goodOvJson.mode, 'override');
+
+const refreshedWithOv = await refreshRealEstateLiveData(mockEnv, mockFetch);
+assert.equal(refreshedWithOv.sourcesStatus.chinaTop10Devs, 'override');
+assert.equal(refreshedWithOv.chinaLive.top10Developers.items[0].salesYi, 3210);
+
+const clearOvResp = await handleRealEstateRequest(
+  new Request('https://example.com/api/real-estate/developers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Passcode': 'test-admin-secret-2026' },
+    body: JSON.stringify({ action: 'clear' })
+  }),
+  mockEnv,
+  new URL('https://example.com/api/real-estate/developers')
+);
+assert.equal(clearOvResp.status, 200);
+await refreshRealEstateLiveData(mockEnv, mockFetch);
 
 // Verify non-matching route returns null & matching route returns KV-cached JSON
 const miss = await handleRealEstateRequest(new Request('https://example.com/api/other'), mockEnv, new URL('https://example.com/api/other'));
@@ -354,7 +479,8 @@ for (const topic of posterTopics) {
     assert.ok(customPanelEl.innerHTML.includes('房地产专题海报配置'), `Poster controls failed for ${topic}`);
     assert.ok(customPanelEl.innerHTML.includes('13选1'), 'Poster controls must list 13 topics');
     if (topic === 'china_city_top10') {
-      assert.ok(customPanelEl.innerHTML.includes('Top10 榜单焦点城市'), 'City Top10 poster must expose focusCity selector');
+      assert.ok(customPanelEl.innerHTML.includes('Top10 榜单范围（支持全国 / 11城）'), 'Top10 poster must expose national + city scope selector');
+      assert.ok(customPanelEl.innerHTML.includes('全国总榜'), 'Top10 poster dropdown must include national option');
     }
     const cv = createMockCanvas();
     const st = themes[posterTopics.indexOf(topic) % themes.length];
@@ -425,6 +551,56 @@ for (const topic of posterTopics) {
 }
 
 assert.ok(mod.getPosterFilenameSlug().startsWith('REAL-ESTATE-'), 'Poster filename slug format valid');
+
+// Test National Top 10 poster export (focusCity = 'national') across all 3 formats + openPoster state preservation
+mod.setState({ scope: 'china', chinaTab: 'rankings', rankCity: 'national' });
+assert.ok(rootEl.innerHTML.includes('导出全国双榜海报'), 'National rankings tab must render national poster export button');
+assert.ok(rootEl.innerHTML.includes('导出全国数据 (CSV)'), 'National rankings tab must render national CSV export button');
+assert.ok(rootEl.innerHTML.includes('刷新全国房企榜'), 'National rankings tab must render dedicated developer sync button');
+mod.openPoster();
+assert.equal(mod.getState().poster.topic, 'china_city_top10');
+assert.equal(mod.getState().poster.focusCity, 'national', 'openPoster from national rankings must keep focusCity=national');
+
+for (const fmt of posterFormats) {
+  mod.updatePosterField('format', fmt, true);
+  assert.ok(mod.getPosterFilenameSlug().includes('NATIONAL'), `National Top10 poster slug must include NATIONAL (${fmt})`);
+  const ncv = createMockCanvas();
+  mod.drawPosterCanvas(ncv, themes[0]);
+  const nJoined = ncv._texts.join(' | ');
+  assert.ok(nJoined.includes('中国全国房企商品房销售 Top 10'), `National poster (${fmt}) missing title`);
+  assert.ok(nJoined.includes('保利发展') && nJoined.includes('全国 Top10 房企合计'), `National poster (${fmt}) missing developer metrics`);
+  assert.ok(nJoined.includes('单盘销售状元巡礼') && nJoined.includes('上海'), `National poster (${fmt}) missing 11-city champions table`);
+  assert.ok(!nJoined.includes('NaN') && !nJoined.includes('undefined'), `National poster (${fmt}) contains invalid text`);
+  const nLogicalH = ncv.height / 2;
+  for (const tc of ncv._textCalls) {
+    assert.ok(tc.y >= 0 && tc.y <= nLogicalH, `National poster (${fmt}) vertical clip at y=${tc.y} (H=${nLogicalH})`);
+  }
+}
+
+// Test National & City CSV Export
+let capturedCsvBlobs = [];
+let capturedDownloads = [];
+sandbox.Blob = Blob;
+sandbox.setTimeout = setTimeout;
+sandbox.document.createElement = (tag) => {
+  return { tagName: tag, href: '', download: '', click() { capturedDownloads.push(this.download); } };
+};
+sandbox.document.body = { appendChild() {}, removeChild() {} };
+sandbox.URL = {
+  createObjectURL: (blob) => { capturedCsvBlobs.push(blob); return 'blob:mock'; },
+  revokeObjectURL: () => {}
+};
+
+mod.exportDataCsv('national');
+mod.exportDataCsv('shanghai');
+assert.equal(capturedDownloads.length, 2, 'Should trigger 2 CSV downloads');
+assert.ok(capturedDownloads[0].startsWith('finhub-china-national-realestate-'), 'National CSV filename valid');
+assert.ok(capturedDownloads[1].startsWith('finhub-china-shanghai-realestate-'), 'City CSV filename valid');
+const natCsvText = await capturedCsvBlobs[0].text();
+assert.ok(natCsvText.includes('全国房企商品房销售 Top 10') && natCsvText.includes('保利发展') && natCsvText.includes('3180.6'), 'National CSV must reflect live-updated developer sales');
+assert.ok(natCsvText.includes('单盘销售状元巡礼') && natCsvText.includes('全国房地产近 10 年核心基本面'), 'National CSV missing champions & fundamentals');
+const shCsvText = await capturedCsvBlobs[1].text();
+assert.ok(shCsvText.includes('上海 2026 YTD 热销项目 Top 10') && shCsvText.includes('上海 2026 YTD 房企销售 Top 10'), 'City CSV missing city dual Top 10');
 
 // Test Poster Hub composite block #15
 const hubCv = createMockCanvas();
