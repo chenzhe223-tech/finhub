@@ -2,7 +2,7 @@
   "meta": {
     "title": "中国房地产深度全景数据库（全国 · 11重点城市 · 江浙沪）",
     "titleEn": "China Real Estate Deep Panorama (National · 11 Focus Cities · YRD)",
-    "updatedAt": "2026-12-17",
+    "updatedAt": "2026-12-24",
     "ytdLabelZh": "2026 YTD (1-11月)",
     "ytdLabelEn": "2026 YTD (Jan-Nov)",
     "priceYears": [
@@ -61,7 +61,8 @@
       "2025",
       "2026YTD"
     ],
-    "baselineYear": "2016"
+    "baselineYear": "2016",
+    "rankingCityCount": 32
   },
   "national": {
     "lpr5ySeries": [
@@ -1399,7 +1400,4776 @@
           "stageZh": "人口与民企产业托底，最接近利差底"
         }
       ]
-    }
+    },
+    "extraRankingCities": [
+      {
+        "id": "ningbo",
+        "zh": "宁波",
+        "en": "Ningbo",
+        "region": "江浙沪",
+        "cluster": "长三角",
+        "tier": "新一线",
+        "inYrd": true,
+        "salesValueYi": 1420,
+        "salesAreaWanSqm": 568,
+        "salesYoyPct": -2.6,
+        "avgResaleYuan": 23800,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "江山万里·玖曜",
+            "district": "鄞州东部新城",
+            "developer": "江山万里",
+            "tierTag": "顶豪改善",
+            "salesYi": 56.4,
+            "areaWanSqm": 10.7,
+            "avgPriceYuan": 52500
+          },
+          {
+            "rank": 2,
+            "name": "绿城·馥香园",
+            "district": "鄞州南部商务区",
+            "developer": "绿城中国",
+            "tierTag": "核心改善",
+            "salesYi": 48.2,
+            "areaWanSqm": 11,
+            "avgPriceYuan": 43800
+          },
+          {
+            "rank": 3,
+            "name": "保利·海晏天珺",
+            "district": "东部新城核心",
+            "developer": "保利发展",
+            "tierTag": "顶豪改善",
+            "salesYi": 44.5,
+            "areaWanSqm": 9,
+            "avgPriceYuan": 49200
+          },
+          {
+            "rank": 4,
+            "name": "建发·朗云",
+            "district": "海曙姚江新城",
+            "developer": "建发房产",
+            "tierTag": "品质改善",
+            "salesYi": 38.6,
+            "areaWanSqm": 11.1,
+            "avgPriceYuan": 34800
+          },
+          {
+            "rank": 5,
+            "name": "华润·映东朝阳",
+            "district": "鄞州仇毕",
+            "developer": "华润置地",
+            "tierTag": "核心改善",
+            "salesYi": 35.4,
+            "areaWanSqm": 9.7,
+            "avgPriceYuan": 36500
+          },
+          {
+            "rank": 6,
+            "name": "轨交·明湖懿秋苑",
+            "district": "东部新城明湖",
+            "developer": "宁波轨交",
+            "tierTag": "TOD改善",
+            "salesYi": 32.8,
+            "areaWanSqm": 8,
+            "avgPriceYuan": 41200
+          },
+          {
+            "rank": 7,
+            "name": "中海·富华里",
+            "district": "江北湾头",
+            "developer": "中海地产",
+            "tierTag": "滨水改善",
+            "salesYi": 29.5,
+            "areaWanSqm": 8.4,
+            "avgPriceYuan": 35200
+          },
+          {
+            "rank": 8,
+            "name": "招商·揽阅",
+            "district": "高新区",
+            "developer": "招商蛇口",
+            "tierTag": "产城改善",
+            "salesYi": 26.8,
+            "areaWanSqm": 8.4,
+            "avgPriceYuan": 31800
+          },
+          {
+            "rank": 9,
+            "name": "万科·槐树路项目",
+            "district": "江北老外滩",
+            "developer": "万科地产",
+            "tierTag": "核心改善",
+            "salesYi": 24.1,
+            "areaWanSqm": 6.1,
+            "avgPriceYuan": 39600
+          },
+          {
+            "rank": 10,
+            "name": "伟星·星润名著",
+            "district": "镇海新城",
+            "developer": "伟星房产",
+            "tierTag": "品质刚改",
+            "salesYi": 21.6,
+            "areaWanSqm": 8.4,
+            "avgPriceYuan": 25600
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 158,
+            "equitySalesYi": 107,
+            "areaWanSqm": 57.2,
+            "marketSharePct": 11.1,
+            "repProjects": "绿城馥香园 · 凤栖云庐"
+          },
+          {
+            "rank": 2,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 136,
+            "equitySalesYi": 103,
+            "areaWanSqm": 49.3,
+            "marketSharePct": 9.6,
+            "repProjects": "海晏天珺 · 臻誉"
+          },
+          {
+            "rank": 3,
+            "name": "江山万里",
+            "en": "JSM",
+            "ownership": "民企",
+            "salesYi": 118,
+            "equitySalesYi": 73,
+            "areaWanSqm": 42.8,
+            "marketSharePct": 8.3,
+            "repProjects": "江山万里玖曜 · 东湖玖章"
+          },
+          {
+            "rank": 4,
+            "name": "宁波轨交",
+            "en": "Ningbo Metro",
+            "ownership": "地方国企",
+            "salesYi": 102,
+            "equitySalesYi": 80,
+            "areaWanSqm": 37,
+            "marketSharePct": 7.2,
+            "repProjects": "明湖懿秋苑 · 悦东上境"
+          },
+          {
+            "rank": 5,
+            "name": "建发房产",
+            "en": "C&D",
+            "ownership": "地方国企",
+            "salesYi": 92,
+            "equitySalesYi": 72,
+            "areaWanSqm": 33.3,
+            "marketSharePct": 6.5,
+            "repProjects": "建发朗云 · 养云"
+          },
+          {
+            "rank": 6,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 86,
+            "equitySalesYi": 65,
+            "areaWanSqm": 31.2,
+            "marketSharePct": 6.1,
+            "repProjects": "映东朝阳 · 悦府"
+          },
+          {
+            "rank": 7,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 78,
+            "equitySalesYi": 59,
+            "areaWanSqm": 28.3,
+            "marketSharePct": 5.5,
+            "repProjects": "富华里 · 环宇城"
+          },
+          {
+            "rank": 8,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 68,
+            "equitySalesYi": 52,
+            "areaWanSqm": 24.6,
+            "marketSharePct": 4.8,
+            "repProjects": "招商揽阅 · 璀璨长乐"
+          },
+          {
+            "rank": 9,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 62,
+            "equitySalesYi": 42,
+            "areaWanSqm": 22.5,
+            "marketSharePct": 4.4,
+            "repProjects": "槐树路项目 · 朗拾"
+          },
+          {
+            "rank": 10,
+            "name": "伟星房产",
+            "en": "Weixing",
+            "ownership": "民企",
+            "salesYi": 54,
+            "equitySalesYi": 33,
+            "areaWanSqm": 19.6,
+            "marketSharePct": 3.8,
+            "repProjects": "星润名著 · 滨江星翠"
+          }
+        ]
+      },
+      {
+        "id": "hefei",
+        "zh": "合肥",
+        "en": "Hefei",
+        "region": "江浙沪",
+        "cluster": "长三角",
+        "tier": "新一线",
+        "inYrd": true,
+        "salesValueYi": 1360,
+        "salesAreaWanSqm": 695,
+        "salesYoyPct": -3.2,
+        "avgResaleYuan": 16800,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "合肥置地·松印",
+            "district": "政务天鹅湖",
+            "developer": "安徽置地",
+            "tierTag": "顶豪改善",
+            "salesYi": 52.6,
+            "areaWanSqm": 12.6,
+            "avgPriceYuan": 41800
+          },
+          {
+            "rank": 2,
+            "name": "高速·壹品森境",
+            "district": "滨湖省府板块",
+            "developer": "高速地产",
+            "tierTag": "立体生态豪宅",
+            "salesYi": 47.4,
+            "areaWanSqm": 13.7,
+            "avgPriceYuan": 34500
+          },
+          {
+            "rank": 3,
+            "name": "招商·玺",
+            "district": "包河骆岗公园",
+            "developer": "招商蛇口",
+            "tierTag": "核心改善",
+            "salesYi": 41.2,
+            "areaWanSqm": 13.8,
+            "avgPriceYuan": 29800
+          },
+          {
+            "rank": 4,
+            "name": "伟星·天元",
+            "district": "政务东",
+            "developer": "伟星房产",
+            "tierTag": "顶豪改善",
+            "salesYi": 37.8,
+            "areaWanSqm": 10.4,
+            "avgPriceYuan": 36200
+          },
+          {
+            "rank": 5,
+            "name": "保利·海上瑧悦",
+            "district": "包河主城",
+            "developer": "保利发展",
+            "tierTag": "品质改善",
+            "salesYi": 33.5,
+            "areaWanSqm": 12.6,
+            "avgPriceYuan": 26500
+          },
+          {
+            "rank": 6,
+            "name": "中海·悦府二期",
+            "district": "滨湖金融港",
+            "developer": "中海地产",
+            "tierTag": "产城改善",
+            "salesYi": 30.2,
+            "areaWanSqm": 11.1,
+            "avgPriceYuan": 27200
+          },
+          {
+            "rank": 7,
+            "name": "华润·望雲",
+            "district": "高新蜀西湖",
+            "developer": "华润置地",
+            "tierTag": "科创改善",
+            "salesYi": 28.4,
+            "areaWanSqm": 9.9,
+            "avgPriceYuan": 28600
+          },
+          {
+            "rank": 8,
+            "name": "越秀·和樾府",
+            "district": "包河淝河",
+            "developer": "越秀地产",
+            "tierTag": "品质刚改",
+            "salesYi": 25.1,
+            "areaWanSqm": 10.5,
+            "avgPriceYuan": 23800
+          },
+          {
+            "rank": 9,
+            "name": "意禾·澄庐",
+            "district": "经开南艳湖",
+            "developer": "意禾集团",
+            "tierTag": "改善热盘",
+            "salesYi": 22.9,
+            "areaWanSqm": 9.3,
+            "avgPriceYuan": 24600
+          },
+          {
+            "rank": 10,
+            "name": "绿城·锦海棠",
+            "district": "高新创新大道",
+            "developer": "绿城中国",
+            "tierTag": "品质改善",
+            "salesYi": 20.8,
+            "areaWanSqm": 8,
+            "avgPriceYuan": 25900
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "安徽置地",
+            "en": "Anhui Land",
+            "ownership": "地方国企",
+            "salesYi": 152,
+            "equitySalesYi": 119,
+            "areaWanSqm": 70.7,
+            "marketSharePct": 11.2,
+            "repProjects": "置地松印 · 置地云台映月"
+          },
+          {
+            "rank": 2,
+            "name": "高速地产",
+            "en": "Anhui Expressway",
+            "ownership": "地方国企",
+            "salesYi": 138,
+            "equitySalesYi": 108,
+            "areaWanSqm": 64.2,
+            "marketSharePct": 10.1,
+            "repProjects": "壹品森境 · 尚阖院"
+          },
+          {
+            "rank": 3,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 118,
+            "equitySalesYi": 90,
+            "areaWanSqm": 54.9,
+            "marketSharePct": 8.7,
+            "repProjects": "海上瑧悦 · 和光瑞府"
+          },
+          {
+            "rank": 4,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 106,
+            "equitySalesYi": 81,
+            "areaWanSqm": 49.3,
+            "marketSharePct": 7.8,
+            "repProjects": "招商玺 · 四季臻邸"
+          },
+          {
+            "rank": 5,
+            "name": "伟星房产",
+            "en": "Weixing",
+            "ownership": "民企",
+            "salesYi": 98,
+            "equitySalesYi": 61,
+            "areaWanSqm": 45.6,
+            "marketSharePct": 7.2,
+            "repProjects": "伟星天元 · 伟星T10"
+          },
+          {
+            "rank": 6,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 84,
+            "equitySalesYi": 64,
+            "areaWanSqm": 39.1,
+            "marketSharePct": 6.2,
+            "repProjects": "中海悦府 · 臻如府"
+          },
+          {
+            "rank": 7,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 79,
+            "equitySalesYi": 60,
+            "areaWanSqm": 36.7,
+            "marketSharePct": 5.8,
+            "repProjects": "华润望雲 · 润城中心"
+          },
+          {
+            "rank": 8,
+            "name": "越秀地产",
+            "en": "Yuexiu",
+            "ownership": "地方国企",
+            "salesYi": 68,
+            "equitySalesYi": 53,
+            "areaWanSqm": 31.6,
+            "marketSharePct": 5,
+            "repProjects": "越秀和樾府 · 观樾"
+          },
+          {
+            "rank": 9,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 61,
+            "equitySalesYi": 41,
+            "areaWanSqm": 28.4,
+            "marketSharePct": 4.5,
+            "repProjects": "锦海棠 · 燕语春风"
+          },
+          {
+            "rank": 10,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 54,
+            "equitySalesYi": 37,
+            "areaWanSqm": 25.1,
+            "marketSharePct": 4,
+            "repProjects": "万科朗拾森屿 · 璞拾隐翠"
+          }
+        ]
+      },
+      {
+        "id": "changzhou",
+        "zh": "常州",
+        "en": "Changzhou",
+        "region": "江浙沪",
+        "cluster": "长三角",
+        "tier": "二线",
+        "inYrd": true,
+        "salesValueYi": 640,
+        "salesAreaWanSqm": 412,
+        "salesYoyPct": -5.4,
+        "avgResaleYuan": 13600,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "嘉宏·印山风华",
+            "district": "新北恐龙园",
+            "developer": "嘉宏集团",
+            "tierTag": "核心改善",
+            "salesYi": 24.8,
+            "areaWanSqm": 9.7,
+            "avgPriceYuan": 25600
+          },
+          {
+            "rank": 2,
+            "name": "保利·大都汇",
+            "district": "天宁主城",
+            "developer": "保利发展",
+            "tierTag": "品质改善",
+            "salesYi": 21.6,
+            "areaWanSqm": 9.6,
+            "avgPriceYuan": 22400
+          },
+          {
+            "rank": 3,
+            "name": "绿城·江南里",
+            "district": "武进春秋淹城",
+            "developer": "绿城中国",
+            "tierTag": "中式叠墅",
+            "salesYi": 19.4,
+            "areaWanSqm": 6.7,
+            "avgPriceYuan": 28800
+          },
+          {
+            "rank": 4,
+            "name": "黑牡丹·大观",
+            "district": "新北高铁新城",
+            "developer": "黑牡丹集团",
+            "tierTag": "产城改善",
+            "salesYi": 17.8,
+            "areaWanSqm": 9,
+            "avgPriceYuan": 19800
+          },
+          {
+            "rank": 5,
+            "name": "龙湖·景粼天著",
+            "district": "钟楼皇粮浜",
+            "developer": "龙湖集团",
+            "tierTag": "品质刚改",
+            "salesYi": 16.2,
+            "areaWanSqm": 8.7,
+            "avgPriceYuan": 18600
+          },
+          {
+            "rank": 6,
+            "name": "新城·璞樾春秋",
+            "district": "武进湖塘",
+            "developer": "新城控股",
+            "tierTag": "改善热盘",
+            "salesYi": 15.1,
+            "areaWanSqm": 7.9,
+            "avgPriceYuan": 19200
+          },
+          {
+            "rank": 7,
+            "name": "中海·云樾里",
+            "district": "天宁凤凰新城",
+            "developer": "中海地产",
+            "tierTag": "核心改善",
+            "salesYi": 14.3,
+            "areaWanSqm": 6.7,
+            "avgPriceYuan": 21500
+          },
+          {
+            "rank": 8,
+            "name": "万科·国宾道",
+            "district": "新北中心",
+            "developer": "万科地产",
+            "tierTag": "品质改善",
+            "salesYi": 13.5,
+            "areaWanSqm": 5.9,
+            "avgPriceYuan": 22800
+          },
+          {
+            "rank": 9,
+            "name": "招商·花园城",
+            "district": "经开区",
+            "developer": "招商蛇口",
+            "tierTag": "刚改大盘",
+            "salesYi": 12.2,
+            "areaWanSqm": 7.7,
+            "avgPriceYuan": 15800
+          },
+          {
+            "rank": 10,
+            "name": "晋陵·文昌府",
+            "district": "天宁老城",
+            "developer": "晋陵投资",
+            "tierTag": "学区改善",
+            "salesYi": 11.4,
+            "areaWanSqm": 4.9,
+            "avgPriceYuan": 23500
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "嘉宏集团",
+            "en": "Jiahong",
+            "ownership": "民企",
+            "salesYi": 68,
+            "equitySalesYi": 42,
+            "areaWanSqm": 39.5,
+            "marketSharePct": 10.6,
+            "repProjects": "印山风华 · 江左风华"
+          },
+          {
+            "rank": 2,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 62,
+            "equitySalesYi": 47,
+            "areaWanSqm": 36,
+            "marketSharePct": 9.7,
+            "repProjects": "保利大都汇 · 天珺"
+          },
+          {
+            "rank": 3,
+            "name": "黑牡丹集团",
+            "en": "Black Peony",
+            "ownership": "地方国企",
+            "salesYi": 54,
+            "equitySalesYi": 42,
+            "areaWanSqm": 31.4,
+            "marketSharePct": 8.4,
+            "repProjects": "黑牡丹大观 · 弘阳国宾"
+          },
+          {
+            "rank": 4,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 48,
+            "equitySalesYi": 33,
+            "areaWanSqm": 27.9,
+            "marketSharePct": 7.5,
+            "repProjects": "江南里 · 桂语江南"
+          },
+          {
+            "rank": 5,
+            "name": "新城控股",
+            "en": "Seazen",
+            "ownership": "民企",
+            "salesYi": 44,
+            "equitySalesYi": 27,
+            "areaWanSqm": 25.6,
+            "marketSharePct": 6.9,
+            "repProjects": "璞樾春秋 · 路劲城"
+          },
+          {
+            "rank": 6,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 39,
+            "equitySalesYi": 30,
+            "areaWanSqm": 22.7,
+            "marketSharePct": 6.1,
+            "repProjects": "云樾里 · 桂语听澜"
+          },
+          {
+            "rank": 7,
+            "name": "晋陵投资",
+            "en": "Jinling",
+            "ownership": "地方国企",
+            "salesYi": 36,
+            "equitySalesYi": 28,
+            "areaWanSqm": 20.9,
+            "marketSharePct": 5.6,
+            "repProjects": "文昌府 · 翠礼峰"
+          },
+          {
+            "rank": 8,
+            "name": "龙湖集团",
+            "en": "Longfor",
+            "ownership": "民企",
+            "salesYi": 33,
+            "equitySalesYi": 20,
+            "areaWanSqm": 19.2,
+            "marketSharePct": 5.2,
+            "repProjects": "景粼天著 · 龙宸壹号"
+          },
+          {
+            "rank": 9,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 29,
+            "equitySalesYi": 20,
+            "areaWanSqm": 16.9,
+            "marketSharePct": 4.5,
+            "repProjects": "国宾道 · 臻湾汇"
+          },
+          {
+            "rank": 10,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 26,
+            "equitySalesYi": 20,
+            "areaWanSqm": 15.1,
+            "marketSharePct": 4.1,
+            "repProjects": "招商花园城 · 璀璨天成"
+          }
+        ]
+      },
+      {
+        "id": "wenzhou",
+        "zh": "温州",
+        "en": "Wenzhou",
+        "region": "江浙沪",
+        "cluster": "长三角",
+        "tier": "二线",
+        "inYrd": true,
+        "salesValueYi": 820,
+        "salesAreaWanSqm": 385,
+        "salesYoyPct": -4.1,
+        "avgResaleYuan": 19200,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "绿城·凤起鹿鸣",
+            "district": "鹿城滨江CBD",
+            "developer": "绿城中国",
+            "tierTag": "顶豪江景",
+            "salesYi": 42.5,
+            "areaWanSqm": 9.1,
+            "avgPriceYuan": 46800
+          },
+          {
+            "rank": 2,
+            "name": "华润·瑞府",
+            "district": "鹿城南塘",
+            "developer": "华润置地",
+            "tierTag": "顶豪改善",
+            "salesYi": 36.8,
+            "areaWanSqm": 8.9,
+            "avgPriceYuan": 41200
+          },
+          {
+            "rank": 3,
+            "name": "保利·天珺",
+            "district": "鹿城七都岛",
+            "developer": "保利发展",
+            "tierTag": "江岛改善",
+            "salesYi": 31.4,
+            "areaWanSqm": 9.6,
+            "avgPriceYuan": 32600
+          },
+          {
+            "rank": 4,
+            "name": "招商·保利天樾玺",
+            "district": "瓯海中央绿轴",
+            "developer": "招商蛇口",
+            "tierTag": "核心改善",
+            "salesYi": 28.6,
+            "areaWanSqm": 8.5,
+            "avgPriceYuan": 33800
+          },
+          {
+            "rank": 5,
+            "name": "建发·云启",
+            "district": "鹿城仰双片区",
+            "developer": "建发房产",
+            "tierTag": "新中式改善",
+            "salesYi": 24.2,
+            "areaWanSqm": 8.5,
+            "avgPriceYuan": 28500
+          },
+          {
+            "rank": 6,
+            "name": "温州城发·鹿鸣院",
+            "district": "鹿城主城",
+            "developer": "温州城发",
+            "tierTag": "品质改善",
+            "salesYi": 21.8,
+            "areaWanSqm": 7,
+            "avgPriceYuan": 31200
+          },
+          {
+            "rank": 7,
+            "name": "万科·璞拾云洲",
+            "district": "龙湾浙南科技城",
+            "developer": "万科地产",
+            "tierTag": "产城刚改",
+            "salesYi": 19.5,
+            "areaWanSqm": 8.3,
+            "avgPriceYuan": 23400
+          },
+          {
+            "rank": 8,
+            "name": "中海·鹿洲府",
+            "district": "鹿城滨江",
+            "developer": "中海地产",
+            "tierTag": "核心改善",
+            "salesYi": 18.2,
+            "areaWanSqm": 5.3,
+            "avgPriceYuan": 34500
+          },
+          {
+            "rank": 9,
+            "name": "时代·滨江上品",
+            "district": "瑞安滨海",
+            "developer": "时代集团",
+            "tierTag": "民资热盘",
+            "salesYi": 16.4,
+            "areaWanSqm": 7.5,
+            "avgPriceYuan": 21800
+          },
+          {
+            "rank": 10,
+            "name": "新希望·天境",
+            "district": "乐清中心区",
+            "developer": "新希望地产",
+            "tierTag": "强县改善",
+            "salesYi": 14.9,
+            "areaWanSqm": 6.6,
+            "avgPriceYuan": 22600
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 112,
+            "equitySalesYi": 76,
+            "areaWanSqm": 48.3,
+            "marketSharePct": 13.7,
+            "repProjects": "凤起鹿鸣 · 留香园"
+          },
+          {
+            "rank": 2,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 94,
+            "equitySalesYi": 71,
+            "areaWanSqm": 40.5,
+            "marketSharePct": 11.5,
+            "repProjects": "华润瑞府 · 九悦"
+          },
+          {
+            "rank": 3,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 82,
+            "equitySalesYi": 62,
+            "areaWanSqm": 35.3,
+            "marketSharePct": 10,
+            "repProjects": "保利天珺 · 招商保利天樾玺"
+          },
+          {
+            "rank": 4,
+            "name": "温州城发",
+            "en": "Wenzhou Urban",
+            "ownership": "地方国企",
+            "salesYi": 74,
+            "equitySalesYi": 58,
+            "areaWanSqm": 31.9,
+            "marketSharePct": 9,
+            "repProjects": "鹿鸣院 · 滨江云谷"
+          },
+          {
+            "rank": 5,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 66,
+            "equitySalesYi": 50,
+            "areaWanSqm": 28.4,
+            "marketSharePct": 8,
+            "repProjects": "天樾玺 · 臻境"
+          },
+          {
+            "rank": 6,
+            "name": "建发房产",
+            "en": "C&D",
+            "ownership": "地方国企",
+            "salesYi": 58,
+            "equitySalesYi": 45,
+            "areaWanSqm": 25,
+            "marketSharePct": 7.1,
+            "repProjects": "建发云启 · 缦云"
+          },
+          {
+            "rank": 7,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 52,
+            "equitySalesYi": 35,
+            "areaWanSqm": 22.4,
+            "marketSharePct": 6.3,
+            "repProjects": "璞拾云洲 · 世纪之光"
+          },
+          {
+            "rank": 8,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 46,
+            "equitySalesYi": 35,
+            "areaWanSqm": 19.8,
+            "marketSharePct": 5.6,
+            "repProjects": "鹿洲府 · 九里"
+          },
+          {
+            "rank": 9,
+            "name": "时代集团",
+            "en": "Shidai WZ",
+            "ownership": "民企",
+            "salesYi": 41,
+            "equitySalesYi": 25,
+            "areaWanSqm": 17.7,
+            "marketSharePct": 5,
+            "repProjects": "滨江上品 · 时代壹号"
+          },
+          {
+            "rank": 10,
+            "name": "新希望地产",
+            "en": "New Hope",
+            "ownership": "民企",
+            "salesYi": 35,
+            "equitySalesYi": 22,
+            "areaWanSqm": 15.1,
+            "marketSharePct": 4.3,
+            "repProjects": "新希望天境 · 白麓城"
+          }
+        ]
+      },
+      {
+        "id": "nantong",
+        "zh": "南通",
+        "en": "Nantong",
+        "region": "江浙沪",
+        "cluster": "长三角",
+        "tier": "二线",
+        "inYrd": true,
+        "salesValueYi": 580,
+        "salesAreaWanSqm": 392,
+        "salesYoyPct": -5.8,
+        "avgResaleYuan": 13200,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "仁恒·紫琅世纪",
+            "district": "崇川中创区",
+            "developer": "仁恒置地",
+            "tierTag": "核心改善",
+            "salesYi": 24.2,
+            "areaWanSqm": 9,
+            "avgPriceYuan": 26800
+          },
+          {
+            "rank": 2,
+            "name": "绿城·沁兰园",
+            "district": "崇川主城",
+            "developer": "绿城中国",
+            "tierTag": "品质改善",
+            "salesYi": 20.8,
+            "areaWanSqm": 8.5,
+            "avgPriceYuan": 24500
+          },
+          {
+            "rank": 3,
+            "name": "炜赋·紫琅天成",
+            "district": "崇川中创区",
+            "developer": "炜赋集团",
+            "tierTag": "国企标杆",
+            "salesYi": 18.6,
+            "areaWanSqm": 8,
+            "avgPriceYuan": 23200
+          },
+          {
+            "rank": 4,
+            "name": "保利·紫琅上院",
+            "district": "崇川紫琅湖",
+            "developer": "保利发展",
+            "tierTag": "湖居改善",
+            "salesYi": 16.9,
+            "areaWanSqm": 7,
+            "avgPriceYuan": 24100
+          },
+          {
+            "rank": 5,
+            "name": "招商·滨江玺",
+            "district": "崇川五山滨江",
+            "developer": "招商蛇口",
+            "tierTag": "顶豪江景",
+            "salesYi": 15.8,
+            "areaWanSqm": 5.4,
+            "avgPriceYuan": 29400
+          },
+          {
+            "rank": 6,
+            "name": "万科·榄境",
+            "district": "崇川新城",
+            "developer": "万科地产",
+            "tierTag": "品质改善",
+            "salesYi": 14.2,
+            "areaWanSqm": 6.5,
+            "avgPriceYuan": 21800
+          },
+          {
+            "rank": 7,
+            "name": "南通轨交·江海映",
+            "district": "开发区能达",
+            "developer": "南通轨交",
+            "tierTag": "TOD刚改",
+            "salesYi": 12.8,
+            "areaWanSqm": 7.8,
+            "avgPriceYuan": 16500
+          },
+          {
+            "rank": 8,
+            "name": "华润·悦府",
+            "district": "崇川北翼",
+            "developer": "华润置地",
+            "tierTag": "核心刚改",
+            "salesYi": 11.9,
+            "areaWanSqm": 6.1,
+            "avgPriceYuan": 19600
+          },
+          {
+            "rank": 9,
+            "name": "中海·翠湖溪岸",
+            "district": "海门滨江",
+            "developer": "中海地产",
+            "tierTag": "沪通改善",
+            "salesYi": 10.6,
+            "areaWanSqm": 6.1,
+            "avgPriceYuan": 17400
+          },
+          {
+            "rank": 10,
+            "name": "致豪·海上传奇",
+            "district": "崇川濠河",
+            "developer": "致豪地产",
+            "tierTag": "老城改善",
+            "salesYi": 9.8,
+            "areaWanSqm": 4.1,
+            "avgPriceYuan": 23800
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "炜赋集团",
+            "en": "Weifu Group",
+            "ownership": "地方国企",
+            "salesYi": 66,
+            "equitySalesYi": 51,
+            "areaWanSqm": 40.2,
+            "marketSharePct": 11.4,
+            "repProjects": "紫琅天成 · 炜赋花苑"
+          },
+          {
+            "rank": 2,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 58,
+            "equitySalesYi": 39,
+            "areaWanSqm": 35.4,
+            "marketSharePct": 10,
+            "repProjects": "沁兰园 · 晓风印月"
+          },
+          {
+            "rank": 3,
+            "name": "仁恒置地",
+            "en": "Yanlord",
+            "ownership": "民企",
+            "salesYi": 52,
+            "equitySalesYi": 32,
+            "areaWanSqm": 31.7,
+            "marketSharePct": 9,
+            "repProjects": "紫琅世纪 · 公园世纪"
+          },
+          {
+            "rank": 4,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 48,
+            "equitySalesYi": 36,
+            "areaWanSqm": 29.3,
+            "marketSharePct": 8.3,
+            "repProjects": "紫琅上院 · 阅江台"
+          },
+          {
+            "rank": 5,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 42,
+            "equitySalesYi": 32,
+            "areaWanSqm": 25.6,
+            "marketSharePct": 7.2,
+            "repProjects": "招商滨江玺 · 雍景湾"
+          },
+          {
+            "rank": 6,
+            "name": "南通轨交",
+            "en": "Nantong Metro",
+            "ownership": "地方国企",
+            "salesYi": 38,
+            "equitySalesYi": 30,
+            "areaWanSqm": 23.2,
+            "marketSharePct": 6.6,
+            "repProjects": "江海映 · 轨交锦园"
+          },
+          {
+            "rank": 7,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 34,
+            "equitySalesYi": 23,
+            "areaWanSqm": 20.7,
+            "marketSharePct": 5.9,
+            "repProjects": "万科榄境 · 方圆"
+          },
+          {
+            "rank": 8,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 31,
+            "equitySalesYi": 24,
+            "areaWanSqm": 18.9,
+            "marketSharePct": 5.3,
+            "repProjects": "华润悦府 · 润悦湾"
+          },
+          {
+            "rank": 9,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 27,
+            "equitySalesYi": 21,
+            "areaWanSqm": 16.5,
+            "marketSharePct": 4.7,
+            "repProjects": "翠湖溪岸 · 上林公馆"
+          },
+          {
+            "rank": 10,
+            "name": "致豪地产",
+            "en": "Zhihao",
+            "ownership": "民企",
+            "salesYi": 24,
+            "equitySalesYi": 15,
+            "areaWanSqm": 14.6,
+            "marketSharePct": 4.1,
+            "repProjects": "海上传奇 · 濠滨云邸"
+          }
+        ]
+      },
+      {
+        "id": "foshan",
+        "zh": "佛山",
+        "en": "Foshan",
+        "region": "大湾区",
+        "cluster": "粤港澳大湾区",
+        "tier": "新一线",
+        "inYrd": false,
+        "salesValueYi": 1180,
+        "salesAreaWanSqm": 725,
+        "salesYoyPct": -4.2,
+        "avgResaleYuan": 14800,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "保利·映月湖天珺",
+            "district": "南海桂城映月湖",
+            "developer": "保利发展",
+            "tierTag": "广佛核心改善",
+            "salesYi": 44.6,
+            "areaWanSqm": 13,
+            "avgPriceYuan": 34200
+          },
+          {
+            "rank": 2,
+            "name": "保利·灯湖天珺",
+            "district": "南海千灯湖",
+            "developer": "保利发展",
+            "tierTag": "顶豪改善",
+            "salesYi": 39.8,
+            "areaWanSqm": 9.1,
+            "avgPriceYuan": 43500
+          },
+          {
+            "rank": 3,
+            "name": "华润·顺德悦府",
+            "district": "顺德大良东区",
+            "developer": "华润置地",
+            "tierTag": "核心改善",
+            "salesYi": 34.2,
+            "areaWanSqm": 12.8,
+            "avgPriceYuan": 26800
+          },
+          {
+            "rank": 4,
+            "name": "建发·灯湖缦云",
+            "district": "南海千灯湖",
+            "developer": "建发房产",
+            "tierTag": "新中式改善",
+            "salesYi": 31.5,
+            "areaWanSqm": 8.6,
+            "avgPriceYuan": 36500
+          },
+          {
+            "rank": 5,
+            "name": "越秀·星汇文瀚",
+            "district": "南海三山新城",
+            "developer": "越秀地产",
+            "tierTag": "广佛刚改",
+            "salesYi": 28.4,
+            "areaWanSqm": 10.4,
+            "avgPriceYuan": 27400
+          },
+          {
+            "rank": 6,
+            "name": "招商·华玺",
+            "district": "禅城亚艺湖",
+            "developer": "招商蛇口",
+            "tierTag": "顶豪改善",
+            "salesYi": 26.2,
+            "areaWanSqm": 7.8,
+            "avgPriceYuan": 33600
+          },
+          {
+            "rank": 7,
+            "name": "中海·文锦国际",
+            "district": "禅城季华路",
+            "developer": "中海地产",
+            "tierTag": "品质刚改",
+            "salesYi": 23.8,
+            "areaWanSqm": 10.1,
+            "avgPriceYuan": 23500
+          },
+          {
+            "rank": 8,
+            "name": "万科·世纪灯湖",
+            "district": "南海千灯湖",
+            "developer": "万科地产",
+            "tierTag": "核心改善",
+            "salesYi": 21.4,
+            "areaWanSqm": 6.5,
+            "avgPriceYuan": 32800
+          },
+          {
+            "rank": 9,
+            "name": "美的·云悦江山",
+            "district": "顺德北滘新城",
+            "developer": "美的置业",
+            "tierTag": "产城改善",
+            "salesYi": 19.6,
+            "areaWanSqm": 8.6,
+            "avgPriceYuan": 22800
+          },
+          {
+            "rank": 10,
+            "name": "顺控·博悦湾",
+            "district": "顺德容桂",
+            "developer": "顺控城投",
+            "tierTag": "滨水刚改",
+            "salesYi": 17.8,
+            "areaWanSqm": 10.6,
+            "avgPriceYuan": 16800
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 186,
+            "equitySalesYi": 141,
+            "areaWanSqm": 104.5,
+            "marketSharePct": 15.8,
+            "repProjects": "灯湖天珺 · 映月湖天珺"
+          },
+          {
+            "rank": 2,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 112,
+            "equitySalesYi": 85,
+            "areaWanSqm": 62.9,
+            "marketSharePct": 9.5,
+            "repProjects": "顺德悦府 · 顺德万象汇"
+          },
+          {
+            "rank": 3,
+            "name": "越秀地产",
+            "en": "Yuexiu",
+            "ownership": "地方国企",
+            "salesYi": 94,
+            "equitySalesYi": 73,
+            "areaWanSqm": 52.8,
+            "marketSharePct": 8,
+            "repProjects": "星汇文瀚 · 阅湖台"
+          },
+          {
+            "rank": 4,
+            "name": "建发房产",
+            "en": "C&D",
+            "ownership": "地方国企",
+            "salesYi": 86,
+            "equitySalesYi": 67,
+            "areaWanSqm": 48.3,
+            "marketSharePct": 7.3,
+            "repProjects": "灯湖缦云 · 观云"
+          },
+          {
+            "rank": 5,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 78,
+            "equitySalesYi": 59,
+            "areaWanSqm": 43.8,
+            "marketSharePct": 6.6,
+            "repProjects": "招商华玺 · 璀璨曦城"
+          },
+          {
+            "rank": 6,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 72,
+            "equitySalesYi": 55,
+            "areaWanSqm": 40.4,
+            "marketSharePct": 6.1,
+            "repProjects": "文锦国际 · 丽湾尚宸"
+          },
+          {
+            "rank": 7,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 66,
+            "equitySalesYi": 45,
+            "areaWanSqm": 37.1,
+            "marketSharePct": 5.6,
+            "repProjects": "世纪灯湖 · 璞悦山"
+          },
+          {
+            "rank": 8,
+            "name": "美的置业",
+            "en": "Midea Real Estate",
+            "ownership": "民企",
+            "salesYi": 58,
+            "equitySalesYi": 36,
+            "areaWanSqm": 32.6,
+            "marketSharePct": 4.9,
+            "repProjects": "云悦江山 · 凤凰台"
+          },
+          {
+            "rank": 9,
+            "name": "顺控城投",
+            "en": "Shunkong",
+            "ownership": "地方国企",
+            "salesYi": 49,
+            "equitySalesYi": 38,
+            "areaWanSqm": 27.5,
+            "marketSharePct": 4.2,
+            "repProjects": "博悦湾 · 顺控桂语"
+          },
+          {
+            "rank": 10,
+            "name": "佛山建发",
+            "en": "Foshan C&D",
+            "ownership": "地方国企",
+            "salesYi": 42,
+            "equitySalesYi": 33,
+            "areaWanSqm": 23.6,
+            "marketSharePct": 3.6,
+            "repProjects": "星辰里 · 城发悦城"
+          }
+        ]
+      },
+      {
+        "id": "dongguan",
+        "zh": "东莞",
+        "en": "Dongguan",
+        "region": "大湾区",
+        "cluster": "粤港澳大湾区",
+        "tier": "新一线",
+        "inYrd": false,
+        "salesValueYi": 960,
+        "salesAreaWanSqm": 368,
+        "salesYoyPct": -3.5,
+        "avgResaleYuan": 21500,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "华润·松湖润府",
+            "district": "松山湖核心",
+            "developer": "华润置地",
+            "tierTag": "科创顶豪",
+            "salesYi": 46.8,
+            "areaWanSqm": 10.4,
+            "avgPriceYuan": 45200
+          },
+          {
+            "rank": 2,
+            "name": "华润·万象滨海购物村悦府",
+            "district": "滨海湾新区",
+            "developer": "华润置地",
+            "tierTag": "湾区改善",
+            "salesYi": 38.4,
+            "areaWanSqm": 11,
+            "avgPriceYuan": 34800
+          },
+          {
+            "rank": 3,
+            "name": "保利·天珺",
+            "district": "南城国际商务区",
+            "developer": "保利发展",
+            "tierTag": "CBD顶豪",
+            "salesYi": 35.2,
+            "areaWanSqm": 7.6,
+            "avgPriceYuan": 46500
+          },
+          {
+            "rank": 4,
+            "name": "万科·瑧湾汇",
+            "district": "南城CBD",
+            "developer": "万科地产",
+            "tierTag": "核心改善",
+            "salesYi": 31.6,
+            "areaWanSqm": 7.1,
+            "avgPriceYuan": 44800
+          },
+          {
+            "rank": 5,
+            "name": "中海·松湖云锦",
+            "district": "松山湖片区",
+            "developer": "中海地产",
+            "tierTag": "科创改善",
+            "salesYi": 27.9,
+            "areaWanSqm": 7.7,
+            "avgPriceYuan": 36200
+          },
+          {
+            "rank": 6,
+            "name": "建发·缦云",
+            "district": "东城黄旗南",
+            "developer": "建发房产",
+            "tierTag": "豪宅改善",
+            "salesYi": 25.4,
+            "areaWanSqm": 6,
+            "avgPriceYuan": 42600
+          },
+          {
+            "rank": 7,
+            "name": "招商·雍景湾",
+            "district": "厚街/滨海",
+            "developer": "招商蛇口",
+            "tierTag": "品质刚改",
+            "salesYi": 22.1,
+            "areaWanSqm": 8.6,
+            "avgPriceYuan": 25800
+          },
+          {
+            "rank": 8,
+            "name": "民盈·高田国贸府",
+            "district": "南城中心",
+            "developer": "民盈集团",
+            "tierTag": "本土改善",
+            "salesYi": 19.8,
+            "areaWanSqm": 5.2,
+            "avgPriceYuan": 38400
+          },
+          {
+            "rank": 9,
+            "name": "东莞交投·置业云著",
+            "district": "虎门高铁站",
+            "developer": "东莞交投",
+            "tierTag": "TOD刚改",
+            "salesYi": 17.6,
+            "areaWanSqm": 6.7,
+            "avgPriceYuan": 26400
+          },
+          {
+            "rank": 10,
+            "name": "深业·松湖云诚",
+            "district": "大朗/松山湖",
+            "developer": "深业集团",
+            "tierTag": "深莞改善",
+            "salesYi": 15.9,
+            "areaWanSqm": 5.6,
+            "avgPriceYuan": 28200
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 148,
+            "equitySalesYi": 112,
+            "areaWanSqm": 55.2,
+            "marketSharePct": 15.4,
+            "repProjects": "松湖润府 · 滨海润府"
+          },
+          {
+            "rank": 2,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 112,
+            "equitySalesYi": 85,
+            "areaWanSqm": 41.8,
+            "marketSharePct": 11.7,
+            "repProjects": "保利天珺 · 保利首铸鹭湾"
+          },
+          {
+            "rank": 3,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 96,
+            "equitySalesYi": 65,
+            "areaWanSqm": 35.8,
+            "marketSharePct": 10,
+            "repProjects": "瑧湾汇 · 松悦花园"
+          },
+          {
+            "rank": 4,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 82,
+            "equitySalesYi": 62,
+            "areaWanSqm": 30.6,
+            "marketSharePct": 8.5,
+            "repProjects": "松湖云锦 · 凤凰熙岸"
+          },
+          {
+            "rank": 5,
+            "name": "建发房产",
+            "en": "C&D",
+            "ownership": "地方国企",
+            "salesYi": 68,
+            "equitySalesYi": 53,
+            "areaWanSqm": 25.4,
+            "marketSharePct": 7.1,
+            "repProjects": "黄旗南缦云 · 悦府"
+          },
+          {
+            "rank": 6,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 61,
+            "equitySalesYi": 46,
+            "areaWanSqm": 22.8,
+            "marketSharePct": 6.4,
+            "repProjects": "招商雍景湾 · 臻湾府"
+          },
+          {
+            "rank": 7,
+            "name": "东莞交投",
+            "en": "DG Traffic",
+            "ownership": "地方国企",
+            "salesYi": 54,
+            "equitySalesYi": 42,
+            "areaWanSqm": 20.1,
+            "marketSharePct": 5.6,
+            "repProjects": "虎门TOD · 交投云著"
+          },
+          {
+            "rank": 8,
+            "name": "深业集团",
+            "en": "Shum Yip",
+            "ownership": "地方国企",
+            "salesYi": 46,
+            "equitySalesYi": 36,
+            "areaWanSqm": 17.2,
+            "marketSharePct": 4.8,
+            "repProjects": "松湖云诚 · 泰富广场"
+          },
+          {
+            "rank": 9,
+            "name": "民盈集团",
+            "en": "Minying",
+            "ownership": "民企",
+            "salesYi": 41,
+            "equitySalesYi": 25,
+            "areaWanSqm": 15.3,
+            "marketSharePct": 4.3,
+            "repProjects": "高田国贸府 · 国贸中心"
+          },
+          {
+            "rank": 10,
+            "name": "光大地产",
+            "en": "Guangda DG",
+            "ownership": "民企",
+            "salesYi": 36,
+            "equitySalesYi": 22,
+            "areaWanSqm": 13.4,
+            "marketSharePct": 3.8,
+            "repProjects": "锦绣山河 · 天骄国际"
+          }
+        ]
+      },
+      {
+        "id": "zhuhai",
+        "zh": "珠海",
+        "en": "Zhuhai",
+        "region": "大湾区",
+        "cluster": "粤港澳大湾区",
+        "tier": "二线",
+        "inYrd": false,
+        "salesValueYi": 610,
+        "salesAreaWanSqm": 268,
+        "salesYoyPct": -2.9,
+        "avgResaleYuan": 20400,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "华发·湾玺壹号",
+            "district": "十字门中央商务区",
+            "developer": "华发股份",
+            "tierTag": "港澳顶豪",
+            "salesYi": 38.6,
+            "areaWanSqm": 8.6,
+            "avgPriceYuan": 44800
+          },
+          {
+            "rank": 2,
+            "name": "华发·琴澳新城四季峰景",
+            "district": "十字门/横琴口岸",
+            "developer": "华发股份",
+            "tierTag": "琴澳改善",
+            "salesYi": 31.4,
+            "areaWanSqm": 9.2,
+            "avgPriceYuan": 34200
+          },
+          {
+            "rank": 3,
+            "name": "中海·寰宇天下",
+            "district": "香洲情侣路",
+            "developer": "中海地产",
+            "tierTag": "海景顶豪",
+            "salesYi": 27.8,
+            "areaWanSqm": 6.5,
+            "avgPriceYuan": 42500
+          },
+          {
+            "rank": 4,
+            "name": "兴格·邻礼",
+            "district": "香洲主城",
+            "developer": "格力地产/兴格",
+            "tierTag": "品质改善",
+            "salesYi": 23.2,
+            "areaWanSqm": 7.1,
+            "avgPriceYuan": 32600
+          },
+          {
+            "rank": 5,
+            "name": "保利·九洲天珀",
+            "district": "吉大九洲湾",
+            "developer": "保利发展",
+            "tierTag": "海景改善",
+            "salesYi": 20.6,
+            "areaWanSqm": 5.2,
+            "avgPriceYuan": 39800
+          },
+          {
+            "rank": 6,
+            "name": "华润·横琴万象世界",
+            "district": "横琴粤澳深合区",
+            "developer": "华润置地",
+            "tierTag": "琴澳资产",
+            "salesYi": 18.4,
+            "areaWanSqm": 4.8,
+            "avgPriceYuan": 38200
+          },
+          {
+            "rank": 7,
+            "name": "仁恒·滨海湾",
+            "district": "高新唐家湾",
+            "developer": "仁恒置地",
+            "tierTag": "滨海改善",
+            "salesYi": 16.5,
+            "areaWanSqm": 5.8,
+            "avgPriceYuan": 28600
+          },
+          {
+            "rank": 8,
+            "name": "招商·华发湖心明荟",
+            "district": "斗门湖心新城",
+            "developer": "招商蛇口",
+            "tierTag": "刚改大盘",
+            "salesYi": 14.8,
+            "areaWanSqm": 8.8,
+            "avgPriceYuan": 16800
+          },
+          {
+            "rank": 9,
+            "name": "正方·云溪谷",
+            "district": "香洲凤凰山",
+            "developer": "正方集团",
+            "tierTag": "生态改善",
+            "salesYi": 13.4,
+            "areaWanSqm": 4.6,
+            "avgPriceYuan": 29200
+          },
+          {
+            "rank": 10,
+            "name": "万科·海上城市",
+            "district": "金湾航空新城",
+            "developer": "万科地产",
+            "tierTag": "新城刚改",
+            "salesYi": 12.1,
+            "areaWanSqm": 5.6,
+            "avgPriceYuan": 21500
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "华发股份",
+            "en": "Huafa Properties",
+            "ownership": "地方国企",
+            "salesYi": 188,
+            "equitySalesYi": 147,
+            "areaWanSqm": 75.8,
+            "marketSharePct": 30.8,
+            "repProjects": "湾玺壹号 · 琴澳新城 · 华发悦府"
+          },
+          {
+            "rank": 2,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 68,
+            "equitySalesYi": 52,
+            "areaWanSqm": 27.4,
+            "marketSharePct": 11.1,
+            "repProjects": "寰宇天下 · 银海湾"
+          },
+          {
+            "rank": 3,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 54,
+            "equitySalesYi": 41,
+            "areaWanSqm": 21.8,
+            "marketSharePct": 8.9,
+            "repProjects": "九洲天珀 · 保利海上五月花"
+          },
+          {
+            "rank": 4,
+            "name": "兴格/格力地产",
+            "en": "Gree Real Estate",
+            "ownership": "地方国企",
+            "salesYi": 46,
+            "equitySalesYi": 36,
+            "areaWanSqm": 18.5,
+            "marketSharePct": 7.5,
+            "repProjects": "兴格邻礼 · 格力海岸"
+          },
+          {
+            "rank": 5,
+            "name": "正方集团",
+            "en": "Zhengfang",
+            "ownership": "地方国企",
+            "salesYi": 39,
+            "equitySalesYi": 30,
+            "areaWanSqm": 15.7,
+            "marketSharePct": 6.4,
+            "repProjects": "正方云溪谷 · 南湾首府"
+          },
+          {
+            "rank": 6,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 34,
+            "equitySalesYi": 26,
+            "areaWanSqm": 13.7,
+            "marketSharePct": 5.6,
+            "repProjects": "横琴万象世界 · 润府"
+          },
+          {
+            "rank": 7,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 30,
+            "equitySalesYi": 23,
+            "areaWanSqm": 12.1,
+            "marketSharePct": 4.9,
+            "repProjects": "湖心明荟 · 招商依云水岸"
+          },
+          {
+            "rank": 8,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 26,
+            "equitySalesYi": 18,
+            "areaWanSqm": 10.5,
+            "marketSharePct": 4.3,
+            "repProjects": "海上城市 · 翡翠中央"
+          },
+          {
+            "rank": 9,
+            "name": "仁恒置地",
+            "en": "Yanlord",
+            "ownership": "民企",
+            "salesYi": 23,
+            "equitySalesYi": 14,
+            "areaWanSqm": 9.3,
+            "marketSharePct": 3.8,
+            "repProjects": "仁恒滨海湾 · 滨海中心"
+          },
+          {
+            "rank": 10,
+            "name": "大横琴置业",
+            "en": "Da Hengqin",
+            "ownership": "地方国企",
+            "salesYi": 20,
+            "equitySalesYi": 16,
+            "areaWanSqm": 8.1,
+            "marketSharePct": 3.3,
+            "repProjects": "琴澳湾1号 · 科学城"
+          }
+        ]
+      },
+      {
+        "id": "tianjin",
+        "zh": "天津",
+        "en": "Tianjin",
+        "region": "京津冀",
+        "cluster": "京津冀",
+        "tier": "新一线",
+        "inYrd": false,
+        "salesValueYi": 1580,
+        "salesAreaWanSqm": 890,
+        "salesYoyPct": -2.8,
+        "avgResaleYuan": 16200,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "中海·峰境南开",
+            "district": "南开天拖",
+            "developer": "中海地产",
+            "tierTag": "核心改善",
+            "salesYi": 54.2,
+            "areaWanSqm": 11.2,
+            "avgPriceYuan": 48600
+          },
+          {
+            "rank": 2,
+            "name": "泰达格调·隐秀",
+            "district": "河西梅江",
+            "developer": "泰达建设",
+            "tierTag": "本土标杆",
+            "salesYi": 47.8,
+            "areaWanSqm": 11.1,
+            "avgPriceYuan": 43200
+          },
+          {
+            "rank": 3,
+            "name": "中海·凌云源境",
+            "district": "河西陈塘",
+            "developer": "中海地产",
+            "tierTag": "河西热盘",
+            "salesYi": 42.5,
+            "areaWanSqm": 10.2,
+            "avgPriceYuan": 41800
+          },
+          {
+            "rank": 4,
+            "name": "绿城·水西雲庐",
+            "district": "西青水西公园",
+            "developer": "绿城中国",
+            "tierTag": "低密改善",
+            "salesYi": 38.6,
+            "areaWanSqm": 11.9,
+            "avgPriceYuan": 32500
+          },
+          {
+            "rank": 5,
+            "name": "保利·西棠和煦",
+            "district": "和平/南开交界",
+            "developer": "保利发展",
+            "tierTag": "学区改善",
+            "salesYi": 35.4,
+            "areaWanSqm": 6.5,
+            "avgPriceYuan": 54200
+          },
+          {
+            "rank": 6,
+            "name": "招商·江山玺",
+            "district": "和平/河西",
+            "developer": "招商蛇口",
+            "tierTag": "顶豪改善",
+            "salesYi": 32.1,
+            "areaWanSqm": 5.7,
+            "avgPriceYuan": 56800
+          },
+          {
+            "rank": 7,
+            "name": "建投·誉河院",
+            "district": "河西新梅江",
+            "developer": "天津建投",
+            "tierTag": "国企改善",
+            "salesYi": 28.9,
+            "areaWanSqm": 7.9,
+            "avgPriceYuan": 36500
+          },
+          {
+            "rank": 8,
+            "name": "万科·东庐",
+            "district": "东丽津滨大道",
+            "developer": "万科地产",
+            "tierTag": "品质刚改",
+            "salesYi": 26.4,
+            "areaWanSqm": 11.6,
+            "avgPriceYuan": 22800
+          },
+          {
+            "rank": 9,
+            "name": "金茂·泮湖满庭",
+            "district": "滨海生态城",
+            "developer": "中国金茂",
+            "tierTag": "滨海热盘",
+            "salesYi": 23.5,
+            "areaWanSqm": 12.6,
+            "avgPriceYuan": 18600
+          },
+          {
+            "rank": 10,
+            "name": "城投·东方紫宸",
+            "district": "河东海河沿岸",
+            "developer": "天津城投",
+            "tierTag": "河景改善",
+            "salesYi": 21.2,
+            "areaWanSqm": 6,
+            "avgPriceYuan": 35200
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 196,
+            "equitySalesYi": 149,
+            "areaWanSqm": 100,
+            "marketSharePct": 12.4,
+            "repProjects": "峰境南开 · 凌云源境 · 境梅江"
+          },
+          {
+            "rank": 2,
+            "name": "泰达建设",
+            "en": "TEDA Construction",
+            "ownership": "地方国企",
+            "salesYi": 148,
+            "equitySalesYi": 115,
+            "areaWanSqm": 75.5,
+            "marketSharePct": 9.4,
+            "repProjects": "格调隐秀 · 格调瑰丽"
+          },
+          {
+            "rank": 3,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 126,
+            "equitySalesYi": 96,
+            "areaWanSqm": 64.3,
+            "marketSharePct": 8,
+            "repProjects": "西棠和煦 · 津门天珺"
+          },
+          {
+            "rank": 4,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 112,
+            "equitySalesYi": 76,
+            "areaWanSqm": 57.1,
+            "marketSharePct": 7.1,
+            "repProjects": "水西雲庐 · 桂月雲翠"
+          },
+          {
+            "rank": 5,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 98,
+            "equitySalesYi": 74,
+            "areaWanSqm": 50,
+            "marketSharePct": 6.2,
+            "repProjects": "江山玺 · 招商揽阅"
+          },
+          {
+            "rank": 6,
+            "name": "天津城投",
+            "en": "Tianjin Urban",
+            "ownership": "地方国企",
+            "salesYi": 88,
+            "equitySalesYi": 69,
+            "areaWanSqm": 44.9,
+            "marketSharePct": 5.6,
+            "repProjects": "东方紫宸 · 城投万欣城"
+          },
+          {
+            "rank": 7,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 82,
+            "equitySalesYi": 56,
+            "areaWanSqm": 41.8,
+            "marketSharePct": 5.2,
+            "repProjects": "万科东庐 · 翡翠大道"
+          },
+          {
+            "rank": 8,
+            "name": "天津建投",
+            "en": "Tianjin Jiantou",
+            "ownership": "地方国企",
+            "salesYi": 74,
+            "equitySalesYi": 58,
+            "areaWanSqm": 37.8,
+            "marketSharePct": 4.7,
+            "repProjects": "誉河院 · 誉山院"
+          },
+          {
+            "rank": 9,
+            "name": "中国金茂",
+            "en": "China Jinmao",
+            "ownership": "央企",
+            "salesYi": 66,
+            "equitySalesYi": 50,
+            "areaWanSqm": 33.7,
+            "marketSharePct": 4.2,
+            "repProjects": "泮湖满庭 · 上东金茂府"
+          },
+          {
+            "rank": 10,
+            "name": "中交地产",
+            "en": "CCCC Real Estate",
+            "ownership": "央企",
+            "salesYi": 58,
+            "equitySalesYi": 44,
+            "areaWanSqm": 29.6,
+            "marketSharePct": 3.7,
+            "repProjects": "中交海河公馆 · 融正"
+          }
+        ]
+      },
+      {
+        "id": "jinan",
+        "zh": "济南",
+        "en": "Jinan",
+        "region": "胶东",
+        "cluster": "山东半岛",
+        "tier": "二线",
+        "inYrd": false,
+        "salesValueYi": 1080,
+        "salesAreaWanSqm": 745,
+        "salesYoyPct": -3.6,
+        "avgResaleYuan": 13800,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "银丰·玖玺城",
+            "district": "历下奥体中路",
+            "developer": "银丰地产",
+            "tierTag": "核心大盘改善",
+            "salesYi": 44.8,
+            "areaWanSqm": 15.7,
+            "avgPriceYuan": 28600
+          },
+          {
+            "rank": 2,
+            "name": "中海·天空之镜",
+            "district": "历下CBD",
+            "developer": "中海地产",
+            "tierTag": "CBD顶豪",
+            "salesYi": 39.2,
+            "areaWanSqm": 11.5,
+            "avgPriceYuan": 34200
+          },
+          {
+            "rank": 3,
+            "name": "保利·鹊华赋",
+            "district": "历下奥体西",
+            "developer": "保利发展",
+            "tierTag": "顶豪改善",
+            "salesYi": 34.6,
+            "areaWanSqm": 10.6,
+            "avgPriceYuan": 32500
+          },
+          {
+            "rank": 4,
+            "name": "济南城发·历下缦云",
+            "district": "历下经十路",
+            "developer": "济南城发",
+            "tierTag": "国企改善",
+            "salesYi": 29.8,
+            "areaWanSqm": 10.1,
+            "avgPriceYuan": 29400
+          },
+          {
+            "rank": 5,
+            "name": "绿城·玉兰花园",
+            "district": "高新汉峪",
+            "developer": "绿城中国",
+            "tierTag": "品质改善",
+            "salesYi": 26.5,
+            "areaWanSqm": 10.7,
+            "avgPriceYuan": 24800
+          },
+          {
+            "rank": 6,
+            "name": "华润·润府",
+            "district": "历下中央商务区",
+            "developer": "华润置地",
+            "tierTag": "核心改善",
+            "salesYi": 24.1,
+            "areaWanSqm": 7.7,
+            "avgPriceYuan": 31200
+          },
+          {
+            "rank": 7,
+            "name": "龙湖·御湖境",
+            "district": "市中南北康",
+            "developer": "龙湖集团",
+            "tierTag": "改善热盘",
+            "salesYi": 21.6,
+            "areaWanSqm": 10,
+            "avgPriceYuan": 21500
+          },
+          {
+            "rank": 8,
+            "name": "海信·时代城",
+            "district": "历城雪山",
+            "developer": "海信地产",
+            "tierTag": "品质刚改",
+            "salesYi": 19.4,
+            "areaWanSqm": 10.9,
+            "avgPriceYuan": 17800
+          },
+          {
+            "rank": 9,
+            "name": "招商·滨河府",
+            "district": "天桥小清河",
+            "developer": "招商蛇口",
+            "tierTag": "主城刚改",
+            "salesYi": 17.5,
+            "areaWanSqm": 10.4,
+            "avgPriceYuan": 16800
+          },
+          {
+            "rank": 10,
+            "name": "中建·大学里",
+            "district": "历城唐冶",
+            "developer": "中建东孚",
+            "tierTag": "刚需大盘",
+            "salesYi": 15.8,
+            "areaWanSqm": 10.8,
+            "avgPriceYuan": 14600
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 138,
+            "equitySalesYi": 105,
+            "areaWanSqm": 85.2,
+            "marketSharePct": 12.8,
+            "repProjects": "天空之镜 · 阅麓山"
+          },
+          {
+            "rank": 2,
+            "name": "银丰地产",
+            "en": "Yinfeng",
+            "ownership": "民企",
+            "salesYi": 118,
+            "equitySalesYi": 73,
+            "areaWanSqm": 72.8,
+            "marketSharePct": 10.9,
+            "repProjects": "玖玺城 · 银丰御玺"
+          },
+          {
+            "rank": 3,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 102,
+            "equitySalesYi": 78,
+            "areaWanSqm": 63,
+            "marketSharePct": 9.4,
+            "repProjects": "鹊华赋 · 山东天珺"
+          },
+          {
+            "rank": 4,
+            "name": "济南城发",
+            "en": "Jinan Chengfa",
+            "ownership": "地方国企",
+            "salesYi": 94,
+            "equitySalesYi": 73,
+            "areaWanSqm": 58,
+            "marketSharePct": 8.7,
+            "repProjects": "历下缦云 · 城发润府"
+          },
+          {
+            "rank": 5,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 82,
+            "equitySalesYi": 56,
+            "areaWanSqm": 50.6,
+            "marketSharePct": 7.6,
+            "repProjects": "玉兰花园 · 蘭园"
+          },
+          {
+            "rank": 6,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 74,
+            "equitySalesYi": 56,
+            "areaWanSqm": 45.7,
+            "marketSharePct": 6.9,
+            "repProjects": "CBD润府 · 万象城悦府"
+          },
+          {
+            "rank": 7,
+            "name": "中建东孚",
+            "en": "CSCEC Dongfu",
+            "ownership": "央企",
+            "salesYi": 66,
+            "equitySalesYi": 50,
+            "areaWanSqm": 40.7,
+            "marketSharePct": 6.1,
+            "repProjects": "中建大学里 · 蔚蓝之城"
+          },
+          {
+            "rank": 8,
+            "name": "龙湖集团",
+            "en": "Longfor",
+            "ownership": "民企",
+            "salesYi": 58,
+            "equitySalesYi": 36,
+            "areaWanSqm": 35.8,
+            "marketSharePct": 5.4,
+            "repProjects": "御湖境 · 景粼原著"
+          },
+          {
+            "rank": 9,
+            "name": "海信地产",
+            "en": "Hisense RE",
+            "ownership": "混合",
+            "salesYi": 51,
+            "equitySalesYi": 35,
+            "areaWanSqm": 31.5,
+            "marketSharePct": 4.7,
+            "repProjects": "时代城 · 观澜"
+          },
+          {
+            "rank": 10,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 45,
+            "equitySalesYi": 34,
+            "areaWanSqm": 27.8,
+            "marketSharePct": 4.2,
+            "repProjects": "滨河府 · 璀璨臻境"
+          }
+        ]
+      },
+      {
+        "id": "wuhan",
+        "zh": "武汉",
+        "en": "Wuhan",
+        "region": "华中",
+        "cluster": "华中/中原",
+        "tier": "新一线",
+        "inYrd": false,
+        "salesValueYi": 1720,
+        "salesAreaWanSqm": 1085,
+        "salesYoyPct": -3.4,
+        "avgResaleYuan": 14600,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "华润·武汉长江天际",
+            "district": "武昌滨江商务区",
+            "developer": "华润置地",
+            "tierTag": "一线江景顶豪",
+            "salesYi": 58.4,
+            "areaWanSqm": 13.7,
+            "avgPriceYuan": 42500
+          },
+          {
+            "rank": 2,
+            "name": "武汉城建·龙湖江宸天街",
+            "district": "汉口青年路",
+            "developer": "武汉城建",
+            "tierTag": "TOD改善",
+            "salesYi": 49.6,
+            "areaWanSqm": 15.1,
+            "avgPriceYuan": 32800
+          },
+          {
+            "rank": 3,
+            "name": "保利·涧山观奕",
+            "district": "光谷核心关山",
+            "developer": "保利发展",
+            "tierTag": "光谷改善",
+            "salesYi": 45.2,
+            "areaWanSqm": 16.9,
+            "avgPriceYuan": 26800
+          },
+          {
+            "rank": 4,
+            "name": "招商·武昌序",
+            "district": "武昌内环",
+            "developer": "招商蛇口",
+            "tierTag": "核心改善",
+            "salesYi": 41.8,
+            "areaWanSqm": 11.7,
+            "avgPriceYuan": 35600
+          },
+          {
+            "rank": 5,
+            "name": "中海·东湖玖章",
+            "district": "武昌东湖风景区",
+            "developer": "中海地产",
+            "tierTag": "顶豪改善",
+            "salesYi": 38.4,
+            "areaWanSqm": 9.8,
+            "avgPriceYuan": 39200
+          },
+          {
+            "rank": 6,
+            "name": "建发·望湖",
+            "district": "武昌沙湖",
+            "developer": "建发房产",
+            "tierTag": "新中式改善",
+            "salesYi": 34.6,
+            "areaWanSqm": 10,
+            "avgPriceYuan": 34500
+          },
+          {
+            "rank": 7,
+            "name": "联投·燕语光年",
+            "district": "光谷中心城",
+            "developer": "联投置业",
+            "tierTag": "科创刚改",
+            "salesYi": 31.2,
+            "areaWanSqm": 14.3,
+            "avgPriceYuan": 21800
+          },
+          {
+            "rank": 8,
+            "name": "万科·光谷锦曜",
+            "district": "光谷东",
+            "developer": "万科地产",
+            "tierTag": "品质刚改",
+            "salesYi": 28.5,
+            "areaWanSqm": 12.7,
+            "avgPriceYuan": 22400
+          },
+          {
+            "rank": 9,
+            "name": "绿城·桂湖雲翠",
+            "district": "汉口金融街",
+            "developer": "绿城中国",
+            "tierTag": "核心改善",
+            "salesYi": 25.8,
+            "areaWanSqm": 7.8,
+            "avgPriceYuan": 33200
+          },
+          {
+            "rank": 10,
+            "name": "越秀·国际金融汇",
+            "district": "汉口精武路",
+            "developer": "越秀地产",
+            "tierTag": "顶豪大平层",
+            "salesYi": 23.4,
+            "areaWanSqm": 5.6,
+            "avgPriceYuan": 41600
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "武汉城建",
+            "en": "Wuhan Urban",
+            "ownership": "地方国企",
+            "salesYi": 198,
+            "equitySalesYi": 154,
+            "areaWanSqm": 112.5,
+            "marketSharePct": 11.5,
+            "repProjects": "江宸天街 · 武汉城建天樾"
+          },
+          {
+            "rank": 2,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 168,
+            "equitySalesYi": 128,
+            "areaWanSqm": 95.5,
+            "marketSharePct": 9.8,
+            "repProjects": "长江天际 · 武汉瑞府"
+          },
+          {
+            "rank": 3,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 148,
+            "equitySalesYi": 112,
+            "areaWanSqm": 84.1,
+            "marketSharePct": 8.6,
+            "repProjects": "涧山观奕 · 新武昌"
+          },
+          {
+            "rank": 4,
+            "name": "联投置业",
+            "en": "Liantou",
+            "ownership": "地方国企",
+            "salesYi": 124,
+            "equitySalesYi": 97,
+            "areaWanSqm": 70.5,
+            "marketSharePct": 7.2,
+            "repProjects": "燕语光年 · 联投花山郡"
+          },
+          {
+            "rank": 5,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 112,
+            "equitySalesYi": 85,
+            "areaWanSqm": 63.6,
+            "marketSharePct": 6.5,
+            "repProjects": "武昌序 · 招商江湾国际"
+          },
+          {
+            "rank": 6,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 98,
+            "equitySalesYi": 74,
+            "areaWanSqm": 55.7,
+            "marketSharePct": 5.7,
+            "repProjects": "东湖玖章 · 寰宇天下"
+          },
+          {
+            "rank": 7,
+            "name": "建发房产",
+            "en": "C&D",
+            "ownership": "地方国企",
+            "salesYi": 88,
+            "equitySalesYi": 69,
+            "areaWanSqm": 50,
+            "marketSharePct": 5.1,
+            "repProjects": "建发望湖 · 朗诗熙华"
+          },
+          {
+            "rank": 8,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 82,
+            "equitySalesYi": 56,
+            "areaWanSqm": 46.6,
+            "marketSharePct": 4.8,
+            "repProjects": "光谷锦曜 · 华生公园大道"
+          },
+          {
+            "rank": 9,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 74,
+            "equitySalesYi": 50,
+            "areaWanSqm": 42,
+            "marketSharePct": 4.3,
+            "repProjects": "桂湖雲翠 · 湖畔云庐"
+          },
+          {
+            "rank": 10,
+            "name": "越秀地产",
+            "en": "Yuexiu",
+            "ownership": "地方国企",
+            "salesYi": 68,
+            "equitySalesYi": 53,
+            "areaWanSqm": 38.6,
+            "marketSharePct": 4,
+            "repProjects": "国际金融汇 · 越秀和悦"
+          }
+        ]
+      },
+      {
+        "id": "changsha",
+        "zh": "长沙",
+        "en": "Changsha",
+        "region": "华中",
+        "cluster": "华中/中原",
+        "tier": "新一线",
+        "inYrd": false,
+        "salesValueYi": 1120,
+        "salesAreaWanSqm": 895,
+        "salesYoyPct": -2.9,
+        "avgResaleYuan": 10800,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "运达·会展湾",
+            "district": "高铁会展新城",
+            "developer": "运达地产",
+            "tierTag": "本土顶豪",
+            "salesYi": 42.6,
+            "areaWanSqm": 19.8,
+            "avgPriceYuan": 21500
+          },
+          {
+            "rank": 2,
+            "name": "招商·蛇口天青府",
+            "district": "梅溪湖二期",
+            "developer": "招商蛇口",
+            "tierTag": "核心改善",
+            "salesYi": 36.8,
+            "areaWanSqm": 19.8,
+            "avgPriceYuan": 18600
+          },
+          {
+            "rank": 3,
+            "name": "华润·瑞府",
+            "district": "岳麓滨江金融中心",
+            "developer": "华润置地",
+            "tierTag": "江景顶豪",
+            "salesYi": 34.2,
+            "areaWanSqm": 12.8,
+            "avgPriceYuan": 26800
+          },
+          {
+            "rank": 4,
+            "name": "建发·缦云",
+            "district": "洋湖生态新城",
+            "developer": "建发房产",
+            "tierTag": "新中式改善",
+            "salesYi": 30.5,
+            "areaWanSqm": 15.9,
+            "avgPriceYuan": 19200
+          },
+          {
+            "rank": 5,
+            "name": "保利·天瑞",
+            "district": "岳麓梅溪湖",
+            "developer": "保利发展",
+            "tierTag": "低密改善",
+            "salesYi": 28.4,
+            "areaWanSqm": 12.7,
+            "avgPriceYuan": 22400
+          },
+          {
+            "rank": 6,
+            "name": "中海·阅湘台",
+            "district": "天心南湖新城",
+            "developer": "中海地产",
+            "tierTag": "一线湘江",
+            "salesYi": 25.9,
+            "areaWanSqm": 10.9,
+            "avgPriceYuan": 23800
+          },
+          {
+            "rank": 7,
+            "name": "长沙城发·恒伟君樾文昌",
+            "district": "开福北辰",
+            "developer": "长沙城发",
+            "tierTag": "国企改善",
+            "salesYi": 23.2,
+            "areaWanSqm": 13.3,
+            "avgPriceYuan": 17400
+          },
+          {
+            "rank": 8,
+            "name": "绿城·玉海棠",
+            "district": "雨花圭塘河",
+            "developer": "绿城中国",
+            "tierTag": "品质改善",
+            "salesYi": 20.8,
+            "areaWanSqm": 11.4,
+            "avgPriceYuan": 18200
+          },
+          {
+            "rank": 9,
+            "name": "万科·松湖天地",
+            "district": "开福松雅湖",
+            "developer": "万科地产",
+            "tierTag": "刚改大盘",
+            "salesYi": 18.6,
+            "areaWanSqm": 12.8,
+            "avgPriceYuan": 14500
+          },
+          {
+            "rank": 10,
+            "name": "中建·桃李九章",
+            "district": "岳麓市府板块",
+            "developer": "中建信和",
+            "tierTag": "学区改善",
+            "salesYi": 17.2,
+            "areaWanSqm": 9.7,
+            "avgPriceYuan": 17800
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "中建信和",
+            "en": "CSCEC Xinhe",
+            "ownership": "央企",
+            "salesYi": 128,
+            "equitySalesYi": 97,
+            "areaWanSqm": 97,
+            "marketSharePct": 11.4,
+            "repProjects": "桃李九章 · 钰山湖"
+          },
+          {
+            "rank": 2,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 114,
+            "equitySalesYi": 87,
+            "areaWanSqm": 86.4,
+            "marketSharePct": 10.2,
+            "repProjects": "保利天瑞 · 梅溪天珺"
+          },
+          {
+            "rank": 3,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 106,
+            "equitySalesYi": 81,
+            "areaWanSqm": 80.3,
+            "marketSharePct": 9.5,
+            "repProjects": "长沙瑞府 · 润府"
+          },
+          {
+            "rank": 4,
+            "name": "建发房产",
+            "en": "C&D",
+            "ownership": "地方国企",
+            "salesYi": 98,
+            "equitySalesYi": 76,
+            "areaWanSqm": 74.2,
+            "marketSharePct": 8.8,
+            "repProjects": "建发缦云 · 养云"
+          },
+          {
+            "rank": 5,
+            "name": "长沙城发",
+            "en": "Changsha Urban",
+            "ownership": "地方国企",
+            "salesYi": 89,
+            "equitySalesYi": 69,
+            "areaWanSqm": 67.4,
+            "marketSharePct": 7.9,
+            "repProjects": "恒伟君樾文昌 · 雅境"
+          },
+          {
+            "rank": 6,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 82,
+            "equitySalesYi": 62,
+            "areaWanSqm": 62.1,
+            "marketSharePct": 7.3,
+            "repProjects": "天青府 · 璀璨学府"
+          },
+          {
+            "rank": 7,
+            "name": "运达地产",
+            "en": "Yunda",
+            "ownership": "民企",
+            "salesYi": 76,
+            "equitySalesYi": 47,
+            "areaWanSqm": 57.6,
+            "marketSharePct": 6.8,
+            "repProjects": "运达会展湾 · 运达滨河广场"
+          },
+          {
+            "rank": 8,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 68,
+            "equitySalesYi": 52,
+            "areaWanSqm": 51.5,
+            "marketSharePct": 6.1,
+            "repProjects": "阅湘台 · 寰宇天下"
+          },
+          {
+            "rank": 9,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 61,
+            "equitySalesYi": 41,
+            "areaWanSqm": 46.2,
+            "marketSharePct": 5.4,
+            "repProjects": "玉海棠 · 凤起麓鸣"
+          },
+          {
+            "rank": 10,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 54,
+            "equitySalesYi": 37,
+            "areaWanSqm": 40.9,
+            "marketSharePct": 4.8,
+            "repProjects": "松湖天地 · 滨江一号"
+          }
+        ]
+      },
+      {
+        "id": "zhengzhou",
+        "zh": "郑州",
+        "en": "Zhengzhou",
+        "region": "华中",
+        "cluster": "华中/中原",
+        "tier": "新一线",
+        "inYrd": false,
+        "salesValueYi": 1050,
+        "salesAreaWanSqm": 845,
+        "salesYoyPct": -4.5,
+        "avgResaleYuan": 11200,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "中海·峰境叁号院",
+            "district": "郑东新区北龙湖",
+            "developer": "中海地产",
+            "tierTag": "中原顶豪",
+            "salesYi": 46.2,
+            "areaWanSqm": 10.4,
+            "avgPriceYuan": 44500
+          },
+          {
+            "rank": 2,
+            "name": "华润·郑州瑞府",
+            "district": "郑东高铁东站",
+            "developer": "华润置地",
+            "tierTag": "核心改善",
+            "salesYi": 38.4,
+            "areaWanSqm": 14.3,
+            "avgPriceYuan": 26800
+          },
+          {
+            "rank": 3,
+            "name": "招商·时代天宸",
+            "district": "金水主城",
+            "developer": "招商蛇口",
+            "tierTag": "主城改善",
+            "salesYi": 32.8,
+            "areaWanSqm": 14.6,
+            "avgPriceYuan": 22400
+          },
+          {
+            "rank": 4,
+            "name": "保利·璞岸",
+            "district": "金水北",
+            "developer": "保利发展",
+            "tierTag": "品质刚改",
+            "salesYi": 29.5,
+            "areaWanSqm": 15.9,
+            "avgPriceYuan": 18600
+          },
+          {
+            "rank": 5,
+            "name": "越秀·天悦江湾",
+            "district": "郑东白沙",
+            "developer": "越秀地产",
+            "tierTag": "改善热盘",
+            "salesYi": 26.2,
+            "areaWanSqm": 14.7,
+            "avgPriceYuan": 17800
+          },
+          {
+            "rank": 6,
+            "name": "美盛·教育港湾",
+            "district": "金水核心",
+            "developer": "美盛地产",
+            "tierTag": "学区大盘",
+            "salesYi": 24.1,
+            "areaWanSqm": 12.6,
+            "avgPriceYuan": 19200
+          },
+          {
+            "rank": 7,
+            "name": "电建·中原华曦府",
+            "district": "中原老城",
+            "developer": "中国电建",
+            "tierTag": "央企刚改",
+            "salesYi": 21.6,
+            "areaWanSqm": 12.9,
+            "avgPriceYuan": 16800
+          },
+          {
+            "rank": 8,
+            "name": "郑州城发·美寓锦园",
+            "district": "高新科学大道",
+            "developer": "郑州城发",
+            "tierTag": "产城刚改",
+            "salesYi": 19.2,
+            "areaWanSqm": 13.5,
+            "avgPriceYuan": 14200
+          },
+          {
+            "rank": 9,
+            "name": "万科·古翠隐秀",
+            "district": "二七主城",
+            "developer": "万科地产",
+            "tierTag": "品质刚改",
+            "salesYi": 17.8,
+            "areaWanSqm": 11,
+            "avgPriceYuan": 16200
+          },
+          {
+            "rank": 10,
+            "name": "铁建投·松苑",
+            "district": "郑东杨金",
+            "developer": "河南铁建投",
+            "tierTag": "国企改善",
+            "salesYi": 16.4,
+            "areaWanSqm": 8.9,
+            "avgPriceYuan": 18400
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 118,
+            "equitySalesYi": 90,
+            "areaWanSqm": 85.5,
+            "marketSharePct": 11.2,
+            "repProjects": "郑州瑞府 · 幸福里"
+          },
+          {
+            "rank": 2,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 106,
+            "equitySalesYi": 81,
+            "areaWanSqm": 76.8,
+            "marketSharePct": 10.1,
+            "repProjects": "保利璞岸 · 缦合"
+          },
+          {
+            "rank": 3,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 98,
+            "equitySalesYi": 74,
+            "areaWanSqm": 71,
+            "marketSharePct": 9.3,
+            "repProjects": "峰境叁号院 · 云著湖居"
+          },
+          {
+            "rank": 4,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 86,
+            "equitySalesYi": 65,
+            "areaWanSqm": 62.3,
+            "marketSharePct": 8.2,
+            "repProjects": "时代天宸 · 揽阅"
+          },
+          {
+            "rank": 5,
+            "name": "郑州城发",
+            "en": "Zhengzhou Urban",
+            "ownership": "地方国企",
+            "salesYi": 78,
+            "equitySalesYi": 61,
+            "areaWanSqm": 56.5,
+            "marketSharePct": 7.4,
+            "repProjects": "美寓锦园 · 城发朗悦"
+          },
+          {
+            "rank": 6,
+            "name": "越秀地产",
+            "en": "Yuexiu",
+            "ownership": "地方国企",
+            "salesYi": 68,
+            "equitySalesYi": 53,
+            "areaWanSqm": 49.3,
+            "marketSharePct": 6.5,
+            "repProjects": "天悦江湾 · 越秀金悦文华"
+          },
+          {
+            "rank": 7,
+            "name": "美盛地产",
+            "en": "Meisheng",
+            "ownership": "民企",
+            "salesYi": 62,
+            "equitySalesYi": 38,
+            "areaWanSqm": 44.9,
+            "marketSharePct": 5.9,
+            "repProjects": "教育港湾 · 金水印"
+          },
+          {
+            "rank": 8,
+            "name": "中国电建",
+            "en": "PowerChina",
+            "ownership": "央企",
+            "salesYi": 55,
+            "equitySalesYi": 42,
+            "areaWanSqm": 39.9,
+            "marketSharePct": 5.2,
+            "repProjects": "中原华曦府 · 泷悦华庭"
+          },
+          {
+            "rank": 9,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 49,
+            "equitySalesYi": 33,
+            "areaWanSqm": 35.5,
+            "marketSharePct": 4.7,
+            "repProjects": "古翠隐秀 · 翠湾中城"
+          },
+          {
+            "rank": 10,
+            "name": "河南铁建投",
+            "en": "Henan Rail Inv",
+            "ownership": "地方国企",
+            "salesYi": 44,
+            "equitySalesYi": 34,
+            "areaWanSqm": 31.9,
+            "marketSharePct": 4.2,
+            "repProjects": "铁建投松苑 · 城发悦府"
+          }
+        ]
+      },
+      {
+        "id": "chongqing",
+        "zh": "重庆",
+        "en": "Chongqing",
+        "region": "成渝",
+        "cluster": "成渝/西南",
+        "tier": "新一线",
+        "inYrd": false,
+        "salesValueYi": 1480,
+        "salesAreaWanSqm": 1320,
+        "salesYoyPct": -3.1,
+        "avgResaleYuan": 10600,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "香港置地·启元",
+            "district": "江北观音桥",
+            "developer": "香港置地",
+            "tierTag": "顶豪改善",
+            "salesYi": 52.8,
+            "areaWanSqm": 15.4,
+            "avgPriceYuan": 34200
+          },
+          {
+            "rank": 2,
+            "name": "龙湖·御湖境",
+            "district": "渝北礼嘉",
+            "developer": "龙湖集团",
+            "tierTag": "核心改善",
+            "salesYi": 44.6,
+            "areaWanSqm": 18,
+            "avgPriceYuan": 24800
+          },
+          {
+            "rank": 3,
+            "name": "华润·观宸",
+            "district": "江北观音桥",
+            "developer": "华润置地",
+            "tierTag": "核心顶豪",
+            "salesYi": 41.2,
+            "areaWanSqm": 12.3,
+            "avgPriceYuan": 33600
+          },
+          {
+            "rank": 4,
+            "name": "中海·春风十里",
+            "district": "南岸弹子石",
+            "developer": "中海地产",
+            "tierTag": "两江改善",
+            "salesYi": 35.8,
+            "areaWanSqm": 15.4,
+            "avgPriceYuan": 23200
+          },
+          {
+            "rank": 5,
+            "name": "保利·时区",
+            "district": "渝北悦来",
+            "developer": "保利发展",
+            "tierTag": "TOD刚改",
+            "salesYi": 31.4,
+            "areaWanSqm": 17.6,
+            "avgPriceYuan": 17800
+          },
+          {
+            "rank": 6,
+            "name": "万科·璞园",
+            "district": "渝北中央公园",
+            "developer": "万科地产",
+            "tierTag": "公园改善",
+            "salesYi": 28.9,
+            "areaWanSqm": 13.4,
+            "avgPriceYuan": 21600
+          },
+          {
+            "rank": 7,
+            "name": "招商·1872",
+            "district": "九龙坡彩云湖",
+            "developer": "招商蛇口",
+            "tierTag": "主城改善",
+            "salesYi": 26.4,
+            "areaWanSqm": 12.9,
+            "avgPriceYuan": 20400
+          },
+          {
+            "rank": 8,
+            "name": "重庆渝开发·星河博棠",
+            "district": "渝北照母山",
+            "developer": "渝开发",
+            "tierTag": "国企改善",
+            "salesYi": 22.8,
+            "areaWanSqm": 11.9,
+            "avgPriceYuan": 19200
+          },
+          {
+            "rank": 9,
+            "name": "海成·云湖郡",
+            "district": "大渡口/九龙坡",
+            "developer": "海成集团",
+            "tierTag": "本土热盘",
+            "salesYi": 20.5,
+            "areaWanSqm": 13.9,
+            "avgPriceYuan": 14800
+          },
+          {
+            "rank": 10,
+            "name": "中国铁建·西派城",
+            "district": "九龙坡杨家坪",
+            "developer": "中国铁建",
+            "tierTag": "品质改善",
+            "salesYi": 18.6,
+            "areaWanSqm": 8.8,
+            "avgPriceYuan": 21200
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "龙湖集团",
+            "en": "Longfor",
+            "ownership": "民企",
+            "salesYi": 176,
+            "equitySalesYi": 109,
+            "areaWanSqm": 130.4,
+            "marketSharePct": 11.9,
+            "repProjects": "龙湖御湖境 · 云河颂"
+          },
+          {
+            "rank": 2,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 142,
+            "equitySalesYi": 108,
+            "areaWanSqm": 105.2,
+            "marketSharePct": 9.6,
+            "repProjects": "华润观宸 · 润府"
+          },
+          {
+            "rank": 3,
+            "name": "香港置地",
+            "en": "Hongkong Land",
+            "ownership": "民企",
+            "salesYi": 124,
+            "equitySalesYi": 77,
+            "areaWanSqm": 91.9,
+            "marketSharePct": 8.4,
+            "repProjects": "启元 · 长嘉汇"
+          },
+          {
+            "rank": 4,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 116,
+            "equitySalesYi": 88,
+            "areaWanSqm": 85.9,
+            "marketSharePct": 7.8,
+            "repProjects": "保利时区 · 麓谷林语"
+          },
+          {
+            "rank": 5,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 102,
+            "equitySalesYi": 69,
+            "areaWanSqm": 75.6,
+            "marketSharePct": 6.9,
+            "repProjects": "万科璞园 · 清水甲第"
+          },
+          {
+            "rank": 6,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 94,
+            "equitySalesYi": 71,
+            "areaWanSqm": 69.6,
+            "marketSharePct": 6.4,
+            "repProjects": "春风十里 · 寰宇时代"
+          },
+          {
+            "rank": 7,
+            "name": "海成集团",
+            "en": "Haicheng",
+            "ownership": "民企",
+            "salesYi": 86,
+            "equitySalesYi": 53,
+            "areaWanSqm": 63.7,
+            "marketSharePct": 5.8,
+            "repProjects": "云湖郡 · 南滨上院"
+          },
+          {
+            "rank": 8,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 78,
+            "equitySalesYi": 59,
+            "areaWanSqm": 57.8,
+            "marketSharePct": 5.3,
+            "repProjects": "招商1872 · 渝天府"
+          },
+          {
+            "rank": 9,
+            "name": "渝开发/城投",
+            "en": "CQ Urban",
+            "ownership": "地方国企",
+            "salesYi": 68,
+            "equitySalesYi": 53,
+            "areaWanSqm": 50.4,
+            "marketSharePct": 4.6,
+            "repProjects": "星河博棠 · 贯金和府"
+          },
+          {
+            "rank": 10,
+            "name": "中国铁建",
+            "en": "CRCC",
+            "ownership": "央企",
+            "salesYi": 62,
+            "equitySalesYi": 47,
+            "areaWanSqm": 45.9,
+            "marketSharePct": 4.2,
+            "repProjects": "西派城 · 元时代"
+          }
+        ]
+      },
+      {
+        "id": "kunming",
+        "zh": "昆明",
+        "en": "Kunming",
+        "region": "成渝",
+        "cluster": "成渝/西南",
+        "tier": "二线",
+        "inYrd": false,
+        "salesValueYi": 680,
+        "salesAreaWanSqm": 540,
+        "salesYoyPct": -4.8,
+        "avgResaleYuan": 11400,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "华润·润府",
+            "district": "西山巫家坝/草海",
+            "developer": "华润置地",
+            "tierTag": "滇池改善",
+            "salesYi": 28.4,
+            "areaWanSqm": 12.6,
+            "avgPriceYuan": 22600
+          },
+          {
+            "rank": 2,
+            "name": "中海·寰宇天下",
+            "district": "官渡巫家坝",
+            "developer": "中海地产",
+            "tierTag": "核心改善",
+            "salesYi": 24.6,
+            "areaWanSqm": 12.7,
+            "avgPriceYuan": 19400
+          },
+          {
+            "rank": 3,
+            "name": "保利·天珺",
+            "district": "西山滇池草海",
+            "developer": "保利发展",
+            "tierTag": "顶豪生态",
+            "salesYi": 22.8,
+            "areaWanSqm": 8.8,
+            "avgPriceYuan": 25800
+          },
+          {
+            "rank": 4,
+            "name": "邦泰·臻境",
+            "district": "五华西北新城",
+            "developer": "邦泰集团",
+            "tierTag": "品质刚改",
+            "salesYi": 19.8,
+            "areaWanSqm": 13,
+            "avgPriceYuan": 15200
+          },
+          {
+            "rank": 5,
+            "name": "万科·500里",
+            "district": "官渡滇池会展",
+            "developer": "万科地产",
+            "tierTag": "湖居大盘",
+            "salesYi": 18.2,
+            "areaWanSqm": 10.8,
+            "avgPriceYuan": 16800
+          },
+          {
+            "rank": 6,
+            "name": "绿城·鳳起蘭庭",
+            "district": "西山草海",
+            "developer": "绿城中国",
+            "tierTag": "高端改善",
+            "salesYi": 16.5,
+            "areaWanSqm": 7.1,
+            "avgPriceYuan": 23400
+          },
+          {
+            "rank": 7,
+            "name": "招商·依云国际",
+            "district": "官渡巫家坝",
+            "developer": "招商蛇口",
+            "tierTag": "品质改善",
+            "salesYi": 15.1,
+            "areaWanSqm": 8.6,
+            "avgPriceYuan": 17600
+          },
+          {
+            "rank": 8,
+            "name": "龙湖·锦粼天序",
+            "district": "盘龙主城",
+            "developer": "龙湖集团",
+            "tierTag": "主城改善",
+            "salesYi": 13.8,
+            "areaWanSqm": 7.5,
+            "avgPriceYuan": 18400
+          },
+          {
+            "rank": 9,
+            "name": "云南建投·春城华府",
+            "district": "呈贡新城",
+            "developer": "云南建投",
+            "tierTag": "国企刚改",
+            "salesYi": 12.6,
+            "areaWanSqm": 10.2,
+            "avgPriceYuan": 12400
+          },
+          {
+            "rank": 10,
+            "name": "俊发·彩云城",
+            "district": "官渡南市区",
+            "developer": "俊发集团",
+            "tierTag": "成熟大盘",
+            "salesYi": 11.4,
+            "areaWanSqm": 8.3,
+            "avgPriceYuan": 13800
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 78,
+            "equitySalesYi": 59,
+            "areaWanSqm": 57.4,
+            "marketSharePct": 11.5,
+            "repProjects": "昆明润府 · 悦府"
+          },
+          {
+            "rank": 2,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 72,
+            "equitySalesYi": 55,
+            "areaWanSqm": 52.9,
+            "marketSharePct": 10.6,
+            "repProjects": "保利天珺 · 春湖国际"
+          },
+          {
+            "rank": 3,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 66,
+            "equitySalesYi": 50,
+            "areaWanSqm": 48.5,
+            "marketSharePct": 9.7,
+            "repProjects": "寰宇天下 · 汇德里"
+          },
+          {
+            "rank": 4,
+            "name": "邦泰集团",
+            "en": "Bangtai",
+            "ownership": "民企",
+            "salesYi": 58,
+            "equitySalesYi": 36,
+            "areaWanSqm": 42.6,
+            "marketSharePct": 8.5,
+            "repProjects": "邦泰臻境 · 璟和"
+          },
+          {
+            "rank": 5,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 52,
+            "equitySalesYi": 35,
+            "areaWanSqm": 38.2,
+            "marketSharePct": 7.6,
+            "repProjects": "万科500里 · 桂语东方"
+          },
+          {
+            "rank": 6,
+            "name": "云南建投",
+            "en": "YNCIH",
+            "ownership": "地方国企",
+            "salesYi": 46,
+            "equitySalesYi": 36,
+            "areaWanSqm": 33.8,
+            "marketSharePct": 6.8,
+            "repProjects": "春城华府 · 朝朝暮暮"
+          },
+          {
+            "rank": 7,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 41,
+            "equitySalesYi": 28,
+            "areaWanSqm": 30.1,
+            "marketSharePct": 6,
+            "repProjects": "鳳起蘭庭 · 春江明月"
+          },
+          {
+            "rank": 8,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 37,
+            "equitySalesYi": 28,
+            "areaWanSqm": 27.2,
+            "marketSharePct": 5.4,
+            "repProjects": "依云国际 · 雍和府"
+          },
+          {
+            "rank": 9,
+            "name": "龙湖集团",
+            "en": "Longfor",
+            "ownership": "民企",
+            "salesYi": 33,
+            "equitySalesYi": 20,
+            "areaWanSqm": 24.3,
+            "marketSharePct": 4.9,
+            "repProjects": "锦粼天序 · 山海原著"
+          },
+          {
+            "rank": 10,
+            "name": "俊发集团",
+            "en": "Junfa",
+            "ownership": "民企",
+            "salesYi": 29,
+            "equitySalesYi": 18,
+            "areaWanSqm": 21.3,
+            "marketSharePct": 4.3,
+            "repProjects": "彩云城 · 逸天峰"
+          }
+        ]
+      },
+      {
+        "id": "xiamen",
+        "zh": "厦门",
+        "en": "Xiamen",
+        "region": "海西",
+        "cluster": "海西/东南",
+        "tier": "强二线",
+        "inYrd": false,
+        "salesValueYi": 1160,
+        "salesAreaWanSqm": 298,
+        "salesYoyPct": -2.2,
+        "avgResaleYuan": 36800,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "建发·宸启瑞湖",
+            "district": "湖里五缘湾",
+            "developer": "建发房产",
+            "tierTag": "岛内顶豪",
+            "salesYi": 64.5,
+            "areaWanSqm": 8.4,
+            "avgPriceYuan": 76500
+          },
+          {
+            "rank": 2,
+            "name": "国贸·天琴海",
+            "district": "湖里五缘湾",
+            "developer": "国贸地产",
+            "tierTag": "岛内海景顶豪",
+            "salesYi": 56.2,
+            "areaWanSqm": 7.6,
+            "avgPriceYuan": 74200
+          },
+          {
+            "rank": 3,
+            "name": "联发·嘉和府",
+            "district": "思明将军祠",
+            "developer": "联发集团",
+            "tierTag": "思明核心改善",
+            "salesYi": 46.8,
+            "areaWanSqm": 6.7,
+            "avgPriceYuan": 69800
+          },
+          {
+            "rank": 4,
+            "name": "建发·五缘橞月",
+            "district": "湖里五缘湾",
+            "developer": "建发房产",
+            "tierTag": "新中式顶豪",
+            "salesYi": 42.4,
+            "areaWanSqm": 5.8,
+            "avgPriceYuan": 72600
+          },
+          {
+            "rank": 5,
+            "name": "象屿·自在海",
+            "district": "湖里东渡",
+            "developer": "象屿地产",
+            "tierTag": "岛内改善",
+            "salesYi": 36.8,
+            "areaWanSqm": 5.9,
+            "avgPriceYuan": 62500
+          },
+          {
+            "rank": 6,
+            "name": "中海·峰境鹭湾",
+            "district": "思明会展北",
+            "developer": "中海地产",
+            "tierTag": "海景改善",
+            "salesYi": 33.4,
+            "areaWanSqm": 4.9,
+            "avgPriceYuan": 68400
+          },
+          {
+            "rank": 7,
+            "name": "保利·国贸天琴",
+            "district": "集美新城",
+            "developer": "保利发展",
+            "tierTag": "岛外改善",
+            "salesYi": 29.6,
+            "areaWanSqm": 8.1,
+            "avgPriceYuan": 36500
+          },
+          {
+            "rank": 8,
+            "name": "华润·润悦湾",
+            "district": "翔安南部新城",
+            "developer": "华润置地",
+            "tierTag": "品质刚改",
+            "salesYi": 25.4,
+            "areaWanSqm": 8.1,
+            "avgPriceYuan": 31200
+          },
+          {
+            "rank": 9,
+            "name": "特房·鹭岛印",
+            "district": "同安环东海域",
+            "developer": "特房集团",
+            "tierTag": "滨海刚改",
+            "salesYi": 21.8,
+            "areaWanSqm": 8.1,
+            "avgPriceYuan": 26800
+          },
+          {
+            "rank": 10,
+            "name": "安居·海沧云樾",
+            "district": "海沧马銮湾",
+            "developer": "厦门安居",
+            "tierTag": "国企刚改",
+            "salesYi": 19.2,
+            "areaWanSqm": 6.5,
+            "avgPriceYuan": 29600
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "建发房产",
+            "en": "C&D Real Estate",
+            "ownership": "地方国企",
+            "salesYi": 268,
+            "equitySalesYi": 209,
+            "areaWanSqm": 64.1,
+            "marketSharePct": 23.1,
+            "repProjects": "宸启瑞湖 · 五缘橞月 · 缦云"
+          },
+          {
+            "rank": 2,
+            "name": "国贸地产",
+            "en": "ITG Real Estate",
+            "ownership": "地方国企",
+            "salesYi": 186,
+            "equitySalesYi": 145,
+            "areaWanSqm": 44.5,
+            "marketSharePct": 16,
+            "repProjects": "国贸天琴海 · 鹭原"
+          },
+          {
+            "rank": 3,
+            "name": "联发集团",
+            "en": "Lianfa",
+            "ownership": "地方国企",
+            "salesYi": 142,
+            "equitySalesYi": 111,
+            "areaWanSqm": 34,
+            "marketSharePct": 12.2,
+            "repProjects": "嘉和府 · 臻华府"
+          },
+          {
+            "rank": 4,
+            "name": "象屿地产",
+            "en": "Xiangyu",
+            "ownership": "地方国企",
+            "salesYi": 112,
+            "equitySalesYi": 87,
+            "areaWanSqm": 26.8,
+            "marketSharePct": 9.7,
+            "repProjects": "自在海 · 屿上花园"
+          },
+          {
+            "rank": 5,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 78,
+            "equitySalesYi": 59,
+            "areaWanSqm": 18.7,
+            "marketSharePct": 6.7,
+            "repProjects": "峰境鹭湾 · 国贸上城"
+          },
+          {
+            "rank": 6,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 72,
+            "equitySalesYi": 55,
+            "areaWanSqm": 17.2,
+            "marketSharePct": 6.2,
+            "repProjects": "保利国贸天琴 · 臻湾"
+          },
+          {
+            "rank": 7,
+            "name": "特房集团",
+            "en": "Tefang",
+            "ownership": "地方国企",
+            "salesYi": 62,
+            "equitySalesYi": 48,
+            "areaWanSqm": 14.8,
+            "marketSharePct": 5.3,
+            "repProjects": "鹭岛印 · 莱昂公馆"
+          },
+          {
+            "rank": 8,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 54,
+            "equitySalesYi": 41,
+            "areaWanSqm": 12.9,
+            "marketSharePct": 4.7,
+            "repProjects": "润悦湾 · 润府"
+          },
+          {
+            "rank": 9,
+            "name": "厦门安居",
+            "en": "Xiamen Anju",
+            "ownership": "地方国企",
+            "salesYi": 46,
+            "equitySalesYi": 36,
+            "areaWanSqm": 11,
+            "marketSharePct": 4,
+            "repProjects": "海沧云樾 · 轨道云境"
+          },
+          {
+            "rank": 10,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 38,
+            "equitySalesYi": 29,
+            "areaWanSqm": 9.1,
+            "marketSharePct": 3.3,
+            "repProjects": "招商莱顿小镇 · 臻境"
+          }
+        ]
+      },
+      {
+        "id": "fuzhou",
+        "zh": "福州",
+        "en": "Fuzhou",
+        "region": "海西",
+        "cluster": "海西/东南",
+        "tier": "二线",
+        "inYrd": false,
+        "salesValueYi": 780,
+        "salesAreaWanSqm": 365,
+        "salesYoyPct": -3.7,
+        "avgResaleYuan": 19600,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "建发·瑞云",
+            "district": "鼓楼中心",
+            "developer": "建发房产",
+            "tierTag": "核心顶豪",
+            "salesYi": 38.4,
+            "areaWanSqm": 8.3,
+            "avgPriceYuan": 46500
+          },
+          {
+            "rank": 2,
+            "name": "国贸·天琴樾",
+            "district": "台江闽江北CBD",
+            "developer": "国贸地产",
+            "tierTag": "江景顶豪",
+            "salesYi": 34.2,
+            "areaWanSqm": 7.9,
+            "avgPriceYuan": 43200
+          },
+          {
+            "rank": 3,
+            "name": "建总·江南尚璟",
+            "district": "仓山江南CBD",
+            "developer": "福州建总",
+            "tierTag": "国企改善",
+            "salesYi": 29.8,
+            "areaWanSqm": 9.1,
+            "avgPriceYuan": 32800
+          },
+          {
+            "rank": 4,
+            "name": "保利·天珺",
+            "district": "台江白马路",
+            "developer": "保利发展",
+            "tierTag": "核心改善",
+            "salesYi": 26.6,
+            "areaWanSqm": 6.9,
+            "avgPriceYuan": 38400
+          },
+          {
+            "rank": 5,
+            "name": "左海·望悦",
+            "district": "晋安东二环",
+            "developer": "左海集团",
+            "tierTag": "品质改善",
+            "salesYi": 23.4,
+            "areaWanSqm": 7.9,
+            "avgPriceYuan": 29500
+          },
+          {
+            "rank": 6,
+            "name": "绿城·芝兰月华",
+            "district": "仓山奥体",
+            "developer": "绿城中国",
+            "tierTag": "品质刚改",
+            "salesYi": 21.2,
+            "areaWanSqm": 7.9,
+            "avgPriceYuan": 26800
+          },
+          {
+            "rank": 7,
+            "name": "榕发·誉湖",
+            "district": "晋安湖公园",
+            "developer": "榕发置地",
+            "tierTag": "公园改善",
+            "salesYi": 19.5,
+            "areaWanSqm": 6.3,
+            "avgPriceYuan": 31200
+          },
+          {
+            "rank": 8,
+            "name": "华润·万象府",
+            "district": "鼓楼西",
+            "developer": "华润置地",
+            "tierTag": "核心改善",
+            "salesYi": 17.8,
+            "areaWanSqm": 4.8,
+            "avgPriceYuan": 36800
+          },
+          {
+            "rank": 9,
+            "name": "中海·晋安湖叁号院",
+            "district": "晋安湖",
+            "developer": "中海地产",
+            "tierTag": "品质改善",
+            "salesYi": 16.2,
+            "areaWanSqm": 5.4,
+            "avgPriceYuan": 29800
+          },
+          {
+            "rank": 10,
+            "name": "万科·城市之光",
+            "district": "仓山金山",
+            "developer": "万科地产",
+            "tierTag": "成熟刚改",
+            "salesYi": 14.8,
+            "areaWanSqm": 5.8,
+            "avgPriceYuan": 25400
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "建发房产",
+            "en": "C&D Real Estate",
+            "ownership": "地方国企",
+            "salesYi": 138,
+            "equitySalesYi": 108,
+            "areaWanSqm": 59,
+            "marketSharePct": 17.7,
+            "repProjects": "建发瑞云 · 紫宸"
+          },
+          {
+            "rank": 2,
+            "name": "福州建总",
+            "en": "Fuzhou Jianzong",
+            "ownership": "地方国企",
+            "salesYi": 108,
+            "equitySalesYi": 84,
+            "areaWanSqm": 46.2,
+            "marketSharePct": 13.8,
+            "repProjects": "江南尚璟 · 领筑"
+          },
+          {
+            "rank": 3,
+            "name": "国贸地产",
+            "en": "ITG Real Estate",
+            "ownership": "地方国企",
+            "salesYi": 92,
+            "equitySalesYi": 72,
+            "areaWanSqm": 39.3,
+            "marketSharePct": 11.8,
+            "repProjects": "天琴樾 · 学原"
+          },
+          {
+            "rank": 4,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 82,
+            "equitySalesYi": 62,
+            "areaWanSqm": 35,
+            "marketSharePct": 10.5,
+            "repProjects": "保利天珺 · 南公园"
+          },
+          {
+            "rank": 5,
+            "name": "左海集团",
+            "en": "Zuohai Group",
+            "ownership": "地方国企",
+            "salesYi": 74,
+            "equitySalesYi": 58,
+            "areaWanSqm": 31.6,
+            "marketSharePct": 9.5,
+            "repProjects": "左海望悦 · 金山印象"
+          },
+          {
+            "rank": 6,
+            "name": "榕发置地",
+            "en": "Rongfa",
+            "ownership": "地方国企",
+            "salesYi": 66,
+            "equitySalesYi": 51,
+            "areaWanSqm": 28.2,
+            "marketSharePct": 8.5,
+            "repProjects": "榕发誉湖 · 揽湖"
+          },
+          {
+            "rank": 7,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 58,
+            "equitySalesYi": 39,
+            "areaWanSqm": 24.8,
+            "marketSharePct": 7.4,
+            "repProjects": "芝兰月华 · 桂语映月"
+          },
+          {
+            "rank": 8,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 49,
+            "equitySalesYi": 37,
+            "areaWanSqm": 20.9,
+            "marketSharePct": 6.3,
+            "repProjects": "万象府 · 润府"
+          },
+          {
+            "rank": 9,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 44,
+            "equitySalesYi": 33,
+            "areaWanSqm": 18.8,
+            "marketSharePct": 5.6,
+            "repProjects": "晋安湖叁号院 · 寰宇天下"
+          },
+          {
+            "rank": 10,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 39,
+            "equitySalesYi": 27,
+            "areaWanSqm": 16.7,
+            "marketSharePct": 5,
+            "repProjects": "城市之光 · 臻麓园"
+          }
+        ]
+      },
+      {
+        "id": "shenyang",
+        "zh": "沈阳",
+        "en": "Shenyang",
+        "region": "东北",
+        "cluster": "东北",
+        "tier": "二线",
+        "inYrd": false,
+        "salesValueYi": 620,
+        "salesAreaWanSqm": 545,
+        "salesYoyPct": -5.1,
+        "avgResaleYuan": 9800,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "华润·瑞府",
+            "district": "和平金廊青年大街",
+            "developer": "华润置地",
+            "tierTag": "辽沈顶豪",
+            "salesYi": 32.6,
+            "areaWanSqm": 9.9,
+            "avgPriceYuan": 32800
+          },
+          {
+            "rank": 2,
+            "name": "龙湖·亚伦央璟颂",
+            "district": "和平长白岛",
+            "developer": "龙湖集团",
+            "tierTag": "核心改善",
+            "salesYi": 26.8,
+            "areaWanSqm": 12,
+            "avgPriceYuan": 22400
+          },
+          {
+            "rank": 3,
+            "name": "中海·领馆壹号",
+            "district": "和平领事馆区",
+            "developer": "中海地产",
+            "tierTag": "顶豪改善",
+            "salesYi": 24.2,
+            "areaWanSqm": 9.1,
+            "avgPriceYuan": 26500
+          },
+          {
+            "rank": 4,
+            "name": "保利·天汇",
+            "district": "皇姑首府新区",
+            "developer": "保利发展",
+            "tierTag": "学区改善",
+            "salesYi": 21.6,
+            "areaWanSqm": 12.9,
+            "avgPriceYuan": 16800
+          },
+          {
+            "rank": 5,
+            "name": "万科·胤樾",
+            "district": "浑南新市府",
+            "developer": "万科地产",
+            "tierTag": "浑南改善",
+            "salesYi": 19.4,
+            "areaWanSqm": 12,
+            "avgPriceYuan": 16200
+          },
+          {
+            "rank": 6,
+            "name": "华润·静安府",
+            "district": "铁西经开核心",
+            "developer": "华润置地",
+            "tierTag": "品质刚改",
+            "salesYi": 17.8,
+            "areaWanSqm": 12.2,
+            "avgPriceYuan": 14600
+          },
+          {
+            "rank": 7,
+            "name": "招商·璀璨映澜",
+            "district": "浑南奥体",
+            "developer": "招商蛇口",
+            "tierTag": "核心改善",
+            "salesYi": 16.2,
+            "areaWanSqm": 8.8,
+            "avgPriceYuan": 18400
+          },
+          {
+            "rank": 8,
+            "name": "金地·阙云台",
+            "district": "沈河东湖",
+            "developer": "金地集团",
+            "tierTag": "品质改善",
+            "salesYi": 14.8,
+            "areaWanSqm": 8.6,
+            "avgPriceYuan": 17200
+          },
+          {
+            "rank": 9,
+            "name": "中铁建·花语璟云",
+            "district": "铁西主城",
+            "developer": "中国铁建",
+            "tierTag": "央企刚改",
+            "salesYi": 13.5,
+            "areaWanSqm": 8.8,
+            "avgPriceYuan": 15400
+          },
+          {
+            "rank": 10,
+            "name": "城建·东逸花园",
+            "district": "大东望花",
+            "developer": "沈阳城建",
+            "tierTag": "国企刚需",
+            "salesYi": 12.1,
+            "areaWanSqm": 10.3,
+            "avgPriceYuan": 11800
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 112,
+            "equitySalesYi": 85,
+            "areaWanSqm": 91.8,
+            "marketSharePct": 18.1,
+            "repProjects": "沈阳瑞府 · 静安府 · 润府"
+          },
+          {
+            "rank": 2,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 94,
+            "equitySalesYi": 71,
+            "areaWanSqm": 77,
+            "marketSharePct": 15.2,
+            "repProjects": "领馆壹号 · 源境"
+          },
+          {
+            "rank": 3,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 82,
+            "equitySalesYi": 56,
+            "areaWanSqm": 67.2,
+            "marketSharePct": 13.2,
+            "repProjects": "万科胤樾 · 翡翠滨江"
+          },
+          {
+            "rank": 4,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 74,
+            "equitySalesYi": 56,
+            "areaWanSqm": 60.7,
+            "marketSharePct": 11.9,
+            "repProjects": "保利天汇 · 和光屿湖"
+          },
+          {
+            "rank": 5,
+            "name": "龙湖集团",
+            "en": "Longfor",
+            "ownership": "民企",
+            "salesYi": 66,
+            "equitySalesYi": 41,
+            "areaWanSqm": 54.1,
+            "marketSharePct": 10.6,
+            "repProjects": "央璟颂 · 云河砚"
+          },
+          {
+            "rank": 6,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 52,
+            "equitySalesYi": 40,
+            "areaWanSqm": 42.6,
+            "marketSharePct": 8.4,
+            "repProjects": "璀璨映澜 · 钻石山"
+          },
+          {
+            "rank": 7,
+            "name": "金地集团",
+            "en": "Gemdale",
+            "ownership": "混合",
+            "salesYi": 46,
+            "equitySalesYi": 31,
+            "areaWanSqm": 37.7,
+            "marketSharePct": 7.4,
+            "repProjects": "阙云台 · 峯汇"
+          },
+          {
+            "rank": 8,
+            "name": "中国铁建",
+            "en": "CRCC",
+            "ownership": "央企",
+            "salesYi": 41,
+            "equitySalesYi": 31,
+            "areaWanSqm": 33.6,
+            "marketSharePct": 6.6,
+            "repProjects": "花语璟云 · 西派唐颂"
+          },
+          {
+            "rank": 9,
+            "name": "沈阳城建",
+            "en": "SY Urban",
+            "ownership": "地方国企",
+            "salesYi": 35,
+            "equitySalesYi": 27,
+            "areaWanSqm": 28.7,
+            "marketSharePct": 5.6,
+            "repProjects": "东逸花园 · 城建锦园"
+          },
+          {
+            "rank": 10,
+            "name": "旭辉/国资代建",
+            "en": "CIFI/SOE",
+            "ownership": "混合",
+            "salesYi": 28,
+            "equitySalesYi": 19,
+            "areaWanSqm": 23,
+            "marketSharePct": 4.5,
+            "repProjects": "铂悦公望 · 东樾城"
+          }
+        ]
+      },
+      {
+        "id": "dalian",
+        "zh": "大连",
+        "en": "Dalian",
+        "region": "东北",
+        "cluster": "东北",
+        "tier": "二线",
+        "inYrd": false,
+        "salesValueYi": 540,
+        "salesAreaWanSqm": 348,
+        "salesYoyPct": -4.4,
+        "avgResaleYuan": 14200,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "绿城·海韵晓风",
+            "district": "中山区东港商务区",
+            "developer": "绿城中国",
+            "tierTag": "海景顶豪",
+            "salesYi": 29.4,
+            "areaWanSqm": 8.5,
+            "avgPriceYuan": 34500
+          },
+          {
+            "rank": 2,
+            "name": "中海·东港玖序",
+            "district": "中山区东港",
+            "developer": "中海地产",
+            "tierTag": "滨海顶豪",
+            "salesYi": 25.8,
+            "areaWanSqm": 7.9,
+            "avgPriceYuan": 32800
+          },
+          {
+            "rank": 3,
+            "name": "保利·天禧",
+            "district": "中山区东港",
+            "developer": "保利发展",
+            "tierTag": "核心改善",
+            "salesYi": 22.6,
+            "areaWanSqm": 7.9,
+            "avgPriceYuan": 28600
+          },
+          {
+            "rank": 4,
+            "name": "华润·瑞府",
+            "district": "沙河口星海湾",
+            "developer": "华润置地",
+            "tierTag": "海湾顶豪",
+            "salesYi": 20.4,
+            "areaWanSqm": 5.8,
+            "avgPriceYuan": 35200
+          },
+          {
+            "rank": 5,
+            "name": "万科·璞悦山",
+            "district": "甘井子体育新城",
+            "developer": "万科地产",
+            "tierTag": "品质刚改",
+            "salesYi": 17.8,
+            "areaWanSqm": 10.2,
+            "avgPriceYuan": 17400
+          },
+          {
+            "rank": 6,
+            "name": "招商·臻熙",
+            "district": "高新园区软件园",
+            "developer": "招商蛇口",
+            "tierTag": "科创改善",
+            "salesYi": 16.2,
+            "areaWanSqm": 7.1,
+            "avgPriceYuan": 22800
+          },
+          {
+            "rank": 7,
+            "name": "中铁·诺德滨海花园",
+            "district": "沙河口黑石礁",
+            "developer": "中国中铁",
+            "tierTag": "主城改善",
+            "salesYi": 14.9,
+            "areaWanSqm": 6.3,
+            "avgPriceYuan": 23600
+          },
+          {
+            "rank": 8,
+            "name": "大华·锦绣海岸",
+            "district": "甘井子大黑石",
+            "developer": "大华集团",
+            "tierTag": "滨海大盘",
+            "salesYi": 13.6,
+            "areaWanSqm": 8.9,
+            "avgPriceYuan": 15200
+          },
+          {
+            "rank": 9,
+            "name": "金地·保利墅",
+            "district": "西岗主城",
+            "developer": "金地集团",
+            "tierTag": "核心改善",
+            "salesYi": 12.4,
+            "areaWanSqm": 4.8,
+            "avgPriceYuan": 25800
+          },
+          {
+            "rank": 10,
+            "name": "大连城投·星海御",
+            "district": "沙河口星海",
+            "developer": "大连城投",
+            "tierTag": "国企改善",
+            "salesYi": 11.2,
+            "areaWanSqm": 4.1,
+            "avgPriceYuan": 27400
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 86,
+            "equitySalesYi": 65,
+            "areaWanSqm": 51.2,
+            "marketSharePct": 15.9,
+            "repProjects": "东港玖序 · 公园上城"
+          },
+          {
+            "rank": 2,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 78,
+            "equitySalesYi": 53,
+            "areaWanSqm": 46.4,
+            "marketSharePct": 14.4,
+            "repProjects": "海韵晓风 · 明月听澜"
+          },
+          {
+            "rank": 3,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 72,
+            "equitySalesYi": 55,
+            "areaWanSqm": 42.9,
+            "marketSharePct": 13.3,
+            "repProjects": "保利天禧 · 时代"
+          },
+          {
+            "rank": 4,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 64,
+            "equitySalesYi": 49,
+            "areaWanSqm": 38.1,
+            "marketSharePct": 11.9,
+            "repProjects": "星海瑞府 · 半山悦景"
+          },
+          {
+            "rank": 5,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 58,
+            "equitySalesYi": 39,
+            "areaWanSqm": 34.5,
+            "marketSharePct": 10.7,
+            "repProjects": "璞悦山 · 翠湖隐秀"
+          },
+          {
+            "rank": 6,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 46,
+            "equitySalesYi": 35,
+            "areaWanSqm": 27.4,
+            "marketSharePct": 8.5,
+            "repProjects": "招商臻熙 · 公园1872"
+          },
+          {
+            "rank": 7,
+            "name": "大华集团",
+            "en": "Dahua",
+            "ownership": "民企",
+            "salesYi": 42,
+            "equitySalesYi": 26,
+            "areaWanSqm": 25,
+            "marketSharePct": 7.8,
+            "repProjects": "锦绣海岸 · 公园世家"
+          },
+          {
+            "rank": 8,
+            "name": "中国中铁",
+            "en": "CREC",
+            "ownership": "央企",
+            "salesYi": 37,
+            "equitySalesYi": 28,
+            "areaWanSqm": 22,
+            "marketSharePct": 6.9,
+            "repProjects": "诺德滨海 · 春风十里"
+          },
+          {
+            "rank": 9,
+            "name": "金地集团",
+            "en": "Gemdale",
+            "ownership": "混合",
+            "salesYi": 32,
+            "equitySalesYi": 22,
+            "areaWanSqm": 19,
+            "marketSharePct": 5.9,
+            "repProjects": "金地保利墅 · 城南"
+          },
+          {
+            "rank": 10,
+            "name": "大连城投",
+            "en": "Dalian Urban",
+            "ownership": "地方国企",
+            "salesYi": 28,
+            "equitySalesYi": 22,
+            "areaWanSqm": 16.7,
+            "marketSharePct": 5.2,
+            "repProjects": "星海御 · 城投锦府"
+          }
+        ]
+      },
+      {
+        "id": "haikou",
+        "zh": "海口",
+        "en": "Haikou",
+        "region": "海南自贸港",
+        "cluster": "海南自贸港",
+        "tier": "二线",
+        "inYrd": false,
+        "salesValueYi": 520,
+        "salesAreaWanSqm": 286,
+        "salesYoyPct": -1.8,
+        "avgResaleYuan": 16200,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "华润·海口悦府",
+            "district": "龙华国贸核心",
+            "developer": "华润置地",
+            "tierTag": "自贸港顶豪",
+            "salesYi": 36.4,
+            "areaWanSqm": 12.6,
+            "avgPriceYuan": 28800
+          },
+          {
+            "rank": 2,
+            "name": "中海·江东序",
+            "district": "美兰江东新区",
+            "developer": "中海地产",
+            "tierTag": "自贸港改善",
+            "salesYi": 29.2,
+            "areaWanSqm": 13,
+            "avgPriceYuan": 22400
+          },
+          {
+            "rank": 3,
+            "name": "保利·六千树",
+            "district": "秀英西海岸",
+            "developer": "保利发展",
+            "tierTag": "滨海改善",
+            "salesYi": 25.8,
+            "areaWanSqm": 11.9,
+            "avgPriceYuan": 21600
+          },
+          {
+            "rank": 4,
+            "name": "仁恒·滨江园",
+            "district": "美兰江东起步区",
+            "developer": "仁恒置地",
+            "tierTag": "江海改善",
+            "salesYi": 22.6,
+            "areaWanSqm": 9.3,
+            "avgPriceYuan": 24200
+          },
+          {
+            "rank": 5,
+            "name": "海南城投·椰风海韵",
+            "district": "秀英西海岸",
+            "developer": "海南城投",
+            "tierTag": "国企改善",
+            "salesYi": 19.4,
+            "areaWanSqm": 9.8,
+            "avgPriceYuan": 19800
+          },
+          {
+            "rank": 6,
+            "name": "龙湖·光年",
+            "district": "龙华城西TOD",
+            "developer": "龙湖集团",
+            "tierTag": "TOD刚改",
+            "salesYi": 17.8,
+            "areaWanSqm": 9.6,
+            "avgPriceYuan": 18600
+          },
+          {
+            "rank": 7,
+            "name": "绿城·桃李春风",
+            "district": "琼山云龙",
+            "developer": "绿城中国",
+            "tierTag": "低密旅居",
+            "salesYi": 16.2,
+            "areaWanSqm": 7.6,
+            "avgPriceYuan": 21200
+          },
+          {
+            "rank": 8,
+            "name": "中交·蓝色港湾",
+            "district": "美兰新埠岛",
+            "developer": "中交地产",
+            "tierTag": "海岛改善",
+            "salesYi": 14.8,
+            "areaWanSqm": 7.2,
+            "avgPriceYuan": 20500
+          },
+          {
+            "rank": 9,
+            "name": "招商·雍江湾",
+            "district": "美兰海甸岛",
+            "developer": "招商蛇口",
+            "tierTag": "江景改善",
+            "salesYi": 13.5,
+            "areaWanSqm": 5.8,
+            "avgPriceYuan": 23400
+          },
+          {
+            "rank": 10,
+            "name": "雅居乐·江东紫航一号",
+            "district": "江东临空区",
+            "developer": "雅居乐/国资",
+            "tierTag": "产城刚改",
+            "salesYi": 11.9,
+            "areaWanSqm": 6.9,
+            "avgPriceYuan": 17200
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 82,
+            "equitySalesYi": 62,
+            "areaWanSqm": 43.6,
+            "marketSharePct": 15.8,
+            "repProjects": "海口悦府 · 华润中心"
+          },
+          {
+            "rank": 2,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 68,
+            "equitySalesYi": 52,
+            "areaWanSqm": 36.2,
+            "marketSharePct": 13.1,
+            "repProjects": "江东序 · 锦城"
+          },
+          {
+            "rank": 3,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 62,
+            "equitySalesYi": 47,
+            "areaWanSqm": 33,
+            "marketSharePct": 11.9,
+            "repProjects": "六千树 · 秀英港"
+          },
+          {
+            "rank": 4,
+            "name": "海南城投",
+            "en": "Hainan Urban",
+            "ownership": "地方国企",
+            "salesYi": 54,
+            "equitySalesYi": 42,
+            "areaWanSqm": 28.7,
+            "marketSharePct": 10.4,
+            "repProjects": "椰风海韵 · 城投海樾"
+          },
+          {
+            "rank": 5,
+            "name": "仁恒置地",
+            "en": "Yanlord",
+            "ownership": "民企",
+            "salesYi": 46,
+            "equitySalesYi": 29,
+            "areaWanSqm": 24.5,
+            "marketSharePct": 8.8,
+            "repProjects": "仁恒滨江园 · 海棠公园"
+          },
+          {
+            "rank": 6,
+            "name": "龙湖集团",
+            "en": "Longfor",
+            "ownership": "民企",
+            "salesYi": 41,
+            "equitySalesYi": 25,
+            "areaWanSqm": 21.8,
+            "marketSharePct": 7.9,
+            "repProjects": "海口龙湖光年 · 天街"
+          },
+          {
+            "rank": 7,
+            "name": "中交地产",
+            "en": "CCCC RE",
+            "ownership": "央企",
+            "salesYi": 36,
+            "equitySalesYi": 27,
+            "areaWanSqm": 19.1,
+            "marketSharePct": 6.9,
+            "repProjects": "蓝色港湾 · 观海台"
+          },
+          {
+            "rank": 8,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 32,
+            "equitySalesYi": 24,
+            "areaWanSqm": 17,
+            "marketSharePct": 6.2,
+            "repProjects": "雍江湾 · 璀璨时代"
+          },
+          {
+            "rank": 9,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 28,
+            "equitySalesYi": 19,
+            "areaWanSqm": 14.9,
+            "marketSharePct": 5.4,
+            "repProjects": "桃李春风 · 蓝湾小镇"
+          },
+          {
+            "rank": 10,
+            "name": "海口投源",
+            "en": "Haikou Touyuan",
+            "ownership": "地方国企",
+            "salesYi": 24,
+            "equitySalesYi": 19,
+            "areaWanSqm": 12.8,
+            "marketSharePct": 4.6,
+            "repProjects": "江东安居 · 海口湾"
+          }
+        ]
+      },
+      {
+        "id": "sanya",
+        "zh": "三亚",
+        "en": "Sanya",
+        "region": "海南自贸港",
+        "cluster": "海南自贸港",
+        "tier": "特色顶豪/旅居",
+        "inYrd": false,
+        "salesValueYi": 580,
+        "salesAreaWanSqm": 158,
+        "salesYoyPct": 1.4,
+        "avgResaleYuan": 32800,
+        "top10Projects": [
+          {
+            "rank": 1,
+            "name": "华润·海棠悦府",
+            "district": "海棠湾国家海岸",
+            "developer": "华润置地",
+            "tierTag": "国家海岸顶豪",
+            "salesYi": 56.8,
+            "areaWanSqm": 8.3,
+            "avgPriceYuan": 68500
+          },
+          {
+            "rank": 2,
+            "name": "保利·海棠湾崖州顶序",
+            "district": "海棠湾核心",
+            "developer": "保利发展",
+            "tierTag": "顶豪度假",
+            "salesYi": 48.2,
+            "areaWanSqm": 7.7,
+            "avgPriceYuan": 62400
+          },
+          {
+            "rank": 3,
+            "name": "中海·海棠湾一号",
+            "district": "海棠湾免税城旁",
+            "developer": "中海地产",
+            "tierTag": "顶豪改善",
+            "salesYi": 42.6,
+            "areaWanSqm": 6.5,
+            "avgPriceYuan": 65200
+          },
+          {
+            "rank": 4,
+            "name": "招商·三亚深海科技城悦府",
+            "district": "崖州湾科技城",
+            "developer": "招商蛇口",
+            "tierTag": "科创自贸改善",
+            "salesYi": 34.4,
+            "areaWanSqm": 12,
+            "avgPriceYuan": 28600
+          },
+          {
+            "rank": 5,
+            "name": "国寿·嘉园逸境",
+            "district": "海棠湾康养区",
+            "developer": "中国人寿/国企",
+            "tierTag": "顶豪康养",
+            "salesYi": 29.8,
+            "areaWanSqm": 5.4,
+            "avgPriceYuan": 54800
+          },
+          {
+            "rank": 6,
+            "name": "绿城·海棠潮鸣",
+            "district": "海棠湾林旺",
+            "developer": "绿城中国",
+            "tierTag": "度假顶豪",
+            "salesYi": 26.5,
+            "areaWanSqm": 4.6,
+            "avgPriceYuan": 58200
+          },
+          {
+            "rank": 7,
+            "name": "中铁置业·亚龙湾壹号",
+            "district": "亚龙湾热带天堂",
+            "developer": "中国中铁",
+            "tierTag": "湾居顶豪",
+            "salesYi": 23.4,
+            "areaWanSqm": 4.1,
+            "avgPriceYuan": 56400
+          },
+          {
+            "rank": 8,
+            "name": "三亚城投·总部经济区府",
+            "district": "吉阳迎宾路CBD",
+            "developer": "三亚城投",
+            "tierTag": "主城改善",
+            "salesYi": 19.6,
+            "areaWanSqm": 5.7,
+            "avgPriceYuan": 34200
+          },
+          {
+            "rank": 9,
+            "name": "万科·海上大都会",
+            "district": "三亚湾核心",
+            "developer": "万科地产",
+            "tierTag": "湾景改善",
+            "salesYi": 17.8,
+            "areaWanSqm": 4.3,
+            "avgPriceYuan": 41600
+          },
+          {
+            "rank": 10,
+            "name": "悦榕庄·鹿回头公馆",
+            "district": "大东海鹿回头",
+            "developer": "海南旅投",
+            "tierTag": "稀缺海景",
+            "salesYi": 15.9,
+            "areaWanSqm": 2.7,
+            "avgPriceYuan": 59800
+          }
+        ],
+        "top10Developers": [
+          {
+            "rank": 1,
+            "name": "华润置地",
+            "en": "CR Land",
+            "ownership": "央企",
+            "salesYi": 108,
+            "equitySalesYi": 82,
+            "areaWanSqm": 28,
+            "marketSharePct": 18.6,
+            "repProjects": "海棠悦府 · 超级万象城"
+          },
+          {
+            "rank": 2,
+            "name": "保利发展",
+            "en": "Poly",
+            "ownership": "央企",
+            "salesYi": 94,
+            "equitySalesYi": 71,
+            "areaWanSqm": 24.4,
+            "marketSharePct": 16.2,
+            "repProjects": "保利海棠湾 · 崖州湾"
+          },
+          {
+            "rank": 3,
+            "name": "中海地产",
+            "en": "COLI",
+            "ownership": "央企",
+            "salesYi": 82,
+            "equitySalesYi": 62,
+            "areaWanSqm": 21.2,
+            "marketSharePct": 14.1,
+            "repProjects": "海棠湾一号 · 鹿回头"
+          },
+          {
+            "rank": 4,
+            "name": "招商蛇口",
+            "en": "CMSK",
+            "ownership": "央企",
+            "salesYi": 68,
+            "equitySalesYi": 52,
+            "areaWanSqm": 17.6,
+            "marketSharePct": 11.7,
+            "repProjects": "深海科技城悦府 · 海月花园"
+          },
+          {
+            "rank": 5,
+            "name": "绿城中国",
+            "en": "Greentown",
+            "ownership": "混合",
+            "salesYi": 54,
+            "equitySalesYi": 37,
+            "areaWanSqm": 14,
+            "marketSharePct": 9.3,
+            "repProjects": "海棠潮鸣 · 蓝湾"
+          },
+          {
+            "rank": 6,
+            "name": "三亚城投",
+            "en": "Sanya Urban",
+            "ownership": "地方国企",
+            "salesYi": 48,
+            "equitySalesYi": 37,
+            "areaWanSqm": 12.4,
+            "marketSharePct": 8.3,
+            "repProjects": "总部经济区府 · 东岸"
+          },
+          {
+            "rank": 7,
+            "name": "中国中铁",
+            "en": "CREC",
+            "ownership": "央企",
+            "salesYi": 42,
+            "equitySalesYi": 32,
+            "areaWanSqm": 10.9,
+            "marketSharePct": 7.2,
+            "repProjects": "亚龙湾壹号 · 子悦台"
+          },
+          {
+            "rank": 8,
+            "name": "万科地产",
+            "en": "Vanke",
+            "ownership": "混合",
+            "salesYi": 36,
+            "equitySalesYi": 24,
+            "areaWanSqm": 9.3,
+            "marketSharePct": 6.2,
+            "repProjects": "海上大都会 · 森林度假公园"
+          },
+          {
+            "rank": 9,
+            "name": "海南旅投",
+            "en": "Hainan Tourism",
+            "ownership": "地方国企",
+            "salesYi": 31,
+            "equitySalesYi": 24,
+            "areaWanSqm": 8,
+            "marketSharePct": 5.3,
+            "repProjects": "鹿回头公馆 · 三亚湾"
+          },
+          {
+            "rank": 10,
+            "name": "中粮大悦城",
+            "en": "COFCO Joy City",
+            "ownership": "央企",
+            "salesYi": 27,
+            "equitySalesYi": 21,
+            "areaWanSqm": 7,
+            "marketSharePct": 4.7,
+            "repProjects": "亚龙湾瑞吉 · 龙溪悦府"
+          }
+        ]
+      }
+    ]
   },
   "yrdRegion": {
     "zh": "江浙沪核心圈（上海·杭州·苏州·无锡·南京）",

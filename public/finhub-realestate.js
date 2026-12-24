@@ -51,9 +51,11 @@
     fundCompareCities: ['shanghai', 'beijing', 'hangzhou', 'chengdu', 'shenzhen', 'guangzhou'],
     fundSort: 'salesValue',    // 'salesValue' | 'salesArea' | 'reInvestment' | 'newStarts' | 'startsToSales'
     jpChartMode: 'aligned',    // 'aligned' | 'history'
-    rankCity: 'shanghai',      // 'national' | cityId
+    rankCity: 'shanghai',      // 'national' | cityId (32 cities)
     rankView: 'both',          // 'both' | 'projects' | 'developers'
     rankProjSort: 'salesYi',   // 'salesYi' | 'areaWanSqm' | 'avgPriceYuan'
+    rankRegion: 'all',         // 'all' | 'tier1' | 'yrd' | 'gba' | 'central_sw' | 'north_nw' | 'coastal_hn'
+    rankSearch: '',            // instant search query for 32-city champions table
     priceFocus: 'yrd',         // 'yrd' | 'national' | cityId
     priceMode: 'absolute',     // 'absolute' | 'index2016'
     sdMode: 'city',            // 'city' | 'cross'
@@ -433,6 +435,7 @@
     }
     const cities = getMergedChinaCities();
     const nat = reState.chinaBase?.national || {};
+    const allRankCities = getAllRankingCities(cities);
     const dateTag = new Date().toISOString().slice(0, 10);
 
     if (scope === 'national') {
@@ -457,13 +460,13 @@
         ]);
       }
 
-      rows.push([], ['【二、11 重点城市 2026 YTD 单盘销售状元巡礼】'], [
-        '城市', '区域', '状元项目', '定位标签', '所在板块', '操盘开发商', '销售额(亿元)', '销售面积(万㎡)', '成交均价(元/㎡)'
+      rows.push([], [`【二、全国 ${allRankCities.length} 重点城市 2026 YTD 单盘销售状元巡礼】`], [
+        '城市', '区域板块', '城市能级', '状元项目', '定位标签', '所在板块', '操盘开发商', '销售额(亿元)', '销售面积(万㎡)', '成交均价(元/㎡)'
       ]);
-      for (const c of cities) {
+      for (const c of allRankCities) {
         const p1 = (c.top10Projects || [])[0];
         if (!p1) continue;
-        rows.push([c.zh, c.region, p1.name, p1.tierTag, p1.district, p1.developer, p1.salesYi, p1.areaWanSqm, p1.avgPriceYuan]);
+        rows.push([c.zh, c.cluster || c.region, c.tier || '', p1.name, p1.tierTag, p1.district, p1.developer, p1.salesYi, p1.areaWanSqm, p1.avgPriceYuan]);
       }
 
       rows.push([], ['【三、全国房地产近 10 年核心基本面（2016–2026 YTD）】'], [
@@ -492,15 +495,15 @@
 
       triggerCsvDownload(`finhub-china-national-realestate-${dateTag}.csv`, rows);
       if (window.__finhubBridge?.showToast) {
-        window.__finhubBridge.showToast(isZh() ? '已导出中国房地产全国全景数据（CSV）' : 'Exported China national real estate CSV');
+        window.__finhubBridge.showToast(isZh() ? `已导出中国房地产全国全景数据（含${allRankCities.length}城状元盘 CSV）` : `Exported China national real estate CSV (${allRankCities.length} cities)`);
       }
       return;
     }
 
-    const cityObj = cities.find((c) => c.id === scope) || cities[0];
+    const cityObj = allRankCities.find((c) => c.id === scope) || allRankCities[0];
     if (!cityObj) return;
     const rows = [
-      [`FinHub ${cityObj.zh}房地产双Top10与基本面数据导出`, `导出日期: ${dateTag}`, `区域: ${cityObj.region}`],
+      [`FinHub ${cityObj.zh}房地产双Top10与基本面数据导出`, `导出日期: ${dateTag}`, `区域: ${cityObj.cluster || cityObj.region}`],
       [],
       [`【一、${cityObj.zh} 2026 YTD 热销项目 Top 10】`],
       ['排名', '项目案名', '定位标签', '板块', '开发商', '销售额(亿元)', '面积(万㎡)', '均价(元/㎡)']
@@ -518,6 +521,73 @@
     if (window.__finhubBridge?.showToast) {
       window.__finhubBridge.showToast(isZh() ? `已导出${cityObj.zh}房地产榜单数据（CSV）` : `Exported ${cityObj.en} real estate CSV`);
     }
+  }
+
+  const RANK_REGION_FILTERS = [
+    { id: 'all',        zh: '全部',        en: 'All' },
+    { id: 'tier1',      zh: '一线',        en: 'Tier-1' },
+    { id: 'yrd',        zh: '长三角',      en: 'YRD' },
+    { id: 'gba',        zh: '大湾区',      en: 'GBA' },
+    { id: 'central_sw', zh: '华中/成渝',   en: 'Central/SW' },
+    { id: 'north_nw',   zh: '京津/山东/东北/西北', en: 'North/NE/NW' },
+    { id: 'coastal_hn', zh: '海西/海南',   en: 'Fujian/Hainan' }
+  ];
+
+  function classifyRankBucket(c) {
+    if (['beijing', 'shanghai', 'guangzhou', 'shenzhen'].includes(c.id)) return 'tier1';
+    if (c.inYrd || c.region === '江浙沪' || c.cluster === '长三角') return 'yrd';
+    if (c.region === '大湾区' || c.cluster === '粤港澳大湾区') return 'gba';
+    if (['wuhan', 'changsha', 'zhengzhou', 'chengdu', 'chongqing', 'kunming'].includes(c.id)) return 'central_sw';
+    if (['xiamen', 'fuzhou', 'haikou', 'sanya'].includes(c.id)) return 'coastal_hn';
+    return 'north_nw';
+  }
+
+  function matchesRankRegionFilter(c, filterId) {
+    if (!filterId || filterId === 'all') return true;
+    if (filterId === 'tier1') return ['beijing', 'shanghai', 'guangzhou', 'shenzhen'].includes(c.id);
+    if (filterId === 'yrd') return !!(c.inYrd || c.region === '江浙沪' || c.cluster === '长三角');
+    if (filterId === 'gba') return c.region === '大湾区' || c.cluster === '粤港澳大湾区';
+    if (filterId === 'central_sw') return ['wuhan', 'changsha', 'zhengzhou', 'chengdu', 'chongqing', 'kunming'].includes(c.id);
+    if (filterId === 'coastal_hn') return ['xiamen', 'fuzhou', 'haikou', 'sanya'].includes(c.id);
+    if (filterId === 'north_nw') return ['beijing', 'tianjin', 'qingdao', 'jinan', 'shenyang', 'dalian', 'xian'].includes(c.id);
+    return true;
+  }
+
+  function getAllRankingCities(mergedCities) {
+    const base11 = (mergedCities || getMergedChinaCities()).map((c) => {
+      const f = c.fundamentals10y || {};
+      const lastIdx = Math.max(0, (f.salesValueYi?.length || 1) - 1);
+      const cluster = ['beijing', 'shanghai', 'guangzhou', 'shenzhen'].includes(c.id)
+        ? (c.inYrd ? '长三角' : (c.region === '大湾区' ? '粤港澳大湾区' : '京津冀'))
+        : (c.inYrd ? '长三角' : (c.region === '成渝' ? '成渝/西南' : (c.region === '胶东' ? '山东半岛' : c.region)));
+      return {
+        ...c,
+        cluster,
+        tier: ['beijing', 'shanghai', 'guangzhou', 'shenzhen'].includes(c.id) ? '一线' : '新一线',
+        salesValueYi: Number(f.salesValueYi?.[lastIdx]) || 1,
+        salesAreaWanSqm: Number(f.salesAreaWanSqm?.[lastIdx]) || 0,
+        salesYoyPct: f.ytdYoyPct?.salesValue ?? 0,
+        isFullCity: true
+      };
+    });
+    const extra21 = (reState.chinaBase?.national?.extraRankingCities || []).map((c) => ({
+      ...c,
+      isFullCity: false
+    }));
+    return [...base11, ...extra21];
+  }
+
+  function setRankSearch(val) {
+    reState.rankSearch = String(val || '');
+    render();
+    try {
+      const inp = document.getElementById('fhre-rank-search');
+      if (inp) {
+        inp.focus();
+        const len = inp.value.length;
+        if (typeof inp.setSelectionRange === 'function') inp.setSelectionRange(len, len);
+      }
+    } catch (_) {}
   }
 
   function aggregateYrdFundamentals(cities) {
@@ -2389,18 +2459,42 @@
   }
 
   function renderChinaRankingsTab(cities, nat, zh) {
+    const allRankCities = getAllRankingCities(cities);
+    const totalRankCityCount = allRankCities.length;
     const rankCity = reState.rankCity || 'shanghai';
     const isNational = rankCity === 'national';
-    const cityObj = isNational ? null : (cities.find((c) => c.id === rankCity) || cities[0]);
+    const cityObj = isNational ? null : (allRankCities.find((c) => c.id === rankCity) || allRankCities[0]);
     const viewMode = reState.rankView || 'both';
     const projSort = reState.rankProjSort || 'salesYi';
+    const rankRegion = reState.rankRegion || 'all';
+    const rankQuery = String(reState.rankSearch || '').trim();
 
-    const citySelector = [
-      { id: 'national', lbl: zh ? '🇨🇳 全国房企Top10 & 11城状元盘' : 'National Top 10' },
-      ...cities.map((c) => ({ id: c.id, lbl: zh ? c.zh : c.en }))
-    ].map((b) => `
-      <button class="fhre-chip ${rankCity === b.id ? 'active' : ''}" onclick="FinHubRealEstate.setState({rankCity:'${b.id}'})">${esc(b.lbl)}</button>
-    `).join('');
+    const hotIds = ['shanghai', 'beijing', 'shenzhen', 'guangzhou', 'hangzhou', 'suzhou', 'chengdu', 'wuhan', 'chongqing', 'xiamen', 'zhuhai', 'sanya'];
+    const hotCities = hotIds.map((id) => allRankCities.find((c) => c.id === id)).filter(Boolean);
+    if (cityObj && !hotCities.some((c) => c.id === cityObj.id)) {
+      hotCities.push(cityObj);
+    }
+
+    const cityGroups = [
+      { lbl: zh ? '一线 4 城' : 'Tier-1 (4)', list: allRankCities.filter((c) => classifyRankBucket(c) === 'tier1') },
+      { lbl: zh ? '长三角重点城' : 'Yangtze Delta', list: allRankCities.filter((c) => classifyRankBucket(c) === 'yrd') },
+      { lbl: zh ? '粤港澳大湾区' : 'Greater Bay', list: allRankCities.filter((c) => classifyRankBucket(c) === 'gba') },
+      { lbl: zh ? '华中 / 成渝 / 西南' : 'Central & SW', list: allRankCities.filter((c) => classifyRankBucket(c) === 'central_sw') },
+      { lbl: zh ? '京津 / 山东 / 东北 / 西北' : 'North & NW', list: allRankCities.filter((c) => classifyRankBucket(c) === 'north_nw') },
+      { lbl: zh ? '海西 / 海南自贸港' : 'Fujian & Hainan', list: allRankCities.filter((c) => classifyRankBucket(c) === 'coastal_hn') }
+    ];
+    const citySelectOpts = [
+      `<option value="national" ${isNational ? 'selected' : ''}>🇨🇳 ${zh ? `全国房企Top10 & ${totalRankCityCount}城状元盘` : `National Top 10 & ${totalRankCityCount} Cities`}</option>`,
+      ...cityGroups.map((g) => `<optgroup label="${esc(g.lbl)}">${g.list.map((c) => `<option value="${c.id}" ${rankCity === c.id ? 'selected' : ''}>${esc(zh ? `${c.zh} (${c.cluster || c.region})` : `${c.en} (${c.region})`)}</option>`).join('')}</optgroup>`)
+    ].join('');
+
+    const citySelector = `
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;">
+        <button class="fhre-chip ${isNational ? 'active' : ''}" onclick="FinHubRealEstate.setState({rankCity:'national'})">🇨🇳 ${zh ? `全国房企Top10 & ${totalRankCityCount}城状元盘` : `National Top 10 & ${totalRankCityCount} Cities`}</button>
+        <select class="inp" style="width:auto;min-width:190px;padding:4px 8px;font-size:12px;height:28px;" onchange="FinHubRealEstate.setState({rankCity:this.value})">${citySelectOpts}</select>
+        ${hotCities.map((c) => `<button class="fhre-chip ${rankCity === c.id ? 'active' : ''}" onclick="FinHubRealEstate.setState({rankCity:'${c.id}'})">${esc(zh ? c.zh : c.en)}</button>`).join('')}
+      </div>
+    `;
 
     const natDevsMeta = getMergedNationalTop10Developers();
     const devs = isNational ? natDevsMeta.items : (cityObj?.top10Developers || []);
@@ -2466,21 +2560,38 @@
             ? `<span class="fhre-pill live"><span class="fhre-dot-live"></span>${zh ? `统计局全国总盘实时联动市占率` : `NBS Live Calibrated`}</span>`
             : `<span class="fhre-pill benchmark">${zh ? `基准快照 · ${natDevsMeta.periodLabel}` : `Benchmark · ${natDevsMeta.periodLabel}`}</span>`));
 
-      const cityChamps = cities.map((c) => {
-        const p1 = (c.top10Projects || [])[0];
-        if (!p1) return '';
-        return `
-          <tr style="cursor:pointer;" onclick="FinHubRealEstate.setState({rankCity:'${c.id}'})">
-            <td><strong>${esc(zh ? c.zh : c.en)}</strong></td>
-            <td><strong>${esc(p1.name)}</strong> <span class="fhre-tier-pill">${esc(p1.tierTag)}</span></td>
-            <td>${esc(p1.district)}</td>
-            <td>${esc(p1.developer)}</td>
-            <td class="num"><strong>${fmtNum(p1.salesYi, 1)}</strong></td>
-            <td class="num">${fmtNum(p1.areaWanSqm, 1)}</td>
-            <td class="num">¥${fmtNum(p1.avgPriceYuan, 0)}</td>
-          </tr>
-        `;
+      const qLower = rankQuery.toLowerCase();
+      const filteredChampCities = allRankCities.filter((c) => {
+        if (!matchesRankRegionFilter(c, rankRegion)) return false;
+        if (!qLower) return true;
+        const p1 = (c.top10Projects || [])[0] || {};
+        const hay = `${c.zh} ${c.en} ${c.region} ${c.cluster || ''} ${p1.name || ''} ${p1.district || ''} ${p1.developer || ''} ${p1.tierTag || ''}`.toLowerCase();
+        return hay.includes(qLower);
+      });
+
+      const regionFilterChips = RANK_REGION_FILTERS.map((rf) => {
+        const cnt = allRankCities.filter((c) => matchesRankRegionFilter(c, rf.id)).length;
+        return `<button class="fhre-chip ${rankRegion === rf.id ? 'active' : ''}" onclick="FinHubRealEstate.setState({rankRegion:'${rf.id}'})">${esc(zh ? rf.zh : rf.en)} (${cnt})</button>`;
       }).join('');
+
+      const cityChamps = filteredChampCities.length
+        ? filteredChampCities.map((c, idx) => {
+          const p1 = (c.top10Projects || [])[0];
+          if (!p1) return '';
+          return `
+            <tr style="cursor:pointer;" onclick="FinHubRealEstate.setState({rankCity:'${c.id}'})">
+              <td class="num" style="color:var(--ink-secondary);">${idx + 1}</td>
+              <td><strong>${esc(zh ? c.zh : c.en)}</strong> <span class="fhre-tag" style="font-size:10px;">${esc(c.cluster || c.region)}</span></td>
+              <td><strong>${esc(p1.name)}</strong> <span class="fhre-tier-pill">${esc(p1.tierTag)}</span></td>
+              <td>${esc(p1.district)}</td>
+              <td>${esc(p1.developer)}</td>
+              <td class="num"><strong>${fmtNum(p1.salesYi, 1)}</strong></td>
+              <td class="num">${fmtNum(p1.areaWanSqm, 1)}</td>
+              <td class="num">¥${fmtNum(p1.avgPriceYuan, 0)}</td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="8" style="text-align:center;color:var(--ink-secondary);padding:18px;">${zh ? '未匹配到符合条件的城市或状元盘，请更换筛选条件' : 'No matching cities or flagship projects'}</td></tr>`;
 
       return `
         <div class="fhre-chip-row" style="margin-bottom:8px;">${citySelector}</div>
@@ -2543,17 +2654,23 @@
         </div>
 
         <div class="fhre-panel">
-          <div class="fhre-panel-head">
+          <div class="fhre-panel-head" style="align-items:flex-start;gap:10px;flex-wrap:wrap;">
             <div>
-              <div class="fhre-panel-title">${zh ? '11 重点城市 2026 YTD 单盘销售状元巡礼（点击城市查看该城完整双 Top 10）' : '11 Focus Cities #1 Best-Selling Projects'}</div>
+              <div class="fhre-panel-title">${zh ? `全国 ${totalRankCityCount} 重点城市 2026 YTD 单盘销售状元巡礼（点击任意城市下钻该城完整双 Top 10）` : `${totalRankCityCount} Focus Cities #1 Best-Selling Projects`}</div>
+              <div class="fhre-panel-sub">${zh ? `全覆盖一线 4 城 + 15 新一线 + 强二线及珠海/三亚特色楼市，共 ${totalRankCityCount} 城 × 双 Top 10（${totalRankCityCount * 10} 个热销盘）` : `Covers ${totalRankCityCount} benchmark cities with full dual Top 10 drill-down`}</div>
             </div>
-            <button class="btn-mini" onclick="FinHubRealEstate.openPoster('china_city_top10','national')">🖼 ${zh ? '含入全国双榜海报' : 'Export in National Poster'}</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <input id="fhre-rank-search" type="text" class="inp" style="width:205px;height:28px;font-size:12px;padding:3px 9px;" placeholder="${zh ? '🔍 搜城市 / 状元盘 / 板块 / 房企...' : 'Search city / project / dev...'}" value="${esc(rankQuery)}" oninput="FinHubRealEstate.setRankSearch(this.value)" />
+              <button class="btn-mini" onclick="FinHubRealEstate.openPoster('china_city_top10','national')">🖼 ${zh ? `导出全国${totalRankCityCount}城双榜海报` : 'Export National Poster'}</button>
+            </div>
           </div>
+          <div class="fhre-chip-row" style="margin-bottom:8px;">${regionFilterChips}</div>
           <div class="fhre-table-wrap">
             <table class="fhre-table">
               <thead>
                 <tr>
-                  <th>${zh ? '城市' : 'City'}</th>
+                  <th class="num">#</th>
+                  <th>${zh ? '城市 / 区域' : 'City'}</th>
                   <th>${zh ? '状元项目' : '#1 Project'}</th>
                   <th>${zh ? '所在板块' : 'District'}</th>
                   <th>${zh ? '开发商' : 'Developer'}</th>
@@ -2578,7 +2695,9 @@
     });
     const maxProjSales = Math.max(1, ...projects.map((p) => Number(p.salesYi) || 0));
     const top10ProjSum = projects.reduce((s, p) => s + (Number(p.salesYi) || 0), 0);
-    const citySalesTotal = Number(cityObj?.fundamentals10y?.salesValueYi?.[10]) || 1;
+    const citySalesTotal = Number(cityObj?.salesValueYi ?? cityObj?.fundamentals10y?.salesValueYi?.[10]) || 1;
+    const cityAreaTotal = Number(cityObj?.salesAreaWanSqm ?? cityObj?.fundamentals10y?.salesAreaWanSqm?.[10]) || 0;
+    const citySalesYoy = cityObj?.salesYoyPct ?? cityObj?.fundamentals10y?.ytdYoyPct?.salesValue;
     const top10ProjShare = ((top10ProjSum / citySalesTotal) * 100).toFixed(1);
 
     const projRows = projects.map((p, idx) => {
@@ -2678,7 +2797,7 @@
         <div class="fhre-kpi-card">
           <div class="fhre-kpi-label"><span>${esc(zh ? `${cityObj.zh} 全市销售额 (2026YTD)` : `${cityObj.en} City Sales`)}</span></div>
           <div class="fhre-kpi-val">${fmtNum(citySalesTotal, 0)} ${zh ? '亿元' : '100M'}</div>
-          <div class="fhre-kpi-sub">${zh ? `同比 ${fmtSigned(cityObj.fundamentals10y?.ytdYoyPct?.salesValue, 1)} · 销售面积 ${fmtNum(cityObj.fundamentals10y?.salesAreaWanSqm?.[10], 0)} 万㎡` : `YoY ${fmtSigned(cityObj.fundamentals10y?.ytdYoyPct?.salesValue, 1)}`}</div>
+          <div class="fhre-kpi-sub">${zh ? `同比 ${fmtSigned(citySalesYoy, 1)} · 销售面积 ${fmtNum(cityAreaTotal, 0)} 万㎡` : `YoY ${fmtSigned(citySalesYoy, 1)}`}</div>
         </div>
         <div class="fhre-kpi-card">
           <div class="fhre-kpi-label"><span>${zh ? '单盘销冠 (Top 1)' : '#1 Project'}</span></div>
@@ -3316,10 +3435,10 @@
       subZh: '中国1998–2026 vs 美国1950–1980/1996–2026双锚对照 · 美国8大都市圈分化映射中国5–10年分层预判'
     },
     china_city_top10: {
-      zh: '全国/城市热销×房企Top10',
-      en: 'National / City Top 10',
-      titleZh: '中国全国及重点城市房企销售 Top 10 与状元盘',
-      subZh: '支持切换全国总榜与11城 · 全口径/权益/市占率 · 央国企民企结构与单盘状元'
+      zh: '全国/32城热销×房企Top10',
+      en: 'National / 32-City Top 10',
+      titleZh: '中国全国及 32 重点城市房企销售 Top 10 与状元盘',
+      subZh: '支持切换全国总榜(32城状元盘)与32城单城双榜 · 全口径/权益/市占率与央国企民企结构'
     },
     global_10y: {
       zh: '全球10年走势与估值',
@@ -4257,13 +4376,16 @@
     const negCol = dark ? '#F87171' : '#DC2626';
 
     let y = 36;
+    const allRankCities = getAllRankingCities(cnCities);
     const isNationalTop10 = cfg.topic === 'china_city_top10' && cfg.focusCity === 'national';
     const natDevsMeta = getMergedNationalTop10Developers();
     const focusCityObj = isNationalTop10
       ? null
-      : (cnCities.find((c) => c.id === cfg.focusCity) || cnCities[1] || cnCities[0]);
+      : (cfg.topic === 'china_city_top10'
+        ? (allRankCities.find((c) => c.id === cfg.focusCity) || allRankCities[1] || allRankCities[0])
+        : (cnCities.find((c) => c.id === cfg.focusCity) || cnCities[1] || cnCities[0]));
     const autoTitle = isNationalTop10
-      ? `中国全国房企商品房销售 Top 10 与 11 城状元盘（${natDevsMeta.periodLabel || '2026 YTD'}）`
+      ? `中国全国房企商品房销售 Top 10 与 ${allRankCities.length} 城状元盘（${natDevsMeta.periodLabel || '2026 YTD'}）`
       : (cfg.topic === 'china_city_top10' && focusCityObj
         ? `${focusCityObj.zh}房地产热销项目 Top 10 与房企销售榜（2026 YTD）`
         : topicMeta.titleZh);
@@ -4580,30 +4702,33 @@
       });
       y = dryRun ? y + 36 + dRows.length * rowH + 14 : drawCanvasTable(ctx, st, padX, y, innerW, dCols, dRows, rowH);
 
-      const champCities = compact ? cnCities.slice(0, 6) : cnCities;
+      const champCities = compact
+        ? allRankCities.slice().sort((a, b) => ((b.top10Projects?.[0]?.salesYi || 0) - (a.top10Projects?.[0]?.salesYi || 0))).slice(0, 10)
+        : allRankCities;
+      const champRowH = compact ? 26 : 25;
       if (!dryRun) {
         y = drawCanvasSectionTitle(
           ctx, st, padX, y, innerW,
-          `02 全国 ${champCities.length} 重点城市 2026 YTD 单盘销售状元巡礼`,
-          '各城销冠盘 · 板块 · 操盘房企 · 成交均价'
+          `02 全国 ${allRankCities.length} 重点城市 2026 YTD 单盘销售状元巡礼${compact ? '（节选 Top 10）' : ''}`,
+          compact ? '切换 2×长图 / 3:4 导出全部 32 城状元盘' : '覆盖一线/新一线/强二线及珠海·三亚 · 各城销冠盘与均价'
         );
       } else {
         y += 28;
       }
       const cCols = [
-        { label: '城市', x: 14, w: 96, align: 'left' },
-        { label: '单盘销冠 (Top 1)', x: 116, w: 196, align: 'left' },
-        { label: '定位', x: 318, w: 92, align: 'left' },
-        { label: '所在板块', x: 416, w: 132, align: 'left' },
-        { label: '操盘开发商', x: 556, w: 112, align: 'left' },
-        { label: '销售额(亿)', x: 676, w: 96, align: 'right' },
+        { label: '城市', x: 14, w: 102, align: 'left' },
+        { label: '单盘销冠 (Top 1)', x: 122, w: 192, align: 'left' },
+        { label: '定位', x: 320, w: 92, align: 'left' },
+        { label: '所在板块', x: 418, w: 132, align: 'left' },
+        { label: '操盘开发商', x: 558, w: 112, align: 'left' },
+        { label: '销售额(亿)', x: 678, w: 94, align: 'right' },
         { label: '面积(万㎡)', x: 780, w: 86, align: 'right' },
         { label: '成交均价', x: 874, w: innerW - 888, align: 'right' }
       ];
       const cRows = champCities.map((c) => {
         const p1 = (c.top10Projects || [])[0] || {};
         return [
-          { text: c.inYrd ? `${c.zh}·沪杭` : c.zh, bold: true },
+          { text: `${c.zh}·${String(c.region || '').slice(0, 3)}`, bold: true },
           { text: p1.name || '—', bold: true },
           p1.tierTag || '—',
           p1.district || '—',
@@ -4613,19 +4738,20 @@
           `¥${fmtNum(p1.avgPriceYuan, 0)}`
         ];
       });
-      y = dryRun ? y + 36 + cRows.length * rowH + 14 : drawCanvasTable(ctx, st, padX, y, innerW, cCols, cRows, rowH);
+      y = dryRun ? y + 36 + cRows.length * champRowH + 14 : drawCanvasTable(ctx, st, padX, y, innerW, cCols, cRows, champRowH);
     } else if (cfg.topic === 'china_city_top10') {
-      const focusC = focusCityObj || cnCities[1] || cnCities[0];
+      const focusC = focusCityObj || allRankCities[1] || allRankCities[0];
       const projects = focusC?.top10Projects || [];
       const devs = focusC?.top10Developers || [];
       const mix = calcOwnershipMix(devs);
-      const citySalesTotal = Number(focusC?.fundamentals10y?.salesValueYi?.[10]) || 1;
-      const cityAreaTotal = Number(focusC?.fundamentals10y?.salesAreaWanSqm?.[10]) || 0;
+      const citySalesTotal = Number(focusC?.salesValueYi ?? focusC?.fundamentals10y?.salesValueYi?.[10]) || 1;
+      const cityAreaTotal = Number(focusC?.salesAreaWanSqm ?? focusC?.fundamentals10y?.salesAreaWanSqm?.[10]) || 0;
+      const citySalesYoy = focusC?.salesYoyPct ?? focusC?.fundamentals10y?.ytdYoyPct?.salesValue;
       const p1 = projects[0] || {};
       const d1 = devs[0] || {};
       const top10ProjSum = projects.reduce((s, p) => s + (Number(p.salesYi) || 0), 0);
       const kpis = [
-        { label: `${focusC.zh} 26YTD 销售额`, value: `${fmtNum(citySalesTotal, 0)}亿`, sub: `同比 ${fmtSigned(focusC.fundamentals10y?.ytdYoyPct?.salesValue, 1)} · 面积 ${fmtNum(cityAreaTotal, 0)}万㎡`, color: st.accent },
+        { label: `${focusC.zh} 26YTD 销售额`, value: `${fmtNum(citySalesTotal, 0)}亿`, sub: `同比 ${fmtSigned(citySalesYoy, 1)} · 面积 ${fmtNum(cityAreaTotal, 0)}万㎡`, color: st.accent },
         { label: '单盘销售状元 (Top 1)', value: p1.name || '—', sub: `${fmtNum(p1.salesYi, 1)}亿 · ¥${fmtNum(p1.avgPriceYuan, 0)}/㎡ · ${p1.developer || ''}` },
         { label: '房企榜首 / CR10集中度', value: `${d1.name || '—'} · ${mix.cr10Pct}%`, sub: `榜首 ${fmtNum(d1.salesYi, 0)}亿 · Top10合计 ${fmtNum(mix.totalYi, 0)}亿` },
         { label: '央国企 vs 民企结构', value: `国央${(mix.soePct + mix.localPct).toFixed(0)}% / 民${mix.privatePct.toFixed(0)}%`, sub: `央${mix.counts.soe} · 地国${mix.counts.local} · 混${mix.counts.mixed} · 民${mix.counts.private} (共10家)`, color: posCol }
@@ -5240,6 +5366,7 @@
     const zh = isZh();
     const cfg = reState.poster;
     const cities = reState.chinaBase?.cities || [];
+    const allRankCities = getAllRankingCities();
 
     const topicBtns = Object.entries(POSTER_TOPICS).map(([k, m]) => `
       <button class="btn-mini" style="${cfg.topic === k ? 'background:var(--accent-cn,#B42318);color:#fff;font-weight:700;border-color:var(--accent-cn,#B42318);' : ''}" onclick="FinHubRealEstate.updatePosterField('topic','${k}',true)">${esc(zh ? m.zh : m.en)}</button>
@@ -5254,7 +5381,16 @@
     `).join('');
 
     const cityOpts = cities.map((c) => `<option value="${c.id}" ${cfg.focusCity === c.id ? 'selected' : ''}>${esc(zh ? c.zh : c.en)} (${esc(c.region)})</option>`).join('');
-    const top10ScopeOpts = `<option value="national" ${cfg.focusCity === 'national' ? 'selected' : ''}>🇨🇳 ${zh ? '全国总榜（全国房企Top10 + 11城状元盘）' : 'China National (Top 10 Devs + 11 City #1s)'}</option>${cityOpts}`;
+    const rankGroups = [
+      { lbl: zh ? '一线 4 城' : 'Tier-1', list: allRankCities.filter((c) => classifyRankBucket(c) === 'tier1') },
+      { lbl: zh ? '长三角' : 'YRD', list: allRankCities.filter((c) => classifyRankBucket(c) === 'yrd') },
+      { lbl: zh ? '大湾区（含珠海）' : 'GBA', list: allRankCities.filter((c) => classifyRankBucket(c) === 'gba') },
+      { lbl: zh ? '华中 / 成渝 / 西南' : 'Central & SW', list: allRankCities.filter((c) => classifyRankBucket(c) === 'central_sw') },
+      { lbl: zh ? '京津 / 山东 / 东北 / 西北' : 'North & NW', list: allRankCities.filter((c) => classifyRankBucket(c) === 'north_nw') },
+      { lbl: zh ? '海西 / 海南（含三亚）' : 'Fujian & Hainan', list: allRankCities.filter((c) => classifyRankBucket(c) === 'coastal_hn') }
+    ];
+    const top10ScopeOpts = `<option value="national" ${cfg.focusCity === 'national' ? 'selected' : ''}>🇨🇳 ${zh ? `全国总榜（全国房企Top10 + ${allRankCities.length}城状元盘）` : `China National (Top 10 Devs + ${allRankCities.length} City #1s)`}</option>`
+      + rankGroups.map((g) => `<optgroup label="${esc(g.lbl)}">${g.list.map((c) => `<option value="${c.id}" ${cfg.focusCity === c.id ? 'selected' : ''}>${esc(zh ? `${c.zh} (${c.cluster || c.region})` : `${c.en} (${c.region})`)}</option>`).join('')}</optgroup>`).join('');
 
     panel.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
@@ -5274,7 +5410,7 @@
 
       ${(cfg.topic === 'yrd_subdistricts' || cfg.topic === 'china_city_top10') ? `
         <div class="poster-cfg-group">
-          <div class="poster-cfg-title"><span>${zh ? (cfg.topic === 'china_city_top10' ? '3. Top10 榜单范围（支持全国 / 11城）' : '3. 细分板块焦点城市') : '3. Focus Scope'}</span></div>
+          <div class="poster-cfg-title"><span>${zh ? (cfg.topic === 'china_city_top10' ? `3. Top10 榜单范围（支持全国 / ${allRankCities.length}城）` : '3. 细分板块焦点城市') : '3. Focus Scope'}</span></div>
           <select class="inp poster-field-inp" onchange="FinHubRealEstate.updatePosterField('focusCity', this.value, true)">${cfg.topic === 'china_city_top10' ? top10ScopeOpts : cityOpts}</select>
           ${cfg.topic === 'china_city_top10' ? `
             <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
@@ -5506,6 +5642,7 @@
     refreshLive,
     openPoster,
     exportDataCsv,
+    setRankSearch,
     drawPosterCanvas,
     renderPosterControls,
     updatePosterField,

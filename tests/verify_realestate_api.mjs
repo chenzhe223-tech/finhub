@@ -57,6 +57,16 @@ assert.equal(chinaData.national.fundamentals10y.reInvestmentWanYi.length, 11, 'N
 assert.equal(chinaData.national.fundamentals10y.salesValueWanYi.length, 11, 'National salesValueWanYi must have 11 points');
 assert.equal(chinaData.national.fundamentals10y.salesAreaYiSqm.length, 11, 'National salesAreaYiSqm must have 11 points');
 assert.equal(chinaData.national.top10Developers.length, 10, 'National top10Developers must have 10 items');
+assert.equal(chinaData.national.extraRankingCities.length, 21, 'National extraRankingCities must have 21 new cities (11+21=32)');
+const extraCityIds = chinaData.national.extraRankingCities.map((c) => c.id);
+for (const reqExtra of ['ningbo', 'hefei', 'changzhou', 'wenzhou', 'nantong', 'foshan', 'dongguan', 'zhuhai', 'tianjin', 'jinan', 'wuhan', 'changsha', 'zhengzhou', 'chongqing', 'kunming', 'xiamen', 'fuzhou', 'shenyang', 'dalian', 'haikou', 'sanya']) {
+  assert.ok(extraCityIds.includes(reqExtra), `extraRankingCities missing required city: ${reqExtra}`);
+}
+for (const ec of chinaData.national.extraRankingCities) {
+  assert.equal(ec.top10Projects.length, 10, `${ec.id} extra city top10Projects must have 10 items`);
+  assert.equal(ec.top10Developers.length, 10, `${ec.id} extra city top10Developers must have 10 items`);
+  assert.ok(ec.salesValueYi > 0 && ec.salesAreaWanSqm > 0, `${ec.id} extra city sales metrics valid`);
+}
 
 const requiredLandTypes = ['residential', 'commercial', 'office', 'industrial', 'other'];
 let totalSubDistricts = 0;
@@ -479,8 +489,8 @@ for (const topic of posterTopics) {
     assert.ok(customPanelEl.innerHTML.includes('房地产专题海报配置'), `Poster controls failed for ${topic}`);
     assert.ok(customPanelEl.innerHTML.includes('13选1'), 'Poster controls must list 13 topics');
     if (topic === 'china_city_top10') {
-      assert.ok(customPanelEl.innerHTML.includes('Top10 榜单范围（支持全国 / 11城）'), 'Top10 poster must expose national + city scope selector');
-      assert.ok(customPanelEl.innerHTML.includes('全国总榜'), 'Top10 poster dropdown must include national option');
+      assert.ok(customPanelEl.innerHTML.includes('Top10 榜单范围（支持全国 / 32城）'), 'Top10 poster must expose national + 32-city scope selector');
+      assert.ok(customPanelEl.innerHTML.includes('全国总榜') && customPanelEl.innerHTML.includes('珠海') && customPanelEl.innerHTML.includes('三亚'), 'Top10 poster dropdown must include national, Zhuhai and Sanya');
     }
     const cv = createMockCanvas();
     const st = themes[posterTopics.indexOf(topic) % themes.length];
@@ -553,10 +563,33 @@ for (const topic of posterTopics) {
 assert.ok(mod.getPosterFilenameSlug().startsWith('REAL-ESTATE-'), 'Poster filename slug format valid');
 
 // Test National Top 10 poster export (focusCity = 'national') across all 3 formats + openPoster state preservation
-mod.setState({ scope: 'china', chinaTab: 'rankings', rankCity: 'national' });
+mod.setState({ scope: 'china', chinaTab: 'rankings', rankCity: 'national', rankRegion: 'all', rankSearch: '' });
 assert.ok(rootEl.innerHTML.includes('导出全国双榜海报'), 'National rankings tab must render national poster export button');
 assert.ok(rootEl.innerHTML.includes('导出全国数据 (CSV)'), 'National rankings tab must render national CSV export button');
 assert.ok(rootEl.innerHTML.includes('刷新全国房企榜'), 'National rankings tab must render dedicated developer sync button');
+assert.ok(rootEl.innerHTML.includes('全国 32 重点城市') && rootEl.innerHTML.includes('珠海') && rootEl.innerHTML.includes('三亚'), 'National rankings tab must list all 32 cities including Zhuhai & Sanya');
+
+// Test region filter + instant search + drill-down into extra cities (Zhuhai & Sanya)
+mod.setState({ rankRegion: 'gba' });
+assert.ok(rootEl.innerHTML.includes('华发·湾玺壹号') && rootEl.innerHTML.includes('深圳') && !rootEl.innerHTML.includes('和平金廊青年大街'), 'GBA filter must narrow champion table to GBA cities');
+mod.setState({ rankRegion: 'all' });
+mod.setRankSearch('三亚');
+assert.ok(rootEl.innerHTML.includes('华润·海棠悦府') && !rootEl.innerHTML.includes('中海领邸·玖序'), 'Search for Sanya must show Sanya flagship project');
+mod.setRankSearch('');
+
+mod.updatePosterField('format', 'long_2x', false);
+for (const extraCityId of ['zhuhai', 'sanya', 'wuhan', 'xiamen']) {
+  mod.setState({ rankCity: extraCityId, rankView: 'both' });
+  assert.ok(rootEl.innerHTML.includes('2026 YTD 地产销售项目 Top 10') && rootEl.innerHTML.includes('2026 YTD 房企销售 Top 10'), `Drill-down into ${extraCityId} must render full dual Top 10`);
+  mod.openPoster('china_city_top10', extraCityId);
+  const ecv = createMockCanvas();
+  mod.drawPosterCanvas(ecv, themes[0]);
+  const eJoined = ecv._texts.join(' | ');
+  assert.ok(!eJoined.includes('NaN') && !eJoined.includes('undefined'), `${extraCityId} poster contains invalid text`);
+  assert.ok(eJoined.includes('2026 YTD 地产销售项目 Top 10'), `${extraCityId} poster missing projects section`);
+}
+
+mod.setState({ rankCity: 'national' });
 mod.openPoster();
 assert.equal(mod.getState().poster.topic, 'china_city_top10');
 assert.equal(mod.getState().poster.focusCity, 'national', 'openPoster from national rankings must keep focusCity=national');
@@ -567,9 +600,12 @@ for (const fmt of posterFormats) {
   const ncv = createMockCanvas();
   mod.drawPosterCanvas(ncv, themes[0]);
   const nJoined = ncv._texts.join(' | ');
-  assert.ok(nJoined.includes('中国全国房企商品房销售 Top 10'), `National poster (${fmt}) missing title`);
+  assert.ok(nJoined.includes('中国全国房企商品房销售 Top 10 与 32 城状元盘'), `National poster (${fmt}) missing 32-city title`);
   assert.ok(nJoined.includes('保利发展') && nJoined.includes('全国 Top10 房企合计'), `National poster (${fmt}) missing developer metrics`);
-  assert.ok(nJoined.includes('单盘销售状元巡礼') && nJoined.includes('上海'), `National poster (${fmt}) missing 11-city champions table`);
+  assert.ok(nJoined.includes('单盘销售状元巡礼') && nJoined.includes('上海'), `National poster (${fmt}) missing city champions table`);
+  if (fmt !== 'square_11') {
+    assert.ok(nJoined.includes('珠海') && nJoined.includes('三亚') && nJoined.includes('厦门') && nJoined.includes('重庆'), `National ${fmt} poster must include all 32 cities (Zhuhai, Sanya, Xiamen, Chongqing)`);
+  }
   assert.ok(!nJoined.includes('NaN') && !nJoined.includes('undefined'), `National poster (${fmt}) contains invalid text`);
   const nLogicalH = ncv.height / 2;
   for (const tc of ncv._textCalls) {
@@ -577,7 +613,7 @@ for (const fmt of posterFormats) {
   }
 }
 
-// Test National & City CSV Export
+// Test National & City (including extra city Sanya) CSV Export
 let capturedCsvBlobs = [];
 let capturedDownloads = [];
 sandbox.Blob = Blob;
@@ -592,15 +628,15 @@ sandbox.URL = {
 };
 
 mod.exportDataCsv('national');
-mod.exportDataCsv('shanghai');
+mod.exportDataCsv('sanya');
 assert.equal(capturedDownloads.length, 2, 'Should trigger 2 CSV downloads');
 assert.ok(capturedDownloads[0].startsWith('finhub-china-national-realestate-'), 'National CSV filename valid');
-assert.ok(capturedDownloads[1].startsWith('finhub-china-shanghai-realestate-'), 'City CSV filename valid');
+assert.ok(capturedDownloads[1].startsWith('finhub-china-sanya-realestate-'), 'Extra city (Sanya) CSV filename valid');
 const natCsvText = await capturedCsvBlobs[0].text();
 assert.ok(natCsvText.includes('全国房企商品房销售 Top 10') && natCsvText.includes('保利发展') && natCsvText.includes('3180.6'), 'National CSV must reflect live-updated developer sales');
-assert.ok(natCsvText.includes('单盘销售状元巡礼') && natCsvText.includes('全国房地产近 10 年核心基本面'), 'National CSV missing champions & fundamentals');
-const shCsvText = await capturedCsvBlobs[1].text();
-assert.ok(shCsvText.includes('上海 2026 YTD 热销项目 Top 10') && shCsvText.includes('上海 2026 YTD 房企销售 Top 10'), 'City CSV missing city dual Top 10');
+assert.ok(natCsvText.includes('全国 32 重点城市 2026 YTD 单盘销售状元巡礼') && natCsvText.includes('珠海') && natCsvText.includes('三亚'), 'National CSV must include all 32 cities including Zhuhai & Sanya');
+const sanyaCsvText = await capturedCsvBlobs[1].text();
+assert.ok(sanyaCsvText.includes('三亚 2026 YTD 热销项目 Top 10') && sanyaCsvText.includes('华润·海棠悦府') && sanyaCsvText.includes('三亚 2026 YTD 房企销售 Top 10'), 'Sanya CSV missing city dual Top 10');
 
 // Test Poster Hub composite block #15
 const hubCv = createMockCanvas();
