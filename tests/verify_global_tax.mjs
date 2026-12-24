@@ -40,6 +40,8 @@ for (const mk of ['cit', 'pit', 'burden']) {
   }
 }
 assert.ok(taxData.tenYearTrends.inflections.length >= 8, 'Expected >=8 policy inflections');
+assert.ok(taxData.cnBenchmark && taxData.cnBenchmark.groups.length === 4, 'Expected 4 cnBenchmark groups');
+assert.ok(taxData.cnBenchmark.traits.length >= 4, 'Expected >=4 cnBenchmark traits');
 
 const iso3Set = new Set(mapData.countries.map((c) => c.iso3));
 for (const j of taxData.jurisdictions) {
@@ -100,6 +102,7 @@ assert.ok(rootEl.innerHTML.includes('fhgt-search-input'), 'Search input missing'
 assert.ok(rootEl.innerHTML.includes('fhgt-sort-select'), 'Sort select missing');
 assert.ok(rootEl.innerHTML.includes('data-gt-code="CA"'), 'Canada polygon missing');
 assert.ok(rootEl.innerHTML.includes('data-gt-code="HK"'), 'HK pin missing');
+assert.ok(rootEl.innerHTML.includes('fhgt-cn-strip'), 'China stage benchmark strip missing on map tab');
 
 // Trends tab: 3D paper-cut diorama + dynamic race + static line
 api.setTab('trends');
@@ -115,10 +118,12 @@ assert.ok(rows2026.find((r) => r.cc === 'US').val < 27, '2026 US CIT should be ~
 assert.ok(rows2016.find((r) => r.cc === 'AE').val === 0, '2016 UAE CIT should be 0%');
 assert.ok(rows2026.find((r) => r.cc === 'AE').val === 9, '2026 UAE CIT should be 9%');
 
-// Test 5 rich static poster layouts x 4 social formats
+// Test 6 rich static poster layouts x 4 social formats AND capture fillText to assert explicit legends & China
+const drawnTexts = [];
 const noopCtx = {
   save() {}, restore() {}, translate() {}, scale() {}, beginPath() {}, arc() {}, fill() {}, stroke() {},
-  setTransform() {}, fillRect() {}, strokeRect() {}, fillText() {}, drawImage() {},
+  setTransform() {}, fillRect() {}, strokeRect() {}, drawImage() {},
+  fillText: (txt) => drawnTexts.push(String(txt || '')),
   measureText: (s) => ({ width: String(s || '').length * 8 }),
   fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: 'left', canvas: null
 };
@@ -131,13 +136,25 @@ const fmtDims = {
   square_11: [2160, 2160],
   slide_169: [3200, 1800]
 };
-for (const topic of ['tax_index_atlas', 'tax_matrix_card', 'social_cover', 'risk_cheatsheet', 'city_net_savings']) {
+const requiredTextsByTopic = {
+  tax_index_atlas: ['0 极低', '77–100 极高', '★ 中国内地', '色阶说明'],
+  cn_stage_benchmark: ['★中国68', '发达高税', '发展中/同阶段', '属地/低税枢纽'],
+  tax_matrix_card: ['深绿 = 0% 免税', '深红 = 偏高', '★ 中国内地'],
+  social_cover: ['全球征税', '属地征税', '68'],
+  city_net_savings: ['红色 = 年度总税费', '青绿 = 税后生活净结余']
+};
+for (const topic of ['tax_index_atlas', 'cn_stage_benchmark', 'tax_matrix_card', 'social_cover', 'risk_cheatsheet', 'city_net_savings']) {
   api.updatePosterField('topic', topic);
   for (const [fmt, [ew, eh]] of Object.entries(fmtDims)) {
+    drawnTexts.length = 0;
     api.updatePosterField('format', fmt);
     api.drawPosterCanvas(mockCanvas, { bg: '#FAF8F4', card: '#FFFFFF', ink: '#1A1918', sub: '#5F5A52', isDark: false });
     assert.equal(mockCanvas.width, ew, `Wrong width for ${topic}/${fmt}`);
     assert.equal(mockCanvas.height, eh, `Wrong height for ${topic}/${fmt}`);
+    const joined = drawnTexts.join(' | ');
+    for (const req of requiredTextsByTopic[topic] || []) {
+      assert.ok(joined.includes(req), `Poster ${topic}/${fmt} missing required legend/China marker: ${req}`);
+    }
   }
 }
 
@@ -157,10 +174,11 @@ assert.equal(api.computeTaxScenario(byCode.AE, founder).totalTax, 0);
 assert.equal(api.resolveCityForJurisdiction('SG').isRef, false);
 assert.equal(api.resolveCityForJurisdiction('US').isRef, false);
 
-console.log('verify_global_tax V3 PASS:', {
+console.log('verify_global_tax V3.1 PASS:', {
   jurisdictions: taxData.jurisdictions.length,
   qrSha256Ok: true,
   trendYears: `${taxData.tenYearTrends.years[0]}-${taxData.tenYearTrends.years[10]}`,
-  staticPosterCombos: 5 * 4,
-  animRatios: 4
+  staticPosterCombos: 6 * 4,
+  animRatios: 4,
+  legendsAndChinaVerified: true
 });

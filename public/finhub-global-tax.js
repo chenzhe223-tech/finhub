@@ -77,11 +77,12 @@
   ];
 
   const POSTER_TOPICS = {
-    tax_index_atlas:  { zh: '🗺 全球税负指数图',   en: 'Tax Index Atlas' },
-    tax_matrix_card:  { zh: '📊 六税种热力矩阵',   en: 'Tax Rate Matrix' },
-    social_cover:     { zh: '🔥 爆款图文封面卡',   en: 'Social Cover' },
-    risk_cheatsheet:  { zh: '🚨 跨境避坑速查卡',   en: 'Risk Cheatsheet' },
-    city_net_savings: { zh: '💰 税后净结余图',     en: 'City Net Savings' }
+    tax_index_atlas:    { zh: '🗺 全球税负指数图',   en: 'Tax Index Atlas' },
+    cn_stage_benchmark: { zh: '🇨🇳 中国坐标与阶段',  en: 'China Stage Position' },
+    tax_matrix_card:    { zh: '📊 六税种热力矩阵',   en: 'Tax Rate Matrix' },
+    social_cover:       { zh: '🔥 爆款图文封面卡',   en: 'Social Cover' },
+    risk_cheatsheet:    { zh: '🚨 跨境避坑速查卡',   en: 'Risk Cheatsheet' },
+    city_net_savings:   { zh: '💰 税后净结余图',     en: 'City Net Savings' }
   };
 
   const POSTER_FORMATS = {
@@ -325,13 +326,25 @@
         { c: '#64748B', t: isZh() ? '未实施 CRS' : 'Non-CRS' }
       ].map((x) => `<span class="fhgt-legend-item"><i class="fhgt-swatch" style="background:${x.c}"></i>${esc(x.t)}</span>`).join('');
     }
+    if (metric === 'burdenIndex') {
+      return [
+        { c: '#0F766E', t: isZh() ? '0 极低' : '0' },
+        { c: '#2A9D8F', t: isZh() ? '1–22 低' : '1–22' },
+        { c: '#E9C46A', t: isZh() ? '23–40 中低' : '23–40' },
+        { c: '#E76F51', t: isZh() ? '41–58 中高' : '41–58' },
+        { c: '#C2410C', t: isZh() ? '59–76 高' : '59–76' },
+        { c: '#991B1B', t: isZh() ? '77–100 极高' : '77–100' },
+        { c: '#E2DDD2', t: isZh() ? '未收录' : 'N/A' }
+      ].map((x) => `<span class="fhgt-legend-item"><i class="fhgt-swatch" style="background:${x.c}"></i>${esc(x.t)}</span>`).join('');
+    }
     return [
       { c: '#0F766E', t: isZh() ? '极低/0%' : '0%' },
       { c: '#2A9D8F', t: isZh() ? '低' : 'Low' },
       { c: '#E9C46A', t: isZh() ? '中低' : 'Low-Mid' },
       { c: '#E76F51', t: isZh() ? '中高' : 'Mid-High' },
       { c: '#C2410C', t: isZh() ? '高' : 'High' },
-      { c: '#991B1B', t: isZh() ? '极高' : 'Very High' }
+      { c: '#991B1B', t: isZh() ? '极高' : 'Very High' },
+      { c: '#E2DDD2', t: isZh() ? '未收录' : 'N/A' }
     ].map((x) => `<span class="fhgt-legend-item"><i class="fhgt-swatch" style="background:${x.c}"></i>${esc(x.t)}</span>`).join('');
   }
 
@@ -412,6 +425,25 @@
         </div>
         <div class="fhgt-map-svg-wrap" id="fhgt-map-wrap">${renderWorldMapSvg()}</div>
       </div>
+
+      ${(() => {
+        const bm = gtState.data.cnBenchmark;
+        if (!bm) return '';
+        return `<div class="fhgt-cn-strip">
+          <div class="fhgt-cn-strip-head">
+            <div class="fhgt-cn-strip-title">★ ${zh ? '中国税负发展阶段与国际坐标：' : 'China Tax Stage: '}${esc(bm.stageLabelZh)}</div>
+            <button type="button" class="fhgt-btn sm primary" data-gt-open-poster="cn_stage_benchmark">${zh ? '🖼 导出中国坐标海报' : 'China Poster'}</button>
+          </div>
+          <div class="fhgt-cn-strip-desc">${esc(bm.summaryZh)}</div>
+          <div class="fhgt-cn-groups">
+            ${bm.groups.map((g) => `<div class="fhgt-cn-gbox ${g.id === 'china' ? 'is-cn' : ''}">
+              <strong style="color:${g.color};">${esc(g.zh)}</strong>
+              <span>${g.codes.map((c) => { const jj = getJurisdiction(c); return jj ? `${jj.zh.replace('（迪拜）', '').replace('中国', '')} ${jj.burdenIndex}` : c; }).join(' · ')}</span>
+            </div>`).join('')}
+          </div>
+          <div style="font-size:10.5px;color:var(--ink-secondary);">${esc(bm.methodNoteZh)}</div>
+        </div>`;
+      })()}
 
       <div class="fhgt-dir-bar">
         <div class="fhgt-pills">
@@ -553,12 +585,14 @@
       const rightPts = `${x + bw},${y} ${x + bw + depthX},${y + depthY} ${x + bw + depthX},${y - h + depthY} ${x + bw},${y - h}`;
 
       const lbl = metric === 'burdenIndex' ? String(val) : fmtPct(val);
+      const isCn = j.code === 'CN';
+      const shortName = isCn ? '★中国' : j.zh.replace('中国', '').replace('群岛', '').replace('（迪拜）', '').replace(' (BVI)', '').slice(0, 3);
       return `<g class="fhgt-dio-col" data-gt-code="${esc(j.code)}" filter="url(#fhgtPaperShadow)">
-        <polygon points="${frontPts}" fill="${frontCol}" stroke="rgba(255,255,255,0.38)" stroke-width="0.6"></polygon>
-        <polygon points="${rightPts}" fill="${sideCol}" stroke="rgba(255,255,255,0.22)" stroke-width="0.5"></polygon>
-        <polygon points="${topPts}" fill="${topCol}" stroke="rgba(255,255,255,0.7)" stroke-width="0.7"></polygon>
-        <text x="${x + bw / 2 + depthX / 2}" y="${y - h + depthY - 6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${th.text}">${esc(lbl)}</text>
-        <text x="${x + bw / 2}" y="${y + 18}" text-anchor="middle" font-size="10" font-weight="700" fill="${th.text}">${esc(j.zh.replace('中国', '').replace('群岛', '').replace('（迪拜）', '').replace(' (BVI)', '').slice(0, 3))}</text>
+        <polygon points="${frontPts}" fill="${frontCol}" stroke="${isCn ? '#FBBF24' : 'rgba(255,255,255,0.38)'}" stroke-width="${isCn ? 1.8 : 0.6}"></polygon>
+        <polygon points="${rightPts}" fill="${sideCol}" stroke="${isCn ? '#FBBF24' : 'rgba(255,255,255,0.22)'}" stroke-width="${isCn ? 1.4 : 0.5}"></polygon>
+        <polygon points="${topPts}" fill="${topCol}" stroke="${isCn ? '#FBBF24' : 'rgba(255,255,255,0.7)'}" stroke-width="${isCn ? 1.8 : 0.7}"></polygon>
+        <text x="${x + bw / 2 + depthX / 2}" y="${y - h + depthY - 6}" text-anchor="middle" font-size="${isCn ? 11.5 : 10.5}" font-weight="${isCn ? 900 : 800}" fill="${isCn ? '#B42318' : th.text}">${esc(lbl)}</text>
+        <text x="${x + bw / 2}" y="${y + 18}" text-anchor="middle" font-size="${isCn ? 10.5 : 10}" font-weight="${isCn ? 900 : 700}" fill="${isCn ? '#B42318' : th.text}">${esc(shortName)}</text>
       </g>`;
     }).join('');
 
@@ -623,13 +657,14 @@
     const yearLabels = years.map((yr, i) => `<text x="${xAt(i)}" y="${H - 14}" text-anchor="middle" font-size="11" fill="var(--ink-secondary)">${yr}</text>`).join('');
 
     const lines = Object.entries(mObj.series).map(([cc, arr], idx) => {
-      const col = TREND_PALETTE[idx % TREND_PALETTE.length];
+      const col = cc === 'CN' ? '#B42318' : TREND_PALETTE[idx % TREND_PALETTE.length];
+      const isCn = cc === 'CN';
       const d = arr.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
       const endV = arr[arr.length - 1];
       const j = getJurisdiction(cc);
-      return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" opacity="0.9"></path>
-        <circle cx="${xAt(arr.length - 1)}" cy="${yAt(endV)}" r="3.4" fill="${col}"></circle>
-        <text x="${xAt(arr.length - 1) + 7}" y="${yAt(endV) + 3.5}" font-size="10.5" font-weight="700" fill="${col}">${esc((j?.zh || cc).slice(0, 4))} ${gtState.trendMetric === 'burden' ? Math.round(endV) : endV.toFixed(1) + '%'}</text>`;
+      return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${isCn ? 3.8 : 2.1}" opacity="${isCn ? 1 : 0.85}"></path>
+        <circle cx="${xAt(arr.length - 1)}" cy="${yAt(endV)}" r="${isCn ? 4.8 : 3.2}" fill="${col}"></circle>
+        <text x="${xAt(arr.length - 1) + 7}" y="${yAt(endV) + 3.5}" font-size="${isCn ? 11.5 : 10.5}" font-weight="${isCn ? 900 : 700}" fill="${col}">${esc((isCn ? '★中国' : (j?.zh || cc).slice(0, 4)))} ${gtState.trendMetric === 'burden' ? Math.round(endV) : endV.toFixed(1) + '%'}</text>`;
     }).join('');
 
     const infDots = (tData.inflections || [])
@@ -1193,6 +1228,29 @@
     return barH;
   }
 
+  function drawCanvasLegendRow(ctx, items, x, y, maxW, subColor) {
+    let cx = x;
+    let cy = y;
+    const lineH = 22;
+    ctx.font = '700 12.5px sans-serif';
+    items.forEach((it) => {
+      const tw = ctx.measureText(it.t).width + 26;
+      if (cx + tw > x + maxW && cx > x) {
+        cx = x;
+        cy += lineH;
+      }
+      ctx.fillStyle = it.c;
+      ctx.fillRect(cx, cy - 10, 12, 12);
+      ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(cx, cy - 10, 12, 12);
+      ctx.fillStyle = subColor;
+      ctx.fillText(it.t, cx + 16, cy);
+      cx += tw + 8;
+    });
+    return (cy - y) + lineH;
+  }
+
   function drawPosterCanvas(canvas, st) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -1236,143 +1294,271 @@
     ctx.textAlign = 'right'; ctx.fillText('BY DAVYLAB', W - pad, 54); ctx.textAlign = 'left';
 
     const defaults = {
-      tax_index_atlas:  ['全球37国税负全景指数图', '世界热力地图 + 征税模式 + 高低税阶梯对照'],
-      tax_matrix_card:  ['六大税种×各国税率速查', '个税/利得/股息/企业/遗产/离境税一图看穿'],
-      social_cover:     ['全球税负真相：别只看名义税率', '3个反常识结论 × 全球税负阶梯 · 收藏备用'],
-      risk_cheatsheet:  ['跨境税务避坑5大核心雷区', 'CRS透明与反避税穿透时代 · 成文法核验清单'],
-      city_net_savings: ['全球城市税后生活净结余图', '税负试算 × 全球50城生活成本真实留存对照']
+      tax_index_atlas:    ['全球税负全景指数图（含中国坐标）', '世界地图色阶 + 发达/中国/发展中/低税枢纽 4 组对照'],
+      cn_stage_benchmark: ['中国税负在全球什么位置？', '发达经济体 vs 中国 vs 发展中/同阶段 vs 属地低税枢纽'],
+      tax_matrix_card:    ['六大税种×各国税率速查', '含色深档位说明：一眼看清个税/利得/股息/企业/遗产/离境税'],
+      social_cover:       ['全球税负真相：别只看名义税率', '3个反常识结论 × 征税模式图例 · 收藏备用'],
+      risk_cheatsheet:    ['跨境税务避坑5大核心雷区', 'CRS透明与反避税穿透时代 · 成文法核验清单'],
+      city_net_savings:   ['全球城市税后生活净结余图', '税负试算 × 全球50城生活成本真实留存对照']
     };
     const [dTitle, dSub] = defaults[cfg.topic] || defaults.tax_index_atlas;
-    ctx.fillStyle = ink; ctx.font = `900 ${isSlide ? 38 : (isSq ? 36 : 44)}px sans-serif`;
-    ctx.fillText(cfg.customTitle || dTitle, pad, isSq ? 104 : 112);
-    ctx.fillStyle = sub; ctx.font = `500 ${isSlide ? 16 : 17.5}px sans-serif`;
-    ctx.fillText(cfg.customSubtitle || dSub, pad, isSq ? 132 : 144);
-    let y = isSq ? 156 : 172;
+    ctx.fillStyle = ink; ctx.font = `900 ${isSlide ? 36 : (isSq ? 34 : 42)}px sans-serif`;
+    ctx.fillText(cfg.customTitle || dTitle, pad, isSq ? 102 : 110);
+    ctx.fillStyle = sub; ctx.font = `500 ${isSlide ? 15.5 : 17}px sans-serif`;
+    ctx.fillText(cfg.customSubtitle || dSub, pad, isSq ? 128 : 140);
+    let y = isSq ? 150 : 166;
+
+    const burdenLegendItems = [
+      { c: '#0F766E', t: '0 极低' },
+      { c: '#2A9D8F', t: '1–22 低' },
+      { c: '#E9C46A', t: '23–40 中低' },
+      { c: '#E76F51', t: '41–58 中高' },
+      { c: '#C2410C', t: '59–76 高' },
+      { c: '#991B1B', t: '77–100 极高' },
+      { c: st?.isDark ? '#334155' : '#DDD7CA', t: '未收录' }
+    ];
 
     if (cfg.topic === 'tax_index_atlas') {
-      const mapH = isSlide ? 420 : (isSq ? 360 : 470);
+      const mapW = isSlide ? innerW * 0.56 : innerW;
+      const mapH = isSlide ? 420 : (isSq ? 290 : 410);
       ctx.fillStyle = st?.isDark ? 'rgba(255,255,255,0.03)' : '#F2EDE2';
-      ctx.fillRect(pad, y, isSlide ? innerW * 0.62 : innerW, mapH);
-      ctx.strokeStyle = border; ctx.strokeRect(pad, y, isSlide ? innerW * 0.62 : innerW, mapH);
-      drawWorldMapToCanvas(ctx, pad + 8, y + 8, (isSlide ? innerW * 0.62 : innerW) - 16, mapH - 16, 'burdenIndex', Boolean(st?.isDark));
+      ctx.fillRect(pad, y, mapW, mapH);
+      ctx.strokeStyle = border; ctx.strokeRect(pad, y, mapW, mapH);
+      drawWorldMapToCanvas(ctx, pad + 8, y + 8, mapW - 16, mapH - 16, 'burdenIndex', Boolean(st?.isDark));
 
-      // Ranked bar ladder (low vs high)
-      const list = gtState.data.jurisdictions.slice();
-      const picks = [...list.sort((a, b) => a.burdenIndex - b.burdenIndex).slice(0, 5), ...list.sort((a, b) => b.burdenIndex - a.burdenIndex).slice(0, 5)];
-      const lx = isSlide ? pad + innerW * 0.65 : pad;
-      const lw = isSlide ? innerW * 0.35 : innerW;
-      let ly = isSlide ? y + 12 : y + mapH + 24;
-      ctx.fillStyle = ink; ctx.font = '800 18px sans-serif';
-      ctx.fillText('税负指数 Top 5 低 vs Top 5 高（0–100）', lx, ly + 10);
-      ly += 26;
-      const rowStep = isSlide ? 36 : Math.min(48, (contentBottom - ly) / 10);
-      picks.forEach((j, idx) => {
-        if (ly + 24 > contentBottom) return;
-        const barCol = j.burdenIndex >= 70 ? red : (j.burdenIndex <= 30 ? accent : amber);
-        ctx.fillStyle = ink; ctx.font = '700 14.5px sans-serif';
-        ctx.fillText(`${idx < 5 ? '低' : '高'} · ${j.zh.replace('（迪拜）', '').replace(' (BVI)', '')}`, lx, ly + 16);
-        const bx = lx + 128, bw = Math.max(90, lw - 210);
+      // Explicit Color-Depth Legend directly below the map!
+      const legY = y + mapH + 18;
+      const legUsedH = drawCanvasLegendRow(ctx, burdenLegendItems, pad, legY, mapW, sub);
+      ctx.fillStyle = sub; ctx.font = '500 11.5px sans-serif';
+      ctx.fillText('色阶说明：综合税负与穿透指数(0–100)，颜色越深=法定税负及CRS/CFC穿透越重（不等同于宏观税负/GDP）。', pad, legY + legUsedH + 4);
+
+      // 4-Group Stage Ladder INCLUDING ★ 中国内地 (68)
+      const ladderCodes = [
+        { c: 'FR', grp: '发达' }, { c: 'DE', grp: '发达' }, { c: 'JP', grp: '发达' },
+        { c: 'GB', grp: '发达' }, { c: 'US', grp: '发达' },
+        { c: 'CN', grp: '中国' },
+        { c: 'IN', grp: '同阶' }, { c: 'BR', grp: '同阶' }, { c: 'MX', grp: '同阶' },
+        { c: 'VN', grp: '发展' },
+        { c: 'SG', grp: '枢纽' }, { c: 'HK', grp: '枢纽' }, { c: 'AE', grp: '枢纽' }
+      ];
+      const lx = isSlide ? pad + innerW * 0.59 : pad;
+      const lw = isSlide ? innerW * 0.41 : innerW;
+      let ly = isSlide ? y + 10 : legY + legUsedH + 26;
+      ctx.fillStyle = ink; ctx.font = '800 17px sans-serif';
+      ctx.fillText('国际坐标：发达 / ★中国 / 发展中 / 低税枢纽', lx, ly + 8);
+      ly += 24;
+      const maxRows = isSq ? 10 : 13;
+      const shown = isSq ? ladderCodes.filter((x) => !['GB', 'BR', 'MX'].includes(x.c)) : ladderCodes;
+      const rowStep = Math.min(44, Math.max(28, (contentBottom - ly) / Math.min(maxRows, shown.length)));
+      shown.forEach(({ c, grp }) => {
+        const j = getJurisdiction(c);
+        if (!j || ly + 22 > contentBottom) return;
+        const isCn = c === 'CN';
+        const barCol = isCn ? '#B42318' : (grp === '发达' ? '#991B1B' : (grp === '枢纽' ? '#0F766E' : '#D97706'));
+        if (isCn) {
+          ctx.fillStyle = st?.isDark ? 'rgba(180,35,24,0.22)' : 'rgba(180,35,24,0.09)';
+          ctx.fillRect(lx - 6, ly - 2, lw + 12, Math.max(24, rowStep - 4));
+          ctx.strokeStyle = '#B42318'; ctx.lineWidth = 1.4;
+          ctx.strokeRect(lx - 6, ly - 2, lw + 12, Math.max(24, rowStep - 4));
+        }
+        ctx.fillStyle = isCn ? '#B42318' : ink;
+        ctx.font = `${isCn ? '900' : '700'} ${isSlide ? 13 : 14}px sans-serif`;
+        ctx.fillText(`${isCn ? '★ 中国内地' : `${grp}·${j.zh.replace('（迪拜）', '').replace('中国', '')}`}`, lx, ly + 15);
+        const bx = lx + (isSlide ? 124 : 136);
+        const bw = Math.max(80, lw - (isSlide ? 174 : 204));
         ctx.fillStyle = st?.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
-        ctx.fillRect(bx, ly + 5, bw, 14);
+        ctx.fillRect(bx, ly + 5, bw, 13);
         ctx.fillStyle = barCol;
-        ctx.fillRect(bx, ly + 5, Math.max(6, (j.burdenIndex / 100) * bw), 14);
-        ctx.fillStyle = barCol; ctx.font = '800 14px monospace'; ctx.textAlign = 'right';
-        ctx.fillText(`${j.burdenIndex}`, lx + lw, ly + 17);
+        ctx.fillRect(bx, ly + 5, Math.max(6, (j.burdenIndex / 100) * bw), 13);
+        ctx.fillStyle = barCol; ctx.font = '800 13.5px monospace'; ctx.textAlign = 'right';
+        ctx.fillText(`${j.burdenIndex}`, lx + lw, ly + 16);
         ctx.textAlign = 'left';
         ly += rowStep;
       });
+    } else if (cfg.topic === 'cn_stage_benchmark') {
+      const bm = gtState.data.cnBenchmark;
+      // 1) Horizontal 0-100 Global Spectrum Bar
+      ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, isSlide ? 178 : 220);
+      ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, isSlide ? 178 : 220);
+      ctx.fillStyle = ink; ctx.font = '800 18px sans-serif';
+      ctx.fillText('全球综合税负标尺（0 → 100）：颜色越深代表名义税率及穿透监管越重', pad + 18, y + 32);
+
+      const sx = pad + 26, sw = innerW - 52, sy = y + (isSlide ? 78 : 96), sh = 24;
+      const bands = [
+        { from: 0, to: 22, c: '#2A9D8F', lbl: '低税枢纽' },
+        { from: 22, to: 40, c: '#E9C46A', lbl: '中低' },
+        { from: 40, to: 58, c: '#E76F51', lbl: '发展中主力' },
+        { from: 58, to: 76, c: '#C2410C', lbl: '高档过渡' },
+        { from: 76, to: 100, c: '#991B1B', lbl: '发达高税' }
+      ];
+      bands.forEach((b) => {
+        const bx = sx + (b.from / 100) * sw;
+        const bw = ((b.to - b.from) / 100) * sw;
+        ctx.fillStyle = b.c; ctx.fillRect(bx, sy, bw, sh);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '700 11.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(b.lbl, bx + bw / 2, sy + 16);
+      });
+      ctx.textAlign = 'left';
+
+      // Plot benchmark country pins on spectrum
+      const pins = [
+        { c: 'AE', lbl: '阿14', up: true }, { c: 'HK', lbl: '港24', up: false }, { c: 'SG', lbl: '新26', up: true },
+        { c: 'TH', lbl: '泰48', up: true }, { c: 'VN', lbl: '越50', up: false }, { c: 'MX', lbl: '墨58', up: true },
+        { c: 'BR', lbl: '巴62', up: false }, { c: 'IN', lbl: '印65', up: true },
+        { c: 'CN', lbl: '★中国68', up: false },
+        { c: 'US', lbl: '美76', up: true }, { c: 'GB', lbl: '英78', up: false }, { c: 'JP', lbl: '日82', up: true },
+        { c: 'DE', lbl: '德83', up: false }, { c: 'FR', lbl: '法87', up: true }
+      ];
+      pins.forEach((p) => {
+        const j = getJurisdiction(p.c);
+        if (!j) return;
+        const px = sx + (j.burdenIndex / 100) * sw;
+        const isCn = p.c === 'CN';
+        ctx.fillStyle = isCn ? '#B42318' : ink;
+        ctx.fillRect(px - (isCn ? 2 : 1), sy - (isCn ? 14 : 6), isCn ? 4 : 2, sh + (isCn ? 28 : 12));
+        ctx.font = `${isCn ? '900 15px' : '700 12px'} sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText(p.lbl, px, p.up ? sy - 16 : sy + sh + (isCn ? 32 : 24));
+      });
+      ctx.textAlign = 'left';
+      y += (isSlide ? 196 : 240);
+
+      // 2) 4-Group Comparison Cards
+      const gap = 14;
+      const gCols = isSlide ? 4 : 2;
+      const gW = (innerW - gap * (gCols - 1)) / gCols;
+      const gH = isSlide ? 142 : 138;
+      (bm?.groups || []).forEach((g, gi) => {
+        const col = gi % gCols, row = Math.floor(gi / gCols);
+        const gx = pad + col * (gW + gap), gy = y + row * (gH + gap);
+        ctx.fillStyle = g.id === 'china' ? (st?.isDark ? 'rgba(180,35,24,0.18)' : 'rgba(180,35,24,0.06)') : card;
+        ctx.fillRect(gx, gy, gW, gH);
+        ctx.strokeStyle = g.id === 'china' ? '#B42318' : border; ctx.lineWidth = g.id === 'china' ? 2 : 1;
+        ctx.strokeRect(gx, gy, gW, gH);
+        ctx.fillStyle = g.color; ctx.fillRect(gx, gy, gW, 5);
+        ctx.font = '800 17px sans-serif'; ctx.fillText(g.zh, gx + 14, gy + 30);
+        ctx.fillStyle = ink; ctx.font = '600 13.5px sans-serif';
+        const txt = g.codes.map((c) => {
+          const jj = getJurisdiction(c);
+          return jj ? `${jj.zh.replace('（迪拜）', '')} ${jj.burdenIndex}（个${fmtPct(jj.pitTop)}/企${fmtPct(jj.citRate)}）` : c;
+        });
+        txt.slice(0, 4).forEach((ln, li) => ctx.fillText(ln, gx + 14, gy + 56 + li * 21));
+      });
+      y += (isSlide ? 160 : (gH + gap) * 2 + 12);
+
+      // 3) Structural Traits explaining China's Stage
+      const traits = bm?.traits || [];
+      ctx.fillStyle = ink; ctx.font = '800 18px sans-serif';
+      ctx.fillText(`中国定位研判：${bm?.stageLabelZh || ''}`, pad, y + 18);
+      y += 32;
+      const th = isSlide ? 56 : Math.min(84, (contentBottom - y - 50) / Math.max(1, traits.length));
+      traits.forEach((tr) => {
+        if (y + th > contentBottom - 26) return;
+        ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, th - 8);
+        ctx.fillStyle = '#B42318'; ctx.fillRect(pad, y, 5, th - 8);
+        ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, th - 8);
+        ctx.fillStyle = ink; ctx.font = '800 15.5px sans-serif'; ctx.fillText(`${tr.dim}：${tr.cn}`, pad + 18, y + 26);
+        ctx.fillStyle = sub; ctx.font = '500 13.5px sans-serif'; ctx.fillText(`对比参照：${tr.cmp}`, pad + 18, y + (th > 60 ? 50 : 44));
+        y += th;
+      });
+      ctx.fillStyle = sub; ctx.font = '500 11.5px sans-serif';
+      ctx.fillText(bm?.methodNoteZh || '', pad, Math.min(contentBottom - 6, y + 16));
     } else if (cfg.topic === 'tax_matrix_card') {
-      const codes = ['CN', 'US', 'JP', 'GB', 'DE', 'FR', 'CH', 'SG', 'HK', 'AE', 'MY', 'KY'];
+      // Explicit Matrix Color Legend at top
+      const matLeg = [
+        { c: 'rgba(15,118,110,0.28)', t: '深绿 = 0% 免税' },
+        { c: 'rgba(42,157,143,0.22)', t: '浅绿 = 偏低(<35%上限)' },
+        { c: 'rgba(217,119,6,0.26)',  t: '琥珀 = 中等(35–60%上限)' },
+        { c: 'rgba(180,35,24,0.32)',  t: '深红 = 偏高(≥60%上限)' },
+        { c: 'rgba(180,35,24,0.20)',  t: '离境列：红=有 / 绿=无' }
+      ];
+      y += drawCanvasLegendRow(ctx, matLeg, pad, y + 4, innerW, sub) + 6;
+
+      const codes = ['CN', 'US', 'JP', 'GB', 'DE', 'FR', 'CH', 'BR', 'VN', 'SG', 'HK', 'AE'];
       const items = codes.map((c) => getJurisdiction(c)).filter(Boolean);
       const cols = ['司法区', '个税顶', '利得', '股息', '企业', '遗产', '离境'];
       const colW = [innerW * 0.24, innerW * 0.125, innerW * 0.125, innerW * 0.125, innerW * 0.125, innerW * 0.125, innerW * 0.135];
-      const hdrH = 44;
-      const rowH = Math.min(72, Math.max(40, (contentBottom - y - hdrH) / items.length));
+      const hdrH = 42;
+      const rowH = Math.min(68, Math.max(36, (contentBottom - y - hdrH) / items.length));
       let cx = pad;
-      ctx.fillStyle = st?.isDark ? '#334155' : '#23211E';
-      ctx.fillRect(pad, y, innerW, hdrH);
+      ctx.fillStyle = st?.isDark ? '#334155' : '#23211E'; ctx.fillRect(pad, y, innerW, hdrH);
       cols.forEach((lbl, ci) => {
         ctx.fillStyle = '#FCFBF8'; ctx.font = '800 15px sans-serif';
         ctx.textAlign = ci === 0 ? 'left' : 'center';
-        ctx.fillText(lbl, ci === 0 ? cx + 14 : cx + colW[ci] / 2, y + 28);
+        ctx.fillText(lbl, ci === 0 ? cx + 14 : cx + colW[ci] / 2, y + 27);
         cx += colW[ci];
       });
-      ctx.textAlign = 'left';
-      y += hdrH;
+      ctx.textAlign = 'left'; y += hdrH;
       const heat = (v, max) => {
         const r = Math.max(0, Math.min(1, v / max));
-        if (r === 0) return 'rgba(15,118,110,0.22)';
-        if (r < 0.35) return 'rgba(42,157,143,0.18)';
-        if (r < 0.6) return 'rgba(217,119,6,0.20)';
-        return 'rgba(180,35,24,0.26)';
+        if (r === 0) return 'rgba(15,118,110,0.28)';
+        if (r < 0.35) return 'rgba(42,157,143,0.22)';
+        if (r < 0.6) return 'rgba(217,119,6,0.26)';
+        return 'rgba(180,35,24,0.32)';
       };
       items.forEach((j) => {
+        const isCn = j.code === 'CN';
         cx = pad;
-        ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, rowH);
-        ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, rowH);
-        ctx.fillStyle = ink; ctx.font = '800 16px sans-serif';
-        ctx.fillText(j.zh.replace('（迪拜）', ''), cx + 14, y + rowH / 2 + 6);
+        ctx.fillStyle = isCn ? (st?.isDark ? 'rgba(180,35,24,0.18)' : 'rgba(180,35,24,0.06)') : card;
+        ctx.fillRect(pad, y, innerW, rowH);
+        ctx.strokeStyle = isCn ? '#B42318' : border; ctx.lineWidth = isCn ? 1.6 : 1;
+        ctx.strokeRect(pad, y, innerW, rowH);
+        ctx.fillStyle = isCn ? '#B42318' : ink; ctx.font = `${isCn ? '900' : '800'} 15.5px sans-serif`;
+        ctx.fillText(isCn ? '★ 中国内地' : j.zh.replace('（迪拜）', ''), cx + 14, y + rowH / 2 + 5);
         cx += colW[0];
-        const vals = [
-          { v: j.pitTop, max: 55, t: fmtPct(j.pitTop) },
-          { v: j.cgtRate, max: 35, t: fmtPct(j.cgtRate) },
-          { v: j.dividendRate, max: 50, t: fmtPct(j.dividendRate) },
-          { v: j.citRate, max: 35, t: fmtPct(j.citRate) },
-          { v: j.estateTaxTop, max: 55, t: fmtPct(j.estateTaxTop) }
-        ];
-        vals.forEach((cell, ci) => {
-          ctx.fillStyle = heat(cell.v, cell.max);
-          ctx.fillRect(cx + 3, y + 3, colW[ci + 1] - 6, rowH - 6);
-          ctx.fillStyle = ink; ctx.font = '700 15px monospace'; ctx.textAlign = 'center';
+        [{ v: j.pitTop, max: 55, t: fmtPct(j.pitTop) }, { v: j.cgtRate, max: 35, t: fmtPct(j.cgtRate) }, { v: j.dividendRate, max: 50, t: fmtPct(j.dividendRate) }, { v: j.citRate, max: 35, t: fmtPct(j.citRate) }, { v: j.estateTaxTop, max: 55, t: fmtPct(j.estateTaxTop) }].forEach((cell, ci) => {
+          ctx.fillStyle = heat(cell.v, cell.max); ctx.fillRect(cx + 3, y + 3, colW[ci + 1] - 6, rowH - 6);
+          ctx.fillStyle = ink; ctx.font = '700 14.5px monospace'; ctx.textAlign = 'center';
           ctx.fillText(cell.t, cx + colW[ci + 1] / 2, y + rowH / 2 + 5);
           cx += colW[ci + 1];
         });
-        ctx.fillStyle = j.exitTax ? 'rgba(180,35,24,0.2)' : 'rgba(15,118,110,0.16)';
+        ctx.fillStyle = j.exitTax ? 'rgba(180,35,24,0.22)' : 'rgba(15,118,110,0.18)';
         ctx.fillRect(cx + 3, y + 3, colW[6] - 6, rowH - 6);
-        ctx.fillStyle = j.exitTax ? red : accent; ctx.font = '800 14px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = j.exitTax ? red : accent; ctx.font = '800 13.5px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(j.exitTax ? '有离境税' : '无', cx + colW[6] / 2, y + rowH / 2 + 5);
-        ctx.textAlign = 'left';
-        y += rowH;
+        ctx.textAlign = 'left'; y += rowH;
       });
     } else if (cfg.topic === 'social_cover') {
-      // Big 3 KPI callouts + mini map + editorial punchlines
       const kpis = [
         { num: '37', lbl: '核心司法管辖区', sub: '大国+属地枢纽+离岸', col: ink },
         { num: '32/37', lbl: '已实施 CRS 交换', sub: '美行 FATCA 独立穿透', col: red },
-        { num: '9', lbl: '设个人离境税国家', sub: '美/加/德/法/日/西等', col: amber }
+        { num: '68', lbl: '中国综合指数', sub: '中高位过渡（法87/新26）', col: amber }
       ];
-      const gap = 16;
-      const kw = (innerW - gap * 2) / 3;
+      const gap = 16, kw = (innerW - gap * 2) / 3;
       kpis.forEach((k, i) => {
         const kx = pad + i * (kw + gap);
-        ctx.fillStyle = card; ctx.fillRect(kx, y, kw, 128);
-        ctx.strokeStyle = border; ctx.strokeRect(kx, y, kw, 128);
+        ctx.fillStyle = card; ctx.fillRect(kx, y, kw, 122);
+        ctx.strokeStyle = border; ctx.strokeRect(kx, y, kw, 122);
         ctx.fillStyle = k.col; ctx.fillRect(kx, y, kw, 5);
-        ctx.font = '900 42px sans-serif'; ctx.fillText(k.num, kx + 18, y + 60);
-        ctx.fillStyle = ink; ctx.font = '800 16px sans-serif'; ctx.fillText(k.lbl, kx + 18, y + 88);
-        ctx.fillStyle = sub; ctx.font = '500 13px sans-serif'; ctx.fillText(k.sub, kx + 18, y + 110);
+        ctx.font = '900 40px sans-serif'; ctx.fillText(k.num, kx + 18, y + 58);
+        ctx.fillStyle = ink; ctx.font = '800 16px sans-serif'; ctx.fillText(k.lbl, kx + 18, y + 84);
+        ctx.fillStyle = sub; ctx.font = '500 12.5px sans-serif'; ctx.fillText(k.sub, kx + 18, y + 106);
       });
-      y += 150;
-      const mapH = Math.max(220, Math.min(430, (contentBottom - y) * 0.56));
+      y += 140;
+      const mapH = Math.max(200, Math.min(390, (contentBottom - y) * 0.54));
       ctx.fillStyle = st?.isDark ? 'rgba(255,255,255,0.03)' : '#F2EDE2';
       ctx.fillRect(pad, y, innerW, mapH);
       ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, mapH);
       drawWorldMapToCanvas(ctx, pad + 8, y + 8, innerW - 16, mapH - 16, 'regime', Boolean(st?.isDark));
-      y += mapH + 22;
+      y += mapH + 18;
+      // Explicit 5-Regime Map Legend
+      const rm = gtState.data.regimeMeta || {};
+      const regItems = Object.keys(rm).map((k) => ({ c: rm[k].color, t: rm[k].zh }));
+      regItems.push({ c: st?.isDark ? '#334155' : '#DDD7CA', t: '未收录' });
+      y += drawCanvasLegendRow(ctx, regItems, pad, y, innerW, sub) + 10;
 
       const pts = [
         '01 · 征税模式 > 名义税率：全球征税、属地、汇入制差出一个数量级',
         '02 · 离岸零税 ≠ 股东免税：CRS + 7号公告 + CFC 穿透无死角',
         '03 · 迁出比迁入更贵：大额浮盈离开美/加/德/日易触发离境税'
       ];
-      const ph = Math.min(72, (contentBottom - y - 16) / 3);
+      const ph = Math.min(68, (contentBottom - y - 16) / 3);
       pts.forEach((txt) => {
         if (y + ph > contentBottom + 10) return;
         ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, ph);
         ctx.fillStyle = accent; ctx.fillRect(pad, y, 6, ph);
         ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, ph);
-        ctx.fillStyle = ink; ctx.font = `800 ${isSlide ? 16 : 19}px sans-serif`;
-        ctx.fillText(txt, pad + 20, y + ph / 2 + 7);
+        ctx.fillStyle = ink; ctx.font = `800 ${isSlide ? 16 : 18}px sans-serif`;
+        ctx.fillText(txt, pad + 20, y + ph / 2 + 6);
         y += ph + 10;
       });
     } else if (cfg.topic === 'risk_cheatsheet') {
@@ -1391,6 +1577,13 @@
         y += rowH + gap;
       });
     } else if (cfg.topic === 'city_net_savings') {
+      // Explicit 3-segment bar legend
+      y += drawCanvasLegendRow(ctx, [
+        { c: red, t: '红色 = 年度总税费' },
+        { c: amber, t: '琥珀 = 估算年度生活费（NYC=100 折算）' },
+        { c: accent, t: '青绿 = 税后生活净结余' }
+      ], pad, y + 4, innerW, sub) + 10;
+
       const codes = [gtState.calcBase, ...gtState.calcTargets].filter((v, i, a) => v && a.indexOf(v) === i);
       const items = codes.map((c) => getJurisdiction(c)).filter(Boolean).map((j) => ({ j, ns: computeNetSavings(j, gtState.calcInputs, gtState.lifestyleTier) }));
       const maxGross = Math.max(1, ...items.map((x) => x.ns.gross));
@@ -1399,7 +1592,7 @@
       items.slice(0, 4).forEach(({ j, ns }) => {
         ctx.fillStyle = card; ctx.fillRect(pad, y, innerW, rowH);
         ctx.strokeStyle = border; ctx.strokeRect(pad, y, innerW, rowH);
-        ctx.fillStyle = ink; ctx.font = '800 22px sans-serif'; ctx.fillText(`${j.zh} · ${ns.city.zh}`, pad + 22, y + 36);
+        ctx.fillStyle = ink; ctx.font = '800 22px sans-serif'; ctx.fillText(`${j.code === 'CN' ? '★ ' : ''}${j.zh} · ${ns.city.zh}`, pad + 22, y + 36);
         ctx.textAlign = 'right'; ctx.fillStyle = ns.netSavingsUsd >= 0 ? accent : red; ctx.font = '900 23px sans-serif';
         ctx.fillText(`净结余 ${fmtMoney(ns.netSavingsUsd, gtState.calcCurrency)} (${ns.savingsRatePct.toFixed(1)}%)`, pad + innerW - 22, y + 36);
         ctx.textAlign = 'left';
