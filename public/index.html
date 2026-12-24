@@ -2639,6 +2639,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <link rel="stylesheet" href="/finhub-billing.css" />
   <link rel="stylesheet" href="/finhub-user-center.css" />
   <link rel="stylesheet" href="/finhub-realestate.css" />
+  <link rel="stylesheet" href="/finhub-global-tax.css" />
   <link rel="stylesheet" href="/finhub-global-cities.css" />
   <link rel="stylesheet" href="/finhub-edu-compass.css" />
   <link rel="stylesheet" href="/finhub-quant-defense.css" />
@@ -2648,6 +2649,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <script src="/finhub-history.js"></script>
   <script src="/finhub-user-center.js"></script>
   <script src="/finhub-realestate.js"></script>
+  <script src="/finhub-global-tax.js"></script>
   <script src="/finhub-global-cities.js"></script>
   <script src="/finhub-edu-compass.js"></script>
   <script src="/finhub-quant-defense.js"></script>
@@ -2792,6 +2794,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               
                 <a class="nav-link" href="#sec-macro-realestate" onclick="state.activeNav='sec-macro-realestate';toggleDrawer(false)">
                   <span>全球与中国房地产全景</span>
+                  <span class="nav-badge">NEW</span>
+                </a>
+              
+                <a class="nav-link" href="#sec-macro-global-tax" onclick="state.activeNav='sec-macro-global-tax';toggleDrawer(false)">
+                  <span>全球税负与财富罗盘</span>
                   <span class="nav-badge">NEW</span>
                 </a>
               
@@ -4682,6 +4689,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       { id: "sec-macro-china", group: "macro",   zh: "中国区域经济全景",   en: "China Regional Econ",visible: true },
       { id: "sec-macro-global-cities", group: "macro", zh: "全球50城经济与对标", en: "Global 50 Cities", visible: true },
       { id: "sec-macro-realestate", group: "macro", zh: "全球与中国房地产全景", en: "Global & China Real Estate", visible: true },
+      { id: "sec-macro-global-tax", group: "macro", zh: "全球税负与财富罗盘", en: "Global Tax & Wealth Compass", visible: true },
       { id: "sec-macro-trade", group: "macro",   zh: "世界贸易往来格局",   en: "Global Trade Flows", visible: true },
       { id: "sec-macro-fx",    group: "macro",   zh: "世界货币与储备",     en: "World Currencies",   visible: true },
       { id: "sec-poster-hub",  group: "studio",  zh: "全站海报管控中心",     en: "Poster Control Hub",   visible: true },
@@ -6419,6 +6427,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
             <div class="card">
               <div id="realestate-module-root"></div>
+            </div>
+          </section>`,
+        "sec-macro-global-tax": `
+          <section class="section" id="sec-macro-global-tax">
+            <div class="section-head macro" style="border-bottom-color:#0F766E;">
+              <div class="sec-title-box">
+                <span class="sec-tag" style="background:#0F766E;color:#fff;">GLOBAL TAX &amp; WEALTH COMPASS</span>
+                <h2 class="sec-title">${isZh ? "全球税负全景与跨境财富罗盘（37司法区 · 税制地图 · 试算 · 穿透风险雷达）" : "Global Tax Burden & Cross-Border Wealth Compass (37 Jurisdictions)"}</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="sec-sub mono mobile-hide">OECD CRS / PwC / KPMG / Statutory Rates 2025–2026</span>
+                <button class="btn" onclick="if(window.FinHubGlobalTax) FinHubGlobalTax.setTab('calc')">🧮 ${isZh ? "税负试算" : "Calculator"}</button>
+                <button class="btn primary" onclick="if(window.FinHubGlobalTax) FinHubGlobalTax.setTab('radar')">🚨 ${isZh ? "跨境新规雷达" : "Risk Radar"}</button>
+              </div>
+            </div>
+            <div class="card">
+              <div id="global-tax-module-root"></div>
             </div>
           </section>`,
         "sec-macro-trade": `
@@ -30331,6 +30356,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       renderChinaMacro();
       if (window.FinHubGlobalCities) window.FinHubGlobalCities.render();
       if (window.FinHubRealEstate) window.FinHubRealEstate.render();
+      if (window.FinHubGlobalTax) window.FinHubGlobalTax.render();
       if (window.FinHubEduCompass) window.FinHubEduCompass.render();
       if (window.FinHubQuantDefense) window.FinHubQuantDefense.render();
       renderMacroTradeTab();
@@ -30397,6 +30423,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       if (window.FinHubHistory) window.FinHubHistory.init();
       if (window.FinHubUserCenter) window.FinHubUserCenter.init();
       if (window.FinHubRealEstate) window.FinHubRealEstate.init();
+      if (window.FinHubGlobalTax) window.FinHubGlobalTax.init();
       if (window.FinHubGlobalCities) window.FinHubGlobalCities.init();
       if (window.FinHubEduCompass) window.FinHubEduCompass.init();
       if (window.FinHubQuantDefense) window.FinHubQuantDefense.init();
