@@ -234,6 +234,31 @@ async function run() {
   const lockedHtml = mockWin.FinHubTravelSauna.render();
   assert.ok(lockedHtml.includes('仅限管理员权限访问'), 'Non-admin render must show locked message');
 
+  // 10. Verify Chinese IME guard & poster export methods exist and do not throw
+  assert.equal(typeof mockWin.FinHubTravelSauna.onSearchCompStart, 'function');
+  assert.equal(typeof mockWin.FinHubTravelSauna.onSearchCompEnd, 'function');
+  assert.equal(typeof mockWin.FinHubTravelSauna.clearSearch, 'function');
+  assert.equal(typeof mockWin.FinHubTravelSauna.openPoster, 'function');
+  assert.equal(typeof mockWin.FinHubTravelSauna.closePoster, 'function');
+  assert.equal(typeof mockWin.FinHubTravelSauna.setPosterOpt, 'function');
+  assert.equal(typeof mockWin.FinHubTravelSauna.downloadPosterPng, 'function');
+
+  // Verify IME composition suppresses partial DOM re-renders
+  let renderCalls = 0;
+  mockWin.FinHubWorldTravel.render = () => { renderCalls++; };
+  mockWin.FinHubTravelSauna.onSearchCompStart();
+  mockWin.FinHubTravelSauna.onSearch('dongj', { isComposing: true });
+  mockWin.FinHubTravelSauna.onSearch('东京', { isComposing: true });
+  assert.equal(renderCalls, 0, 'IME composition must NOT trigger full parent render');
+  mockWin.FinHubTravelSauna.onSearchCompEnd('东京');
+  assert.equal(renderCalls, 0, 'Search updates must use targeted partial DOM updates, never destroying input');
+
+  // Check exported poster functions reference SVG export cleanly
+  assert.ok(saunaClientSrc.includes('oncompositionstart'), 'Input must bind compositionstart');
+  assert.ok(saunaClientSrc.includes('oncompositionend'), 'Input must bind compositionend');
+  assert.ok(saunaClientSrc.includes('forExport'), 'Map SVG builders must support static export mode');
+  assert.ok(saunaClientSrc.includes('drawGlobalPoster') && saunaClientSrc.includes('drawCityPoster'), 'Must support both global and single-city posters');
+
   console.log(
     `[OK] verify_travel_sauna_api passed: ${stats.worldCountries} world countries, ${stats.worldCities} world cities, ${stats.chinaHmtCities} HMT cities, ${stats.chinaMainlandCities} mainland cities, auth/KV CRUD/isolation verified.`
   );
