@@ -513,12 +513,34 @@
     return atlasState.destinations.find((x) => x.id === id) || null;
   }
 
+  function isSaunaAdminAllowed() {
+    return Boolean(window.FinHubBilling && typeof window.FinHubBilling.isAdmin === "function" && window.FinHubBilling.isAdmin());
+  }
+
+  let saunaAuthListenerBound = false;
+  function ensureSaunaAuthListener() {
+    if (saunaAuthListenerBound) return;
+    if (window.FinHubBilling && typeof window.FinHubBilling.onChange === "function") {
+      saunaAuthListenerBound = true;
+      window.FinHubBilling.onChange(() => {
+        if (!isSaunaAdminAllowed()) {
+          if (window.FinHubTravelSauna && typeof window.FinHubTravelSauna.clearCache === "function") {
+            window.FinHubTravelSauna.clearCache();
+          }
+          if (atlasState.domain === "sauna") atlasState.domain = "atlas";
+        }
+        render();
+      });
+    }
+  }
+
   function syncLegacyTabForStage() {
     const g = getGlobalState();
     if (!g || !g.worldTravel) return;
     if (atlasState.domain === "atlas") g.worldTravel.tab = "best2026";
     else if (atlasState.domain === "hotels") g.worldTravel.tab = "hotels";
     else if (atlasState.domain === "entry") g.worldTravel.tab = atlasState.entrySub;
+    else if (atlasState.domain === "sauna") g.worldTravel.tab = "lgbtq";
     else g.worldTravel.tab = atlasState.rankSub;
     g.worldTravel.stageCollapsed = atlasState.stageCollapsed;
   }
@@ -1496,6 +1518,12 @@
       return;
     }
 
+    ensureSaunaAuthListener();
+    const showSaunaAdmin = isSaunaAdminAllowed();
+    if (atlasState.domain === "sauna" && !showSaunaAdmin) {
+      atlasState.domain = "atlas";
+    }
+
     syncLegacyTabForStage();
 
     // Preserve search input cursor focus if user is actively typing
@@ -1507,7 +1535,11 @@
     if (atlasState.domain === "atlas") domainBody = renderAtlasDomain(ds);
     else if (atlasState.domain === "entry") domainBody = renderEntryDomain(ds, wt);
     else if (atlasState.domain === "rankings") domainBody = renderRankingsDomain(ds, wt);
-    else domainBody = renderHotelsDomain(ds, wt);
+    else if (atlasState.domain === "sauna" && showSaunaAdmin) {
+      domainBody = (window.FinHubTravelSauna && typeof window.FinHubTravelSauna.render === "function")
+        ? window.FinHubTravelSauna.render()
+        : `<div class="wt-sauna-locked">正在初始化管理员三温暖地图模块...</div>`;
+    } else domainBody = renderHotelsDomain(ds, wt);
 
     const stageSkins = window.WT_STAGE_SKINS || {
       paper: { id: "paper", label: "纸雕暖白" },
@@ -1519,7 +1551,7 @@
 
     root.innerHTML = `
       <div class="wt-shell">
-        <div class="wt-domain-bar">
+        <div class="wt-domain-bar ${showSaunaAdmin ? "wt-domain-bar-admin" : ""}">
           <button class="wt-domain-btn ${atlasState.domain === "atlas" ? "active" : ""}" onclick="window.FinHubWorldTravel.setDomain('atlas')">
             <span class="wt-d-title">🧭 精选目的地与城市档案</span>
             <span class="wt-d-sub">2026(20城) · 2027(20城) · ${atlasState.destinations.length || 100}城检索与三档攻略</span>
@@ -1536,6 +1568,12 @@
             <span class="wt-d-title">🏨 酒店商业生态</span>
             <span class="wt-d-sub">世界十大酒店集团 · 会员体系 · 直连个股投研</span>
           </button>
+          ${showSaunaAdmin ? `
+            <button class="wt-domain-btn wt-domain-btn-admin ${atlasState.domain === "sauna" ? "active" : ""}" onclick="window.FinHubWorldTravel.setDomain('sauna')">
+              <span class="wt-d-title">🔒 全球三温暖地图 <span class="wt-sauna-tab-badge">ADMIN</span></span>
+              <span class="wt-d-sub">世界海外版 · 中国(港澳台/大陆分色) · 私有KV</span>
+            </button>
+          ` : ""}
         </div>
 
         <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:7px;padding:7px 11px;">
@@ -1603,6 +1641,10 @@
   }
 
   function setDomain(dom) {
+    if (dom === "sauna" && !isSaunaAdminAllowed()) {
+      toast("仅限管理员模式访问全球三温暖地图");
+      return;
+    }
     atlasState.domain = dom;
     render();
   }

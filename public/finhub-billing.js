@@ -1593,6 +1593,7 @@
     getLang,
     isPro,
     isAdmin,
+    getToken: () => state.token || '',
     getTier,
     getEntitlement,
     hasFeature,

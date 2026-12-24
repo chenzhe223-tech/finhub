@@ -8,6 +8,7 @@ import { handleGlobalCitiesRequest } from './global-cities-api.js';
 import { handleEduCompassRequest } from './edu-compass-api.js';
 import { handleQuantDefenseRequest } from './quant-defense-api.js';
 import { handleTravelAiRequest } from './travel-ai-api.js';
+import { handleTravelSaunaRequest } from './travel-sauna-api.js';
 const SYMBOLS = [
   // 贵金属
   { id: 'gold',      ticker: 'GC=F' },
@@ -3087,6 +3088,8 @@ export default {
     if (quantDefenseResp) return quantDefenseResp;
     const travelAiResp = await handleTravelAiRequest(request, env, url);
     if (travelAiResp) return travelAiResp;
+    const travelSaunaResp = await handleTravelSaunaRequest(request, env, url);
+    if (travelSaunaResp) return travelSaunaResp;
     if (url.pathname === '/api/market') {
       const force = url.searchParams.get('force') === '1';
       let data = null;

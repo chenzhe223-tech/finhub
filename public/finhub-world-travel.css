@@ -19,6 +19,30 @@
   border-radius: 8px;
 }
 
+.wt-domain-bar.wt-domain-bar-admin {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 980px) {
+  .wt-domain-bar.wt-domain-bar-admin {
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  }
+}
+
+.wt-domain-btn-admin {
+  border-color: rgba(109, 40, 217, 0.35);
+}
+
+.wt-domain-btn-admin:hover {
+  border-color: #6D28D9;
+}
+
+.wt-domain-btn-admin.active {
+  background: #6D28D9;
+  border-color: #6D28D9;
+  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
+}
+
 .wt-domain-btn {
   display: flex;
   flex-direction: column;
@@ -899,4 +923,477 @@
 @media (max-width: 560px) {
   .wt-domain-bar { grid-template-columns: 1fr; }
   .wt-score-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* =========================================================================
+   管理员专属 · 全球同志桑拿 / 三温暖地图 (World & China Dual Atlas)
+   ========================================================================= */
+.wt-sauna-tab-badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(109, 40, 217, 0.14);
+  color: #6D28D9;
+  vertical-align: middle;
+  margin-left: 3px;
+}
+
+.wt-domain-btn-admin.active .wt-sauna-tab-badge {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+.wt-sauna-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wt-sauna-locked {
+  padding: 24px;
+  text-align: center;
+  border: 1px dashed var(--border-hairline);
+  border-radius: 8px;
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+}
+
+.wt-sauna-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-left: 4px solid #6D28D9;
+  border-radius: 7px;
+}
+
+.wt-sauna-admin-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: #6D28D9;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+
+.wt-sauna-region-switch {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wt-sauna-rbtn {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.wt-sauna-rbtn.active {
+  background: #0F766E;
+  border-color: #0F766E;
+  color: #fff;
+}
+
+.wt-sauna-rbtn.china.active {
+  background: #6D28D9;
+  border-color: #6D28D9;
+  color: #fff;
+}
+
+.wt-sauna-kpi-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wt-sauna-kpi {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wt-sauna-kpi span {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.wt-sauna-kpi strong {
+  font-size: 15px;
+  color: var(--ink-primary);
+}
+
+.wt-sauna-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+}
+
+.wt-sauna-search {
+  flex: 1;
+  min-width: 190px;
+  padding: 5px 10px;
+  font-size: 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 5px;
+  background: var(--bg-card);
+  color: var(--ink-primary);
+}
+
+.wt-sauna-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.wt-sauna-map-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 7px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wt-sauna-zoom-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.wt-sauna-legend {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.wt-sauna-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.wt-sauna-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  user-select: none;
+}
+
+.wt-sm-land.active {
+  cursor: pointer;
+  transition: fill-opacity 0.14s ease;
+}
+
+.wt-sm-land.active:hover {
+  fill-opacity: 0.48;
+}
+
+.wt-sm-pin {
+  cursor: pointer;
+}
+
+.wt-sm-pin circle {
+  transition: transform 0.12s ease;
+}
+
+.wt-sm-label {
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-width: 2.2px;
+  stroke-linejoin: round;
+}
+
+.wt-sauna-map-empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.wt-sauna-drawer-wrap {
+  min-width: 0;
+}
+
+.wt-sauna-drawer-empty {
+  padding: 28px 16px;
+  background: var(--bg-canvas);
+  border: 1px dashed var(--border-hairline);
+  border-radius: 7px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+
+.wt-sauna-drawer {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 7px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 580px;
+  overflow-y: auto;
+}
+
+.wt-sauna-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.wt-sauna-region-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 99px;
+  color: #fff;
+}
+
+.wt-sauna-region-pill.hmt { background: #6D28D9; }
+.wt-sauna-region-pill.mainland { background: #0F766E; }
+.wt-sauna-region-pill.world { background: #24486E; }
+
+.wt-sauna-city-notes {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wt-sauna-safety {
+  color: #92400E;
+}
+
+.wt-sauna-add-form {
+  background: rgba(15, 118, 110, 0.05);
+  border: 1px solid rgba(15, 118, 110, 0.3);
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.wt-sauna-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wt-sauna-inp {
+  padding: 5px 8px;
+  font-size: 11.5px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  box-sizing: border-box;
+}
+
+.wt-sauna-venue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wt-sauna-venue-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wt-sauna-venue-card.visited {
+  border-left: 3px solid #16A34A;
+}
+
+.wt-sauna-venue-card.closed {
+  opacity: 0.65;
+}
+
+.wt-sauna-venue-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wt-sauna-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.wt-sauna-venue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+.wt-sauna-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.wt-sauna-tags span {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-secondary);
+}
+
+.wt-sauna-tip {
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.wt-sauna-priv-note {
+  font-size: 11px;
+  background: rgba(180, 83, 9, 0.08);
+  border-left: 3px solid #B45309;
+  padding: 5px 8px;
+  border-radius: 4px;
+  color: var(--ink-primary);
+}
+
+.wt-sauna-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.wt-sauna-btn-on {
+  background: #16A34A !important;
+  color: #fff !important;
+  border-color: #16A34A !important;
+  font-weight: 700;
+}
+
+.wt-sauna-btn-star {
+  background: #D97706 !important;
+  color: #fff !important;
+  border-color: #D97706 !important;
+  font-weight: 700;
+}
+
+.wt-sauna-note-editor {
+  margin-top: 4px;
+}
+
+.wt-sauna-group-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wt-sauna-group-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--border-hairline);
+  color: var(--ink-primary);
+}
+
+.wt-sauna-city-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 7px;
+}
+
+.wt-sauna-city-card {
+  text-align: left;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid #0F766E;
+  border-radius: 6px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.wt-sauna-city-card:hover {
+  border-color: #6D28D9;
+  transform: translateY(-1px);
+}
+
+.wt-sauna-city-card.active {
+  background: var(--bg-card);
+  box-shadow: 0 0 0 1.5px #6D28D9 inset;
+}
+
+.wt-sauna-disclaimer {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 8px 11px;
+}
+
+@media (max-width: 1020px) {
+  .wt-sauna-stage { grid-template-columns: 1fr; }
+  .wt-sauna-kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .wt-sauna-form-grid { grid-template-columns: 1fr; }
 }

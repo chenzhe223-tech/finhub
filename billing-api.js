@@ -857,6 +857,26 @@ async function handleLemonSqueezyWebhook(request, env) {
   return jsonResponse({ ok: true, event: eventName, ignored: 'unhandled_event' });
 }
 
+export async function verifyAdminSessionToken(request, env) {
+  const token = extractBearerToken(request);
+  if (!token) {
+    return { ok: false, status: 401, code: 'UNAUTHORIZED', error: 'Admin session token required' };
+  }
+  const payload = await verifySessionToken(token, env);
+  if (!payload || payload.role !== 'admin') {
+    return { ok: false, status: 401, code: 'UNAUTHORIZED', error: 'Admin privilege required' };
+  }
+  const configured = getAdminPasscode(env);
+  if (!configured) {
+    return { ok: false, status: 503, code: 'ADMIN_NOT_CONFIGURED', error: 'Admin password is not configured on Worker' };
+  }
+  const expectedPv = await getAdminPasscodeVersion(configured);
+  if (!payload.pv || !timingSafeEqualStr(payload.pv, expectedPv)) {
+    return { ok: false, status: 401, code: 'ADMIN_PASSWORD_ROTATED', error: 'Admin session expired or rotated' };
+  }
+  return { ok: true, payload };
+}
+
 export async function handleBillingRequest(request, env, url) {
   const path = url.pathname;
   const isBillingPath =
