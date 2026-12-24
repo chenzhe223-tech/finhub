@@ -104,10 +104,23 @@ assert.ok(rootEl.innerHTML.includes('data-gt-code="CA"'), 'Canada polygon missin
 assert.ok(rootEl.innerHTML.includes('data-gt-code="HK"'), 'HK pin missing');
 assert.ok(rootEl.innerHTML.includes('fhgt-cn-strip'), 'China stage benchmark strip missing on map tab');
 
-// Trends tab: 3D paper-cut diorama + dynamic race + static line
+// Trends tab: Architectural 3D paper-cut diorama + dynamic race + static line
 api.setTab('trends');
 assert.ok(rootEl.innerHTML.includes('fhgt-dio-col'), '3D paper-cut prisms missing');
 assert.ok(rootEl.innerHTML.includes('fhgtPaperShadow'), 'Paper-cut drop shadow filter missing');
+assert.ok(rootEl.innerHTML.includes('fhgtFiberNoise'), 'Paper fiber turbulence filter missing');
+assert.ok(rootEl.innerHTML.includes('fhgtIsoGrid'), 'Isometric dot-matrix grid missing');
+assert.ok(rootEl.innerHTML.includes('fhgtPlinthShadow'), 'Stepped plinth shadow missing');
+assert.ok(rootEl.innerHTML.includes('#D4AF37'), 'China gold filigree border missing');
+for (const sw of ['#8C2D2D', '#C2593F', '#D48A5C', '#9EA8B0', '#2A7B76']) {
+  assert.ok(rootEl.innerHTML.includes(sw), `Morandi paper color missing: ${sw}`);
+}
+for (const fullName of ['澳大利亚', '马来西亚', '阿联酋', '★ 中国']) {
+  assert.ok(rootEl.innerHTML.includes(`>${fullName}</text>`), `Full horizontal label missing or truncated: ${fullName}`);
+}
+assert.ok(rootEl.innerHTML.includes('fhgt-dio-tooltip'), 'Frosted glass diorama tooltip container missing');
+assert.ok(rootEl.innerHTML.includes('fhgt-dio-leader'), 'Dashed elbow leader layer missing');
+assert.ok(cssCode.includes('#F4F5F7') && cssCode.includes('blur(12px)') && cssCode.includes('translateY(-12px)'), 'CSS missing architectural diorama tokens');
 assert.ok(rootEl.innerHTML.includes('fhgt-race-wrap'), 'Dynamic racing bar missing');
 
 // Test interpolation math

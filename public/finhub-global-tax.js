@@ -93,10 +93,69 @@
   };
 
   const DIO_THEMES = {
-    ivory:    { zh: '宣纸暖白', cls: 'paper-ivory',    topBg: '#F6F1E6', text: '#1F1B16', sub: '#6B6254', shadow: 'rgba(65,45,20,0.22)', base: '#E4DAC6', baseSide: '#C9BEA7' },
-    slate:    { zh: '深空石板', cls: 'paper-slate',    topBg: '#1E293B', text: '#F1F5F9', sub: '#94A3B8', shadow: 'rgba(0,0,0,0.45)',      base: '#334155', baseSide: '#1E293B' },
-    archival: { zh: '复古档案', cls: 'paper-archival', topBg: '#ECE9E0', text: '#21201C', sub: '#5F5B52', shadow: 'rgba(30,28,22,0.24)', base: '#D8D1BF', baseSide: '#BFB6A0' }
+    ivory:    { zh: '图纸冷白', cls: 'paper-ivory',    text: '#1F2933', sub: '#64748B', gridDot: 'rgba(31,41,51,0.12)', shadow: 'rgba(15,23,42,0.18)', ao: 'rgba(15,23,42,0.12)', plinthTopA: '#FFFFFF', plinthSideA: '#DDE2E8', plinthTopB: '#E2E6EA', plinthSideB: '#C7CDD5', plinthTopC: '#FFFFFF', plinthSideC: '#D5DBE2', edge: 'rgba(255,255,255,0.45)' },
+    slate:    { zh: '深空石板', cls: 'paper-slate',    text: '#F1F5F9', sub: '#94A3B8', gridDot: 'rgba(226,232,240,0.12)', shadow: 'rgba(0,0,0,0.42)', ao: 'rgba(0,0,0,0.34)', plinthTopA: '#334155', plinthSideA: '#1E293B', plinthTopB: '#263241', plinthSideB: '#161F2A', plinthTopC: '#39485D', plinthSideC: '#232F3E', edge: 'rgba(255,255,255,0.28)' },
+    archival: { zh: '柔灰建筑', cls: 'paper-archival', text: '#1F242B', sub: '#5C6470', gridDot: 'rgba(31,36,43,0.12)', shadow: 'rgba(15,23,42,0.20)', ao: 'rgba(15,23,42,0.14)', plinthTopA: '#F7F8FA', plinthSideA: '#D7DCE2', plinthTopB: '#E2E6EA', plinthSideB: '#C2C8D0', plinthTopC: '#F7F8FA', plinthSideC: '#CFD5DC', edge: 'rgba(255,255,255,0.50)' }
   };
+
+  /* Morandi Architectural Paper Palette for 3D Diorama */
+  function morandiPaperSwatch(j, metric) {
+    const raw = Number(j[metric] || 0);
+    // Normalize non-burden metrics onto 0..100 equivalent tiers
+    let score = raw;
+    if (metric === 'pitTop') score = (raw / 55) * 90;
+    else if (metric === 'cgtRate') score = (raw / 35) * 90;
+    else if (metric === 'estateTaxTop') score = (raw / 55) * 90;
+
+    if (score >= 80) return { front: '#8C2D2D', top: '#A63A3A', side: '#6E2020', tier: '极高 (80+)' };
+    if (score >= 70) return { front: '#C2593F', top: '#D96B4F', side: '#9E442E', tier: '高 (70–79)' };
+    if (score >= 50) return { front: '#D48A5C', top: '#E89F72', side: '#B06E45', tier: '中 (50–69)' };
+    if (score >= 30) return { front: '#9EA8B0', top: '#B5BEC7', side: '#7F8A93', tier: '低 (30–49)' };
+    return { front: '#2A7B76', top: '#38948E', side: '#1E5C58', tier: '极低 (<30)' };
+  }
+
+  function fullDioramaLabel(j) {
+    const map = {
+      CN: '★ 中国',
+      US: '美国',
+      GB: '英国',
+      FR: '法国',
+      DE: '德国',
+      JP: '日本',
+      KR: '韩国',
+      ES: '西班牙',
+      IT: '意大利',
+      PT: '葡萄牙',
+      GR: '希腊',
+      NL: '荷兰',
+      CH: '瑞士',
+      IE: '爱尔兰',
+      LU: '卢森堡',
+      MT: '马耳他',
+      CY: '塞浦路斯',
+      MC: '摩纳哥',
+      CA: '加拿大',
+      AU: '澳大利亚',
+      NZ: '新西兰',
+      SG: '新加坡',
+      HK: '中国香港',
+      TW: '中国台湾',
+      MY: '马来西亚',
+      TH: '泰国',
+      VN: '越南',
+      ID: '印度尼西亚',
+      IN: '印度',
+      AE: '阿联酋',
+      SA: '沙特',
+      MX: '墨西哥',
+      BR: '巴西',
+      KY: '开曼群岛',
+      VG: 'BVI',
+      BM: '百慕大',
+      JE: '泽西岛'
+    };
+    return map[j.code] || j.zh.replace('（迪拜）', '').replace(' (BVI)', '');
+  }
 
   let trendPlayTimer = null;
   let cachedQrImg = null;
@@ -515,7 +574,7 @@
     `;
   }
 
-  /* ==================== V3: 3D PAPER-CUT ISOMETRIC DIORAMA ==================== */
+  /* ==================== V3.2: ARCHITECTURAL 3D PAPER-CUT DIORAMA ==================== */
   function getDioramaItems() {
     const all = gtState.data.jurisdictions;
     if (gtState.dioSet === 'top_heavy') {
@@ -535,78 +594,168 @@
     const items = getDioramaItems();
     const maxVal = Math.max(10, ...items.map((j) => Number(j[metric] || 0)));
 
-    const W = 980, H = 430;
+    const W = 1080, H = 500;
     const n = items.length;
-    const dx = 44;         // horizontal step along isometric X
-    const dy = 5.5;        // subtle perspective lift
-    const bw = 28;         // front width of paper prism
-    const depthX = 14;     // isometric depth X
-    const depthY = -10;    // isometric depth Y
-    const maxH = 215;
-    const startX = Math.max(58, (W - n * dx) / 2 - 12);
-    const baseY = 335;
+    const dx = n > 14 ? 54 : 60;  // generous horizontal spacing to eliminate crowding
+    const dy = 4.2;               // gentle architectural isometric rise
+    const bw = 32;                // front prism width
+    const depthX = 16;            // isometric depth X (lit from top-left 45°)
+    const depthY = -11;           // isometric depth Y
+    const maxH = 210;
+    const totalSpan = (n - 1) * dx + bw + depthX;
+    const startX = Math.max(66, (W - totalSpan) / 2);
+    const baseY = 342;
 
-    // 3 stacked layered paper-cut base plinths
-    const xL = startX - 28;
-    const xR = startX + n * dx + 18;
+    // Isometric dot-matrix blueprint grid + 3% paper fiber turbulence
+    const dotGrid = `<pattern id="fhgtIsoGrid" width="28" height="16.16" patternUnits="userSpaceOnUse">
+      <circle cx="0" cy="0" r="0.9" fill="${th.gridDot}"></circle>
+      <circle cx="14" cy="8.08" r="0.9" fill="${th.gridDot}"></circle>
+      <circle cx="28" cy="16.16" r="0.9" fill="${th.gridDot}"></circle>
+    </pattern>`;
+
+    // 3-tier stepped layered paper-cut plinths (pure white & cool light gray alternating, 10px thick each)
+    const xL = startX - 38;
+    const xR = startX + (n - 1) * dx + bw + 28;
     const yL = baseY + 12;
-    const yR = baseY - (n * dy) + 12;
-
-    const layersSvg = [
-      { off: 28, fill: shadeHex(th.baseSide, -10) },
-      { off: 14, fill: th.baseSide },
-      { off: 0,  fill: th.base }
-    ].map((ly) => {
-      const topPts = `${xL},${yL + ly.off} ${xR},${yR + ly.off} ${xR + 36},${yR - 24 + ly.off} ${xL + 36},${yL - 24 + ly.off}`;
-      const frontPts = `${xL},${yL + ly.off} ${xR},${yR + ly.off} ${xR},${yR + ly.off + 14} ${xL},${yL + ly.off + 14}`;
-      return `<polygon points="${topPts}" fill="${ly.fill}" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"></polygon>
-        <polygon points="${frontPts}" fill="${shadeHex(ly.fill, -14)}"></polygon>`;
+    const yR = baseY - ((n - 1) * dy) + 12;
+    const plinthTiers = [
+      { padX: 28, padY: 22, offY: 22, top: th.plinthTopC, side: th.plinthSideC, h: 10 },
+      { padX: 14, padY: 11, offY: 11, top: th.plinthTopB, side: th.plinthSideB, h: 11 },
+      { padX: 0,  padY: 0,  offY: 0,  top: th.plinthTopA, side: th.plinthSideA, h: 11 }
+    ];
+    const plinthsSvg = plinthTiers.map((p, idx) => {
+      const lx = xL - p.padX, rx = xR + p.padX;
+      const ly = yL + p.offY, ry = yR + p.offY;
+      const dpX = 36 + p.padX * 0.45, dpY = -24 - p.padY * 0.25;
+      const topPts = `${lx},${ly} ${rx},${ry} ${rx + dpX},${ry + dpY} ${lx + dpX},${ly + dpY}`;
+      const frontPts = `${lx},${ly} ${rx},${ry} ${rx},${ry + p.h} ${lx},${ly + p.h}`;
+      const rightPts = `${rx},${ry} ${rx + dpX},${ry + dpY} ${rx + dpX},${ry + dpY + p.h} ${rx},${ry + p.h}`;
+      return `<g filter="${idx === 0 ? 'url(#fhgtPlinthShadow)' : 'url(#fhgtSoftStepShadow)'}">
+        <polygon points="${topPts}" fill="${p.top}" stroke="rgba(255,255,255,0.85)" stroke-width="1"></polygon>
+        <polygon points="${frontPts}" fill="${p.side}" stroke="rgba(255,255,255,0.45)" stroke-width="0.6"></polygon>
+        <polygon points="${rightPts}" fill="${shadeHex(p.side, -10)}" stroke="rgba(255,255,255,0.35)" stroke-width="0.6"></polygon>
+      </g>`;
     }).join('');
 
-    // Decorative paper-cut cloud silhouettes in backdrop
-    const cloudsSvg = `
-      <g opacity="${gtState.dioTheme === 'slate' ? 0.14 : 0.65}">
-        <path d="M55,88 Q90,56 135,74 Q168,48 212,72 Q248,68 265,92 L55,92 Z" fill="${gtState.dioTheme === 'slate' ? '#CBD5E1' : '#FFFFFF'}" filter="url(#fhgtPaperShadow)"></path>
-        <path d="M680,72 Q718,44 762,62 Q802,38 848,64 Q886,60 912,84 L680,84 Z" fill="${gtState.dioTheme === 'slate' ? '#CBD5E1' : '#FFFFFF'}" filter="url(#fhgtPaperShadow)"></path>
-      </g>`;
-
+    // Build prisms + cast shadows (light from top-left 45° -> cast shadow bottom-right)
     const colsSvg = items.map((j, i) => {
       const val = Number(j[metric] || 0);
-      const h = Math.max(8, (val / maxVal) * maxH);
+      const h = Math.max(12, (val / maxVal) * maxH);
       const x = startX + i * dx;
       const y = baseY - i * dy;
-      const col = colorForMetric(j, metric);
-      const topCol = shadeHex(col, 22);
-      const sideCol = shadeHex(col, -20);
-      const frontCol = col;
+      const sw = morandiPaperSwatch(j, metric);
+      const isCn = j.code === 'CN';
 
       const frontPts = `${x},${y} ${x + bw},${y} ${x + bw},${y - h} ${x},${y - h}`;
       const topPts = `${x},${y - h} ${x + depthX},${y - h + depthY} ${x + bw + depthX},${y - h + depthY} ${x + bw},${y - h}`;
       const rightPts = `${x + bw},${y} ${x + bw + depthX},${y + depthY} ${x + bw + depthX},${y - h + depthY} ${x + bw},${y - h}`;
 
+      // Trapezoid cast shadow extending bottom-right from the prism footprint (45° top-left light)
+      const shLenX = Math.min(48, 12 + h * 0.2);
+      const shLenY = Math.min(18, 5 + h * 0.06);
+      const castShadowPts = `${x + bw},${y} ${x + bw + depthX},${y + depthY} ${x + bw + depthX + shLenX},${y + depthY + shLenY} ${x + bw + shLenX * 0.85},${y + shLenY + 2}`;
+      const aoPts = `${x - 2},${y + 1.5} ${x + bw + 3},${y + 1.5} ${x + bw + depthX + 3},${y + depthY + 1.5} ${x + depthX - 2},${y + depthY + 1.5}`;
+
+      // Paper-cut gold filigree base frame for ★ 中国
+      const goldHalo = isCn ? (() => {
+        const gp = 4;
+        const gPts = `${x - gp},${y + gp * 0.6} ${x + bw + gp},${y + gp * 0.6} ${x + bw + depthX + gp},${y + depthY - gp * 0.4} ${x + depthX - gp},${y + depthY - gp * 0.4}`;
+        return `<polygon points="${gPts}" fill="rgba(212,175,55,0.22)" stroke="#D4AF37" stroke-width="2" filter="url(#fhgtGoldGlow)"></polygon>`;
+      })() : '';
+
+      // Horizontal full label staggered cleanly onto 2 rows below the plinth with crisp leader lines
       const lbl = metric === 'burdenIndex' ? String(val) : fmtPct(val);
-      const isCn = j.code === 'CN';
-      const shortName = isCn ? '★中国' : j.zh.replace('中国', '').replace('群岛', '').replace('（迪拜）', '').replace(' (BVI)', '').slice(0, 3);
-      return `<g class="fhgt-dio-col" data-gt-code="${esc(j.code)}" filter="url(#fhgtPaperShadow)">
-        <polygon points="${frontPts}" fill="${frontCol}" stroke="${isCn ? '#FBBF24' : 'rgba(255,255,255,0.38)'}" stroke-width="${isCn ? 1.8 : 0.6}"></polygon>
-        <polygon points="${rightPts}" fill="${sideCol}" stroke="${isCn ? '#FBBF24' : 'rgba(255,255,255,0.22)'}" stroke-width="${isCn ? 1.4 : 0.5}"></polygon>
-        <polygon points="${topPts}" fill="${topCol}" stroke="${isCn ? '#FBBF24' : 'rgba(255,255,255,0.7)'}" stroke-width="${isCn ? 1.8 : 0.7}"></polygon>
-        <text x="${x + bw / 2 + depthX / 2}" y="${y - h + depthY - 6}" text-anchor="middle" font-size="${isCn ? 11.5 : 10.5}" font-weight="${isCn ? 900 : 800}" fill="${isCn ? '#B42318' : th.text}">${esc(lbl)}</text>
-        <text x="${x + bw / 2}" y="${y + 18}" text-anchor="middle" font-size="${isCn ? 10.5 : 10}" font-weight="${isCn ? 900 : 700}" fill="${isCn ? '#B42318' : th.text}">${esc(shortName)}</text>
+      const fullLabel = fullDioramaLabel(j);
+      const isLowRow = i % 2 === 1;
+      const lx = x + bw / 2;
+      const anchorY = y + 18;
+      const labelY = isLowRow ? baseY + 104 : baseY + 76;
+
+      // Exact top center coords (for smart Tooltip leader line)
+      const topCx = x + bw / 2 + depthX / 2;
+      const topCy = y - h + depthY - (isCn ? 6 : 0);
+
+      // 0.5px semi-transparent white paper-core cut edge along all outer & fold lines
+      const edgeCol = isCn ? '#D4AF37' : th.edge;
+      const edgeW = isCn ? 1.4 : 0.6;
+
+      return `<g class="fhgt-dio-col${isCn ? ' is-cn' : ''}" data-gt-dio-code="${esc(j.code)}" data-cx="${topCx.toFixed(1)}" data-cy="${topCy.toFixed(1)}" data-vw="${W}" data-vh="${H}" tabindex="-1">
+        <polygon class="fhgt-dio-shadow" points="${castShadowPts}" fill="url(#fhgtCastGrad)" opacity="0.62"></polygon>
+        <polygon points="${aoPts}" fill="${th.ao}"></polygon>
+        ${goldHalo}
+        <g class="fhgt-dio-body">
+          <g filter="url(#fhgtPaperShadow)">
+            <polygon points="${frontPts}" fill="${sw.front}" stroke="${edgeCol}" stroke-width="${edgeW}" stroke-linejoin="round"></polygon>
+            <polygon points="${rightPts}" fill="${sw.side}" stroke="${edgeCol}" stroke-width="${edgeW}" stroke-linejoin="round"></polygon>
+            <polygon points="${topPts}" fill="${sw.top}" stroke="${isCn ? '#F5DC7E' : 'rgba(255,255,255,0.68)'}" stroke-width="${isCn ? 1.3 : 0.7}" stroke-linejoin="round"></polygon>
+            <!-- Paper-fiber micro texture overlay on prism faces -->
+            <polygon points="${frontPts}" fill="url(#fhgtPaperNoiseOverlay)" pointer-events="none"></polygon>
+            <polygon points="${rightPts}" fill="url(#fhgtPaperNoiseOverlay)" pointer-events="none"></polygon>
+            <!-- Crisp 0.5px white-core cut edge highlight -->
+            <polyline points="${x},${y - h} ${x + bw},${y - h} ${x + bw},${y}" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.6" pointer-events="none"></polyline>
+            <line x1="${x + bw}" y1="${y - h}" x2="${x + bw + depthX}" y2="${y - h + depthY}" stroke="rgba(255,255,255,0.55)" stroke-width="0.6" pointer-events="none"></line>
+          </g>
+          <!-- Orthogonal upright floating value (10px above top face) -->
+          <text x="${x + bw / 2 + depthX / 2}" y="${y - h + depthY - 10}" text-anchor="middle" font-family="'DIN Alternate','Inter',ui-monospace,sans-serif" font-size="${isCn ? 12.5 : 11.5}" font-weight="800" fill="${isCn ? '#8C2D2D' : th.text}" filter="url(#fhgtTextLift)">${esc(lbl)}</text>
+        </g>
+        <!-- Crisp vertical leader line + horizontal full country label (ZERO truncation) -->
+        <line x1="${lx}" y1="${anchorY + 6}" x2="${lx}" y2="${labelY - 13}" stroke="${isCn ? '#D4AF37' : 'rgba(100,116,139,0.34)'}" stroke-width="${isCn ? 1.2 : 0.8}" stroke-dasharray="${isCn ? 'none' : '2 2'}" pointer-events="none"></line>
+        <circle cx="${lx}" cy="${anchorY + 6}" r="${isCn ? 2.6 : 1.7}" fill="${isCn ? '#D4AF37' : th.sub}" opacity="${isCn ? 1 : 0.6}" pointer-events="none"></circle>
+        <text x="${lx}" y="${labelY}" text-anchor="middle" font-size="${isCn ? 11.5 : 10.8}" font-weight="${isCn ? 900 : 700}" fill="${isCn ? '#8C2D2D' : th.text}">${esc(fullLabel)}</text>
       </g>`;
     }).join('');
 
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="3D Paper-Cut Tax Diorama">
+    return `<svg id="fhgt-dio-svg" class="fhgt-dio-stage-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="3D Paper-Cut Tax Diorama">
       <defs>
-        <filter id="fhgtPaperShadow" x="-20%" y="-20%" width="150%" height="150%">
-          <feDropShadow dx="4" dy="7" stdDeviation="3.5" flood-color="${th.shadow}"></feDropShadow>
+        ${dotGrid}
+        <!-- Architectural fiber noise (3% opacity) -->
+        <filter id="fhgtFiberNoise" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="11" result="noise"></feTurbulence>
+          <feColorMatrix type="saturate" values="0" in="noise" result="mono"></feColorMatrix>
+          <feComponentTransfer in="mono">
+            <feFuncA type="linear" slope="0.032"></feFuncA>
+          </feComponentTransfer>
+        </filter>
+        <pattern id="fhgtPaperNoiseOverlay" width="120" height="120" patternUnits="userSpaceOnUse">
+          <rect width="120" height="120" fill="rgba(255,255,255,0.03)"></rect>
+          <circle cx="18" cy="24" r="0.6" fill="rgba(15,23,42,0.05)"></circle>
+          <circle cx="64" cy="48" r="0.5" fill="rgba(255,255,255,0.12)"></circle>
+          <circle cx="96" cy="18" r="0.55" fill="rgba(15,23,42,0.04)"></circle>
+          <circle cx="38" cy="86" r="0.6" fill="rgba(15,23,42,0.045)"></circle>
+          <circle cx="84" cy="96" r="0.5" fill="rgba(255,255,255,0.1)"></circle>
+        </pattern>
+        <linearGradient id="fhgtCastGrad" x1="0%" y1="0%" x2="100%" y2="40%">
+          <stop offset="0%" stop-color="${th.shadow}" stop-opacity="0.72"></stop>
+          <stop offset="100%" stop-color="${th.shadow}" stop-opacity="0"></stop>
+        </linearGradient>
+        <filter id="fhgtPaperShadow" x="-30%" y="-25%" width="180%" height="180%">
+          <feDropShadow dx="5" dy="8" stdDeviation="4.2" flood-color="${th.shadow}"></feDropShadow>
+        </filter>
+        <filter id="fhgtPlinthShadow" x="-15%" y="-15%" width="140%" height="160%">
+          <feDropShadow dx="8" dy="14" stdDeviation="8" flood-color="${th.shadow}"></feDropShadow>
+        </filter>
+        <filter id="fhgtSoftStepShadow" x="-12%" y="-12%" width="132%" height="145%">
+          <feDropShadow dx="4" dy="7" stdDeviation="4" flood-color="${th.shadow}"></feDropShadow>
+        </filter>
+        <filter id="fhgtGoldGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feDropShadow dx="0" dy="0" stdDeviation="3.2" flood-color="#D4AF37" flood-opacity="0.65"></feDropShadow>
+        </filter>
+        <filter id="fhgtTextLift" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="rgba(15,23,42,0.16)"></feDropShadow>
         </filter>
       </defs>
-      ${cloudsSvg}
-      ${layersSvg}
+
+      <!-- Blueprint dot-matrix grid + subtle fiber texture -->
+      <rect width="${W}" height="${H}" fill="url(#fhgtIsoGrid)" opacity="0.85"></rect>
+      <rect width="${W}" height="${H}" fill="#000" filter="url(#fhgtFiberNoise)" pointer-events="none"></rect>
+
+      <!-- Subtle editorial title -->
+      <text x="36" y="42" font-size="16.5" font-weight="900" fill="${th.text}">3D 纸雕立体税负阶梯 · ${esc(METRICS.find((m) => m.key === metric)?.zh || '')}</text>
+      <text x="36" y="62" font-size="11.5" fill="${th.sub}">光源：左上 45° 漫反射投影 · 悬停柱体上浮 12px 智能展开详情 · 点击进入全量档案</text>
+
+      <!-- Stepped 3-layer paper plinths + 3D prisms -->
+      ${plinthsSvg}
       ${colsSvg}
-      <text x="36" y="42" font-size="16" font-weight="900" fill="${th.text}">3D 纸雕立体税负阶梯 · ${esc(METRICS.find((m) => m.key === metric)?.zh || '')}</text>
-      <text x="36" y="62" font-size="11.5" fill="${th.sub}">点击任意纸雕柱体查看该国全量税制档案与隐形雷区</text>
     </svg>`;
   }
 
@@ -711,7 +860,20 @@
       </div>
 
       <div class="fhgt-diorama-card ${DIO_THEMES[gtState.dioTheme]?.cls || 'paper-ivory'}">
-        <div class="fhgt-diorama-svg-wrap">${renderPaperDioramaSvg()}</div>
+        <div class="fhgt-diorama-stage" id="fhgt-dio-stage">
+          <div class="fhgt-diorama-svg-wrap">${renderPaperDioramaSvg()}</div>
+          <svg class="fhgt-dio-leader-layer" id="fhgt-dio-leader"></svg>
+          <div class="fhgt-dio-tooltip" id="fhgt-dio-tooltip"></div>
+        </div>
+        <div class="fhgt-dio-legend-row">
+          <span style="font-weight:700;">莫兰迪纸张色阶：</span>
+          <span class="fhgt-legend-item"><i class="fhgt-swatch" style="background:#8C2D2D"></i>极高 (80–87+)</span>
+          <span class="fhgt-legend-item"><i class="fhgt-swatch" style="background:#C2593F"></i>高 (70–79)</span>
+          <span class="fhgt-legend-item"><i class="fhgt-swatch" style="background:#D48A5C"></i>中 (50–69)</span>
+          <span class="fhgt-legend-item"><i class="fhgt-swatch" style="background:#9EA8B0"></i>低 (30–49)</span>
+          <span class="fhgt-legend-item"><i class="fhgt-swatch" style="background:#2A7B76"></i>极低 / 免税港 (&lt;30)</span>
+          <span class="fhgt-legend-item"><i class="fhgt-swatch" style="background:#D48A5C;border:2px solid #D4AF37;"></i>★ 中国金边微抬高亮</span>
+        </div>
       </div>
 
       <div class="fhgt-section-divider">
@@ -1763,6 +1925,88 @@
       });
       el.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
     });
+
+    // V3.2: 3D Paper-Cut Diorama smart-avoiding frosted glass Tooltip + dashed elbow leader + Z-lift hover focus
+    const dioStage = root.querySelector('#fhgt-dio-stage');
+    const dioSvg = root.querySelector('#fhgt-dio-svg');
+    const dioTip = root.querySelector('#fhgt-dio-tooltip');
+    const dioLeader = root.querySelector('#fhgt-dio-leader');
+    if (dioStage && dioSvg && dioTip && dioLeader) {
+      const clearDioHover = () => {
+        dioSvg.classList.remove('has-hover');
+        dioSvg.querySelectorAll('.is-hovered').forEach((n) => n.classList.remove('is-hovered'));
+        dioTip.classList.remove('show');
+        dioLeader.innerHTML = '';
+      };
+
+      dioSvg.querySelectorAll('[data-gt-dio-code]').forEach((el) => {
+        const code = el.getAttribute('data-gt-dio-code');
+        const j = getJurisdiction(code);
+        if (!j) return;
+
+        el.addEventListener('mouseenter', () => {
+          clearDioHover();
+          dioSvg.classList.add('has-hover');
+          el.classList.add('is-hovered');
+
+          const sw = morandiPaperSwatch(j, gtState.dioMetric);
+          dioTip.innerHTML = `
+            <div class="fhgt-dio-tooltip-head">
+              <strong>${j.code === 'CN' ? '★ ' : ''}${esc(j.zh)}</strong>
+              <span class="fhgt-dio-tooltip-badge" style="background:${sw.front}18;color:${sw.side};">${esc(sw.tier)}</span>
+            </div>
+            <table class="fhgt-dio-tooltip-table">
+              <tr><td class="lbl">综合税负指数</td><td class="val">${j.burdenIndex} / 100</td></tr>
+              <tr><td class="lbl">个税最高边际</td><td class="val">${fmtPct(j.pitTop)}</td></tr>
+              <tr><td class="lbl">股票资本利得</td><td class="val">${fmtPct(j.cgtRate)}</td></tr>
+              <tr><td class="lbl">股息红利税</td><td class="val">${fmtPct(j.dividendRate)}</td></tr>
+              <tr><td class="lbl">企业所得税</td><td class="val">${fmtPct(j.citRate)}</td></tr>
+              <tr><td class="lbl">遗产 / 离境税</td><td class="val">${fmtPct(j.estateTaxTop)} / ${j.exitTax ? '有' : '无'}</td></tr>
+            </table>
+            <div class="fhgt-dio-tooltip-note">${esc(j.regimeLabelZh)} · 点击查看完整档案</div>
+          `;
+
+          // Compute exact anchor position inside stage for smart left/right avoidance
+          const stageRect = dioStage.getBoundingClientRect();
+          const svgRect = dioSvg.getBoundingClientRect();
+          const vw = Number(el.getAttribute('data-vw')) || 1080;
+          const vh = Number(el.getAttribute('data-vh')) || 500;
+          const ax = (svgRect.left - stageRect.left) + (Number(el.getAttribute('data-cx')) / vw) * svgRect.width;
+          const liftPx = j.code === 'CN' ? 18 : 12;
+          const ay = (svgRect.top - stageRect.top) + ((Number(el.getAttribute('data-cy')) - liftPx) / vh) * svgRect.height;
+
+          const tipW = 248;
+          const tipH = 192;
+          const openRight = ax < stageRect.width * 0.52;
+          let tx = openRight ? Math.min(stageRect.width - tipW - 8, ax + 54) : Math.max(8, ax - tipW - 54);
+          let ty = Math.max(8, Math.min(stageRect.height - tipH - 8, Math.min(ay - 120, 48)));
+
+          // Anchor point on card edge + elbow dashed leader line
+          const ex = openRight ? tx : tx + tipW;
+          const ey = ty + 46;
+          const midX = openRight ? ax + 22 : ax - 22;
+          const midY = Math.min(ay - 18, ey);
+
+          dioTip.style.left = `${Math.round(tx)}px`;
+          dioTip.style.top = `${Math.round(ty)}px`;
+          dioTip.classList.add('show');
+
+          dioLeader.setAttribute('viewBox', `0 0 ${Math.max(1, stageRect.width)} ${Math.max(1, stageRect.height)}`);
+          dioLeader.innerHTML = `
+            <polyline points="${ax.toFixed(1)},${ay.toFixed(1)} ${midX.toFixed(1)},${midY.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}"
+              fill="none" stroke="${j.code === 'CN' ? '#D4AF37' : '#475569'}" stroke-width="1" stroke-dasharray="3.5 3"></polyline>
+            <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3.2" fill="#FFFFFF" stroke="${j.code === 'CN' ? '#D4AF37' : sw.front}" stroke-width="1.6"></circle>
+          `;
+        });
+
+        el.addEventListener('mouseleave', clearDioHover);
+        el.addEventListener('click', () => {
+          clearDioHover();
+          gtState.detailCode = code;
+          render();
+        });
+      });
+    }
 
     // Compare, Calc, Radar, Quiz, Modal
     root.querySelectorAll('[data-gt-preset]').forEach((btn) => btn.addEventListener('click', () => { const p = COMPARE_PRESETS.find((x) => x.id === btn.getAttribute('data-gt-preset')); if (p) { gtState.compareCodes = p.codes.slice(); render(); } }));
