@@ -24,6 +24,10 @@ assert.ok(posterSrc.includes('exportBookSculptureVideo') && posterSrc.includes('
 assert.ok(html.includes('<script src="/finhub-brand-svg-registry.js"></script>'), 'index.html missing registry script');
 assert.ok(html.includes('<script src="/finhub-brands-poster.js"></script>'), 'index.html missing brands poster script');
 assert.ok(html.includes('window.FinHubBrandsPoster.stopBookLoop()'), 'stopPosterAnimation must stop 3D book loop');
+// Regression guard: renderAll() and renderSidebarAndLayout() MUST re-mount FinHubGlobalBrands after rebuilding sections-root
+const renderAllMatch = html.match(/function renderAll\(\) \{[\s\S]*?\n    \}/);
+assert.ok(renderAllMatch && renderAllMatch[0].includes('window.FinHubGlobalBrands.render()'), 'renderAll() must invoke FinHubGlobalBrands.render() to prevent blank module after layout rebuild');
+assert.ok(html.includes('window.FinHubGlobalBrands.getState().initialized'), 'renderSidebarAndLayout() must re-render FinHubGlobalBrands after replacing sections-root');
 
 // 3. VM runtime: Registry + Poster Engine + Main Module
 const rootEl = { innerHTML: '' };
@@ -84,6 +88,11 @@ for (const b of top15) {
 }
 
 await mod.init(data);
+assert.ok(rootEl.innerHTML.includes('fhgb-grid') && rootEl.innerHTML.includes('沃尔玛'), 'Initial render must populate 100-brand gallery');
+// Simulate renderSidebarAndLayout() clearing #global-brands-module-root, then re-rendering via renderAll()
+rootEl.innerHTML = '';
+mod.render();
+assert.ok(rootEl.innerHTML.includes('fhgb-grid') && rootEl.innerHTML.includes('苹果'), 'Re-render after DOM rebuild must restore full 100-brand gallery content');
 
 // 5. Verify Static Mode 1 (Gallery White) & Mode 2 (Obsidian Dark Pro) across all 4 layouts
 let totalAudits = 0;
