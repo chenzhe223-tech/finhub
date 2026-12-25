@@ -6,6 +6,7 @@
   'use strict';
 
   const STORAGE_PROFILE_KEY = 'finhub_edu_profile_v1';
+  let isFilterComposing = false;
 
   const SUBJECT_OPTIONS = ['数学', '物理', '化学', '生物', '英语', '历史', '政治'];
   const TRAIT_OPTIONS = ['逻辑推演', '动手实操', '人际沟通', '稳健体制', '创意表达', '跨国视野'];
@@ -742,7 +743,7 @@
             <select class="fhec-select" onchange="FinHubEduCompass.setFilter('majorCat',this.value)">
               ${cats.map((c) => `<option value="${c}" ${state.majorCat === c ? 'selected' : ''}>${c === 'all' ? '全部学科门类' : c}</option>`).join('')}
             </select>
-            <input class="fhec-input" type="text" placeholder="搜索专业/出路关键词..." value="${esc(state.majorQuery)}" oninput="FinHubEduCompass.setFilter('majorQuery',this.value)" />
+            <input id="fhec-major-search" class="fhec-input" type="text" placeholder="搜索专业/出路关键词..." value="${esc(state.majorQuery)}" oncompositionstart="FinHubEduCompass.onFilterCompStart()" oncompositionend="FinHubEduCompass.onFilterCompEnd('majorQuery',this.value,'fhec-major-search')" oninput="FinHubEduCompass.setFilter('majorQuery',this.value,event,'fhec-major-search')" />
           </div>
           <button class="fhec-btn mini gold" onclick="FinHubEduCompass.openPoster('major_full_catalog','current_filter')">🖼 导出当前列表海报 (${filtered.length}项)</button>
         </div>
@@ -813,7 +814,7 @@
             <button class="fhec-chip ${state.cnUniTier === '211' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('cnUniTier','211')">行业王牌 211</button>
             <button class="fhec-chip ${state.cnUniTier === 'value' ? 'active' : ''}" onclick="FinHubEduCompass.setFilter('cnUniTier','value')">新锐 & 高性价比双非王牌</button>
           </div>
-          <input class="fhec-input" type="text" placeholder="搜高校/城市/王牌专业..." value="${esc(state.cnUniQuery)}" oninput="FinHubEduCompass.setFilter('cnUniQuery',this.value)" />
+          <input id="fhec-cnuni-search" class="fhec-input" type="text" placeholder="搜高校/城市/王牌专业..." value="${esc(state.cnUniQuery)}" oncompositionstart="FinHubEduCompass.onFilterCompStart()" oncompositionend="FinHubEduCompass.onFilterCompEnd('cnUniQuery',this.value,'fhec-cnuni-search')" oninput="FinHubEduCompass.setFilter('cnUniQuery',this.value,event,'fhec-cnuni-search')" />
         </div>
         <div class="fhec-table-wrap">
           <table class="fhec-table">
@@ -1803,10 +1804,28 @@
       state.activeTab = tab;
       render();
     },
-    setFilter(key, val) {
+    onFilterCompStart() {
+      isFilterComposing = true;
+    },
+    onFilterCompEnd(key, val, focusId) {
+      isFilterComposing = false;
+      this.setFilter(key, val, null, focusId, true);
+    },
+    setFilter(key, val, evt, focusId, force) {
+      if (!force && (isFilterComposing || (evt && evt.isComposing))) return;
+      const el = focusId ? document.getElementById(focusId) : null;
+      const pos = el && typeof el.selectionStart === 'number' ? el.selectionStart : null;
       state[key] = val;
       if (key === 'quadFilter' && val === 'all') state.majorQuery = '';
       render();
+      if (focusId) {
+        const next = document.getElementById(focusId);
+        if (next) {
+          try { next.focus({ preventScroll: true }); } catch (_) { try { next.focus(); } catch (__) {} }
+          const p = pos !== null ? Math.min(pos, next.value.length) : next.value.length;
+          try { next.setSelectionRange(p, p); } catch (_) {}
+        }
+      }
     },
     focusMajor(shortName, quadKey) {
       state.quadFilter = quadKey;

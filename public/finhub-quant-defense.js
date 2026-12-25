@@ -9,6 +9,8 @@
   const STORAGE_GRID_KEY = 'finhub_quant_grid_v1';
   const STORAGE_STUDIO_KEY = 'finhub_quant_poster_studio_v1';
   const STORAGE_WATCHLIST_KEY = 'finhub_quant_watchlist_v1';
+  let isScannerComposing = false;
+  let pendingScannerRender = false;
 
   const FLAG_META = [
     { id: 'same_sec_surge',   zh: '板块同秒直线脉冲', en: 'Same-Sec Sector Spike' },
@@ -953,9 +955,11 @@
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
           <div style="position:relative;flex:1 1 240px;max-width:290px;">
-            <input class="fhqd-input" style="width:100%;" type="text" value="${esc(s.tickerInput)}" placeholder="${zh ? '输名称或代码：如 宁德时代 / 中际旭创 / 300750' : 'Name or code e.g. 300750'}"
-              oninput="window.FinHubQuantDefense && FinHubQuantDefense.onScannerSearchInput(this.value)"
-              onkeydown="if(event.key==='Enter'){ window.FinHubQuantDefense && FinHubQuantDefense.fetchAndScanTicker(); }" />
+            <input id="fhqd-scanner-search" class="fhqd-input" style="width:100%;" type="text" value="${esc(s.tickerInput)}" placeholder="${zh ? '输名称或代码：如 宁德时代 / 中际旭创 / 300750' : 'Name or code e.g. 300750'}"
+              oncompositionstart="window.FinHubQuantDefense && FinHubQuantDefense.onScannerCompStart()"
+              oncompositionend="window.FinHubQuantDefense && FinHubQuantDefense.onScannerCompEnd(this.value)"
+              oninput="window.FinHubQuantDefense && FinHubQuantDefense.onScannerSearchInput(this.value, event)"
+              onkeydown="if(event.key==='Enter' && !event.isComposing){ window.FinHubQuantDefense && FinHubQuantDefense.fetchAndScanTicker(); }" />
             ${ddHtml}
           </div>
           <button class="fhqd-btn primary" onclick="window.FinHubQuantDefense && FinHubQuantDefense.fetchAndScanTicker()">
@@ -2475,21 +2479,59 @@
       }
       render();
     },
-    onScannerSearchInput(val) {
-      state.scanner.tickerInput = String(val || '').trim();
+    onScannerCompStart() {
+      isScannerComposing = true;
+    },
+    onScannerCompEnd(val) {
+      isScannerComposing = false;
+      this.onScannerSearchInput(val, null, true);
+      if (pendingScannerRender) {
+        pendingScannerRender = false;
+        const el = document.getElementById('fhqd-scanner-search');
+        const pos = el && typeof el.selectionStart === 'number' ? el.selectionStart : null;
+        render();
+        const next = document.getElementById('fhqd-scanner-search');
+        if (next) {
+          try { next.focus({ preventScroll: true }); } catch (_) {}
+          const p = pos !== null ? Math.min(pos, next.value.length) : next.value.length;
+          try { next.setSelectionRange(p, p); } catch (_) {}
+        }
+      }
+    },
+    onScannerSearchInput(val, evt, force) {
+      if (!force && (isScannerComposing || (evt && evt.isComposing))) return;
+      state.scanner.tickerInput = String(val || '');
+      const q = state.scanner.tickerInput.trim();
       clearTimeout(searchDebounceTimer);
-      if (!state.scanner.tickerInput) {
+      if (!q) {
         state.searchResults = [];
         render();
+        const next = document.getElementById('fhqd-scanner-search');
+        if (next) { try { next.focus({ preventScroll: true }); } catch (_) {} }
         return;
       }
       searchDebounceTimer = setTimeout(async () => {
         try {
-          const res = await fetch(`/api/quant-defense/search?q=${encodeURIComponent(state.scanner.tickerInput)}`);
+          const res = await fetch(`/api/quant-defense/search?q=${encodeURIComponent(q)}`);
           if (res.ok) {
             const json = await res.json();
             state.searchResults = json.items || [];
+            if (isScannerComposing) {
+              pendingScannerRender = true;
+              return;
+            }
+            const el = document.getElementById('fhqd-scanner-search');
+            const pos = el && typeof el.selectionStart === 'number' ? el.selectionStart : null;
+            const hadFocus = el && document.activeElement === el;
             render();
+            if (hadFocus) {
+              const next = document.getElementById('fhqd-scanner-search');
+              if (next) {
+                try { next.focus({ preventScroll: true }); } catch (_) {}
+                const p = pos !== null ? Math.min(pos, next.value.length) : next.value.length;
+                try { next.setSelectionRange(p, p); } catch (_) {}
+              }
+            }
           }
         } catch (_) {}
       }, 260);

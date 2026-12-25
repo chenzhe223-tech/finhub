@@ -1,0 +1,715 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-25",
+  "methodology": {
+    "title": "IMF 41 个发达经济体产业结构、核心优势与全球品牌图谱",
+    "sourceNote": "经济体名单对齐 IMF WEO 41 个发达经济体口径（附中国内地对照基线）；三大产业占比采用 World Bank / IMF / 各地统计局 2023–2025 年基准结构（农业+工业+服务业=100%，制造业为工业子项参考）；全球品牌与优势产业仅收录公认事实，不含虚构营收份额。",
+    "disclaimer": "注：爱尔兰、卢森堡、马耳他、塞浦路斯、新加坡、中国香港等经济体受跨国企业总部/知识产权/转口贸易影响，GDP 与服务业口径存在显著统计放大效应；中国香港、中国台湾、中国澳门按国际经济统计口径单独列示为地区/经济体。"
+  },
+  "clusters": [
+    { "id": "all", "zh": "全部 (41)", "en": "All (41)" },
+    { "id": "g7", "zh": "G7 核心", "en": "G7" },
+    { "id": "euro_core", "zh": "欧洲成熟经济体", "en": "Western Europe" },
+    { "id": "nordic", "zh": "北欧创新", "en": "Nordics" },
+    { "id": "apac", "zh": "亚太与以色列", "en": "APAC & Israel" },
+    { "id": "euro_new", "zh": "欧盟新晋发达", "en": "New EU Adv" },
+    { "id": "hub_micro", "zh": "微型与离岸枢纽", "en": "Micro & Hubs" }
+  ],
+  "sectors": [
+    { "id": "semi", "zh": "半导体与精密设备", "en": "Semiconductors & Precision", "color": "#24486E", "desc": "晶圆代工、光刻设备、存储芯片、半导体材料与光学仪器" },
+    { "id": "auto_machinery", "zh": "汽车与高端装备", "en": "Auto & Advanced Mfg", "color": "#A63A3A", "desc": "乘用车、航空航天、工业机器人、数控机床与军工装备" },
+    { "id": "biopharma", "zh": "生物医药与医疗器械", "en": "Biopharma & MedTech", "color": "#2A7B76", "desc": "创新药、疫苗、GLP-1、高端影像与手术机器人" },
+    { "id": "luxury_consumer", "zh": "奢品与全球消费", "en": "Luxury & Global Brands", "color": "#9A6B2F", "desc": "顶奢皮具腕表、快时尚、烈酒食品、家居与日化巨头" },
+    { "id": "software_ai", "zh": "软件 / AI / 数字经济", "en": "Software, AI & Cloud", "color": "#4B3F72", "desc": "云计算、基础大模型、企业级 SaaS、网络安全与游戏" },
+    { "id": "finance_hub", "zh": "金融与财富管理", "en": "Finance & Wealth", "color": "#6E5A3C", "desc": "投行资产管理、私人银行、跨境清算、保险再保险与基金中心" },
+    { "id": "shipping_energy", "zh": "航运贸易与能源资源", "en": "Shipping & Resources", "color": "#3C6E71", "desc": "集装箱航运、油气LNG、铁矿锂矿、清洁电力与大宗转口" },
+    { "id": "tourism_agri", "zh": "高端旅游与现代农业", "en": "Tourism & Agri-Food", "color": "#6C7D47", "desc": "高附加值文旅、邮轮酒店、乳制品、葡萄酒与精致农业" }
+  ],
+  "chinaBenchmark": {
+    "iso3": "CHN",
+    "iso2": "CN",
+    "zh": "中国内地（对照基线）",
+    "en": "China Mainland (Benchmark)",
+    "region": "apac",
+    "cluster": "benchmark",
+    "entityType": "发展中/新兴大国对照（非 IMF 发达清单）",
+    "gdpT": 19.5,
+    "gdpPerCapita": 13800,
+    "dataYear": "2024–2025",
+    "industrySplit": { "agri": 6.8, "ind": 36.5, "mfg": 25.0, "svc": 56.7 },
+    "sectors": ["auto_machinery", "semi", "software_ai", "shipping_energy"],
+    "advantages": [
+      "全球最完整工业门类与规模制造网络（新能源汽车、光伏、锂电、特高压领先）",
+      "超大规模单一消费与数字应用场景，AI 应用、电商与移动支付渗透极高",
+      "工程人才红利持续驱动中高端装备、通信设备与医药研发追赶"
+    ],
+    "brands": [
+      { "name": "华为", "en": "Huawei", "sector": "通信/终端/AI算力", "note": "ICT 基础设施全球龙头" },
+      { "name": "比亚迪", "en": "BYD", "sector": "新能源车/动力电池", "note": "全球新能源车销量标杆" },
+      { "name": "宁德时代", "en": "CATL", "sector": "动力/储能电池", "note": "全球锂电供应链核心" },
+      { "name": "腾讯", "en": "Tencent", "sector": "社交/游戏/云计算", "note": "全球领先数字生态" },
+      { "name": "阿里巴巴", "en": "Alibaba", "sector": "电商/阿里云", "note": "全球数字贸易底座" }
+    ],
+    "exportDrivers": "机电产品、新能源“新三样”、通信电子与中间品全球供应链。",
+    "challenges": "相对发达经济体，高附加值生产性服务业占比偏低，前沿半导体设备、原研药与顶奢品牌溢价仍处于追赶期。",
+    "taxCode": "CN"
+  },
+  "economies": [
+    {
+      "iso3": "USA", "iso2": "US", "zh": "美国", "en": "United States", "region": "americas", "cluster": "g7",
+      "entityType": "主权国家 · G7", "gdpT": 30.12, "gdpPerCapita": 88890, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 0.9, "ind": 18.2, "mfg": 10.3, "svc": 80.9 },
+      "sectors": ["software_ai", "semi", "biopharma", "finance_hub", "auto_machinery", "luxury_consumer", "shipping_energy"],
+      "advantages": ["全球 AI 大模型、云计算与软件生态绝对领跑", "芯片设计、EDA 与高端航空航天/国防工业壁垒极高", "美元体系+深度资本市场支撑长期创新与生物医药研发", "页岩油气与农业资源自给率高，能源成本较欧亚更具优势"],
+      "brands": [
+        { "name": "苹果", "en": "Apple", "sector": "消费电子/生态", "note": "全球高毛利硬件生态标杆" },
+        { "name": "英伟达", "en": "NVIDIA", "sector": "AI算力芯片", "note": "GPU 与 CUDA 生态核心" },
+        { "name": "微软", "en": "Microsoft", "sector": "云/软件/AI", "note": "全球企业级软件底座" },
+        { "name": "波音", "en": "Boeing", "sector": "民航与国防", "note": "干线客机双寡头之一" },
+        { "name": "礼来", "en": "Eli Lilly", "sector": "创新药", "note": "GLP-1 与代谢药龙头" },
+        { "name": "摩根大通", "en": "JPMorgan Chase", "sector": "综合金融", "note": "全球最大市值银行之一" }
+      ],
+      "exportDrivers": "知识产权授权、数字/云服务、航空航天、精炼油气与农产品。",
+      "challenges": "联邦赤字与债务高企、制造业空心化与供应链再回流成本偏高。",
+      "taxCode": "US"
+    },
+    {
+      "iso3": "DEU", "iso2": "DE", "zh": "德国", "en": "Germany", "region": "europe", "cluster": "g7",
+      "entityType": "主权国家 · G7 / 欧元区", "gdpT": 4.74, "gdpPerCapita": 56650, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 0.8, "ind": 28.1, "mfg": 19.6, "svc": 71.1 },
+      "sectors": ["auto_machinery", "biopharma", "software_ai", "luxury_consumer"],
+      "advantages": ["高端制造“隐形冠军”(Mittelstand) 集群密布全球细分市场", "燃油车工程、工业机器人、精密机床与化工体系底蕴深厚", "企业软件 SAP 与工业自动化西门子支撑数字化制造"],
+      "brands": [
+        { "name": "大众集团", "en": "Volkswagen", "sector": "汽车制造", "note": "欧洲最大多品牌车企" },
+        { "name": "西门子", "en": "Siemens", "sector": "工业自动化", "note": "智能制造与能源装备标杆" },
+        { "name": "SAP", "en": "SAP", "sector": "企业级软件", "note": "全球 ERP 市场核心巨头" },
+        { "name": "巴斯夫", "en": "BASF", "sector": "基础与精细化工", "note": "全球化工龙头" },
+        { "name": "博世", "en": "Bosch", "sector": "汽车电子/家电", "note": "全球一级汽配巨头" },
+        { "name": "阿迪达斯", "en": "Adidas", "sector": "运动消费", "note": "全球第二大运动品牌" }
+      ],
+      "exportDrivers": "汽车及零部件、机械装备、工业化学品、制药与光学仪器。",
+      "challenges": "俄乌冲突后能源成本抬升、新能源转型承压、老龄化与官僚审批偏慢。",
+      "taxCode": "DE"
+    },
+    {
+      "iso3": "JPN", "iso2": "JP", "zh": "日本", "en": "Japan", "region": "apac", "cluster": "g7",
+      "entityType": "主权国家 · G7", "gdpT": 4.21, "gdpPerCapita": 33950, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.0, "ind": 29.0, "mfg": 20.5, "svc": 70.0 },
+      "sectors": ["auto_machinery", "semi", "luxury_consumer", "tourism_agri"],
+      "advantages": ["半导体关键材料（光刻胶/硅片）与前道/封测设备高度卡位", "工业机器人、精密减速器、轴承与光学镜头全球领先", "汽车混动与供应链精益管理标杆，海外净资产雄厚"],
+      "brands": [
+        { "name": "丰田", "en": "Toyota", "sector": "汽车制造", "note": "全球销量领军车企" },
+        { "name": "索尼", "en": "Sony", "sector": "CMOS传感器/娱乐", "note": "图像传感器与内容 IP 巨头" },
+        { "name": "东京电子", "en": "Tokyo Electron", "sector": "半导体设备", "note": "涂胶显影与刻蚀主力" },
+        { "name": "信越化学", "en": "Shin-Etsu", "sector": "半导体材料", "note": "硅片与光刻胶龙头" },
+        { "name": "发那科", "en": "FANUC", "sector": "工业机器人", "note": "数控系统全球巨头" },
+        { "name": "迅销(优衣库)", "en": "Fast Retailing", "sector": "全球快时尚", "note": "亚洲服装零售标杆" }
+      ],
+      "exportDrivers": "汽车、半导体制造设备及材料、机械机器人与精细化工。",
+      "challenges": "严重少子老龄化、软件互联网生态落后于中美、能源与粮食高度依赖进口。",
+      "taxCode": "JP"
+    },
+    {
+      "iso3": "GBR", "iso2": "GB", "zh": "英国", "en": "United Kingdom", "region": "europe", "cluster": "g7",
+      "entityType": "主权国家 · G7", "gdpT": 3.68, "gdpPerCapita": 53800, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 0.6, "ind": 17.6, "mfg": 9.3, "svc": 81.8 },
+      "sectors": ["finance_hub", "biopharma", "semi", "auto_machinery", "luxury_consumer"],
+      "advantages": ["伦敦仍是全球外汇交易、海事保险与跨境法律仲裁枢纽", "牛剑科研生态孕育世界级创新药与 AI/芯片 IP（ARM/DeepMind）", "高端航空发动机（罗罗）与全球化消费酒业品牌强劲"],
+      "brands": [
+        { "name": "ARM", "en": "Arm", "sector": "芯片架构IP", "note": "全球移动端与能效架构底座" },
+        { "name": "阿斯利康", "en": "AstraZeneca", "sector": "创新药", "note": "肿瘤与慢病药跨国巨头" },
+        { "name": "汇丰银行", "en": "HSBC", "sector": "跨国银行", "note": "亚欧贸易融资枢纽" },
+        { "name": "罗尔斯-罗伊斯", "en": "Rolls-Royce", "sector": "航空发动机", "note": "宽体客机动力巨头" },
+        { "name": "帝亚吉欧", "en": "Diageo", "sector": "烈酒消费", "note": "全球烈酒品牌矩阵" }
+      ],
+      "exportDrivers": "金融与法律咨询服务、药品、航空发动机、烈酒与教育服务。",
+      "challenges": "脱欧后与欧盟贸易摩擦、制造业占比偏低、国内公共基础设施投资不足。",
+      "taxCode": "GB"
+    },
+    {
+      "iso3": "FRA", "iso2": "FR", "zh": "法国", "en": "France", "region": "europe", "cluster": "g7",
+      "entityType": "主权国家 · G7 / 欧元区", "gdpT": 3.21, "gdpPerCapita": 46900, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.8, "ind": 17.2, "mfg": 10.2, "svc": 81.0 },
+      "sectors": ["luxury_consumer", "auto_machinery", "biopharma", "tourism_agri"],
+      "advantages": ["全球无可替代的顶奢时尚、美妆、香氛与烈酒品牌定价权", "民航客机（空客）、军工（阵风）与核电低碳能源体系强悍", "全球第一入境旅游目的地与欧洲农业强国"],
+      "brands": [
+        { "name": "路威酩轩", "en": "LVMH", "sector": "顶奢集团", "note": "全球奢侈品市值标杆" },
+        { "name": "爱马仕", "en": "Hermès", "sector": "顶级皮具", "note": "超高毛利稀缺定价典范" },
+        { "name": "欧莱雅", "en": "L'Oréal", "sector": "美妆个护", "note": "全球最大化妆品集团" },
+        { "name": "空客", "en": "Airbus", "sector": "航空航天", "note": "全球民航客机双寡头" },
+        { "name": "施耐德电气", "en": "Schneider Electric", "sector": "能效与工业", "note": "电网自动化巨头" },
+        { "name": "赛诺菲", "en": "Sanofi", "sector": "疫苗与制药", "note": "欧洲核心生物药企" }
+      ],
+      "exportDrivers": "奢侈品与美妆、航空器、葡萄酒与烈酒、药品及电力设备。",
+      "challenges": "财政赤字与公共债务压力突出、高福利与高税负制约本土科技创业扩张。",
+      "taxCode": "FR"
+    },
+    {
+      "iso3": "ITA", "iso2": "IT", "zh": "意大利", "en": "Italy", "region": "europe", "cluster": "g7",
+      "entityType": "主权国家 · G7 / 欧元区", "gdpT": 2.41, "gdpPerCapita": 40850, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 2.0, "ind": 22.8, "mfg": 15.8, "svc": 75.2 },
+      "sectors": ["luxury_consumer", "auto_machinery", "tourism_agri"],
+      "advantages": ["欧洲第二大制造业规模，北意精密机械、包装机械与阀门集群强大", "超跑设计、高级时装、皮革工艺与食品葡萄酒品牌享誉全球", "历史文化旅游资源极度稀缺"],
+      "brands": [
+        { "name": "法拉利", "en": "Ferrari", "sector": "超跑/奢品", "note": "极致毛利豪华车标杆" },
+        { "name": "普拉达", "en": "Prada", "sector": "奢侈时尚", "note": "意式时装代表" },
+        { "name": "依视路陆逊梯卡", "en": "EssilorLuxottica", "sector": "眼镜光学", "note": "全球眼镜品牌垄断级龙头" },
+        { "name": "倍耐力", "en": "Pirelli", "sector": "高端轮胎", "note": "F1与性能车配套巨头" },
+        { "name": "费列罗", "en": "Ferrero", "sector": "食品消费", "note": "家族式全球糖巧巨头" }
+      ],
+      "exportDrivers": "机械设备、时尚皮具、药品、超跑汽车、葡萄酒与食品。",
+      "challenges": "政府债务率高于 130%、南北经济分化显著、人口老龄化严重。",
+      "taxCode": "IT"
+    },
+    {
+      "iso3": "CAN", "iso2": "CA", "zh": "加拿大", "en": "Canada", "region": "americas", "cluster": "g7",
+      "entityType": "主权国家 · G7", "gdpT": 2.24, "gdpPerCapita": 54900, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.9, "ind": 24.4, "mfg": 9.8, "svc": 73.7 },
+      "sectors": ["shipping_energy", "finance_hub", "software_ai", "tourism_agri"],
+      "advantages": ["世界级油气、钾肥、林产品、关键矿产与水电清洁能源禀赋", "紧邻美国形成高度一体化北美制造与电商 SaaS 生态", "银行与养老金体系稳健，AI 深度学习科研发源地之一"],
+      "brands": [
+        { "name": "Shopify", "en": "Shopify", "sector": "跨境电商SaaS", "note": "全球独立站软件核心" },
+        { "name": "加拿大皇家银行", "en": "RBC", "sector": "金融银行", "note": "北美稳健银行标杆" },
+        { "name": "Brookfield", "en": "Brookfield", "sector": "另类资管", "note": "全球基建与能源资管龙头" },
+        { "name": "Lululemon", "en": "Lululemon", "sector": "运动服饰", "note": "高粘性瑜伽运动品牌" },
+        { "name": "麦格纳", "en": "Magna", "sector": "汽车代工/配件", "note": "北美核心汽配巨头" }
+      ],
+      "exportDrivers": "原油与天然气、汽车、金银铜矿产、化肥与农产品。",
+      "challenges": "对美贸易高度依赖、劳动生产率增长偏慢、核心城市房价收入比偏高。",
+      "taxCode": "CA"
+    },
+    {
+      "iso3": "KOR", "iso2": "KR", "zh": "韩国", "en": "South Korea", "region": "apac", "cluster": "apac",
+      "entityType": "主权国家 · 亚洲四小龙", "gdpT": 1.88, "gdpPerCapita": 36300, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.6, "ind": 32.8, "mfg": 25.6, "svc": 65.6 },
+      "sectors": ["semi", "auto_machinery", "shipping_energy", "luxury_consumer"],
+      "advantages": ["全球存储芯片（DRAM/HBM/NAND）与 OLED 面板绝对霸主", "造船业（LNG 船）、高端海工、汽车与动力电池产业链完善", "K-Pop/影视/美妆软实力输出形成全球消费溢价"],
+      "brands": [
+        { "name": "三星电子", "en": "Samsung", "sector": "存储/终端/面板", "note": "全球存储与消费电子龙头" },
+        { "name": "SK海力士", "en": "SK hynix", "sector": "HBM存储芯片", "note": "AI 高带宽内存核心龙头" },
+        { "name": "现代汽车", "en": "Hyundai", "sector": "汽车/新能源车", "note": "全球销量前三汽车集团" },
+        { "name": "LG新能源", "en": "LG Energy Solution", "sector": "动力电池", "note": "全球锂电池头部厂商" },
+        { "name": "HD现代重工", "en": "HD Hyundai", "sector": "高技术造船", "note": "全球造船领军企业" }
+      ],
+      "exportDrivers": "存储芯片、汽车、船舶、显示面板、石油化工产品与美妆。",
+      "challenges": "全球最低生育率之一、财阀集中度高、对单一外需与半导体周期高度敏感。",
+      "taxCode": "KR"
+    },
+    {
+      "iso3": "AUS", "iso2": "AU", "zh": "澳大利亚", "en": "Australia", "region": "apac", "cluster": "apac",
+      "entityType": "主权国家 · G20", "gdpT": 1.81, "gdpPerCapita": 66500, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 2.4, "ind": 24.8, "mfg": 5.8, "svc": 72.8 },
+      "sectors": ["shipping_energy", "finance_hub", "tourism_agri", "biopharma"],
+      "advantages": ["铁矿石、锂矿、煤炭、LNG、黄金与铀矿储量全球前列", "发达的养老金制度（Superannuation）造就庞大资本市场", "优质高等教育、生物医药研发与高附加值农牧出口"],
+      "brands": [
+        { "name": "必和必拓", "en": "BHP", "sector": "矿业资源", "note": "全球最大综合矿企之一" },
+        { "name": "力拓", "en": "Rio Tinto", "sector": "铁矿/铝业", "note": "全球铁矿石核心巨头" },
+        { "name": "澳大利亚联邦银行", "en": "CBA", "sector": "商业银行", "note": "澳股金融核心" },
+        { "name": "CSL", "en": "CSL", "sector": "血液制品/疫苗", "note": "全球生物制药领军" },
+        { "name": "Atlassian", "en": "Atlassian", "sector": "协作软件SaaS", "note": "Jira/Confluence全球标杆" }
+      ],
+      "exportDrivers": "铁矿石、LNG、煤炭、锂精矿、牛肉羊毛与国际教育服务。",
+      "challenges": "制造业比重极低、高度依赖大宗商品价格周期与对华贸易需求。",
+      "taxCode": "AU"
+    },
+    {
+      "iso3": "ESP", "iso2": "ES", "zh": "西班牙", "en": "Spain", "region": "europe", "cluster": "euro_core",
+      "entityType": "主权国家 · 欧元区", "gdpT": 1.79, "gdpPerCapita": 36700, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 2.7, "ind": 20.5, "mfg": 11.4, "svc": 76.8 },
+      "sectors": ["luxury_consumer", "tourism_agri", "shipping_energy", "finance_hub"],
+      "advantages": ["快时尚供应链（Inditex/Zara）敏捷反应模式冠绝全球", "欧洲光伏与风电资源最丰富国家之一，清洁能源转型快", "全球顶流入境旅游市场，基建工程与拉美银行网络发达"],
+      "brands": [
+        { "name": "Inditex(Zara)", "en": "Inditex", "sector": "快时尚零售", "note": "全球快时尚龙头" },
+        { "name": "桑坦德银行", "en": "Banco Santander", "sector": "跨国银行", "note": "欧拉美金融巨头" },
+        { "name": "伊维尔德罗拉", "en": "Iberdrola", "sector": "新能源电力", "note": "全球可再生能源公用巨头" },
+        { "name": "Puig", "en": "Puig", "sector": "香氛美妆", "note": "西班牙时尚香氛集团" }
+      ],
+      "exportDrivers": "旅游服务、汽车整车、机械设备、药品、橄榄油与服饰。",
+      "challenges": "青年失业率偏高、公共债务较重、本土硬核科技巨头偏少。",
+      "taxCode": "ES"
+    },
+    {
+      "iso3": "NLD", "iso2": "NL", "zh": "荷兰", "en": "Netherlands", "region": "europe", "cluster": "euro_core",
+      "entityType": "主权国家 · 欧元区", "gdpT": 1.24, "gdpPerCapita": 68900, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.6, "ind": 18.2, "mfg": 11.5, "svc": 80.2 },
+      "sectors": ["semi", "shipping_energy", "tourism_agri", "finance_hub", "luxury_consumer"],
+      "advantages": ["EUV 光刻机绝对垄断（ASML），掌握全球先进制程咽喉", "鹿特丹港为欧洲最大物流门户，跨国贸易与农业科技全球顶尖", "以极小国土成为全球第二大农产品出口国（温室农业）"],
+      "brands": [
+        { "name": "阿斯麦", "en": "ASML", "sector": "光刻机设备", "note": "全球唯一 EUV 光刻机供应商" },
+        { "name": "飞利浦", "en": "Philips", "sector": "医疗科技", "note": "聚焦医学影像与监护" },
+        { "name": "恩智浦", "en": "NXP", "sector": "车规芯片", "note": "汽车半导体主力" },
+        { "name": "喜力", "en": "Heineken", "sector": "啤酒消费", "note": "全球第二大啤酒集团" },
+        { "name": "Adyen", "en": "Adyen", "sector": "跨境支付", "note": "欧洲金融科技标杆" }
+      ],
+      "exportDrivers": "半导体光刻装备、石油化工与转口贸易、医疗器械、花卉乳制品。",
+      "challenges": "能源与住房供给紧张、农业氮排放环保政策博弈、高技术人才依赖移民。",
+      "taxCode": "NL"
+    },
+    {
+      "iso3": "CHE", "iso2": "CH", "zh": "瑞士", "en": "Switzerland", "region": "europe", "cluster": "euro_core",
+      "entityType": "主权国家 · 非欧元区", "gdpT": 0.96, "gdpPerCapita": 106800, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 0.6, "ind": 25.4, "mfg": 18.2, "svc": 74.0 },
+      "sectors": ["biopharma", "luxury_consumer", "finance_hub", "auto_machinery"],
+      "advantages": ["创新药双巨头（罗氏/诺华）贡献全国核心高附加值出口", "顶奢机械腕表全球垄断级心智，精密仪器与铁路设备极强", "政治中立+瑞郎避险属性支撑全球顶级私人银行与大宗贸易结算"],
+      "brands": [
+        { "name": "罗氏", "en": "Roche", "sector": "肿瘤药/体外诊断", "note": "全球创新药与诊断龙头" },
+        { "name": "诺华", "en": "Novartis", "sector": "处方药", "note": "聚焦核药与基因疗法" },
+        { "name": "雀巢", "en": "Nestlé", "sector": "食品饮料", "note": "全球最大食品集团" },
+        { "name": "瑞银集团", "en": "UBS", "sector": "私人银行/资管", "note": "全球财富管理头号机构" },
+        { "name": "历峰集团", "en": "Richemont", "sector": "珠宝腕表", "note": "卡地亚/江诗丹顿母公司" },
+        { "name": "ABB", "en": "ABB", "sector": "电气/机器人", "note": "工业自动化巨头" }
+      ],
+      "exportDrivers": "生物医药、黄金精炼与贸易、豪华腕表、精密仪器与金融服务。",
+      "challenges": "瑞郎长期坚挺挤压部分制造出口、生活成本全球最高之一。",
+      "taxCode": "CH"
+    },
+    {
+      "iso3": "TWN", "iso2": "TW", "zh": "中国台湾", "en": "Taiwan, China", "region": "apac", "cluster": "apac",
+      "entityType": "中国地区 · IMF 单独统计经济体", "gdpT": 0.81, "gdpPerCapita": 34600, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.4, "ind": 39.2, "mfg": 34.5, "svc": 59.4 },
+      "sectors": ["semi", "auto_machinery", "software_ai"],
+      "advantages": ["全球先进制程晶圆代工与 CoWoS 先进封装绝对核心节点", "完整 ICT 生态：IC 设计、PCB、AI 服务器整机与散热模组高度集聚", "自行车、工具机与石化精细材料具备较强隐形竞争力"],
+      "brands": [
+        { "name": "台积电", "en": "TSMC", "sector": "晶圆代工", "note": "全球先进制程核心枢纽" },
+        { "name": "联发科", "en": "MediaTek", "sector": "IC设计", "note": "全球移动 SoC 主力芯片厂" },
+        { "name": "鸿海(富士康)", "en": "Foxconn", "sector": "EMS/AI服务器", "note": "全球电子代工巨头" },
+        { "name": "日月光", "en": "ASE", "sector": "半导体封测", "note": "全球 OSAT 封测龙头" },
+        { "name": "捷安特(巨大)", "en": "Giant", "sector": "高端自行车", "note": "全球骑行品牌标杆" }
+      ],
+      "exportDrivers": "集成电路与半导体器件、AI 服务器及 ICT 硬件、精密石化。",
+      "challenges": "少子老龄化、能源与电力冗余偏紧、产业高度集中于半导体与地缘风险。",
+      "taxCode": "TW"
+    },
+    {
+      "iso3": "BEL", "iso2": "BE", "zh": "比利时", "en": "Belgium", "region": "europe", "cluster": "euro_core",
+      "entityType": "主权国家 · 欧元区", "gdpT": 0.67, "gdpPerCapita": 56900, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 0.7, "ind": 20.6, "mfg": 12.6, "svc": 78.7 },
+      "sectors": ["biopharma", "semi", "shipping_energy", "luxury_consumer"],
+      "advantages": ["EU 与北约总部所在，欧洲制药/疫苗研发与物流分拨枢纽", "imec（微电子研究中心）是全球先进芯片制程工艺协同研发高地", "安特卫普港化工集群与钻石贸易全球闻名"],
+      "brands": [
+        { "name": "百威英博", "en": "AB InBev", "sector": "啤酒消费", "note": "全球最大啤酒酿造集团" },
+        { "name": "优时比", "en": "UCB", "sector": "生物制药", "note": "神经与免疫药研发强企" },
+        { "name": "索尔维", "en": "Solvay", "sector": "特种化工", "note": "电子级与特种材料巨头" },
+        { "name": "安特卫普港务", "en": "Port of Antwerp", "sector": "航运化工", "note": "欧洲第二大货运港" }
+      ],
+      "exportDrivers": "生物医药与疫苗、化工制品、精炼油品、食品巧克力与钻石。",
+      "challenges": "联邦政治结构复杂、公共债务率偏高、薪资指数化抬升企业用工成本。",
+      "taxCode": "BE"
+    },
+    {
+      "iso3": "SWE", "iso2": "SE", "zh": "瑞典", "en": "Sweden", "region": "europe", "cluster": "nordic",
+      "entityType": "主权国家 · 非欧元区", "gdpT": 0.64, "gdpPerCapita": 60200, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.3, "ind": 23.1, "mfg": 13.8, "svc": 75.6 },
+      "sectors": ["software_ai", "auto_machinery", "luxury_consumer", "biopharma"],
+      "advantages": ["人均独角兽数量欧洲领先，斯德哥尔摩是北欧消费科技与音乐流媒体摇篮", "重卡、工程机械、通信设备与军工（鹰狮战机）实力扎实", "水电/核电比重极高，绿色钢铁与电池制造走在欧洲前列"],
+      "brands": [
+        { "name": "宜家", "en": "IKEA", "sector": "家居零售", "note": "全球平板包装家居巨头" },
+        { "name": "Spotify", "en": "Spotify", "sector": "流媒体平台", "note": "全球音频订阅领军" },
+        { "name": "爱立信", "en": "Ericsson", "sector": "通信设备", "note": "5G/6G 核心设备商" },
+        { "name": "阿特拉斯·科普柯", "en": "Atlas Copco", "sector": "工业装备", "note": "压缩机与真空泵隐形巨头" },
+        { "name": "沃尔沃集团", "en": "Volvo Group", "sector": "重卡工程机械", "note": "商用车与建筑设备龙头" }
+      ],
+      "exportDrivers": "通信与工业机械、汽车重卡、林木纸浆、医药与数字音乐服务。",
+      "challenges": "家庭按揭杠杆率高、房地产调整压力与局部移民融合挑战。",
+      "taxCode": "SE"
+    },
+    {
+      "iso3": "IRL", "iso2": "IE", "zh": "爱尔兰", "en": "Ireland", "region": "europe", "cluster": "euro_core",
+      "entityType": "主权国家 · 欧元区", "gdpT": 0.61, "gdpPerCapita": 112500, "dataYear": "2024–2025",
+      "dataNote": "受跨国科技/医药巨头知识产权与税收架构影响，名义 GDP 与人均指标明显高于本地国民收入 (GNI*)",
+      "industrySplit": { "agri": 1.0, "ind": 38.0, "mfg": 31.8, "svc": 61.0 },
+      "sectors": ["biopharma", "software_ai", "finance_hub", "tourism_agri"],
+      "advantages": ["低企业税率叠加英语 EU 成员国优势，成为美国科技与药企欧洲总部聚集地", "全球顶级生物医药原料药与重磅创新药出口基地", "航空租赁与跨境基金托管产业全球前列"],
+      "brands": [
+        { "name": "埃森哲", "en": "Accenture", "sector": "IT咨询", "note": "全球数字化咨询巨头(注册于爱尔兰)" },
+        { "name": "美敦力", "en": "Medtronic", "sector": "医疗器械", "note": "全球医械龙头(法定总部)" },
+        { "name": "瑞安航空", "en": "Ryanair", "sector": "低成本航空", "note": "欧洲客流量最大航司" },
+        { "name": "克里集团", "en": "Kerry Group", "sector": "食品配料", "note": "全球风味营养巨头" }
+      ],
+      "exportDrivers": "医药与生物制品、软件与云服务授权、乳制品与飞机租赁。",
+      "challenges": "高度依赖少数美资巨头税收与产能、全球最低企业税改革 (Pillar Two) 冲击及住房短缺。",
+      "taxCode": "IE"
+    },
+    {
+      "iso3": "SGP", "iso2": "SG", "zh": "新加坡", "en": "Singapore", "region": "apac", "cluster": "apac",
+      "entityType": "主权国家 · 亚洲四小龙", "gdpT": 0.56, "gdpPerCapita": 93500, "dataYear": "2024–2025",
+      "dataNote": "高度外向型转口与财富管理中心，贸易总额常达 GDP 数倍",
+      "industrySplit": { "agri": 0.0, "ind": 22.8, "mfg": 18.6, "svc": 77.2 },
+      "sectors": ["finance_hub", "shipping_energy", "semi", "biopharma"],
+      "advantages": ["扼守马六甲咽喉，全球顶级集装箱港口、航空枢纽与炼油化工中心", "亚太家族办公室、私人银行、大宗贸易结算与法治营商高地", "半导体封测/设备制造与生物医药制造基地扎实"],
+      "brands": [
+        { "name": "星展银行", "en": "DBS", "sector": "综合银行", "note": "东南亚最大银行与数字银行标杆" },
+        { "name": "新加坡航空", "en": "Singapore Airlines", "sector": "精品航空", "note": "全球服务标杆航司" },
+        { "name": "Sea Limited", "en": "Sea (Shopee)", "sector": "电商/游戏", "note": "东南亚互联网龙头" },
+        { "name": "Grab", "en": "Grab", "sector": "超级应用", "note": "东南亚出行外卖核心" },
+        { "name": "凯德投资", "en": "CapitaLand", "sector": "不动产资管", "note": "亚太 REITs 标杆" }
+      ],
+      "exportDrivers": "金融与专业服务、精密电子/半导体、炼油化工、航运与转口贸易。",
+      "challenges": "国土资源极度稀缺、高生活/办公成本、受全球地缘与关税政策波动影响大。",
+      "taxCode": "SG"
+    },
+    {
+      "iso3": "AUT", "iso2": "AT", "zh": "奥地利", "en": "Austria", "region": "europe", "cluster": "euro_core",
+      "entityType": "主权国家 · 欧元区", "gdpT": 0.54, "gdpPerCapita": 59400, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.4, "ind": 27.6, "mfg": 18.0, "svc": 71.0 },
+      "sectors": ["auto_machinery", "luxury_consumer", "tourism_agri", "shipping_energy"],
+      "advantages": ["深耕中东欧产业带的精密机械、轨道交通与特种钢强国", "阿尔卑斯四季滑雪/音乐文旅资源顶级，饮品与水晶消费品全球知名", "水电清洁能源占比高"],
+      "brands": [
+        { "name": "红牛", "en": "Red Bull", "sector": "功能饮料", "note": "全球能量饮料与极限体育 IP 霸主" },
+        { "name": "施华洛世奇", "en": "Swarovski", "sector": "水晶奢品", "note": "仿水晶饰品全球标杆" },
+        { "name": "奥钢联", "en": "voestalpine", "sector": "特种钢材", "note": "高端车用钢与轨道钢巨头" },
+        { "name": "KTM", "en": "KTM", "sector": "摩托车制造", "note": "欧洲运动越野摩托标杆" }
+      ],
+      "exportDrivers": "机械设备、汽车零部件、特种钢材、药品及高端旅游。",
+      "challenges": "能源与劳动力成本上涨、受德国制造业放缓传导明显。",
+      "taxCode": "AT"
+    },
+    {
+      "iso3": "ISR", "iso2": "IL", "zh": "以色列", "en": "Israel", "region": "mea", "cluster": "apac",
+      "entityType": "主权国家 · 中东唯一 IMF 发达经济体", "gdpT": 0.55, "gdpPerCapita": 55600, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.2, "ind": 19.6, "mfg": 12.2, "svc": 79.2 },
+      "sectors": ["software_ai", "semi", "biopharma", "tourism_agri"],
+      "advantages": ["全球网络安全、国防科技、芯片研发与 AI 创业密度最高国家之一", "跨国科技巨头核心 R&D 中心高度集聚（英特尔/英伟达/微软）", "海水淡化与滴灌现代农业技术领先全球"],
+      "brands": [
+        { "name": "Check Point", "en": "Check Point", "sector": "网络安全", "note": "全球防火墙与云安全先锋" },
+        { "name": "Mobileye", "en": "Mobileye", "sector": "智驾芯片", "note": "ADAS 视觉芯片龙头" },
+        { "name": "梯瓦制药", "en": "Teva", "sector": "仿制药/创新药", "note": "全球仿制药领军" },
+        { "name": "Monday.com", "en": "Monday.com", "sector": "企业SaaS", "note": "协同工作流软件标杆" }
+      ],
+      "exportDrivers": "软件与网络安全服务、集成电路设计、国防电子、医疗器械与切割钻石。",
+      "challenges": "地缘安全冲突推升军费与经济波动、高生活成本及社会结构张力。",
+      "taxCode": "IL"
+    },
+    {
+      "iso3": "NOR", "iso2": "NO", "zh": "挪威", "en": "Norway", "region": "europe", "cluster": "nordic",
+      "entityType": "主权国家 · 非欧元区", "gdpT": 0.50, "gdpPerCapita": 89600, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.7, "ind": 37.8, "mfg": 6.4, "svc": 60.5 },
+      "sectors": ["shipping_energy", "finance_hub", "tourism_agri"],
+      "advantages": ["欧洲最关键的天然气与原油出口国，叠加近乎 100% 绿色水电", "全球最大主权财富基金（NBIM/挪威油基金，规模超 1.7 万亿美元）", "全球三文鱼水产养殖、海工船运与铝业实力雄厚"],
+      "brands": [
+        { "name": "挪威国家石油", "en": "Equinor", "sector": "油气/海上风电", "note": "欧洲能源安全柱石" },
+        { "name": "美威", "en": "Mowi", "sector": "水产养殖", "note": "全球最大三文鱼供应商" },
+        { "name": "挪威海德鲁", "en": "Norsk Hydro", "sector": "低碳铝业", "note": "全球绿色铝巨头" },
+        { "name": "雅苒国际", "en": "Yara", "sector": "农资化肥", "note": "全球氮肥与绿氨龙头" }
+      ],
+      "exportDrivers": "天然气与原油、铝制品、海产品（三文鱼）与海事服务。",
+      "challenges": "经济对油气依赖高、非油制造业体量偏小、汇率波动较大。",
+      "taxCode": "NO"
+    },
+    {
+      "iso3": "DNK", "iso2": "DK", "zh": "丹麦", "en": "Denmark", "region": "europe", "cluster": "nordic",
+      "entityType": "主权国家 · 欧盟非欧元区", "gdpT": 0.44, "gdpPerCapita": 73800, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.3, "ind": 24.1, "mfg": 15.8, "svc": 74.6 },
+      "sectors": ["biopharma", "shipping_energy", "luxury_consumer", "tourism_agri"],
+      "advantages": ["诺和诺德（司美格鲁肽）以一己之力显著拉动全国 GDP 与医药出口", "全球集装箱航运巨头马士基与海上风电领军维斯塔斯双轮驱动", "乐高、B&O 与北欧精致农业乳制品享誉全球"],
+      "brands": [
+        { "name": "诺和诺德", "en": "Novo Nordisk", "sector": "GLP-1/糖尿病药", "note": "欧洲医药市值王者" },
+        { "name": "马士基", "en": "Maersk", "sector": "全球航运", "note": "世界海运与综合日志巨头" },
+        { "name": "乐高", "en": "LEGO", "sector": "益智玩具IP", "note": "全球最强玩具品牌" },
+        { "name": "维斯塔斯", "en": "Vestas", "sector": "风电装备", "note": "全球风机装机领军" },
+        { "name": "嘉士伯", "en": "Carlsberg", "sector": "啤酒消费", "note": "全球啤酒集团前四" }
+      ],
+      "exportDrivers": "生物制药、海运服务、风电设备、食品乳肉制品与玩具。",
+      "challenges": "经济增长对单一医药龙头敏感度过高、风电产业链面临全球价格竞争。",
+      "taxCode": "DK"
+    },
+    {
+      "iso3": "HKG", "iso2": "HK", "zh": "中国香港", "en": "Hong Kong, China", "region": "apac", "cluster": "apac",
+      "entityType": "中国特别行政区 · 亚洲四小龙", "gdpT": 0.41, "gdpPerCapita": 54600, "dataYear": "2024–2025",
+      "dataNote": "高度集中于金融、贸易物流与专业服务的国际中心城市经济体",
+      "industrySplit": { "agri": 0.1, "ind": 6.2, "mfg": 1.0, "svc": 93.7 },
+      "sectors": ["finance_hub", "shipping_energy", "tourism_agri"],
+      "advantages": ["中国内地与全球资本互联互通的超级联系人（港股/离岸人民币中心）", "简单低税制（地域来源征税）、无资本利得与遗产税", "全球繁忙航空货运与转口贸易枢纽"],
+      "brands": [
+        { "name": "港交所", "en": "HKEX", "sector": "金融交易所", "note": "国际核心 IPO 融资枢纽" },
+        { "name": "友邦保险", "en": "AIA", "sector": "寿险/财富", "note": "泛亚最大上市寿险集团" },
+        { "name": "国泰航空", "en": "Cathay Pacific", "sector": "国际航空", "note": "亚太航线核心枢纽" },
+        { "name": "长江和记", "en": "CK Hutchison", "sector": "港口/电信/零售", "note": "跨国基础设施集团" },
+        { "name": "周大福", "en": "Chow Tai Fook", "sector": "黄金珠宝", "note": "大中华珠宝零售龙头" }
+      ],
+      "exportDrivers": "金融与资管服务、离岸贸易、航空货运与高端旅游零售。",
+      "challenges": "高地价与高租金成本、实体制造占比极低、高度依赖中美宏观与利率周期。",
+      "taxCode": "HK"
+    },
+    {
+      "iso3": "CZE", "iso2": "CZ", "zh": "捷克", "en": "Czechia", "region": "europe", "cluster": "euro_new",
+      "entityType": "主权国家 · 欧盟非欧元区", "gdpT": 0.35, "gdpPerCapita": 32400, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 2.1, "ind": 33.4, "mfg": 23.2, "svc": 64.5 },
+      "sectors": ["auto_machinery", "software_ai", "tourism_agri"],
+      "advantages": ["中东欧最扎实的汽车与机械制造中心，深度嵌入德国供应链", "布拉格历史文旅吸引力强，网络安全软件人才扎实", "失业率长期处于欧盟最低区间"],
+      "brands": [
+        { "name": "斯柯达", "en": "Škoda", "sector": "汽车制造", "note": "大众旗下捷克国民车企" },
+        { "name": "Avast(Gen)", "en": "Avast", "sector": "网络安全", "note": "起源布拉格的全球杀软品牌" },
+        { "name": "ČEZ", "en": "ČEZ Group", "sector": "核电与能源", "note": "中欧核心电力巨头" },
+        { "name": "皮尔森欧克", "en": "Pilsner Urquell", "sector": "啤酒品牌", "note": "全球拉格啤酒发源标杆" }
+      ],
+      "exportDrivers": "乘用车、电机电子、机械装备与工业零部件。",
+      "challenges": "高度依赖德国汽车工业周期与传统燃油车供应链转型风险。",
+      "taxCode": "CZ"
+    },
+    {
+      "iso3": "FIN", "iso2": "FI", "zh": "芬兰", "en": "Finland", "region": "europe", "cluster": "nordic",
+      "entityType": "主权国家 · 欧元区", "gdpT": 0.31, "gdpPerCapita": 55200, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 2.5, "ind": 24.4, "mfg": 14.5, "svc": 73.1 },
+      "sectors": ["software_ai", "auto_machinery", "shipping_energy", "tourism_agri"],
+      "advantages": ["全球手游开发重镇、通信设备与开源软件生态极强", "核电与绿能普及率高，特种林业、造纸包装与邮轮电梯制造实力突出", "基础教育与研发投入占 GDP 比重长期居前列"],
+      "brands": [
+        { "name": "诺基亚", "en": "Nokia", "sector": "通信网络", "note": "5G/光网络设备主力" },
+        { "name": "通力电梯", "en": "KONE", "sector": "电梯扶梯", "note": "全球四大电梯巨头之一" },
+        { "name": "Supercell", "en": "Supercell", "sector": "移动游戏", "note": "部落冲突/皇室战争开发商" },
+        { "name": "瓦锡兰", "en": "Wärtsilä", "sector": "船用动力", "note": "全球船舶发动机与储能巨头" }
+      ],
+      "exportDrivers": "纸浆与高端林产品、通信与机械装备、精炼油与手游数字版权。",
+      "challenges": "人口老龄化显著、公共财政偏紧、对俄罗斯能源/林木断供后的调整。",
+      "taxCode": "FI"
+    },
+    {
+      "iso3": "PRT", "iso2": "PT", "zh": "葡萄牙", "en": "Portugal", "region": "europe", "cluster": "euro_core",
+      "entityType": "主权国家 · 欧元区", "gdpT": 0.31, "gdpPerCapita": 29600, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 2.3, "ind": 19.6, "mfg": 12.1, "svc": 78.1 },
+      "sectors": ["tourism_agri", "shipping_energy", "luxury_consumer"],
+      "advantages": ["气候宜人、安全度高，成为欧洲数字游民、退休移民与精品旅游高地", "风电/水电/光伏绿电占比超 60%，软木塞制品与纺织制鞋工艺优良"],
+      "brands": [
+        { "name": "EDP", "en": "EDP", "sector": "清洁电力", "note": "伊比利亚可再生能源巨头" },
+        { "name": "Galp", "en": "Galp Energia", "sector": "能源化工", "note": "油气与绿氢转型企业" },
+        { "name": "Amorim", "en": "Corticeira Amorim", "sector": "软木材料", "note": "全球最大软木塞供应商" },
+        { "name": "Jerónimo Martins", "en": "Jerónimo Martins", "sector": "商超零售", "note": "葡波零售龙头" }
+      ],
+      "exportDrivers": "国际旅游、汽车零部件、鞋履纺织、葡萄酒与软木制品。",
+      "challenges": "本土人均薪资与科技巨头偏弱、热门城市住房可负担性恶化。",
+      "taxCode": "PT"
+    },
+    {
+      "iso3": "NZL", "iso2": "NZ", "zh": "新西兰", "en": "New Zealand", "region": "apac", "cluster": "apac",
+      "entityType": "主权国家 · 发达农牧与文旅", "gdpT": 0.26, "gdpPerCapita": 49500, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 5.9, "ind": 20.3, "mfg": 9.6, "svc": 73.8 },
+      "sectors": ["tourism_agri", "software_ai", "biopharma"],
+      "advantages": ["全球顶级高附加值乳制品、奇异果、牛羊肉与葡萄酒品牌出口国", "纯净自然景观与影视特效（维塔数码）全球闻名", "高透明度营商环境，涌现云会计 SaaS 等轻资产软件企业"],
+      "brands": [
+        { "name": "恒天然", "en": "Fonterra", "sector": "乳制品", "note": "全球最大乳业出口合作社" },
+        { "name": "佳沛", "en": "Zespri", "sector": "高端水果", "note": "全球奇异果品牌标杆" },
+        { "name": "Xero", "en": "Xero", "sector": "云会计SaaS", "note": "中小企业财税软件龙头" },
+        { "name": "Fisher & Paykel", "en": "F&P Healthcare", "sector": "呼吸医械", "note": "全球呼吸治疗器械强企" }
+      ],
+      "exportDrivers": "奶粉与乳制品、肉类、奇异果、木材、葡萄酒与旅游教育。",
+      "challenges": "地理偏远物流成本高、制造业弱、过度依赖农牧周期与外部需求。",
+      "taxCode": "NZ"
+    },
+    {
+      "iso3": "GRC", "iso2": "GR", "zh": "希腊", "en": "Greece", "region": "europe", "cluster": "euro_new",
+      "entityType": "主权国家 · 欧元区", "gdpT": 0.26, "gdpPerCapita": 24900, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 3.5, "ind": 15.8, "mfg": 8.9, "svc": 80.7 },
+      "sectors": ["shipping_energy", "tourism_agri"],
+      "advantages": ["希腊船东控制全球最大规模远洋商船队（占全球运力约两成）", "地中海岛屿文化旅游全球顶流，橄榄油与食品农业独具特色"],
+      "brands": [
+        { "name": "希腊远洋船队", "en": "Greek Shipowners", "sector": "散货/油轮海运", "note": "全球商业航运霸主群体" },
+        { "name": "HelleniQ", "en": "HelleniQ Energy", "sector": "炼油/新能源", "note": "东南欧能源枢纽" },
+        { "name": "Fage", "en": "Fage", "sector": "希腊酸奶", "note": "全球高端酸奶代表品牌" }
+      ],
+      "exportDrivers": "国际航运服务、旅游消费、精炼石油、铝材、橄榄油与制药。",
+      "challenges": "政府债务率仍居欧元区最高之列、工业基础薄弱与人才外流。",
+      "taxCode": "GR"
+    },
+    {
+      "iso3": "HRV", "iso2": "HR", "zh": "克罗地亚", "en": "Croatia", "region": "europe", "cluster": "euro_new",
+      "entityType": "主权国家 · 欧元区（2023加入）", "gdpT": 0.095, "gdpPerCapita": 24600, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 3.2, "ind": 20.6, "mfg": 11.4, "svc": 76.2 },
+      "sectors": ["tourism_agri", "auto_machinery", "software_ai"],
+      "advantages": ["亚得里亚海沿岸成为欧洲高增长度假旅游目的地", "加入欧元区和申根区显著降低跨境交易成本", "电动超跑 Rimac 与云通信 Infobip 展现新兴科技亮点"],
+      "brands": [
+        { "name": "Rimac", "en": "Rimac", "sector": "电动超跑", "note": "控股布加迪的高性能电车先锋" },
+        { "name": "Infobip", "en": "Infobip", "sector": "云通信SaaS", "note": "东南欧科技独角兽" },
+        { "name": "Podravka", "en": "Podravka", "sector": "食品消费", "note": "中东欧调味与食品代表" }
+      ],
+      "exportDrivers": "旅游服务、电力设备、药品、木材与食品。",
+      "challenges": "经济季节性旅游依赖度过高、劳动力外流与人口缩减。"
+    },
+    {
+      "iso3": "SVK", "iso2": "SK", "zh": "斯洛伐克", "en": "Slovakia", "region": "europe", "cluster": "euro_new",
+      "entityType": "主权国家 · 欧元区", "gdpT": 0.145, "gdpPerCapita": 26700, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 2.1, "ind": 29.8, "mfg": 19.6, "svc": 68.1 },
+      "sectors": ["auto_machinery", "software_ai"],
+      "advantages": ["全球人均汽车产量排名第一（大众、起亚、标致、捷豹路虎四大基地）", "欧元区制造成本相对低廉，毗邻奥德捷工业腹地"],
+      "brands": [
+        { "name": "ESET", "en": "ESET", "sector": "网络安全", "note": "欧洲知名杀毒与端点安全品牌" },
+        { "name": "大众斯洛伐克", "en": "VW Slovakia", "sector": "整车制造", "note": "核心豪华 SUV 生产基地" },
+        { "name": "Tatra/Matador", "en": "Matador Group", "sector": "工业装备/汽配", "note": "中欧汽配供应链成员" }
+      ],
+      "exportDrivers": "整车及零部件、显示与电子电器、钢铁与机械。",
+      "challenges": "高度单一依赖汽车代工制造、向电动化转型过程中面临产线重塑压力。"
+    },
+    {
+      "iso3": "LTU", "iso2": "LT", "zh": "立陶宛", "en": "Lithuania", "region": "europe", "cluster": "euro_new",
+      "entityType": "主权国家 · 欧元区", "gdpT": 0.088, "gdpPerCapita": 30400, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 3.4, "ind": 25.0, "mfg": 15.8, "svc": 71.6 },
+      "sectors": ["finance_hub", "software_ai", "biopharma", "shipping_energy"],
+      "advantages": ["欧盟金融科技牌照（EMI）最活跃中心之一，培育出多家欧洲 Fintech 巨头", "超快激光、光学元件与生命科学酶制剂全球细分领跑"],
+      "brands": [
+        { "name": "Vinted", "en": "Vinted", "sector": "二手时尚平台", "note": "欧洲最大二手服饰独角兽" },
+        { "name": "NordVPN", "en": "Nord Security", "sector": "隐私网络安全", "note": "全球领先消费级安全软件" },
+        { "name": "Thermo Fisher Baltics", "en": "Thermo Fisher LT", "sector": "生命科学", "note": "分子生物试剂核心基地" }
+      ],
+      "exportDrivers": "精细化工与炼油、家具、金融科技服务、激光器件与农产品。",
+      "challenges": "人口规模较小且长期老龄化、地缘前线安全风险带来防务支出上升。"
+    },
+    {
+      "iso3": "SVN", "iso2": "SI", "zh": "斯洛文尼亚", "en": "Slovenia", "region": "europe", "cluster": "euro_new",
+      "entityType": "主权国家 · 欧元区", "gdpT": 0.075, "gdpPerCapita": 35300, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.8, "ind": 29.5, "mfg": 21.4, "svc": 68.7 },
+      "sectors": ["biopharma", "auto_machinery", "tourism_agri"],
+      "advantages": ["中东欧人均 GDP 与工业密度双优，生物仿制药与汽车零部件实力扎实", "科佩尔港连接亚得里亚海与中欧内陆，森林覆盖率高"],
+      "brands": [
+        { "name": "Krka", "en": "Krka", "sector": "仿制药/OTC", "note": "中东欧头号药企之一" },
+        { "name": "Akrapovič", "en": "Akrapovič", "sector": "高性能排气", "note": "MotoGP 与超跑御用品牌" },
+        { "name": "Gorenje", "en": "Gorenje", "sector": "高端家电", "note": "欧洲设计型家电老牌" }
+      ],
+      "exportDrivers": "药品、汽车及部件、电气机械、铝制品与港口物流。",
+      "challenges": "国内市场小、高度依赖欧盟及德国出口景气度。"
+    },
+    {
+      "iso3": "LVA", "iso2": "LV", "zh": "拉脱维亚", "en": "Latvia", "region": "europe", "cluster": "euro_new",
+      "entityType": "主权国家 · 欧元区", "gdpT": 0.046, "gdpPerCapita": 24500, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 4.2, "ind": 19.6, "mfg": 11.2, "svc": 76.2 },
+      "sectors": ["shipping_energy", "software_ai", "tourism_agri"],
+      "advantages": ["波罗的海航空枢纽（里加）与无线网络设备制造亮点突出", "木材加工、绿色能源与区域物流能力扎实"],
+      "brands": [
+        { "name": "MikroTik", "en": "MikroTik", "sector": "网络路由设备", "note": "全球高性价比网络硬件标杆" },
+        { "name": "airBaltic", "en": "airBaltic", "sector": "区域航空", "note": "波罗的海航空枢纽航司" },
+        { "name": "Printful", "en": "Printful", "sector": "按需印刷SaaS", "note": "跨境电商定制供应链独角兽" }
+      ],
+      "exportDrivers": "木材及木制品、电气与通信设备、谷物食品与航运航空服务。",
+      "challenges": "劳动人口外流与地缘邻国贸易重组压力。"
+    },
+    {
+      "iso3": "EST", "iso2": "EE", "zh": "爱沙尼亚", "en": "Estonia", "region": "europe", "cluster": "euro_new",
+      "entityType": "主权国家 · 欧元区", "gdpT": 0.045, "gdpPerCapita": 33200, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 2.4, "ind": 22.8, "mfg": 13.4, "svc": 74.8 },
+      "sectors": ["software_ai", "finance_hub", "shipping_energy"],
+      "advantages": ["全球数字化政府（e-Residency）标杆，仅 130 万人口孵化 Skype/Wise/Bolt 等独角兽", "企业利润不分配不征税的极简税制吸引欧洲科技初创"],
+      "brands": [
+        { "name": "Wise", "en": "Wise", "sector": "跨境汇款Fintech", "note": "全球透明汇率支付标杆" },
+        { "name": "Bolt", "en": "Bolt", "sector": "网约车/出行", "note": "欧洲与非洲超级出行平台" },
+        { "name": "Pipedrive", "en": "Pipedrive", "sector": "销售CRM SaaS", "note": "中小企业 CRM 标杆" }
+      ],
+      "exportDrivers": "IT/SaaS 数字服务、通信电子设备、木材家具与能源。",
+      "challenges": "地缘邻近俄罗斯压力、内需极小且通胀波动明显。"
+    },
+    {
+      "iso3": "LUX", "iso2": "LU", "zh": "卢森堡", "en": "Luxembourg", "region": "europe", "cluster": "hub_micro",
+      "entityType": "主权国家 · 欧元区金融枢纽", "gdpT": 0.095, "gdpPerCapita": 141000, "dataYear": "2024–2025",
+      "dataNote": "全球人均 GDP 榜首受大量跨境通勤者及跨国控股基金架构拉动",
+      "industrySplit": { "agri": 0.2, "ind": 11.4, "mfg": 5.2, "svc": 88.4 },
+      "sectors": ["finance_hub", "shipping_energy", "auto_machinery"],
+      "advantages": ["全球第二大投资基金注册与托管中心（仅次于美国，UCITS 生态核心）", "欧洲钢铁巨头安赛乐米塔尔与全球卫星运营龙头 SES 总部所在", "多语种法治与 AAA 主权信用吸引家族办公室与跨国财资"],
+      "brands": [
+        { "name": "安赛乐米塔尔", "en": "ArcelorMittal", "sector": "钢铁冶金", "note": "全球头部跨国钢铁集团" },
+        { "name": "SES", "en": "SES", "sector": "卫星通信", "note": "全球顶级商业卫星运营商" },
+        { "name": "Cargolux", "en": "Cargolux", "sector": "全货机航空", "note": "欧洲最大全货机航司之一" }
+      ],
+      "exportDrivers": "跨境投资基金、私人银行、保险再保险、航空货运与卫星服务。",
+      "challenges": "极端依赖金融监管与税制红利、房价高企且通勤劳动力依赖周边三国。",
+      "taxCode": "LU"
+    },
+    {
+      "iso3": "ISL", "iso2": "IS", "zh": "冰岛", "en": "Iceland", "region": "europe", "cluster": "nordic",
+      "entityType": "主权国家 · 非欧元区", "gdpT": 0.034, "gdpPerCapita": 87200, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 4.5, "ind": 18.8, "mfg": 8.4, "svc": 76.7 },
+      "sectors": ["shipping_energy", "tourism_agri", "biopharma"],
+      "advantages": ["几乎 100% 地热与水电零碳电力，吸引绿色炼铝与全球 AI 数据中心", "极地奇观旅游与北大西洋优质渔业资源极度丰富"],
+      "brands": [
+        { "name": "蓝湖温泉", "en": "Blue Lagoon", "sector": "高端文旅", "note": "冰岛国家旅游地标 IP" },
+        { "name": "Össur", "en": "Össur", "sector": "智能假肢医械", "note": "全球矫形假肢龙头" },
+        { "name": "Marel", "en": "Marel", "sector": "食品加工设备", "note": "全球肉类海鲜加工机械巨头" }
+      ],
+      "exportDrivers": "国际旅游、原铝（绿电冶炼）、海产品与数据中心算力。",
+      "challenges": "人口仅 40 万易受火山地震等自然事件及旅游周期冲击。"
+    },
+    {
+      "iso3": "CYP", "iso2": "CY", "zh": "塞浦路斯", "en": "Cyprus", "region": "europe", "cluster": "hub_micro",
+      "entityType": "主权国家 · 欧元区枢纽", "gdpT": 0.036, "gdpPerCapita": 38800, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 1.8, "ind": 12.6, "mfg": 5.4, "svc": 85.6 },
+      "sectors": ["finance_hub", "shipping_energy", "tourism_agri", "biopharma"],
+      "advantages": ["欧盟内具吸引力的 non-dom 个人股息/利得免税与 IP Box 优惠架构", "利马索尔成为全球船东管理、外汇经纪与区域 IT 公司集聚地"],
+      "brands": [
+        { "name": "Medochemie", "en": "Medochemie", "sector": "制药出口", "note": "塞浦路斯最大仿制药出口商" },
+        { "name": "塞浦路斯海事管理", "en": "Limassol Maritime", "sector": "航运管理", "note": "欧洲前三大船舶管理中心" },
+        { "name": "塞浦路斯银行", "en": "Bank of Cyprus", "sector": "商业银行", "note": "本土金融龙头" }
+      ],
+      "exportDrivers": "海事航运管理、金融与专业服务、国际旅游与仿制药。",
+      "challenges": "受欧盟反避税指令收紧影响、金融合规审查严峻与岛内历史分区问题。",
+      "taxCode": "CY"
+    },
+    {
+      "iso3": "MLT", "iso2": "MT", "zh": "马耳他", "en": "Malta", "region": "europe", "cluster": "hub_micro",
+      "entityType": "主权国家 · 欧元区岛国", "gdpT": 0.025, "gdpPerCapita": 45200, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 0.8, "ind": 13.5, "mfg": 7.4, "svc": 85.7 },
+      "sectors": ["finance_hub", "software_ai", "shipping_energy", "tourism_agri"],
+      "advantages": ["欧洲线上博彩 (iGaming)、海事船旗注册（欧洲第一）与航空维修枢纽", "英语为官方语言，结合退税机制与 EU 单一市场身份吸引跨境服务业"],
+      "brands": [
+        { "name": "马耳他船旗注册", "en": "Malta Maritime Flag", "sector": "国际航运注册", "note": "欧洲最大商船船旗国" },
+        { "name": "STMicroelectronics MT", "en": "ST Malta", "sector": "芯片封测", "note": "岛内最大高科技制造雇主" },
+        { "name": "瓦莱塔金融服务", "en": "MFSA Hub", "sector": "iGaming/合规金融", "note": "欧洲线上娱乐监管枢纽" }
+      ],
+      "exportDrivers": "线上游戏与数字服务、船舶注册、精品旅游与半导体封测。",
+      "challenges": "国土极小承载饱和、金融反洗钱合规压力与欧盟税改挑战。",
+      "taxCode": "MT"
+    },
+    {
+      "iso3": "MAC", "iso2": "MO", "zh": "中国澳门", "en": "Macao, China", "region": "apac", "cluster": "hub_micro",
+      "entityType": "中国特别行政区 · IMF 单独统计经济体", "gdpT": 0.052, "gdpPerCapita": 75800, "dataYear": "2024–2025",
+      "dataNote": "高度集中于综合旅游休闲、会展与博彩娱乐的城市经济体",
+      "industrySplit": { "agri": 0.0, "ind": 4.2, "mfg": 0.5, "svc": 95.8 },
+      "sectors": ["tourism_agri", "finance_hub"],
+      "advantages": ["世界级综合度假村与会展演艺硬件群，人均游客消费全球领先", "低税负自由港，依托粤港澳大湾区与横琴合作区发展文旅健康与债券金融"],
+      "brands": [
+        { "name": "银河娱乐", "en": "Galaxy Entertainment", "sector": "综合度假村", "note": "亚洲高端文旅标杆" },
+        { "name": "金沙中国", "en": "Sands China", "sector": "会展与休闲", "note": "大型综合度假矩阵" },
+        { "name": "美高梅中国", "en": "MGM China", "sector": "酒店娱乐", "note": "艺文综合度假品牌" }
+      ],
+      "exportDrivers": "入境旅游休闲、会展演艺与跨境金融服务。",
+      "challenges": "产业高度单一（博彩旅游占比极高），正推进“1+4”适度多元转型。"
+    },
+    {
+      "iso3": "PRI", "iso2": "PR", "zh": "波多黎各", "en": "Puerto Rico", "region": "americas", "cluster": "hub_micro",
+      "entityType": "美国自由邦 · IMF 单独统计经济体", "gdpT": 0.125, "gdpPerCapita": 39100, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 0.7, "ind": 47.5, "mfg": 43.2, "svc": 51.8 },
+      "sectors": ["biopharma", "tourism_agri", "finance_hub"],
+      "advantages": ["享受美国海关与美元体系，是全球重磅药品与医疗器械核心制造基地之一", "Act 60 优惠税制吸引部分美国高净值科技与投资人移居"],
+      "brands": [
+        { "name": "安进波多黎各", "en": "Amgen PR", "sector": "生物药制造", "note": "美国生物制剂关键工厂" },
+        { "name": "百加得(起源/厂)", "en": "Bacardi PR", "sector": "朗姆烈酒", "note": "全球最大朗姆酒蒸馏厂" },
+        { "name": "Popular", "en": "Popular Inc.", "sector": "区域银行", "note": "岛内最大金融集团" }
+      ],
+      "exportDrivers": "处方药品与生物制剂、医疗器械、烈酒及加勒比海度假旅游。",
+      "challenges": "电网基础设施脆弱、历史上经历债务重组、人口外流至美国本土。"
+    },
+    {
+      "iso3": "AND", "iso2": "AD", "zh": "安道尔", "en": "Andorra", "region": "europe", "cluster": "hub_micro",
+      "entityType": "主权公国 · 微型经济体", "gdpT": 0.004, "gdpPerCapita": 46500, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 0.5, "ind": 11.2, "mfg": 3.5, "svc": 88.3 },
+      "sectors": ["tourism_agri", "finance_hub", "luxury_consumer"],
+      "advantages": ["比利牛斯山脉免税购物与滑雪度假胜地，低税率（最高个税/企税仅10%）", "私人银行与精品数字内容创作者迁居热点"],
+      "brands": [
+        { "name": "Grandvalira", "en": "Grandvalira", "sector": "滑雪度假", "note": "南欧最大滑雪综合体" },
+        { "name": "Andbank", "en": "Andbank", "sector": "私人银行", "note": "百年家族式私行集团" },
+        { "name": "Morabanc", "en": "Morabanc", "sector": "银行资管", "note": "安道尔核心金融集团" }
+      ],
+      "exportDrivers": "滑雪旅游、免税奢侈品零售与私人财富管理。",
+      "challenges": "极小内陆公国、住房价格飙升且依赖法西通道。"
+    },
+    {
+      "iso3": "SMR", "iso2": "SM", "zh": "圣马力诺", "en": "San Marino", "region": "europe", "cluster": "hub_micro",
+      "entityType": "主权共和国 · 微型经济体", "gdpT": 0.002, "gdpPerCapita": 58400, "dataYear": "2024–2025",
+      "industrySplit": { "agri": 0.1, "ind": 34.0, "mfg": 29.0, "svc": 65.9 },
+      "sectors": ["tourism_agri", "auto_machinery", "luxury_consumer", "finance_hub"],
+      "advantages": ["意境独特的中世纪城邦，旅游业发达，使用欧元", "除金融旅游外保留了一定比例高端服饰、瓷器、食品与机电制造"],
+      "brands": [
+        { "name": "Titancoop", "en": "Titancoop", "sector": "商业零售", "note": "本土骨干商超" },
+        { "name": "Sit Group SM", "en": "Sit Group", "sector": "精细制造/包装", "note": "欧洲柔性包装制造企业" },
+        { "name": "Banca di San Marino", "en": "BSM", "sector": "银行金融", "note": "城邦本土核心银行" }
+      ],
+      "exportDrivers": "精品文旅、机电配件、包装材料、服饰与邮票收藏。",
+      "challenges": "完全被意大利包围、金融透明化转型与规模极小约束。"
+    }
+  ]
+}

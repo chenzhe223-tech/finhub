@@ -2650,6 +2650,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <script src="/finhub-user-center.js"></script>
   <script src="/finhub-realestate.js"></script>
   <script src="/finhub-global-tax.js"></script>
+  <script src="/finhub-developed-economies.js"></script>
   <script src="/finhub-global-cities.js"></script>
   <script src="/finhub-edu-compass.js"></script>
   <script src="/finhub-quant-defense.js"></script>
@@ -3513,7 +3514,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
             <div class="card">
               <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                <input type="text" class="inp" id="rep-search" style="flex:1;min-width:210px;" placeholder="搜索公司名称或代码（如 Anthropic / ANT / 英伟达 / 茅台）..." value="" oninput="state.repQuery=this.value;filterCompanyPills()">
+                <input type="text" class="inp" id="rep-search" style="flex:1;min-width:210px;" placeholder="搜索公司名称或代码（如 Anthropic / ANT / 英伟达 / 茅台）..." value="" oncompositionstart="window.__finhubIME.start(this,'rep-search')" oncompositionend="window.__finhubIME.end(this,'rep-search',function(v){state.repQuery=v;filterCompanyPills();})" oninput="window.__finhubIME.input(this,event,'rep-search',function(v){state.repQuery=v;filterCompanyPills();})">
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button class="btn gold" onclick="archiveFullReport()">★ 归档整份年报</button>
                   <button class="btn primary" onclick="openPosterModal('corp')">🎨 一键信息海报</button>
@@ -5314,6 +5315,44 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       return "zh";
     }
 
+    /* 全局中文输入法 (IME) 安全守卫：组合输入期间禁止重建 DOM，避免打断拼音/五笔/手写上屏 */
+    window.__finhubIME = (function () {
+      const active = new Set();
+      function keyOf(el, id) { return id || (el && (el.id || (el.dataset && el.dataset.imeKey))) || "__default__"; }
+      function restoreFocus(id, caretPos) {
+        if (!id) return;
+        const next = document.getElementById(id);
+        if (!next) return;
+        try { next.focus({ preventScroll: true }); } catch (_) { try { next.focus(); } catch (__) {} }
+        if (typeof next.setSelectionRange === "function") {
+          const len = String(next.value || "").length;
+          const p = (typeof caretPos === "number" && caretPos >= 0) ? Math.min(caretPos, len) : len;
+          try { next.setSelectionRange(p, p); } catch (_) {}
+        }
+      }
+      return {
+        start(el, id) { active.add(keyOf(el, id)); },
+        isComposing(el, evt, id) {
+          return Boolean((evt && evt.isComposing) || active.has(keyOf(el, id)));
+        },
+        end(el, id, applyFn) {
+          active.delete(keyOf(el, id));
+          const val = el ? String(el.value || "") : "";
+          const pos = (el && typeof el.selectionStart === "number") ? el.selectionStart : val.length;
+          if (typeof applyFn === "function") applyFn(val);
+          restoreFocus(id || (el && el.id), pos);
+        },
+        input(el, evt, id, applyFn) {
+          if ((evt && evt.isComposing) || active.has(keyOf(el, id))) return;
+          const val = el ? String(el.value || "") : "";
+          const pos = (el && typeof el.selectionStart === "number") ? el.selectionStart : val.length;
+          if (typeof applyFn === "function") applyFn(val);
+          restoreFocus(id || (el && el.id), pos);
+        },
+        restoreFocus
+      };
+    })();
+
     const state = {
       lang: detectInitialLang(),
       theme: localStorage.getItem("gfi_theme") || "paper",
@@ -6179,7 +6218,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
             <div class="card">
               <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                <input type="text" class="inp" id="rep-search" style="flex:1;min-width:210px;" placeholder="${isZh ? "搜索公司名称或代码（如 Anthropic / ANT / 英伟达 / 茅台）..." : "Search company or ticker (e.g. Anthropic / ANT / NVDA)..."}" value="${state.repQuery}" oninput="state.repQuery=this.value;filterCompanyPills()" />
+                <input type="text" class="inp" id="rep-search" style="flex:1;min-width:210px;" placeholder="${isZh ? "搜索公司名称或代码（如 Anthropic / ANT / 英伟达 / 茅台）..." : "Search company or ticker (e.g. Anthropic / ANT / NVDA)..."}" value="${state.repQuery}" oncompositionstart="window.__finhubIME.start(this,'rep-search')" oncompositionend="window.__finhubIME.end(this,'rep-search',function(v){state.repQuery=v;filterCompanyPills();})" oninput="window.__finhubIME.input(this,event,'rep-search',function(v){state.repQuery=v;filterCompanyPills();})" />
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button class="btn gold" onclick="archiveFullReport()">★ ${isZh ? "归档整份年报" : "Archive Report"}</button>
                   <button class="btn primary" onclick="openPosterModal('corp')">🎨 ${isZh ? "一键信息海报" : "HD Poster"}</button>
@@ -9927,10 +9966,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:${state.myStockFormOpen ? "0" : "12px"};">
           <div class="stock-search-wrap">
-            <input type="text" class="inp" style="width:100%;box-sizing:border-box;padding:8px 12px;font-size:13px;"
+            <input type="text" class="inp" id="my-stock-search-inp" style="width:100%;box-sizing:border-box;padding:8px 12px;font-size:13px;"
               placeholder="🔍 模糊查询并添加股票：中文名 / 拼音简写 / 股票代码 / 关键字（如 华光环能、hghn、华光、600475、0700、NVDA）..."
               value="${escAttr(state.myStockQuery)}"
-              oninput="onMyStockSearchInput(this.value)"
+              oncompositionstart="window.__finhubIME.start(this,'my-stock-search-inp')"
+              oncompositionend="window.__finhubIME.end(this,'my-stock-search-inp',function(v){onMyStockSearchInput(v);})"
+              oninput="if(!window.__finhubIME.isComposing(this,event,'my-stock-search-inp')) onMyStockSearchInput(this.value)"
               onfocus="if(this.value.trim()) onMyStockSearchInput(this.value)"
               onkeydown="if(event.key==='Enter' && state.myStockSearchResults.length){pickSearchStockCandidate(0);}" />
             <div class="stock-search-dropdown" id="my-stock-search-dd"></div>
@@ -11045,7 +11086,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <span class="mono" style="color:var(--ink-muted);">${isZh ? mInfo.descZh : mInfo.descEn}</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--border-hairline);">
-              <input type="text" class="inp" style="width:155px;padding:3px 8px;font-size:11.5px;" placeholder="${isZh ? "快速定位国家..." : "Find country..."}" value="${escAttr(state.macroMapSearch || "")}" oninput="state.macroMapSearch=this.value;renderMacroMapTab()" />
+              <input type="text" class="inp" id="macro-map-search" style="width:155px;padding:3px 8px;font-size:11.5px;" placeholder="${isZh ? "快速定位国家..." : "Find country..."}" value="${escAttr(state.macroMapSearch || "")}" oncompositionstart="window.__finhubIME.start(this,'macro-map-search')" oncompositionend="window.__finhubIME.end(this,'macro-map-search',function(v){state.macroMapSearch=v;renderMacroMapTab();})" oninput="window.__finhubIME.input(this,event,'macro-map-search',function(v){state.macroMapSearch=v;renderMacroMapTab();})" />
               ${quickCountries.map(c => `
                 <button class="btn-mini" style="${c.iso3 === selC.iso3 ? "background:var(--accent-gold);color:#fff;border-color:var(--accent-gold);font-weight:700;" : ""}" onclick="selectMacroMapCountry('${c.iso3}')">${isZh ? c.zh : c.iso3}</button>
               `).join("")}
@@ -11152,7 +11193,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         { id: "map",    zh: "🗺 动态世界宏观看板",          en: "🗺 Interactive World Map" },
         { id: "gdp",    zh: "近10年 GDP 走势 (2016–2026E)", en: "10Y GDP Trends (2016–2026E)" },
         { id: "ppp",    zh: "人均 GDP 与购买力 (PPP)",      en: "Per Capita & PPP" },
-        { id: "cities", zh: "核心城市 GDP 排名 Top 20",     en: "Top 20 Global Cities" }
+        { id: "cities", zh: "核心城市 GDP 排名 Top 20",     en: "Top 20 Global Cities" },
+        { id: "developed_industry", zh: "🏭 发达经济体产业与全球品牌", en: "🏭 Advanced Economies & Brands" }
       ];
       if (!tabs.some(tb => tb.id === state.macroTab)) state.macroTab = "map";
       if (state.macroTab !== "map") stopMacroMapPlay();
@@ -11163,6 +11205,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       if (state.macroTab === "map") renderMacroMapTab();
       else if (state.macroTab === "gdp") renderMacroGdpTab();
       else if (state.macroTab === "ppp") renderMacroPppTab();
+      else if (state.macroTab === "developed_industry") {
+        if (window.FinHubDevelopedEconomies) window.FinHubDevelopedEconomies.render("macro-tab-content");
+      }
       else renderMacroCitiesTab();
     }
 
@@ -11233,7 +11278,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="chart-box-wrap" style="height:285px;"><svg class="full-svg" id="macro-gdp-svg"></svg></div>
 
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;">
-          <input type="text" class="inp" style="min-width:190px;max-width:260px;padding:4px 9px;font-size:12px;" placeholder="${isZh ? "搜索国家添加/移除对比..." : "Search economy..."}" value="${state.gdpSearch}" oninput="state.gdpSearch=this.value;renderMacroGdpTab()" />
+          <input type="text" class="inp" id="macro-gdp-search" style="min-width:190px;max-width:260px;padding:4px 9px;font-size:12px;" placeholder="${isZh ? "搜索国家添加/移除对比..." : "Search economy..."}" value="${escAttr(state.gdpSearch || "")}" oncompositionstart="window.__finhubIME.start(this,'macro-gdp-search')" oncompositionend="window.__finhubIME.end(this,'macro-gdp-search',function(v){state.gdpSearch=v;renderMacroGdpTab();})" oninput="window.__finhubIME.input(this,event,'macro-gdp-search',function(v){state.gdpSearch=v;renderMacroGdpTab();})" />
           <span class="mono" style="font-size:11px;color:var(--ink-muted);">${isZh ? `已选 ${activeList.length} 个经济体同图对比` : `${activeList.length} selected`}</span>
         </div>
 
@@ -11459,7 +11504,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
-          <input type="text" class="inp" style="flex:1;min-width:180px;padding:5px 10px;font-size:12.5px;" placeholder="${isZh ? "搜索国家中英文名或代码（如 瑞士 / China / US）..." : "Search country name or code..."}" value="${state.pppSearch}" oninput="state.pppSearch=this.value;renderMacroPppTab()" />
+          <input type="text" class="inp" id="macro-ppp-search" style="flex:1;min-width:180px;padding:5px 10px;font-size:12.5px;" placeholder="${isZh ? "搜索国家中英文名或代码（如 瑞士 / China / US）..." : "Search country name or code..."}" value="${escAttr(state.pppSearch || "")}" oncompositionstart="window.__finhubIME.start(this,'macro-ppp-search')" oncompositionend="window.__finhubIME.end(this,'macro-ppp-search',function(v){state.pppSearch=v;renderMacroPppTab();})" oninput="window.__finhubIME.input(this,event,'macro-ppp-search',function(v){state.pppSearch=v;renderMacroPppTab();})" />
           <select class="inp" style="padding:5px 8px;font-size:12px;" onchange="state.pppRegionFilter=this.value;renderMacroPppTab()">
             <option value="all" ${state.pppRegionFilter === "all" ? "selected" : ""}>${isZh ? "地区: 全部" : "Region: All"}</option>
             <option value="apac" ${state.pppRegionFilter === "apac" ? "selected" : ""}>${isZh ? "亚太地区" : "Asia-Pacific"}</option>
@@ -12215,7 +12260,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <strong style="font-size:13.5px;">📋 36 座核心城市经济成分、企业数量与全球上市企业明细表</strong>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <input type="text" class="inp" style="padding:4px 8px;font-size:12px;width:185px;" placeholder="搜城市或代表上市龙头..." value="${escAttr(state.chinaOwnerQuery || "")}" oninput="state.chinaOwnerQuery=this.value;renderChinaOwnershipTab()" />
+              <input type="text" class="inp" id="china-owner-search" style="padding:4px 8px;font-size:12px;width:185px;" placeholder="搜城市或代表上市龙头..." value="${escAttr(state.chinaOwnerQuery || "")}" oncompositionstart="window.__finhubIME.start(this,'china-owner-search')" oncompositionend="window.__finhubIME.end(this,'china-owner-search',function(v){state.chinaOwnerQuery=v;renderChinaOwnershipTab();})" oninput="window.__finhubIME.input(this,event,'china-owner-search',function(v){state.chinaOwnerQuery=v;renderChinaOwnershipTab();})" />
               <select class="inp" style="padding:4px 8px;font-size:12px;" onchange="state.chinaOwnerRegion=this.value;renderChinaOwnershipTab()">
                 <option value="all" ${regFilt === "all" ? "selected" : ""}>全部大区 (36城)</option>
                 ${Object.entries(data.regions).map(([rk, rv]) => `<option value="${rk}" ${regFilt === rk ? "selected" : ""}>${isZh ? rv.zh : rv.en}</option>`).join("")}
@@ -12308,7 +12353,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <div style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">${isZh ? "每张城市卡片均支持一键生成「静态深度分享海报」或「动态视频/GIF 海报」" : "Generate customizable static or animated sharing posters for any city"}</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input type="text" class="inp" style="padding:4px 8px;font-size:12px;width:165px;" placeholder="${isZh ? "搜城市/产业/湾区..." : "Search city/pillar..."}" value="${escAttr(state.chinaCityQuery || "")}" oninput="state.chinaCityQuery=this.value;renderChinaCitiesTab()" />
+            <input type="text" class="inp" id="china-city-search" style="padding:4px 8px;font-size:12px;width:165px;" placeholder="${isZh ? "搜城市/产业/湾区..." : "Search city/pillar..."}" value="${escAttr(state.chinaCityQuery || "")}" oncompositionstart="window.__finhubIME.start(this,'china-city-search')" oncompositionend="window.__finhubIME.end(this,'china-city-search',function(v){state.chinaCityQuery=v;renderChinaCitiesTab();})" oninput="window.__finhubIME.input(this,event,'china-city-search',function(v){state.chinaCityQuery=v;renderChinaCitiesTab();})" />
             <select class="inp" style="padding:4px 8px;font-size:12px;" onchange="state.chinaCityFilter=this.value;renderChinaCitiesTab()">
               <option value="all" ${filt === "all" ? "selected" : ""}>全部 36 城</option>
               ${Object.entries(data.regions).map(([rk, rv]) => `<option value="${rk}" ${filt === rk ? "selected" : ""}>${isZh ? rv.zh : rv.en}</option>`).join("")}
@@ -12639,7 +12684,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <span class="mono" style="color:var(--ink-muted);">${isZh ? `币种：${cur === "CNY" ? "人民币 (¥)" : `美元 ($ · 汇率 ${fx})`}` : `Currency: ${cur}`}</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--border-hairline);">
-              <input type="text" class="inp" style="width:142px;padding:3px 8px;font-size:11.5px;" placeholder="${isZh ? "定位省/港/澳/台..." : "Find division..."}" value="${escAttr(state.chinaSearch || "")}" oninput="state.chinaSearch=this.value;renderChinaMapTab()" />
+              <input type="text" class="inp" id="china-map-search" style="width:142px;padding:3px 8px;font-size:11.5px;" placeholder="${isZh ? "定位省/港/澳/台..." : "Find division..."}" value="${escAttr(state.chinaSearch || "")}" oncompositionstart="window.__finhubIME.start(this,'china-map-search')" oncompositionend="window.__finhubIME.end(this,'china-map-search',function(v){state.chinaSearch=v;renderChinaMapTab();})" oninput="window.__finhubIME.input(this,event,'china-map-search',function(v){state.chinaSearch=v;renderChinaMapTab();})" />
               <button class="btn-mini" style="${selP.code === "810000" ? "background:var(--accent-cn);color:#fff;font-weight:700;" : ""}" onclick="selectChinaProvince('810000')">香港</button>
               <button class="btn-mini" style="${selP.code === "820000" ? "background:var(--accent-cn);color:#fff;font-weight:700;" : ""}" onclick="selectChinaProvince('820000')">澳门</button>
               <button class="btn-mini" style="${selP.code === "710000" ? "background:var(--accent-cn);color:#fff;font-weight:700;" : ""}" onclick="selectChinaProvince('710000')">台湾</button>
@@ -13011,7 +13056,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <strong style="font-size:13.5px;">📋 ${isZh ? `全国 34 省级行政区全维度数据总表 (${yLabel})` : `34 Divisions Master Table (${yLabel})`}</strong>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <input type="text" class="inp" style="padding:4px 9px;font-size:12px;width:180px;" placeholder="${isZh ? "搜索省份 / 地形特征..." : "Search division..."}" value="${escAttr(state.chinaTableQuery || "")}" oninput="state.chinaTableQuery=this.value;renderChinaPopGeoTab()" />
+              <input type="text" class="inp" id="china-table-search" style="padding:4px 9px;font-size:12px;width:180px;" placeholder="${isZh ? "搜索省份 / 地形特征..." : "Search division..."}" value="${escAttr(state.chinaTableQuery || "")}" oncompositionstart="window.__finhubIME.start(this,'china-table-search')" oncompositionend="window.__finhubIME.end(this,'china-table-search',function(v){state.chinaTableQuery=v;renderChinaPopGeoTab();})" oninput="window.__finhubIME.input(this,event,'china-table-search',function(v){state.chinaTableQuery=v;renderChinaPopGeoTab();})" />
               <select class="inp" style="padding:4px 8px;font-size:12px;" onchange="state.chinaTableRegion=this.value;renderChinaPopGeoTab()">
                 <option value="all" ${state.chinaTableRegion === "all" ? "selected" : ""}>全部大区 (34)</option>
                 ${Object.entries(data.regions).map(([rk, rv]) => `<option value="${rk}" ${state.chinaTableRegion === rk ? "selected" : ""}>${isZh ? rv.zh : rv.en}</option>`).join("")}
@@ -24909,7 +24954,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
                 <button class="btn-mini" style="${vf === k ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.worldTravel.visaFilter='${k}';renderWorldTravel()">${l}</button>
               `).join("")}
             </div>
-            <input type="text" class="inp" id="wt-visa-search-inp" value="${escAttr(wt.visaQuery || "")}" oninput="filterWorldTravelVisaGrid(this.value)" placeholder="🔍 搜印度/伊拉克/中东/EVUS/十年..." style="padding:4px 9px;font-size:12px;width:230px;" />
+            <input type="text" class="inp" id="wt-visa-search-inp" value="${escAttr(wt.visaQuery || "")}" oncompositionstart="window.__finhubIME.start(this,'wt-visa-search-inp')" oncompositionend="window.__finhubIME.end(this,'wt-visa-search-inp',function(v){filterWorldTravelVisaGrid(v);})" oninput="if(!window.__finhubIME.isComposing(this,event,'wt-visa-search-inp')) filterWorldTravelVisaGrid(this.value)" placeholder="🔍 搜印度/伊拉克/中东/EVUS/十年..." style="padding:4px 9px;font-size:12px;width:230px;" />
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:11px;">
             <span style="color:var(--ink-muted);font-weight:700;">按区域直达：</span>
@@ -26467,7 +26512,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
             `).join("")}
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <input type="text" class="inp" style="padding:4px 9px;font-size:12px;width:205px;" placeholder="搜外刊关键词 (China / AI / Fed / 黄金)..." value="${escAttr(m.query || "")}" oninput="state.magazines.query=this.value;renderMagazinesSection()" />
+            <input type="text" class="inp" id="magazines-search" style="padding:4px 9px;font-size:12px;width:205px;" placeholder="搜外刊关键词 (China / AI / Fed / 黄金)..." value="${escAttr(m.query || "")}" oncompositionstart="window.__finhubIME.start(this,'magazines-search')" oncompositionend="window.__finhubIME.end(this,'magazines-search',function(v){state.magazines.query=v;renderMagazinesSection();})" oninput="window.__finhubIME.input(this,event,'magazines-search',function(v){state.magazines.query=v;renderMagazinesSection();})" />
             <span class="mono" style="font-size:11px;color:var(--ink-muted);">${m.loading ? "同步中..." : `显示 ${filtered.length} / ${pool.length} 条`}</span>
           </div>
         </div>

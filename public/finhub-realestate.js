@@ -577,15 +577,30 @@
     return [...base11, ...extra21];
   }
 
-  function setRankSearch(val) {
+  let isRankSearchComposing = false;
+
+  function onRankSearchCompStart() {
+    isRankSearchComposing = true;
+  }
+
+  function onRankSearchCompEnd(val) {
+    isRankSearchComposing = false;
+    setRankSearch(val, null, true);
+  }
+
+  function setRankSearch(val, evt, force) {
+    if (!force && (isRankSearchComposing || (evt && evt.isComposing))) return;
+    const prev = document.getElementById('fhre-rank-search');
+    const pos = prev && typeof prev.selectionStart === 'number' ? prev.selectionStart : null;
     reState.rankSearch = String(val || '');
     render();
     try {
       const inp = document.getElementById('fhre-rank-search');
       if (inp) {
-        inp.focus();
+        try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); }
         const len = inp.value.length;
-        if (typeof inp.setSelectionRange === 'function') inp.setSelectionRange(len, len);
+        const p = pos !== null ? Math.min(pos, len) : len;
+        if (typeof inp.setSelectionRange === 'function') inp.setSelectionRange(p, p);
       }
     } catch (_) {}
   }
@@ -2660,7 +2675,7 @@
               <div class="fhre-panel-sub">${zh ? `全覆盖一线 4 城 + 15 新一线 + 强二线及珠海/三亚特色楼市，共 ${totalRankCityCount} 城 × 双 Top 10（${totalRankCityCount * 10} 个热销盘）` : `Covers ${totalRankCityCount} benchmark cities with full dual Top 10 drill-down`}</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              <input id="fhre-rank-search" type="text" class="inp" style="width:205px;height:28px;font-size:12px;padding:3px 9px;" placeholder="${zh ? '🔍 搜城市 / 状元盘 / 板块 / 房企...' : 'Search city / project / dev...'}" value="${esc(rankQuery)}" oninput="FinHubRealEstate.setRankSearch(this.value)" />
+              <input id="fhre-rank-search" type="text" class="inp" style="width:205px;height:28px;font-size:12px;padding:3px 9px;" placeholder="${zh ? '🔍 搜城市 / 状元盘 / 板块 / 房企...' : 'Search city / project / dev...'}" value="${esc(rankQuery)}" oncompositionstart="FinHubRealEstate.onRankSearchCompStart()" oncompositionend="FinHubRealEstate.onRankSearchCompEnd(this.value)" oninput="FinHubRealEstate.setRankSearch(this.value, event)" />
               <button class="btn-mini" onclick="FinHubRealEstate.openPoster('china_city_top10','national')">🖼 ${zh ? `导出全国${totalRankCityCount}城双榜海报` : 'Export National Poster'}</button>
             </div>
           </div>
@@ -5643,6 +5658,8 @@
     openPoster,
     exportDataCsv,
     setRankSearch,
+    onRankSearchCompStart,
+    onRankSearchCompEnd,
     drawPosterCanvas,
     renderPosterControls,
     updatePosterField,

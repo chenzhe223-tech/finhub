@@ -6,6 +6,7 @@
   'use strict';
 
   const STORAGE_REPORT_KEY = 'finhub_gc_report_cfg_v1';
+  let isSearchComposing = false;
 
   // 8 Chapters x 3 Granular Sub-items = 24 Customizable Report Blocks
   const REPORT_SCHEMA = [
@@ -628,7 +629,10 @@
           <span style="font-size:13px;font-weight:700;white-space:nowrap;">🔍 速查全球 50 城</span>
           <input id="fhgc-city-search" class="fhgc-input" style="flex:1;width:auto;min-width:180px;padding:7px 11px;font-size:12.5px;" type="text"
             placeholder="输入城市、国家或产业（如：胡志明、雅加达、东京、新加坡、半导体、AI...）"
-            value="${esc(state.query)}" oninput="FinHubGlobalCities.setSearchQuery(this.value)" />
+            value="${esc(state.query)}"
+            oncompositionstart="FinHubGlobalCities.onSearchCompStart()"
+            oncompositionend="FinHubGlobalCities.onSearchCompEnd(this.value)"
+            oninput="FinHubGlobalCities.setSearchQuery(this.value, event)" />
           ${hasSearch ? `<button class="fhgc-btn mini" onclick="FinHubGlobalCities.setSearchQuery('')">✕ 清空</button>` : ''}
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -2938,14 +2942,22 @@
       if (key !== 'sortBy' && val !== 'all') state.tableExpanded = true;
       render();
     },
-    setSearchQuery(val) {
+    onSearchCompStart() {
+      isSearchComposing = true;
+    },
+    onSearchCompEnd(val) {
+      isSearchComposing = false;
+      this.setSearchQuery(val, null, true);
+    },
+    setSearchQuery(val, evt, force) {
+      if (!force && (isSearchComposing || (evt && evt.isComposing))) return;
       const el = document.getElementById('fhgc-city-search');
       const pos = el ? el.selectionStart : null;
       state.query = val;
       render();
       const next = document.getElementById('fhgc-city-search');
       if (next) {
-        next.focus();
+        try { next.focus({ preventScroll: true }); } catch (_) { try { next.focus(); } catch (__) {} }
         const p = pos !== null ? Math.min(pos, next.value.length) : next.value.length;
         try { next.setSelectionRange(p, p); } catch (_) {}
       }

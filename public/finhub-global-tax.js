@@ -1874,13 +1874,26 @@
     if (colAll) colAll.addEventListener('click', () => { gtState.expandedCodes = {}; render(); });
 
     const search = root.querySelector('#fhgt-search-input');
-    if (search) search.addEventListener('input', (e) => {
-      const pos = e.target.selectionStart;
-      gtState.searchQuery = e.target.value;
-      render();
-      const next = root.querySelector('#fhgt-search-input');
-      if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (_) {} }
-    });
+    if (search) {
+      let isComp = false;
+      const commitSearch = (target) => {
+        const pos = target && typeof target.selectionStart === 'number' ? target.selectionStart : null;
+        gtState.searchQuery = target ? target.value : '';
+        render();
+        const next = root.querySelector('#fhgt-search-input');
+        if (next) {
+          try { next.focus({ preventScroll: true }); } catch (_) { try { next.focus(); } catch (__) {} }
+          const p = pos !== null ? Math.min(pos, next.value.length) : next.value.length;
+          try { next.setSelectionRange(p, p); } catch (_) {}
+        }
+      };
+      search.addEventListener('compositionstart', () => { isComp = true; });
+      search.addEventListener('compositionend', (e) => { isComp = false; commitSearch(e.target || search); });
+      search.addEventListener('input', (e) => {
+        if (isComp || (e && e.isComposing)) return;
+        commitSearch(e.target || search);
+      });
+    }
 
     root.querySelectorAll('[data-gt-open]').forEach((el) => el.addEventListener('click', () => { gtState.detailCode = el.getAttribute('data-gt-open'); render(); }));
 
