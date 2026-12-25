@@ -185,7 +185,7 @@
     return null;
   }
 
-  // Universal DOM <BrandLogo /> component with 3-tier fallback (Simple Icons -> Favicon -> Monogram)
+  // Universal DOM <BrandLogo /> component with inline SVG priority + 3-tier fallback (Inline SVG -> Simple Icons -> Favicon -> Monogram)
   function renderBrandLogoHtml(b, size, opts) {
     const o = opts || {};
     const sz = size || 36;
@@ -197,10 +197,19 @@
     const fontSize = Math.max(10, Math.round(sz * 0.36));
     const iconPad = Math.max(4, Math.round(sz * 0.2));
     const iconSize = Math.max(12, sz - iconPad * 2);
+    const borderStyle = o.transparent ? '' : 'box-shadow:inset 0 0 0 1px rgba(255,255,255,0.14);';
+
+    // Priority 0: Built-in Zero-CORS inline vector SVG registry (Top 50 brands)
+    const reg = typeof window !== 'undefined' ? window.FinHubBrandSvgRegistry : null;
+    if (reg && reg.hasInlineMark(b.id)) {
+      const svgMarkup = reg.getSvgMarkup(b.id, iconSize, iconSize);
+      if (svgMarkup) {
+        return `<span class="fhgb-logo-badge" style="width:${sz}px;height:${sz}px;border-radius:${radius}px;background:${bg};color:${fg};${borderStyle}" title="${esc(b.zh)} (${esc(b.en)})">${svgMarkup}</span>`;
+      }
+    }
 
     const primaryUrl = b.logoSlug ? `https://cdn.simpleicons.org/${encodeURIComponent(b.logoSlug)}/${fgHex}` : '';
     const fallbackUrl = b.domain ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(b.domain)}&sz=128` : '';
-    const borderStyle = o.transparent ? '' : 'box-shadow:inset 0 0 0 1px rgba(255,255,255,0.14);';
 
     let imgTag = '';
     if (primaryUrl) {
@@ -790,7 +799,8 @@
               <button type="button" class="fhgb-theme-btn ${gbState.theme === 'light' ? 'active' : ''}" onclick="FinHubGlobalBrands.setTheme('light')">☀ 画廊极简白</button>
               <button type="button" class="fhgb-theme-btn ${gbState.theme === 'dark' ? 'active' : ''}" onclick="FinHubGlobalBrands.setTheme('dark')">🌙 深邃金融黑</button>
             </div>
-            <button type="button" class="fhgb-btn primary" onclick="FinHubGlobalBrands.openPoster('treemap')">🟥 矩形树图 / 4模式社媒海报</button>
+            <button type="button" class="fhgb-btn" onclick="FinHubGlobalBrands.openPoster('treemap','book_3d')">📚 3D 书雕动态海报</button>
+            <button type="button" class="fhgb-btn primary" onclick="FinHubGlobalBrands.openPoster('treemap')">🟥 高定海报 (白/黑/3D)</button>
           </div>
         </div>
 
@@ -1873,9 +1883,14 @@
       const sec = document.getElementById('sec-macro-econ');
       if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
-    openPoster(layoutId) {
-      gbState.poster.layout = normalizeLayoutId(layoutId);
+    openPoster(layoutId, styleId) {
+      const normLay = normalizeLayoutId(layoutId);
+      const effStyle = styleId || (gbState.theme === 'dark' ? 'obsidian_dark' : 'gallery_white');
+      gbState.poster.layout = normLay;
       gbState.poster.theme = gbState.theme;
+      if (typeof window !== 'undefined' && window.FinHubBrandsPoster) {
+        window.FinHubBrandsPoster.setOpenConfig(normLay, effStyle, gbState.poster.brandId);
+      }
       if (!gbState.loaded) ensureLoaded();
       if (typeof window.openPosterModal === 'function') window.openPosterModal('global_brands_full');
     },
@@ -1887,12 +1902,24 @@
     },
     updatePosterField(key, val, quietPanel) {
       gbState.poster[key] = val;
+      if (typeof window !== 'undefined' && window.FinHubBrandsPoster) {
+        if (key === 'theme') window.FinHubBrandsPoster.updateField('style', val === 'dark' ? 'obsidian_dark' : 'gallery_white', quietPanel);
+        else window.FinHubBrandsPoster.updateField(key, val, quietPanel);
+        return;
+      }
       triggerPosterRedraw();
       if (!quietPanel) renderPosterControls();
     },
-    renderPosterControls,
-    drawPosterCanvas,
+    renderPosterControls() {
+      if (typeof window !== 'undefined' && window.FinHubBrandsPoster) return window.FinHubBrandsPoster.renderPosterControls();
+      return renderPosterControls();
+    },
+    drawPosterCanvas(canvas, st, opts) {
+      if (typeof window !== 'undefined' && window.FinHubBrandsPoster) return window.FinHubBrandsPoster.drawPosterCanvas(canvas, st, opts);
+      return drawPosterCanvas(canvas);
+    },
     getPosterFilenameSlug() {
+      if (typeof window !== 'undefined' && window.FinHubBrandsPoster) return window.FinHubBrandsPoster.getPosterFilenameSlug();
       const cfg = gbState.poster;
       return `GLOBAL-BRANDS-${cfg.layout.toUpperCase()}-${cfg.theme.toUpperCase()}-${cfg.scale}X`;
     },

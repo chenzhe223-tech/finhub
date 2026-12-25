@@ -2652,6 +2652,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <script src="/finhub-global-tax.js"></script>
   <script src="/finhub-developed-economies.js"></script>
   <script src="/finhub-macro-poster.js"></script>
+  <script src="/finhub-brand-svg-registry.js"></script>
+  <script src="/finhub-brands-poster.js"></script>
   <script src="/finhub-global-brands.js"></script>
   <script src="/finhub-global-cities.js"></script>
   <script src="/finhub-edu-compass.js"></script>
@@ -6488,7 +6490,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <span class="sec-sub mono mobile-hide">10 Sectors · 22 Countries · Gallery White &amp; Obsidian Dark</span>
                 <button class="btn" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.setTab('matrix')">🌍 ${isZh ? "徽章墙" : "Power Map"}</button>
                 <button class="btn" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.setTab('pk')">⚔️ ${isZh ? "双雄PK" : "PK Tape"}</button>
-                <button class="btn primary" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.openPoster('treemap')">🟥 ${isZh ? "树图 / 4模式海报" : "4-Mode Poster"}</button>
+                <button class="btn" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.openPoster('treemap','book_3d')">📚 ${isZh ? "3D书雕动态海报" : "3D Book Sculpture"}</button>
+                <button class="btn primary" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.openPoster('treemap')">🟥 ${isZh ? "高定海报 (白/黑/3D)" : "3-Style Poster"}</button>
               </div>
             </div>
             <div class="card" style="padding:0;background:transparent;border:0;box-shadow:none;">
@@ -17545,6 +17548,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         cancelAnimationFrame(posterAnimRaf);
         posterAnimRaf = null;
       }
+      if (window.FinHubBrandsPoster) window.FinHubBrandsPoster.stopBookLoop();
     }
 
     function scrubPosterAnim(p) {
@@ -29301,7 +29305,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       { id: "trade",                kind: "static", badge: "自定义模块海报",   icon: "🚢", zh: "世界贸易往来专题海报",     desc: "WTO商品/服务贸易总盘、核心双边走廊、主要国家进出口结构与贸易指数", action: "launchHubSingle('trade')" },
       { id: "corp",                 kind: "static", badge: "年报研报海报",     icon: "📑", zh: "全球龙头企业年报研报海报", desc: "12家全球科技与金融龙头年报三年营收净利、核心KPI与AI研判摘录", action: "launchHubSingle('corp')" },
       { id: "macro",                kind: "static", badge: "6版式 · 5画幅 · 小绿书3:4", icon: "🌐", zh: "世界经济宏观专题海报 (2×)", desc: "支持宏观全景、人均GDP/PPP、核心城市Top20、发达体三大产业结构、全球品牌矩阵与爆款社媒封面，内置零溢出自检", action: "launchHubSingle('macro')" },
-      { id: "global_brands_full",   kind: "static", badge: "4模式 · 画廊白/黑 · 2×/3×", icon: "🏆", zh: "全球100知名品牌商业图鉴海报", desc: "支持 Squarified 矩形树图矩阵、Apple 风格 Bento 商业名片、双雄硬核 PK 战报与国家/行业徽章墙，零米黄 3:4 竖屏直出", action: "launchHubSingle('global_brands_full')" }
+      { id: "global_brands_full",   kind: "static", badge: "白/黑暗纹/3D书雕 · PNG+6s视频", icon: "🏆", zh: "全球100品牌高定与3D书雕海报", desc: "内置Top50零CORS矢量Logo注册表；支持画廊极简白、深邃金融黑·暗纹版、5层3D书雕动态海报与PNG/6秒视频双轨导出", action: "launchHubSingle('global_brands_full')" }
     ];
 
     function launchHubSingle(mode) {
