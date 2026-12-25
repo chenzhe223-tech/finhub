@@ -71,7 +71,14 @@ assert.ok(box.innerHTML.includes('中国内地（对照基线）'), 'Render must
 assert.ok(box.innerHTML.includes('台积电') || box.innerHTML.includes('中国台湾'), 'Render must include Taiwan economy');
 assert.ok(box.innerHTML.includes('中国香港'), 'Render must include Hong Kong');
 assert.ok(box.innerHTML.includes('中国澳门'), 'Render must include Macao');
-assert.ok(box.innerHTML.includes('svg viewBox='), 'Render must include 3-sector stacked SVG chart');
+assert.ok(box.innerHTML.includes('fhde-stack-table'), 'Render must include refactored 3-sector stacked chart grid');
+assert.ok(box.innerHTML.includes('<span>工业</span>') && box.innerHTML.includes('<span>含制造业</span>') && box.innerHTML.includes('<span>服务业</span>'), 'Stacked chart must show 3 aligned column headers');
+assert.ok(box.innerHTML.includes('fhde-seg-ind-mfg'), 'Stacked chart must include manufacturing sub-layer hatch');
+assert.ok(box.innerHTML.includes('中国内地（对照）') && box.innerHTML.includes('is-bm'), 'Stacked chart must highlight China benchmark row cleanly');
+assert.ok(styleNodes[0].textContent.includes('#6B9E78') && styleNodes[0].textContent.includes('#E07A5F') && styleNodes[0].textContent.includes('#2B4C7E') && styleNodes[0].textContent.includes('#FDF6E3'), 'Must apply new soft palette and benchmark row tint');
+assert.ok(box.innerHTML.includes('按工业占比') && box.innerHTML.includes('按制造业占比') && box.innerHTML.includes('按服务业占比'), 'Must include quick sort buttons');
+assert.ok(box.innerHTML.includes('>6.8%<'), 'Benchmark agri segment >= 5% must display internal percentage');
+assert.ok(!box.innerHTML.includes('>0.9%<'), 'USA agri segment < 5% must auto-hide internal percentage');
 
 // IME guard test: during composition, search query must NOT change
 mod.onSearchCompStart();

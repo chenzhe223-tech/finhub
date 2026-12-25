@@ -92,10 +92,46 @@
       .fhde-chip { border: 1px solid var(--border-hairline); background: var(--bg-card); color: var(--ink-secondary); padding: 4px 10px; border-radius: 999px; font-size: 11.5px; cursor: pointer; }
       .fhde-chip.active { background: var(--border-strong, #22252A); color: var(--bg-card, #fff); border-color: var(--border-strong, #22252A); font-weight: 700; }
       .fhde-search { min-width: 240px; flex: 1; max-width: 390px; padding: 5px 10px; font-size: 12px; border: 1px solid var(--border-hairline); border-radius: 6px; background: var(--bg-card); color: var(--ink-primary); }
-      .fhde-legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 11px; color: var(--ink-secondary); }
-      .fhde-lg-item { display: inline-flex; align-items: center; gap: 5px; }
-      .fhde-lg-sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-      .fhde-svg-wrap { overflow-x: auto; padding-bottom: 4px; }
+      .fhde-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 11.5px; color: var(--ink-secondary); }
+      .fhde-lg-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+      .fhde-lg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+      .fhde-lg-dot-mfg { background: repeating-linear-gradient(-45deg, #C85A3F, #C85A3F 2.5px, #E39179 2.5px, #E39179 4.5px); }
+      .fhde-sort-pills { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+      .fhde-sort-pill { border: 1px solid var(--border-hairline); background: var(--bg-card); color: var(--ink-secondary); padding: 3px 9px; border-radius: 999px; font-size: 11px; cursor: pointer; white-space: nowrap; transition: all .15s; }
+      .fhde-sort-pill:hover { border-color: var(--ink-secondary); color: var(--ink-primary); }
+      .fhde-sort-pill.active { background: #2B4C7E; color: #fff; border-color: #2B4C7E; font-weight: 700; }
+      .fhde-stack-wrap { overflow-x: auto; padding-bottom: 4px; }
+      .fhde-stack-table { min-width: 660px; display: flex; flex-direction: column; }
+      .fhde-stack-row { display: grid; grid-template-columns: 116px minmax(260px, 1fr) 246px; column-gap: 14px; align-items: center; padding: 6px 10px 6px 12px; border-radius: 6px; border-left: 3px solid transparent; }
+      .fhde-stack-row + .fhde-stack-row { margin-top: 2px; }
+      .fhde-stack-row.is-head { padding: 4px 10px 8px 12px; border-bottom: 1px solid var(--border-hairline); border-radius: 0; margin-bottom: 6px; font-size: 11px; color: var(--ink-muted); }
+      .fhde-stack-row.is-head + .fhde-stack-row { margin-top: 0; }
+      .fhde-stack-row.is-bm { background: #FDF6E3; border-left: 3px solid #D4AF37; margin-bottom: 6px; }
+      .fhde-stack-row:not(.is-head):not(.is-bm):hover { background: rgba(43, 76, 126, 0.035); }
+      .fhde-stack-name { font-size: 12px; font-weight: 600; color: var(--ink-primary); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .fhde-stack-row.is-bm .fhde-stack-name { font-weight: 800; color: #7C5819; }
+      .fhde-stack-axis { position: relative; height: 14px; font-size: 10px; font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+      .fhde-stack-axis span { position: absolute; top: 0; transform: translateX(-50%); }
+      .fhde-stack-axis span:first-child { transform: translateX(0); }
+      .fhde-stack-axis span:last-child { transform: translateX(-100%); }
+      .fhde-stack-track-wrap { position: relative; display: flex; align-items: center; height: 24px; }
+      .fhde-stack-gridlines { position: absolute; inset: -6px 0; pointer-events: none; z-index: 0; }
+      .fhde-stack-gridlines i { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(100, 116, 139, 0.24); }
+      .fhde-stack-bar { position: relative; z-index: 1; display: flex; width: 100%; height: 18px; border-radius: 4px; overflow: hidden; background: rgba(148, 163, 184, 0.12); box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.04); }
+      .fhde-seg { position: relative; display: flex; align-items: center; justify-content: center; height: 100%; box-sizing: border-box; font-size: 10px; font-weight: 700; font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; color: #FFFFFF; line-height: 1; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18); white-space: nowrap; }
+      .fhde-seg + .fhde-seg { border-left: 1.5px solid #FFFFFF; }
+      .fhde-seg-agri { background: #6B9E78; }
+      .fhde-seg-ind { background: #E07A5F; overflow: hidden; }
+      .fhde-seg-ind-mfg { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(-45deg, #C85A3F, #C85A3F 4px, rgba(255, 255, 255, 0.16) 4px, rgba(255, 255, 255, 0.16) 7px); pointer-events: none; }
+      .fhde-seg-ind > .fhde-seg-lbl { position: relative; z-index: 1; }
+      .fhde-seg-svc { background: #2B4C7E; }
+      .fhde-stack-nums { display: grid; grid-template-columns: 74px 86px 74px; column-gap: 6px; align-items: center; min-width: 246px; font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+      .fhde-stack-nums > span { text-align: right; white-space: nowrap; }
+      .fhde-stack-row.is-head .fhde-stack-nums { font-family: inherit; font-size: 11px; font-weight: 700; color: var(--ink-secondary); }
+      .fhde-stack-row.is-bm .fhde-stack-nums > span { font-weight: 800; color: #7C5819; }
+      .fhde-num-ind { color: #B85239; font-weight: 600; }
+      .fhde-num-mfg { color: #8F3E2A; font-weight: 600; }
+      .fhde-num-svc { color: #2B4C7E; font-weight: 600; }
       .fhde-list { display: flex; flex-direction: column; gap: 8px; }
       .fhde-card { border: 1px solid var(--border-hairline); border-radius: 9px; background: var(--bg-card); overflow: hidden; }
       .fhde-card.is-benchmark { border-color: #D4AF37; border-width: 1.5px; background: rgba(212,175,55,0.04); }
@@ -165,7 +201,7 @@
     return sorted;
   }
 
-  function renderStackedBarSvg(rows, zh) {
+  function renderStackedBarChart(rows, zh) {
     const chartRows = rows.slice();
     if (deState.showChinaBenchmark && deState.data && deState.data.chinaBenchmark) {
       const cn = deState.data.chinaBenchmark;
@@ -175,57 +211,69 @@
     }
     const maxVisible = deState.showFullStack ? chartRows.length : Math.min(18, chartRows.length);
     const drawRows = chartRows.slice(0, maxVisible);
-    const labelW = 122;
-    const barW = 540;
-    const rightW = 128;
-    const rowH = 22;
-    const topPad = 24;
-    const totalW = labelW + barW + rightW;
-    const totalH = topPad + drawRows.length * rowH + 14;
 
-    const svgRows = drawRows.map((e, i) => {
-      const y = topPad + i * rowH;
+    const headHtml = `
+      <div class="fhde-stack-row is-head">
+        <div class="fhde-stack-name" style="color:var(--ink-muted);font-weight:700;">${zh ? '经济体' : 'Economy'}</div>
+        <div class="fhde-stack-axis">
+          <span style="left:0%;">0%</span>
+          <span style="left:25%;">25%</span>
+          <span style="left:50%;">50%</span>
+          <span style="left:75%;">75%</span>
+          <span style="left:100%;">100%</span>
+        </div>
+        <div class="fhde-stack-nums">
+          <span>${zh ? '工业' : 'Industry'}</span>
+          <span>${zh ? '含制造业' : 'Incl. Mfg'}</span>
+          <span>${zh ? '服务业' : 'Services'}</span>
+        </div>
+      </div>
+    `;
+
+    const bodyHtml = drawRows.map((e) => {
       const agri = Number(e.industrySplit?.agri || 0);
       const ind = Number(e.industrySplit?.ind || 0);
       const svc = Number(e.industrySplit?.svc || 0);
       const mfg = Number(e.industrySplit?.mfg || 0);
-      const wAgri = (agri / 100) * barW;
-      const wInd = (ind / 100) * barW;
-      const wSvc = Math.max(0, barW - wAgri - wInd);
+      const mfgShareOfInd = ind > 0 ? Math.min(100, Math.max(0, (mfg / ind) * 100)) : 0;
       const isBm = Boolean(e.isBenchmark);
-      const nameTxt = isBm ? '★ 中国内地(对照)' : (zh ? e.zh : e.en);
+      const nameTxt = isBm ? (zh ? '中国内地（对照）' : 'China (Benchmark)') : (zh ? e.zh : e.en);
+
+      const agriLbl = agri >= 5 ? `${agri.toFixed(1)}%` : '';
+      const indLbl = ind >= 5 ? `${ind.toFixed(1)}%` : '';
+      const svcLbl = svc >= 5 ? `${svc.toFixed(1)}%` : '';
+
+      const tipAgri = `${nameTxt} · ${zh ? '农业' : 'Agriculture'} ${agri.toFixed(1)}%`;
+      const tipInd = `${nameTxt} · ${zh ? '工业' : 'Industry'} ${ind.toFixed(1)}%（${zh ? '其中制造业' : 'Mfg'} ${mfg.toFixed(1)}%，${zh ? '占工业比重' : 'share of ind.'} ${mfgShareOfInd.toFixed(0)}%）`;
+      const tipSvc = `${nameTxt} · ${zh ? '服务业' : 'Services'} ${svc.toFixed(1)}%`;
+
       return `
-        <g>
-          ${isBm ? `<rect x="2" y="${y - 2}" width="${totalW - 4}" height="${rowH - 2}" rx="4" fill="rgba(212,175,55,0.12)" stroke="#D4AF37" stroke-width="0.9"/>` : ''}
-          <text x="${labelW - 8}" y="${y + 12}" text-anchor="end" font-size="11" font-weight="${isBm ? '800' : '600'}" fill="${isBm ? '#9A6B2F' : 'var(--ink-primary)'}">${esc(nameTxt)}</text>
-          <rect x="${labelW}" y="${y + 3}" width="${wAgri.toFixed(1)}" height="12" fill="#6C7D47" rx="1">
-            <title>${esc(nameTxt)} ${zh ? '农业' : 'Agri'}: ${agri.toFixed(1)}%</title>
-          </rect>
-          <rect x="${(labelW + wAgri).toFixed(1)}" y="${y + 3}" width="${wInd.toFixed(1)}" height="12" fill="#C2593F">
-            <title>${esc(nameTxt)} ${zh ? '工业' : 'Industry'}: ${ind.toFixed(1)}% (${zh ? '其中制造业' : 'Mfg'} ${mfg.toFixed(1)}%)</title>
-          </rect>
-          <rect x="${(labelW + wAgri + wInd).toFixed(1)}" y="${y + 3}" width="${wSvc.toFixed(1)}" height="12" fill="#24486E" rx="1">
-            <title>${esc(nameTxt)} ${zh ? '服务业' : 'Services'}: ${svc.toFixed(1)}%</title>
-          </rect>
-          <text x="${labelW + barW + 8}" y="${y + 12}" font-size="10.5" font-family="var(--font-mono, monospace)" fill="var(--ink-secondary)">${zh ? '工' : 'I'} ${ind.toFixed(0)}% · ${zh ? '制' : 'M'} ${mfg.toFixed(0)}% · ${zh ? '服' : 'S'} ${svc.toFixed(0)}%</text>
-        </g>
+        <div class="fhde-stack-row ${isBm ? 'is-bm' : ''}">
+          <div class="fhde-stack-name" title="${esc(nameTxt)}">${esc(nameTxt)}</div>
+          <div class="fhde-stack-track-wrap">
+            <div class="fhde-stack-gridlines" aria-hidden="true">
+              <i style="left:0%;"></i>
+              <i style="left:25%;"></i>
+              <i style="left:50%;"></i>
+              <i style="left:75%;"></i>
+              <i style="left:100%;"></i>
+            </div>
+            <div class="fhde-stack-bar">
+              ${agri > 0 ? `<div class="fhde-seg fhde-seg-agri" style="width:${agri.toFixed(2)}%;" title="${esc(tipAgri)}">${agriLbl ? `<span class="fhde-seg-lbl">${agriLbl}</span>` : ''}</div>` : ''}
+              ${ind > 0 ? `<div class="fhde-seg fhde-seg-ind" style="width:${ind.toFixed(2)}%;" title="${esc(tipInd)}">${mfg > 0 ? `<span class="fhde-seg-ind-mfg" style="width:${mfgShareOfInd.toFixed(1)}%;" aria-hidden="true"></span>` : ''}${indLbl ? `<span class="fhde-seg-lbl">${indLbl}</span>` : ''}</div>` : ''}
+              ${svc > 0 ? `<div class="fhde-seg fhde-seg-svc" style="width:${svc.toFixed(2)}%;" title="${esc(tipSvc)}">${svcLbl ? `<span class="fhde-seg-lbl">${svcLbl}</span>` : ''}</div>` : ''}
+            </div>
+          </div>
+          <div class="fhde-stack-nums">
+            <span class="fhde-num-ind">${ind.toFixed(1)}%</span>
+            <span class="fhde-num-mfg">${mfg.toFixed(1)}%</span>
+            <span class="fhde-num-svc">${svc.toFixed(1)}%</span>
+          </div>
+        </div>
       `;
     }).join('');
 
-    const ticks = [0, 25, 50, 75, 100].map((t) => {
-      const tx = labelW + (t / 100) * barW;
-      return `<g>
-        <line x1="${tx}" y1="${topPad - 4}" x2="${tx}" y2="${totalH - 12}" stroke="var(--border-hairline)" stroke-dasharray="2,3" stroke-width="0.7" />
-        <text x="${tx}" y="13" text-anchor="middle" font-size="10" font-family="var(--font-mono, monospace)" fill="var(--ink-muted)">${t}%</text>
-      </g>`;
-    }).join('');
-
-    return `
-      <svg viewBox="0 0 ${totalW} ${totalH}" style="width:100%;min-width:640px;height:auto;display:block;">
-        ${ticks}
-        ${svgRows}
-      </svg>
-    `;
+    return `<div class="fhde-stack-table" role="table" aria-label="${zh ? '三大产业结构 100% 堆叠对比图' : '3-Sector Industry Composition'}">${headHtml}${bodyHtml}</div>`;
   }
 
   function renderEconomyCard(e, sectorMap, zh, isBenchmark) {
@@ -259,9 +307,9 @@
 
           <div class="fhde-col-hide-sm">
             <div class="fhde-mini-bar" title="${zh ? `农 ${sp.agri}% / 工 ${sp.ind}% (制 ${sp.mfg}%) / 服 ${sp.svc}%` : `Agri ${sp.agri}% / Ind ${sp.ind}% / Svc ${sp.svc}%`}">
-              <span style="width:${sp.agri}%;background:#6C7D47;"></span>
-              <span style="width:${sp.ind}%;background:#C2593F;"></span>
-              <span style="width:${sp.svc}%;background:#24486E;"></span>
+              <span style="width:${sp.agri}%;background:#6B9E78;"></span>
+              <span style="width:${sp.ind}%;background:#E07A5F;"></span>
+              <span style="width:${sp.svc}%;background:#2B4C7E;"></span>
             </div>
             <div class="mono" style="font-size:10px;color:var(--ink-secondary);margin-top:3px;">${zh ? `农${sp.agri}% · 工${sp.ind}%(制${sp.mfg}%) · 服${sp.svc}%` : `A${sp.agri} I${sp.ind}(M${sp.mfg}) S${sp.svc}`}</div>
           </div>
@@ -439,21 +487,31 @@
         </div>
 
         <div class="fhde-panel">
-          <div class="fhde-panel-head">
+          <div class="fhde-panel-head" style="align-items:flex-start;">
             <div>
               <div class="fhde-panel-title">${zh ? '📊 三大产业结构 100% 堆叠对比图' : '3-Sector Industry Composition (100% Stacked)'}</div>
-              <div class="fhde-panel-sub">${zh ? `当前展示 ${Math.min(deState.showFullStack ? 99 : 18, filtered.length + (deState.showChinaBenchmark ? 1 : 0))} 个经济体（悬停条形查看制造业细项）` : 'Hover bars for manufacturing sub-share'}</div>
+              <div class="fhde-panel-sub">${zh ? `当前展示 ${Math.min(deState.showFullStack ? 99 : 18, filtered.length + (deState.showChinaBenchmark ? 1 : 0))} 个经济体 · 色块 <5% 时自动隐藏内部文字（悬停查看明细）` : 'Hover bars for details (<5% labels auto-hidden)'}</div>
             </div>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
               <div class="fhde-legend">
-                <span class="fhde-lg-item"><span class="fhde-lg-sw" style="background:#6C7D47;"></span>${zh ? '农业' : 'Agri'}</span>
-                <span class="fhde-lg-item"><span class="fhde-lg-sw" style="background:#C2593F;"></span>${zh ? '工业(含制造)' : 'Industry'}</span>
-                <span class="fhde-lg-item"><span class="fhde-lg-sw" style="background:#24486E;"></span>${zh ? '服务业' : 'Services'}</span>
+                <span class="fhde-lg-item"><span class="fhde-lg-dot" style="background:#6B9E78;"></span>${zh ? '农业' : 'Agri'}</span>
+                <span class="fhde-lg-item"><span class="fhde-lg-dot" style="background:#E07A5F;"></span>${zh ? '工业(含制造)' : 'Industry'}</span>
+                <span class="fhde-lg-item"><span class="fhde-lg-dot fhde-lg-dot-mfg"></span>${zh ? '制造业占比斜纹' : 'Mfg sub-layer'}</span>
+                <span class="fhde-lg-item"><span class="fhde-lg-dot" style="background:#2B4C7E;"></span>${zh ? '服务业' : 'Services'}</span>
               </div>
-              ${filtered.length > 18 ? `<button type="button" class="btn-mini" onclick="FinHubDevelopedEconomies.toggleFullStack()">${deState.showFullStack ? (zh ? '仅看前 18 个' : 'Show Top 18') : (zh ? `展开全部 ${filtered.length} 个` : `Show All ${filtered.length}`)}</button>` : ''}
             </div>
           </div>
-          <div class="fhde-svg-wrap">${renderStackedBarSvg(filtered, zh)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div class="fhde-sort-pills">
+              <span style="font-size:11px;color:var(--ink-muted);margin-right:2px;">${zh ? '快速排序：' : 'Sort by:'}</span>
+              <button type="button" class="fhde-sort-pill ${deState.sortKey === 'ind_desc' ? 'active' : ''}" onclick="FinHubDevelopedEconomies.setSort('ind_desc')">${zh ? '按工业占比' : 'Industry %'}</button>
+              <button type="button" class="fhde-sort-pill ${deState.sortKey === 'mfg_desc' ? 'active' : ''}" onclick="FinHubDevelopedEconomies.setSort('mfg_desc')">${zh ? '按制造业占比' : 'Mfg %'}</button>
+              <button type="button" class="fhde-sort-pill ${deState.sortKey === 'svc_desc' ? 'active' : ''}" onclick="FinHubDevelopedEconomies.setSort('svc_desc')">${zh ? '按服务业占比' : 'Services %'}</button>
+              <button type="button" class="fhde-sort-pill ${deState.sortKey === 'gdp_desc' ? 'active' : ''}" onclick="FinHubDevelopedEconomies.setSort('gdp_desc')">${zh ? '按 GDP 总量' : 'GDP'}</button>
+            </div>
+            ${filtered.length > 18 ? `<button type="button" class="btn-mini" onclick="FinHubDevelopedEconomies.toggleFullStack()">${deState.showFullStack ? (zh ? '仅看前 18 个' : 'Show Top 18') : (zh ? `展开全部 ${filtered.length} 个` : `Show All ${filtered.length}`)}</button>` : ''}
+          </div>
+          <div class="fhde-stack-wrap">${renderStackedBarChart(filtered, zh)}</div>
         </div>
 
         <div style="font-size:11.5px;color:var(--ink-secondary);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
