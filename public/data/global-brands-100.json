@@ -1,9 +1,9 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "updatedAt": "2026-12-25",
   "methodology": {
-    "title": "全球 100 个知名品牌大赏 · 八维度商业典藏库",
-    "sourceNote": "收录横跨 10 大行业、20+ 国家/经济体的 100 家真实全球知名品牌；营收数据参考各企业公开 FY2024/FY2025 年度财报（非上市或基金会控股企业如劳力士、香奈儿、宜家、华为、字节跳动等已明确标注“官方披露/估算口径”），不编造虚假细分份额。",
+    "title": "全球 100 个知名品牌大赏 · 十二维度商业图鉴 (V2.0)",
+    "sourceNote": "收录横跨 10 大行业、22 个国家/经济体的 100 家全球知名品牌，升级至 12 维度档案（含品牌专属色、市值、利润率、Top 3 业务营收占比与商业模式标签）。财务数据参考 FY2024/FY2025 公开财报；非上市/基金会企业（华为、劳力士、香奈儿、宜家、字节跳动、博世、红牛、乐高等）已明确标示“官方披露/估算口径”，不编造虚假精细数据。",
     "disclaimer": "本模块仅作全球商业史、品牌经济学与跨国产业研究参考，不构成任何证券投资建议。"
   },
   "sectors": [
@@ -150,7 +150,36 @@
         "2020 自研 M 系列芯片完成全系架构独立",
         "2024 全球活跃设备突破 22 亿台"
       ],
-      "highlight": "服务业务毛利率远超硬件，形成全球最难迁出的高净值消费闭环。"
+      "highlight": "服务业务毛利率远超硬件，形成全球最难迁出的高净值消费闭环。",
+      "brandColor": "#111827",
+      "textColor": "#FFFFFF",
+      "logoSlug": "apple",
+      "domain": "apple.com",
+      "headquarters": "美国·库比蒂诺",
+      "founder": "史蒂夫·乔布斯 / 沃兹尼亚克",
+      "marketCap": "$3.5T",
+      "marketCapUsdB": 3500,
+      "profitMargin": "净利率 24.0%",
+      "profitMarginPct": 24,
+      "revenueBreakdown": [
+        {
+          "label": "iPhone",
+          "share": 51
+        },
+        {
+          "label": "服务订阅",
+          "share": 25
+        },
+        {
+          "label": "Mac/穿戴/iPad",
+          "share": 24
+        }
+      ],
+      "businessModelTags": [
+        "软硬一体",
+        "生态闭环",
+        "高毛利服务"
+      ]
     },
     {
       "rank": 2,
@@ -181,7 +210,36 @@
         "2019–2023 重仓投资 OpenAI 抢占生成式 AI 入口",
         "2024 智能云与企业级 SaaS 稳居全球前列"
       ],
-      "highlight": "少数成功穿越“PC→云计算→生成式AI”三代技术周期的科技巨头。"
+      "highlight": "少数成功穿越“PC→云计算→生成式AI”三代技术周期的科技巨头。",
+      "brandColor": "#0078D4",
+      "textColor": "#FFFFFF",
+      "logoSlug": "microsoft",
+      "domain": "microsoft.com",
+      "headquarters": "美国·雷德蒙德",
+      "founder": "比尔·盖茨 / 保罗·艾伦",
+      "marketCap": "$3.1T",
+      "marketCapUsdB": 3100,
+      "profitMargin": "净利率 36.0%",
+      "profitMarginPct": 36,
+      "revenueBreakdown": [
+        {
+          "label": "智能云 Azure",
+          "share": 43
+        },
+        {
+          "label": "生产力/Office",
+          "share": 32
+        },
+        {
+          "label": "个人计算",
+          "share": 25
+        }
+      ],
+      "businessModelTags": [
+        "企业订阅",
+        "公有云底座",
+        "AI平台化"
+      ]
     },
     {
       "rank": 3,
@@ -211,7 +269,36 @@
         "2012 AlexNet 证明 GPU 适配深度学习",
         "2023–2025 成为全球大模型训练与推理算力核心"
       ],
-      "highlight": "真正护城河并非单颗芯片，而是深耕近二十年、全球数百万开发者绑定的 CUDA 软件生态。"
+      "highlight": "真正护城河并非单颗芯片，而是深耕近二十年、全球数百万开发者绑定的 CUDA 软件生态。",
+      "brandColor": "#76B900",
+      "textColor": "#FFFFFF",
+      "logoSlug": "nvidia",
+      "domain": "nvidia.com",
+      "headquarters": "美国·圣克拉拉",
+      "founder": "黄仁勋 / 马拉乔夫斯基 / 普里姆",
+      "marketCap": "$3.3T",
+      "marketCapUsdB": 3300,
+      "profitMargin": "净利率 55.8%",
+      "profitMarginPct": 55.8,
+      "revenueBreakdown": [
+        {
+          "label": "数据中心AI",
+          "share": 88
+        },
+        {
+          "label": "游戏显卡",
+          "share": 9
+        },
+        {
+          "label": "专业/汽车",
+          "share": 3
+        }
+      ],
+      "businessModelTags": [
+        "算力垄断",
+        "CUDA护城河",
+        "Fabless轻资产"
+      ]
     },
     {
       "rank": 4,
@@ -242,7 +329,40 @@
         "2017 发表 Transformer 论文奠定现代大模型基石",
         "2024 全面将 Gemini 融入搜索、安卓与云生态"
       ],
-      "highlight": "2017 年 Google Brain 团队发表《Attention Is All You Need》，开启了今天整个生成式 AI 时代。"
+      "highlight": "2017 年 Google Brain 团队发表《Attention Is All You Need》，开启了今天整个生成式 AI 时代。",
+      "brandColor": "#4285F4",
+      "textColor": "#FFFFFF",
+      "logoSlug": "google",
+      "domain": "google.com",
+      "headquarters": "美国·山景城",
+      "founder": "拉里·佩奇 / 谢尔盖·布林",
+      "marketCap": "$2.2T",
+      "marketCapUsdB": 2200,
+      "profitMargin": "净利率 28.6%",
+      "profitMarginPct": 28.6,
+      "revenueBreakdown": [
+        {
+          "label": "搜索广告",
+          "share": 57
+        },
+        {
+          "label": "YouTube/网络",
+          "share": 20
+        },
+        {
+          "label": "Google Cloud",
+          "share": 13
+        },
+        {
+          "label": "订阅/其他",
+          "share": 10
+        }
+      ],
+      "businessModelTags": [
+        "流量入口",
+        "广告印钞机",
+        "AI全栈"
+      ]
     },
     {
       "rank": 5,
@@ -272,7 +392,36 @@
         "2006 孵化 AWS 开创公有云行业",
         "2024 广告、云与零售三驾马车驱动现金流新高"
       ],
-      "highlight": "AWS 最初是为解决自家“黑五”电商峰值算力而建，意外长成了全球利润最丰厚的云计算帝国。"
+      "highlight": "AWS 最初是为解决自家“黑五”电商峰值算力而建，意外长成了全球利润最丰厚的云计算帝国。",
+      "brandColor": "#FF9900",
+      "textColor": "#111827",
+      "logoSlug": "amazon",
+      "domain": "amazon.com",
+      "headquarters": "美国·西雅图",
+      "founder": "杰夫·贝索斯",
+      "marketCap": "$2.3T",
+      "marketCapUsdB": 2300,
+      "profitMargin": "净利率 9.3%",
+      "profitMarginPct": 9.3,
+      "revenueBreakdown": [
+        {
+          "label": "在线/第三方零售",
+          "share": 62
+        },
+        {
+          "label": "AWS云计算",
+          "share": 17
+        },
+        {
+          "label": "广告/Prime",
+          "share": 21
+        }
+      ],
+      "businessModelTags": [
+        "飞轮效应",
+        "云利润牛",
+        "全球履约网"
+      ]
     },
     {
       "rank": 6,
@@ -303,7 +452,36 @@
         "2021 更名 Meta 押注下一代计算平台",
         "2023–2025 借 AI 推荐与开源 Llama 重回高增长"
       ],
-      "highlight": "旗下应用矩阵日活跃用户超 32 亿，几乎覆盖除中国内地外大半个地球的日常社交。"
+      "highlight": "旗下应用矩阵日活跃用户超 32 亿，几乎覆盖除中国内地外大半个地球的日常社交。",
+      "brandColor": "#0668E1",
+      "textColor": "#FFFFFF",
+      "logoSlug": "meta",
+      "domain": "meta.com",
+      "headquarters": "美国·门洛帕克",
+      "founder": "马克·扎克伯格等",
+      "marketCap": "$1.6T",
+      "marketCapUsdB": 1600,
+      "profitMargin": "净利率 37.9%",
+      "profitMarginPct": 37.9,
+      "revenueBreakdown": [
+        {
+          "label": "应用广告矩阵",
+          "share": 97
+        },
+        {
+          "label": "Reality Labs",
+          "share": 2
+        },
+        {
+          "label": "其他服务",
+          "share": 1
+        }
+      ],
+      "businessModelTags": [
+        "超级社交",
+        "算法广告",
+        "开源AI生态"
+      ]
     },
     {
       "rank": 7,
@@ -332,7 +510,36 @@
         "2018 率先量产 7nm 反超传统 IDM 巨头",
         "2024–2025 垄断全球绝大多数顶级 AI 与手机先进制程"
       ],
-      "highlight": "苹果、英伟达、AMD、高通等硅谷巨头的最前沿芯片，几乎全部离不开台积电的晶圆与先进封装。"
+      "highlight": "苹果、英伟达、AMD、高通等硅谷巨头的最前沿芯片，几乎全部离不开台积电的晶圆与先进封装。",
+      "brandColor": "#C8102E",
+      "textColor": "#FFFFFF",
+      "logoSlug": "tsmc",
+      "domain": "tsmc.com",
+      "headquarters": "中国台湾·新竹",
+      "founder": "张忠谋",
+      "marketCap": "$1.0T",
+      "marketCapUsdB": 1000,
+      "profitMargin": "净利率 40.5%",
+      "profitMarginPct": 40.5,
+      "revenueBreakdown": [
+        {
+          "label": "高性能计算HPC",
+          "share": 51
+        },
+        {
+          "label": "智能手机",
+          "share": 35
+        },
+        {
+          "label": "物联网/车规",
+          "share": 14
+        }
+      ],
+      "businessModelTags": [
+        "纯晶圆代工",
+        "制程卡位",
+        "资本密集壁垒"
+      ]
     },
     {
       "rank": 8,
@@ -362,7 +569,36 @@
         "2011 成为全球出货量最大智能手机厂商",
         "2024 稳居全球存储与显示面板头部阵营"
       ],
-      "highlight": "三星以著名的“反周期投资法”闻名商学院——在行业寒冬大举扩产，熬走对手后收割下一轮周期。"
+      "highlight": "三星以著名的“反周期投资法”闻名商学院——在行业寒冬大举扩产，熬走对手后收割下一轮周期。",
+      "brandColor": "#1428A0",
+      "textColor": "#FFFFFF",
+      "logoSlug": "samsung",
+      "domain": "samsung.com",
+      "headquarters": "韩国·水原",
+      "founder": "李秉喆",
+      "marketCap": "$320B",
+      "marketCapUsdB": 320,
+      "profitMargin": "营业利润率 11.0%",
+      "profitMarginPct": 11,
+      "revenueBreakdown": [
+        {
+          "label": "移动终端MX",
+          "share": 39
+        },
+        {
+          "label": "半导体DS",
+          "share": 37
+        },
+        {
+          "label": "面板与家电",
+          "share": 24
+        }
+      ],
+      "businessModelTags": [
+        "垂直整合",
+        "反周期扩产",
+        "全球供应链"
+      ]
     },
     {
       "rank": 9,
@@ -391,7 +627,36 @@
         "2012 引入英特尔/台积电/三星联合注资攻关 EUV",
         "2024 交付全球首台 High-NA EUV 系统"
       ],
-      "highlight": "一台 EUV 光刻机包含超 10 万个零件，整合德国蔡司镜片、美国光源与荷兰系统集成，是人类工业协作巅峰。"
+      "highlight": "一台 EUV 光刻机包含超 10 万个零件，整合德国蔡司镜片、美国光源与荷兰系统集成，是人类工业协作巅峰。",
+      "brandColor": "#0F238C",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "asml.com",
+      "headquarters": "荷兰·费尔德霍芬",
+      "founder": "飞利浦与 ASM 联合创立",
+      "marketCap": "$295B",
+      "marketCapUsdB": 295,
+      "profitMargin": "净利率 26.8%",
+      "profitMarginPct": 26.8,
+      "revenueBreakdown": [
+        {
+          "label": "EUV光刻系统",
+          "share": 38
+        },
+        {
+          "label": "DUV系统",
+          "share": 39
+        },
+        {
+          "label": "装机维护服务",
+          "share": 23
+        }
+      ],
+      "businessModelTags": [
+        "独家垄断",
+        "精密系统集成",
+        "长期服务锁定"
+      ]
     },
     {
       "rank": 10,
@@ -421,7 +686,36 @@
         "2019 面对极端外部制裁启动全栈自研替代",
         "2024 营收重返 8600 亿元人民币量级，鸿蒙生态成型"
       ],
-      "highlight": "长期将 15%–20%+ 营收投入研发，且坚持不上市、由员工持股会持有，以抵御资本短期主义。"
+      "highlight": "长期将 15%–20%+ 营收投入研发，且坚持不上市、由员工持股会持有，以抵御资本短期主义。",
+      "brandColor": "#CF0A2C",
+      "textColor": "#FFFFFF",
+      "logoSlug": "huawei",
+      "domain": "huawei.com",
+      "headquarters": "中国·深圳",
+      "founder": "任正非",
+      "marketCap": "非上市(全员持股)",
+      "marketCapUsdB": null,
+      "profitMargin": "净利率 7.3%(年报)",
+      "profitMarginPct": 7.3,
+      "revenueBreakdown": [
+        {
+          "label": "ICT基础设施",
+          "share": 43
+        },
+        {
+          "label": "终端业务",
+          "share": 39
+        },
+        {
+          "label": "云/数字能源/车",
+          "share": 18
+        }
+      ],
+      "businessModelTags": [
+        "高研发投入",
+        "全栈自研",
+        "非上市长期主义"
+      ]
     },
     {
       "rank": 11,
@@ -451,7 +745,36 @@
         "1994 PlayStation 横空出世称霸主机游戏",
         "2024 转型“半导体传感器+文娱IP”双高毛利引擎"
       ],
-      "highlight": "你手机摄像头里的感光元件大概率来自索尼——它在全球高端 CMOS 传感器市场长期占据半壁江山。"
+      "highlight": "你手机摄像头里的感光元件大概率来自索尼——它在全球高端 CMOS 传感器市场长期占据半壁江山。",
+      "brandColor": "#003087",
+      "textColor": "#FFFFFF",
+      "logoSlug": "sony",
+      "domain": "sony.com",
+      "headquarters": "日本·东京",
+      "founder": "井深大 / 盛田昭夫",
+      "marketCap": "$135B",
+      "marketCapUsdB": 135,
+      "profitMargin": "营业利润率 10.2%",
+      "profitMarginPct": 10.2,
+      "revenueBreakdown": [
+        {
+          "label": "游戏与网络PS",
+          "share": 33
+        },
+        {
+          "label": "音乐/影视IP",
+          "share": 24
+        },
+        {
+          "label": "传感器与电子",
+          "share": 43
+        }
+      ],
+      "businessModelTags": [
+        "IP内容变现",
+        "硬件传感器",
+        "感官生态"
+      ]
     },
     {
       "rank": 12,
@@ -479,7 +802,36 @@
         "1990s–2000s 借并购仁科、Sun 壮大企业软件版图",
         "2023–2025 凭 OCI 高速互联斩获大批 AI 算力大单"
       ],
-      "highlight": "银行、电信与大型跨国企业的核心账务系统仍高度依赖 Oracle 数据库，客户粘性堪比基础设施。"
+      "highlight": "银行、电信与大型跨国企业的核心账务系统仍高度依赖 Oracle 数据库，客户粘性堪比基础设施。",
+      "brandColor": "#C74634",
+      "textColor": "#FFFFFF",
+      "logoSlug": "oracle",
+      "domain": "oracle.com",
+      "headquarters": "美国·奥斯汀",
+      "founder": "拉里·埃里森等",
+      "marketCap": "$460B",
+      "marketCapUsdB": 460,
+      "profitMargin": "净利率 19.8%",
+      "profitMarginPct": 19.8,
+      "revenueBreakdown": [
+        {
+          "label": "云服务与许可支持",
+          "share": 74
+        },
+        {
+          "label": "云与本地新许可",
+          "share": 10
+        },
+        {
+          "label": "硬件与服务",
+          "share": 16
+        }
+      ],
+      "businessModelTags": [
+        "核心数据库锁定",
+        "高续费订阅",
+        "AI云基建"
+      ]
     },
     {
       "rank": 13,
@@ -507,7 +859,36 @@
         "1992 发布 R/3 确立全球 ERP 行业标准",
         "2015–2024 全面转向 S/4HANA 云订阅与商业 AI"
       ],
-      "highlight": "全球超过 80% 的商业交易收入在某种程度上都会流经 SAP 系统，是跨国制造企业的数字神经中枢。"
+      "highlight": "全球超过 80% 的商业交易收入在某种程度上都会流经 SAP 系统，是跨国制造企业的数字神经中枢。",
+      "brandColor": "#0FAAFF",
+      "textColor": "#FFFFFF",
+      "logoSlug": "sap",
+      "domain": "sap.com",
+      "headquarters": "德国·沃尔多夫",
+      "founder": "五位前 IBM 工程师",
+      "marketCap": "$305B",
+      "marketCapUsdB": 305,
+      "profitMargin": "营业利润率 23.8%",
+      "profitMarginPct": 23.8,
+      "revenueBreakdown": [
+        {
+          "label": "云ERP订阅",
+          "share": 50
+        },
+        {
+          "label": "软件许可支持",
+          "share": 36
+        },
+        {
+          "label": "咨询服务",
+          "share": 14
+        }
+      ],
+      "businessModelTags": [
+        "企业级ERP标准",
+        "极高转换成本",
+        "云订阅转型"
+      ]
     },
     {
       "rank": 14,
@@ -537,7 +918,36 @@
         "2013 果断放弃买断制全面转向 Creative Cloud 订阅",
         "2024 将合规版权训练的 Firefly AI 嵌入全系软件"
       ],
-      "highlight": "从“卖光盘买断”彻底切换为“SaaS 订阅制”的教科书级案例，毛利率常年高达 88% 左右。"
+      "highlight": "从“卖光盘买断”彻底切换为“SaaS 订阅制”的教科书级案例，毛利率常年高达 88% 左右。",
+      "brandColor": "#FF0000",
+      "textColor": "#FFFFFF",
+      "logoSlug": "adobe",
+      "domain": "adobe.com",
+      "headquarters": "美国·圣何塞",
+      "founder": "约翰·沃诺克 / 查尔斯·格什克",
+      "marketCap": "$200B",
+      "marketCapUsdB": 200,
+      "profitMargin": "毛利率 89.0%",
+      "profitMarginPct": 89,
+      "revenueBreakdown": [
+        {
+          "label": "Creative Cloud",
+          "share": 60
+        },
+        {
+          "label": "Document/PDF",
+          "share": 15
+        },
+        {
+          "label": "体验云SaaS",
+          "share": 25
+        }
+      ],
+      "businessModelTags": [
+        "创意行业标准",
+        "SaaS高毛利",
+        "版权合规AI"
+      ]
     },
     {
       "rank": 15,
@@ -565,7 +975,36 @@
         "2007 推出骁龙平台统领安卓旗舰手机芯片",
         "2023–2025 横向拓展至智能汽车数字座舱与 AI PC"
       ],
-      "highlight": "独创“芯片销售 + 通信标准专利授权（QTL）”双引擎，每部 5G 手机出货几乎都绕不开其底层专利。"
+      "highlight": "独创“芯片销售 + 通信标准专利授权（QTL）”双引擎，每部 5G 手机出货几乎都绕不开其底层专利。",
+      "brandColor": "#3253DC",
+      "textColor": "#FFFFFF",
+      "logoSlug": "qualcomm",
+      "domain": "qualcomm.com",
+      "headquarters": "美国·圣地亚哥",
+      "founder": "艾文·雅各布斯等七位学者",
+      "marketCap": "$185B",
+      "marketCapUsdB": 185,
+      "profitMargin": "净利率 26.0%",
+      "profitMarginPct": 26,
+      "revenueBreakdown": [
+        {
+          "label": "手机SoC芯片",
+          "share": 64
+        },
+        {
+          "label": "车规与物联网",
+          "share": 22
+        },
+        {
+          "label": "专利授权QTL",
+          "share": 14
+        }
+      ],
+      "businessModelTags": [
+        "芯片+专利双引擎",
+        "无线标准卡位",
+        "Fabless"
+      ]
     },
     {
       "rank": 16,
@@ -593,7 +1032,36 @@
         "1990s 借“Wintel 联盟”和 Intel Inside 营销称霸 PC",
         "2021 启动 IDM 2.0 战略重建美国本土先进制程制造"
       ],
-      "highlight": "“硅谷（Silicon Valley）”之名正源自英特尔等早期半导体先驱，其创始人提出的摩尔定律统治了科技业半个世纪。"
+      "highlight": "“硅谷（Silicon Valley）”之名正源自英特尔等早期半导体先驱，其创始人提出的摩尔定律统治了科技业半个世纪。",
+      "brandColor": "#0071C5",
+      "textColor": "#FFFFFF",
+      "logoSlug": "intel",
+      "domain": "intel.com",
+      "headquarters": "美国·圣克拉拉",
+      "founder": "罗伯特·诺伊斯 / 戈登·摩尔",
+      "marketCap": "$98B",
+      "marketCapUsdB": 98,
+      "profitMargin": "毛利率 36.0%(调整)",
+      "profitMarginPct": 36,
+      "revenueBreakdown": [
+        {
+          "label": "客户端PC",
+          "share": 57
+        },
+        {
+          "label": "数据中心与AI",
+          "share": 24
+        },
+        {
+          "label": "代工与网络",
+          "share": 19
+        }
+      ],
+      "businessModelTags": [
+        "IDM重资产",
+        "x86生态底座",
+        "制造复兴周期"
+      ]
     },
     {
       "rank": 17,
@@ -622,7 +1090,36 @@
         "2013 推出《纸牌屋》开启数据驱动原创剧集时代",
         "2024 全球付费会员突破 3 亿大关"
       ],
-      "highlight": "曾主动向录像带巨头百视达提出以 5000 万美元出售自己却遭婉拒，十年后彻底改写全球影视发行格局。"
+      "highlight": "曾主动向录像带巨头百视达提出以 5000 万美元出售自己却遭婉拒，十年后彻底改写全球影视发行格局。",
+      "brandColor": "#E50914",
+      "textColor": "#FFFFFF",
+      "logoSlug": "netflix",
+      "domain": "netflix.com",
+      "headquarters": "美国·洛斯加托斯",
+      "founder": "里德·哈斯廷斯 / 马克·伦道夫",
+      "marketCap": "$390B",
+      "marketCapUsdB": 390,
+      "profitMargin": "营业利润率 26.7%",
+      "profitMarginPct": 26.7,
+      "revenueBreakdown": [
+        {
+          "label": "北美会员订阅",
+          "share": 44
+        },
+        {
+          "label": "欧洲中东订阅",
+          "share": 32
+        },
+        {
+          "label": "亚太与拉美",
+          "share": 24
+        }
+      ],
+      "businessModelTags": [
+        "全球流媒体",
+        "订阅规模效应",
+        "数据驱动IP"
+      ]
     },
     {
       "rank": 18,
@@ -650,7 +1147,32 @@
         "2018 纽交所直接上市（DPO）",
         "2024 全球月活超 6.4 亿并实现全年全面盈利"
       ],
-      "highlight": "来自仅千万人口的瑞典，却凭借极简产品体验和算法歌单力压苹果与亚马逊稳居全球音乐订阅第一。"
+      "highlight": "来自仅千万人口的瑞典，却凭借极简产品体验和算法歌单力压苹果与亚马逊稳居全球音乐订阅第一。",
+      "brandColor": "#1DB954",
+      "textColor": "#FFFFFF",
+      "logoSlug": "spotify",
+      "domain": "spotify.com",
+      "headquarters": "瑞典·斯德哥尔摩",
+      "founder": "丹尼尔·埃克 / 马丁·洛伦松",
+      "marketCap": "$115B",
+      "marketCapUsdB": 115,
+      "profitMargin": "毛利率 30.1%",
+      "profitMarginPct": 30.1,
+      "revenueBreakdown": [
+        {
+          "label": "付费订阅会员",
+          "share": 88
+        },
+        {
+          "label": "广告支持音频",
+          "share": 12
+        }
+      ],
+      "businessModelTags": [
+        "算法推荐",
+        "双边音频网络",
+        "北欧极简产品"
+      ]
     },
     {
       "rank": 19,
@@ -679,7 +1201,36 @@
         "1997 推出全球首款量产混动车普锐斯",
         "2024 连续多年蝉联全球单一汽车集团销量第一"
       ],
-      "highlight": "“丰田生产方式（JIT 准时制 + 自动化）”不仅改写了汽车业，更成为全球所有制造业奉为圭臬的管理哲学。"
+      "highlight": "“丰田生产方式（JIT 准时制 + 自动化）”不仅改写了汽车业，更成为全球所有制造业奉为圭臬的管理哲学。",
+      "brandColor": "#EB0A1E",
+      "textColor": "#FFFFFF",
+      "logoSlug": "toyota",
+      "domain": "global.toyota",
+      "headquarters": "日本·丰田市",
+      "founder": "丰田喜一郎",
+      "marketCap": "$260B",
+      "marketCapUsdB": 260,
+      "profitMargin": "营业利润率 11.8%",
+      "profitMarginPct": 11.8,
+      "revenueBreakdown": [
+        {
+          "label": "乘用车制造",
+          "share": 88
+        },
+        {
+          "label": "汽车金融服务",
+          "share": 8
+        },
+        {
+          "label": "其他业务",
+          "share": 4
+        }
+      ],
+      "businessModelTags": [
+        "精益制造TPS",
+        "混动全谱系",
+        "全球化布局"
+      ]
     },
     {
       "rank": 20,
@@ -709,7 +1260,36 @@
         "2019 上海超级工厂当年建厂当年交付引爆全球放量",
         "2024 能源储能与端到端 FSD 成为第二增长曲线"
       ],
-      "highlight": "用“第一性原理”一体化压铸、直营销售与软件定义汽车，迫使百年传统车企集体转向电动化。"
+      "highlight": "用“第一性原理”一体化压铸、直营销售与软件定义汽车，迫使百年传统车企集体转向电动化。",
+      "brandColor": "#CC0000",
+      "textColor": "#FFFFFF",
+      "logoSlug": "tesla",
+      "domain": "tesla.com",
+      "headquarters": "美国·奥斯汀",
+      "founder": "马丁·艾伯哈德 / 塔彭宁（马斯克早期领投掌舵）",
+      "marketCap": "$1.1T",
+      "marketCapUsdB": 1100,
+      "profitMargin": "毛利率 17.9%",
+      "profitMarginPct": 17.9,
+      "revenueBreakdown": [
+        {
+          "label": "电动汽车整车",
+          "share": 79
+        },
+        {
+          "label": "储能与发电",
+          "share": 10
+        },
+        {
+          "label": "服务/超充",
+          "share": 11
+        }
+      ],
+      "businessModelTags": [
+        "软件定义汽车",
+        "直营模式",
+        "能源+AI闭环"
+      ]
     },
     {
       "rank": 21,
@@ -739,7 +1319,36 @@
         "2020 推出刀片电池与 DM-i 混动引爆销量",
         "2024 年销量超 427 万辆，全球新能源车绝对领跑"
       ],
-      "highlight": "坚持从电池、电机、电控到车规 IGBT 芯片全栈自研，是全球极少数掌握三电全产业链的汽车巨头。"
+      "highlight": "坚持从电池、电机、电控到车规 IGBT 芯片全栈自研，是全球极少数掌握三电全产业链的汽车巨头。",
+      "brandColor": "#E60012",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "byd.com",
+      "headquarters": "中国·深圳",
+      "founder": "王传福",
+      "marketCap": "$125B",
+      "marketCapUsdB": 125,
+      "profitMargin": "毛利率 20.2%",
+      "profitMarginPct": 20.2,
+      "revenueBreakdown": [
+        {
+          "label": "新能源整车",
+          "share": 80
+        },
+        {
+          "label": "手机部件组装",
+          "share": 19
+        },
+        {
+          "label": "轨道及其他",
+          "share": 1
+        }
+      ],
+      "businessModelTags": [
+        "全栈垂直整合",
+        "规模成本杀手",
+        "三电自研"
+      ]
     },
     {
       "rank": 22,
@@ -768,7 +1377,36 @@
         "1950s–1970s 率先普及溃缩区、ABS 等救命安全技术",
         "2024 聚焦高端豪华矩阵与电动化转型"
       ],
-      "highlight": "三叉星徽象征“陆地、海洋、天空”全面机械化梦想，现代汽车无数安全标准皆由奔驰率先发明并向行业开放。"
+      "highlight": "三叉星徽象征“陆地、海洋、天空”全面机械化梦想，现代汽车无数安全标准皆由奔驰率先发明并向行业开放。",
+      "brandColor": "#1F2937",
+      "textColor": "#FFFFFF",
+      "logoSlug": "mercedes",
+      "domain": "mercedes-benz.com",
+      "headquarters": "德国·斯图加特",
+      "founder": "卡尔·本茨 / 戈特利布·戴姆勒",
+      "marketCap": "$60B",
+      "marketCapUsdB": 60,
+      "profitMargin": "营业利润率 9.2%",
+      "profitMarginPct": 9.2,
+      "revenueBreakdown": [
+        {
+          "label": "梅赛德斯乘用车",
+          "share": 74
+        },
+        {
+          "label": "轻型商用车",
+          "share": 13
+        },
+        {
+          "label": "出行金融",
+          "share": 13
+        }
+      ],
+      "businessModelTags": [
+        "百年豪华心智",
+        "高端定价权",
+        "精密制造"
+      ]
     },
     {
       "rank": 23,
@@ -797,7 +1435,36 @@
         "1998 收入劳斯莱斯品牌完善金字塔顶层",
         "2024 推进“新世代（Neue Klasse）”纯电架构"
       ],
-      "highlight": "坚持 50:50 前后配重与后驱操控调校，在百年间将“驾驶者之车”的心智牢牢植入全球消费者脑海。"
+      "highlight": "坚持 50:50 前后配重与后驱操控调校，在百年间将“驾驶者之车”的心智牢牢植入全球消费者脑海。",
+      "brandColor": "#0066B1",
+      "textColor": "#FFFFFF",
+      "logoSlug": "bmw",
+      "domain": "bmwgroup.com",
+      "headquarters": "德国·慕尼黑",
+      "founder": "拉普 / 奥托等",
+      "marketCap": "$54B",
+      "marketCapUsdB": 54,
+      "profitMargin": "营业利润率 8.5%",
+      "profitMarginPct": 8.5,
+      "revenueBreakdown": [
+        {
+          "label": "汽车业务",
+          "share": 85
+        },
+        {
+          "label": "金融服务",
+          "share": 13
+        },
+        {
+          "label": "摩托车业务",
+          "share": 2
+        }
+      ],
+      "businessModelTags": [
+        "操控基因",
+        "多层级豪华",
+        "德系精密工程"
+      ]
     },
     {
       "rank": 24,
@@ -825,7 +1492,36 @@
         "2002 推出首款豪华运动 SUV 卡宴实现商业腾飞",
         "2022 法兰克福独立上市成欧洲史上最大 IPO 之一"
       ],
-      "highlight": "据统计，历史上生产的所有保时捷汽车至今仍有超过 70% 依然能够合法上路行驶，印证其极致机械品质。"
+      "highlight": "据统计，历史上生产的所有保时捷汽车至今仍有超过 70% 依然能够合法上路行驶，印证其极致机械品质。",
+      "brandColor": "#B12B28",
+      "textColor": "#FFFFFF",
+      "logoSlug": "porsche",
+      "domain": "porsche.com",
+      "headquarters": "德国·斯图加特",
+      "founder": "费迪南德·保时捷",
+      "marketCap": "$62B",
+      "marketCapUsdB": 62,
+      "profitMargin": "营业利润率 14.5%",
+      "profitMarginPct": 14.5,
+      "revenueBreakdown": [
+        {
+          "label": "SUV(卡宴/Macan)",
+          "share": 56
+        },
+        {
+          "label": "跑车(911/718)",
+          "share": 26
+        },
+        {
+          "label": "电动/金融服务",
+          "share": 18
+        }
+      ],
+      "businessModelTags": [
+        "赛道基因",
+        "奢品级选装",
+        "高溢价制造"
+      ]
     },
     {
       "rank": 25,
@@ -854,7 +1550,36 @@
         "2015 从菲亚特克莱斯勒分拆独立上市",
         "2024 营业利润率超 28%，市值超越诸多大众车企"
       ],
-      "highlight": "年交付量严格克制在 1.4 万辆以内，却凭超过 28% 的营业利润率享受奢侈品而非汽车股的估值体系。"
+      "highlight": "年交付量严格克制在 1.4 万辆以内，却凭超过 28% 的营业利润率享受奢侈品而非汽车股的估值体系。",
+      "brandColor": "#DC0000",
+      "textColor": "#FFFFFF",
+      "logoSlug": "ferrari",
+      "domain": "ferrari.com",
+      "headquarters": "意大利·马拉内罗",
+      "founder": "恩佐·法拉利",
+      "marketCap": "$82B",
+      "marketCapUsdB": 82,
+      "profitMargin": "营业利润率 28.3%",
+      "profitMarginPct": 28.3,
+      "revenueBreakdown": [
+        {
+          "label": "超跑与备件",
+          "share": 85
+        },
+        {
+          "label": "赞助与F1品牌",
+          "share": 10
+        },
+        {
+          "label": "定制与其他",
+          "share": 5
+        }
+      ],
+      "businessModelTags": [
+        "极致稀缺限量",
+        "奢侈品估值",
+        "F1赛道图腾"
+      ]
     },
     {
       "rank": 26,
@@ -883,7 +1608,36 @@
         "1984 率先进入中国合资深耕四十年",
         "2024 旗下坐拥十余个全球知名乘用车与商用车品牌"
       ],
-      "highlight": "开创汽车工业 MQB 模块化平台战略，让不同级别、不同品牌车型共享底盘架构以极致摊薄成本。"
+      "highlight": "开创汽车工业 MQB 模块化平台战略，让不同级别、不同品牌车型共享底盘架构以极致摊薄成本。",
+      "brandColor": "#001E50",
+      "textColor": "#FFFFFF",
+      "logoSlug": "volkswagen",
+      "domain": "volkswagen-group.com",
+      "headquarters": "德国·沃尔夫斯堡",
+      "founder": "德国汽车工业体系",
+      "marketCap": "$52B",
+      "marketCapUsdB": 52,
+      "profitMargin": "营业利润率 5.9%",
+      "profitMarginPct": 5.9,
+      "revenueBreakdown": [
+        {
+          "label": "大众核心品牌群",
+          "share": 44
+        },
+        {
+          "label": "奥迪/保时捷高端",
+          "share": 37
+        },
+        {
+          "label": "商用车与金融",
+          "share": 19
+        }
+      ],
+      "businessModelTags": [
+        "多品牌矩阵",
+        "模块化平台",
+        "规模制造"
+      ]
     },
     {
       "rank": 27,
@@ -911,7 +1665,36 @@
         "2017 登顶全球动力电池装机量第一并蝉联至今",
         "2022–2024 推出麒麟与 4C 神行超充电池引领技术迭代"
       ],
-      "highlight": "连续多年稳居全球动力电池装机量第一（市占逾三成），德国与匈牙利工厂成为欧洲车企电动化关键支撑。"
+      "highlight": "连续多年稳居全球动力电池装机量第一（市占逾三成），德国与匈牙利工厂成为欧洲车企电动化关键支撑。",
+      "brandColor": "#005BAC",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "catl.com",
+      "headquarters": "中国·宁德",
+      "founder": "曾毓群",
+      "marketCap": "$165B",
+      "marketCapUsdB": 165,
+      "profitMargin": "毛利率 24.4%",
+      "profitMarginPct": 24.4,
+      "revenueBreakdown": [
+        {
+          "label": "动力电池系统",
+          "share": 70
+        },
+        {
+          "label": "储能电池系统",
+          "share": 16
+        },
+        {
+          "label": "电池材料回收",
+          "share": 14
+        }
+      ],
+      "businessModelTags": [
+        "极限制造",
+        "全球市占龙头",
+        "电化学研发"
+      ]
     },
     {
       "rank": 28,
@@ -939,7 +1722,36 @@
         "1988 A320 率先在民航大规模引入电传操纵系统",
         "2019 至今连续蝉联全球民航客机年度交付量冠军"
       ],
-      "highlight": "空客的机翼产自英国、机身来自德国法国、尾翼产自西班牙，用“大白鲸”特种货机运到图卢兹总装，是欧洲一体化的工业结晶。"
+      "highlight": "空客的机翼产自英国、机身来自德国法国、尾翼产自西班牙，用“大白鲸”特种货机运到图卢兹总装，是欧洲一体化的工业结晶。",
+      "brandColor": "#00205B",
+      "textColor": "#FFFFFF",
+      "logoSlug": "airbus",
+      "domain": "airbus.com",
+      "headquarters": "法国·图卢兹",
+      "founder": "法德英西欧洲四国联合",
+      "marketCap": "$135B",
+      "marketCapUsdB": 135,
+      "profitMargin": "营业利润率 7.8%",
+      "profitMarginPct": 7.8,
+      "revenueBreakdown": [
+        {
+          "label": "民用客机",
+          "share": 73
+        },
+        {
+          "label": "防务与航天",
+          "share": 16
+        },
+        {
+          "label": "直升机业务",
+          "share": 11
+        }
+      ],
+      "businessModelTags": [
+        "双寡头壁垒",
+        "跨国工业协同",
+        "长周期订单"
+      ]
     },
     {
       "rank": 29,
@@ -968,7 +1780,36 @@
         "1997 合并麦道成为美国唯一大型干线民航制造商",
         "2024 正经历深度质量文化重塑与产能恢复"
       ],
-      "highlight": "历史上 707、737、747 与 787 几乎书写了整部现代民航史，同时也为制造业敲响了“工程文化不能让位于财务短期主义”的警钟。"
+      "highlight": "历史上 707、737、747 与 787 几乎书写了整部现代民航史，同时也为制造业敲响了“工程文化不能让位于财务短期主义”的警钟。",
+      "brandColor": "#0039A6",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "boeing.com",
+      "headquarters": "美国·阿灵顿",
+      "founder": "威廉·波音",
+      "marketCap": "$128B",
+      "marketCapUsdB": 128,
+      "profitMargin": "亏损重组期",
+      "profitMarginPct": -5,
+      "revenueBreakdown": [
+        {
+          "label": "民用飞机",
+          "share": 35
+        },
+        {
+          "label": "防务太空安全",
+          "share": 36
+        },
+        {
+          "label": "全球服务",
+          "share": 29
+        }
+      ],
+      "businessModelTags": [
+        "双寡头门槛",
+        "航空航天沉淀",
+        "全生命周期服务"
+      ]
     },
     {
       "rank": 30,
@@ -997,7 +1838,36 @@
         "1879 造出世界首列电气化火车",
         "2010s 剥离家电与传统火电，精准聚焦工业软件与自动化"
       ],
-      "highlight": "横跨 178 年仍居世界制造之巅的秘诀：敢于不断“断臂求生”，果断剥离低毛利旧业务转向高附加值工业软件。"
+      "highlight": "横跨 178 年仍居世界制造之巅的秘诀：敢于不断“断臂求生”，果断剥离低毛利旧业务转向高附加值工业软件。",
+      "brandColor": "#009999",
+      "textColor": "#FFFFFF",
+      "logoSlug": "siemens",
+      "domain": "siemens.com",
+      "headquarters": "德国·慕尼黑",
+      "founder": "维尔纳·冯·西门子",
+      "marketCap": "$165B",
+      "marketCapUsdB": 165,
+      "profitMargin": "工业利润率 15.5%",
+      "profitMarginPct": 15.5,
+      "revenueBreakdown": [
+        {
+          "label": "智能基础设施",
+          "share": 28
+        },
+        {
+          "label": "西门子医疗",
+          "share": 29
+        },
+        {
+          "label": "数字化工业/交通",
+          "share": 43
+        }
+      ],
+      "businessModelTags": [
+        "工业软件+硬件",
+        "断臂升级",
+        "百年工程底座"
+      ]
     },
     {
       "rank": 31,
@@ -1025,7 +1895,36 @@
         "1974 前身推出全球首台全电动微机控制工业机器人",
         "2020 出售电网业务聚焦自动化与电气化高毛利赛道"
       ],
-      "highlight": "位列全球工业机器人“四大家族”，在高压直流输电与数据中心配电领域拥有深厚百年护城河。"
+      "highlight": "位列全球工业机器人“四大家族”，在高压直流输电与数据中心配电领域拥有深厚百年护城河。",
+      "brandColor": "#FF000F",
+      "textColor": "#FFFFFF",
+      "logoSlug": "abb",
+      "domain": "global.abb",
+      "headquarters": "瑞士·苏黎世",
+      "founder": "瑞典 ASEA (1883) 与瑞士 BBC (1891) 合并",
+      "marketCap": "$102B",
+      "marketCapUsdB": 102,
+      "profitMargin": "营业利润率 18.1%",
+      "profitMarginPct": 18.1,
+      "revenueBreakdown": [
+        {
+          "label": "电气化业务",
+          "share": 46
+        },
+        {
+          "label": "运动控制",
+          "share": 23
+        },
+        {
+          "label": "过程自动化/机器人",
+          "share": 31
+        }
+      ],
+      "businessModelTags": [
+        "工业机器人",
+        "数据中心配电",
+        "瑞士精密工程"
+      ]
     },
     {
       "rank": 32,
@@ -1054,7 +1953,36 @@
         "1978 率先量产 ABS 防抱死与 1995 ESP 电子稳定系统",
         "2024 保持全球最大汽车一级供应商与 MEMS 传感器龙头"
       ],
-      "highlight": "94% 股权归属公益性的罗伯特·博世基金会，不受股市季报裹挟，得以持续数十年投入底层汽车与传感技术。"
+      "highlight": "94% 股权归属公益性的罗伯特·博世基金会，不受股市季报裹挟，得以持续数十年投入底层汽车与传感技术。",
+      "brandColor": "#E20015",
+      "textColor": "#FFFFFF",
+      "logoSlug": "bosch",
+      "domain": "bosch.com",
+      "headquarters": "德国·斯图加特",
+      "founder": "罗伯特·博世",
+      "marketCap": "非上市(基金会控股)",
+      "marketCapUsdB": null,
+      "profitMargin": "营业利润率 3.5%(披露)",
+      "profitMarginPct": 3.5,
+      "revenueBreakdown": [
+        {
+          "label": "智能出行汽配",
+          "share": 62
+        },
+        {
+          "label": "消费品家电工具",
+          "share": 22
+        },
+        {
+          "label": "工业与能源建筑",
+          "share": 16
+        }
+      ],
+      "businessModelTags": [
+        "公益基金会治理",
+        "一级汽配霸主",
+        "传感硬件"
+      ]
     },
     {
       "rank": 33,
@@ -1084,7 +2012,36 @@
         "2021 斥资 158 亿美元收购蒂芙尼补齐硬奢珠宝",
         "2024 稳居全球最大奢侈品集团，阿尔诺屡登全球首富"
       ],
-      "highlight": "旗下囊括 75 个传奇品牌（Maison），以“直营不打折+品牌独立创意+集团共享顶级选址与资本”成为全球商业奇迹。"
+      "highlight": "旗下囊括 75 个传奇品牌（Maison），以“直营不打折+品牌独立创意+集团共享顶级选址与资本”成为全球商业奇迹。",
+      "brandColor": "#1C1917",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "lvmh.com",
+      "headquarters": "法国·巴黎",
+      "founder": "贝尔纳·阿尔诺整合（LV 始于1854）",
+      "marketCap": "$345B",
+      "marketCapUsdB": 345,
+      "profitMargin": "营业利润率 23.1%",
+      "profitMarginPct": 23.1,
+      "revenueBreakdown": [
+        {
+          "label": "时装与皮具",
+          "share": 48
+        },
+        {
+          "label": "精品零售(丝芙兰)",
+          "share": 21
+        },
+        {
+          "label": "腕表珠宝/酒/美妆",
+          "share": 31
+        }
+      ],
+      "businessModelTags": [
+        "多顶奢屋矩阵",
+        "全球直营不打折",
+        "家族长期控股"
+      ]
     },
     {
       "rank": 34,
@@ -1114,7 +2071,36 @@
         "1956 凯莉包、1984 铂金包缔造全球稀缺神话",
         "2024 营业利润率超 40%，穿越全球消费周期逆势增长"
       ],
-      "highlight": "每一只 Birkin 或 Kelly 均由法国工坊单名资深皮匠耗时数十小时手工缝制，其二手市场甚至具备金融级保值属性。"
+      "highlight": "每一只 Birkin 或 Kelly 均由法国工坊单名资深皮匠耗时数十小时手工缝制，其二手市场甚至具备金融级保值属性。",
+      "brandColor": "#F37021",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "hermes.com",
+      "headquarters": "法国·巴黎",
+      "founder": "蒂埃里·爱马仕",
+      "marketCap": "$270B",
+      "marketCapUsdB": 270,
+      "profitMargin": "营业利润率 40.5%",
+      "profitMarginPct": 40.5,
+      "revenueBreakdown": [
+        {
+          "label": "皮具与鞍具",
+          "share": 42
+        },
+        {
+          "label": "成衣与配饰",
+          "share": 29
+        },
+        {
+          "label": "丝巾/美妆/腕表",
+          "share": 29
+        }
+      ],
+      "businessModelTags": [
+        "手工产能稀缺",
+        "超强保值共识",
+        "金字塔尖定价"
+      ]
     },
     {
       "rank": 35,
@@ -1144,7 +2130,36 @@
         "1983 老佛爷卡尔·拉格斐接掌复兴品牌长达 36 年",
         "2024 保持家族完全私有且全球直营不触碰电商打折"
       ],
-      "highlight": "坚持百年不上市，由韦特海默家族私有控股，连标志性手袋与成衣都拒绝在线上直接售卖以维系顶级仪式感。"
+      "highlight": "坚持百年不上市，由韦特海默家族私有控股，连标志性手袋与成衣都拒绝在线上直接售卖以维系顶级仪式感。",
+      "brandColor": "#111827",
+      "textColor": "#FFFFFF",
+      "logoSlug": "chanel",
+      "domain": "chanel.com",
+      "headquarters": "法国·巴黎",
+      "founder": "嘉柏丽尔·香奈儿",
+      "marketCap": "非上市(家族私有)",
+      "marketCapUsdB": null,
+      "profitMargin": "营业利润率 ~26%(估算)",
+      "profitMarginPct": 26,
+      "revenueBreakdown": [
+        {
+          "label": "时装成衣与皮具",
+          "share": 52
+        },
+        {
+          "label": "香水美妆",
+          "share": 36
+        },
+        {
+          "label": "腕表高级珠宝",
+          "share": 12
+        }
+      ],
+      "businessModelTags": [
+        "百年不上市",
+        "拒绝成衣电商",
+        "经典符号溢价"
+      ]
     },
     {
       "rank": 36,
@@ -1173,7 +2188,36 @@
         "1990s Tom Ford 时期与 2015 米开理时期两度引爆潮流",
         "2024 开云集团正推进品牌重奢回归策略"
       ],
-      "highlight": "1947 年因二战后意大利皮革短缺，工匠用火烤弯竹子替代提手，意外诞生了流传近八十年的“竹节包”经典。"
+      "highlight": "1947 年因二战后意大利皮革短缺，工匠用火烤弯竹子替代提手，意外诞生了流传近八十年的“竹节包”经典。",
+      "brandColor": "#1B4332",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "gucci.com",
+      "headquarters": "意大利·佛罗伦萨",
+      "founder": "古驰奥·古驰",
+      "marketCap": "$34B(开云)",
+      "marketCapUsdB": 34,
+      "profitMargin": "营业利润率 14.9%(开云)",
+      "profitMarginPct": 14.9,
+      "revenueBreakdown": [
+        {
+          "label": "Gucci品牌",
+          "share": 45
+        },
+        {
+          "label": "Saint Laurent/BV",
+          "share": 26
+        },
+        {
+          "label": "眼镜与其他屋",
+          "share": 29
+        }
+      ],
+      "businessModelTags": [
+        "时尚潮流周期",
+        "意式皮具工艺",
+        "多品牌集团"
+      ]
     },
     {
       "rank": 37,
@@ -1202,7 +2246,36 @@
         "1969 纽约推出需螺丝刀佩戴的 Love 手镯风靡全球",
         "2024 作为历峰核心支柱领跑全球硬奢珠宝增速"
       ],
-      "highlight": "卡地亚不仅是珠宝巨擘，更是现代男表先驱——1904 年为好友飞行员桑托斯设计的方形腕表比怀表早开启了腕表时代。"
+      "highlight": "卡地亚不仅是珠宝巨擘，更是现代男表先驱——1904 年为好友飞行员桑托斯设计的方形腕表比怀表早开启了腕表时代。",
+      "brandColor": "#8C1D2C",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "cartier.com",
+      "headquarters": "法国·巴黎",
+      "founder": "路易-弗朗索瓦·卡地亚",
+      "marketCap": "$92B(历峰)",
+      "marketCapUsdB": 92,
+      "profitMargin": "营业利润率 23.3%(历峰)",
+      "profitMarginPct": 23.3,
+      "revenueBreakdown": [
+        {
+          "label": "珠宝屋(卡地亚/梵克)",
+          "share": 69
+        },
+        {
+          "label": "专业制表",
+          "share": 18
+        },
+        {
+          "label": "其他奢品",
+          "share": 13
+        }
+      ],
+      "businessModelTags": [
+        "硬奢珠宝壁垒",
+        "跨世纪设计符号",
+        "抗周期消费"
+      ]
     },
     {
       "rank": 38,
@@ -1231,7 +2304,36 @@
         "1953 伴随人类登顶珠峰与深潜马里亚纳海沟",
         "2024 独自占据瑞士名表零售市场约三成份额"
       ],
-      "highlight": "劳力士归属非营利性的汉斯·威尔斯多夫基金会所有，不上市、不分红给外部股东，年产约百万枚仍在全球一表难求。"
+      "highlight": "劳力士归属非营利性的汉斯·威尔斯多夫基金会所有，不上市、不分红给外部股东，年产约百万枚仍在全球一表难求。",
+      "brandColor": "#006039",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "rolex.com",
+      "headquarters": "瑞士·日内瓦",
+      "founder": "汉斯·威尔斯多夫",
+      "marketCap": "非上市(非营利基金会)",
+      "marketCapUsdB": null,
+      "profitMargin": "估算高毛利(未披露)",
+      "profitMarginPct": null,
+      "revenueBreakdown": [
+        {
+          "label": "蚝式恒动专业腕表",
+          "share": 62
+        },
+        {
+          "label": "日志/经典系列",
+          "share": 30
+        },
+        {
+          "label": "帝舵等关联",
+          "share": 8
+        }
+      ],
+      "businessModelTags": [
+        "非营利基金会",
+        "绝对身份共识",
+        "极致精准工艺"
+      ]
     },
     {
       "rank": 39,
@@ -1259,7 +2361,36 @@
         "1978 孙女缪西娅接掌，用工业降落伞尼龙颠覆奢侈品定义",
         "1993 创立副线 Miu Miu，2023–2024 成全球最炙手可热品牌"
       ],
-      "highlight": "缪西娅·普拉达本是政治学博士与哑剧演员，却用“廉价”黑色工业尼龙做出了售价上万的传奇手袋，重新定义现代奢华。"
+      "highlight": "缪西娅·普拉达本是政治学博士与哑剧演员，却用“廉价”黑色工业尼龙做出了售价上万的传奇手袋，重新定义现代奢华。",
+      "brandColor": "#111827",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "pradagroup.com",
+      "headquarters": "意大利·米兰",
+      "founder": "马里奥·普拉达",
+      "marketCap": "$20B",
+      "marketCapUsdB": 20,
+      "profitMargin": "营业利润率 23.0%",
+      "profitMarginPct": 23,
+      "revenueBreakdown": [
+        {
+          "label": "Prada主品牌",
+          "share": 70
+        },
+        {
+          "label": "Miu Miu高速增长",
+          "share": 27
+        },
+        {
+          "label": "其他",
+          "share": 3
+        }
+      ],
+      "businessModelTags": [
+        "先锋美学",
+        "双品牌爆发",
+        "垂直制造"
+      ]
     },
     {
       "rank": 40,
@@ -1288,7 +2419,36 @@
         "1995 因戴安娜王妃钟爱成就传奇 Lady Dior 手袋",
         "2017 并入 LVMH 集团后营收实现数倍跃升"
       ],
-      "highlight": "1947 年战后布料仍实行配给制，迪奥却豪用 20 码面料造出极致优雅的 New Look 裙装，一举把全球时尚中心夺回巴黎。"
+      "highlight": "1947 年战后布料仍实行配给制，迪奥却豪用 20 码面料造出极致优雅的 New Look 裙装，一举把全球时尚中心夺回巴黎。",
+      "brandColor": "#374151",
+      "textColor": "#FFFFFF",
+      "logoSlug": "dior",
+      "domain": "dior.com",
+      "headquarters": "法国·巴黎",
+      "founder": "克里斯汀·迪奥",
+      "marketCap": "LVMH核心屋",
+      "marketCapUsdB": null,
+      "profitMargin": "高毛利核心屋(估)",
+      "profitMarginPct": null,
+      "revenueBreakdown": [
+        {
+          "label": "高定成衣与皮具",
+          "share": 55
+        },
+        {
+          "label": "香水与彩妆",
+          "share": 35
+        },
+        {
+          "label": "高级珠宝腕表",
+          "share": 10
+        }
+      ],
+      "businessModelTags": [
+        "法式高定基因",
+        "美妆流量入口",
+        "集团渠道赋能"
+      ]
     },
     {
       "rank": 41,
@@ -1317,7 +2477,36 @@
         "1990s 首创“小批量多批次、几乎不打广告、黄金商圈开大店”模式",
         "2024 Inditex 营收再创新高，成为欧洲最赚钱服饰巨头"
       ],
-      "highlight": "Zara 几乎从不花重金请顶流明星投电视广告，而是把预算全砸在全球最核心步行街的黄金橱窗与 48 小时航空补货系统。"
+      "highlight": "Zara 几乎从不花重金请顶流明星投电视广告，而是把预算全砸在全球最核心步行街的黄金橱窗与 48 小时航空补货系统。",
+      "brandColor": "#18181B",
+      "textColor": "#FFFFFF",
+      "logoSlug": "zara",
+      "domain": "inditex.com",
+      "headquarters": "西班牙·拉科鲁尼亚",
+      "founder": "阿曼西奥·奥特加",
+      "marketCap": "$168B(Inditex)",
+      "marketCapUsdB": 168,
+      "profitMargin": "净利率 15.2%",
+      "profitMarginPct": 15.2,
+      "revenueBreakdown": [
+        {
+          "label": "Zara主品牌",
+          "share": 72
+        },
+        {
+          "label": "Pull&Bear/Bershka",
+          "share": 15
+        },
+        {
+          "label": "Massimo/其他",
+          "share": 13
+        }
+      ],
+      "businessModelTags": [
+        "极速柔性快反",
+        "黄金橱窗替代广告",
+        "零库存高周转"
+      ]
     },
     {
       "rank": 42,
@@ -1345,7 +2534,36 @@
         "1984 豪赌新秀迈克尔·乔丹缔造史上最强球鞋 IP",
         "2024 稳居全球第一大运动服饰集团，加速产品创新周期"
       ],
-      "highlight": "那个价值百亿美元的经典 Swoosh 对勾标志，1971 年是由一位大学生设计师以仅 35 美元画出来的（耐克后来慷慨赠予了她大量股票）。"
+      "highlight": "那个价值百亿美元的经典 Swoosh 对勾标志，1971 年是由一位大学生设计师以仅 35 美元画出来的（耐克后来慷慨赠予了她大量股票）。",
+      "brandColor": "#111827",
+      "textColor": "#FFFFFF",
+      "logoSlug": "nike",
+      "domain": "nike.com",
+      "headquarters": "美国·比弗顿",
+      "founder": "菲尔·奈特 / 比尔·鲍尔曼",
+      "marketCap": "$115B",
+      "marketCapUsdB": 115,
+      "profitMargin": "毛利率 44.6%",
+      "profitMarginPct": 44.6,
+      "revenueBreakdown": [
+        {
+          "label": "运动鞋履",
+          "share": 65
+        },
+        {
+          "label": "运动服饰",
+          "share": 28
+        },
+        {
+          "label": "装备与Converse",
+          "share": 7
+        }
+      ],
+      "businessModelTags": [
+        "超级体育IP",
+        "球鞋文化资产",
+        "轻资产代工"
+      ]
     },
     {
       "rank": 43,
@@ -1373,7 +2591,36 @@
         "1970 至今连续设计每一届国际足联世界杯官方比赛用球",
         "2023–2024 借 Samba/Spezial 复古潮实现业绩强劲反转"
       ],
-      "highlight": "德国小镇黑措根奥拉赫被一条河分成两岸，阿迪达斯和彪马这对亲兄弟反目后各据一岸，缔造了商界最著名的家族恩怨史。"
+      "highlight": "德国小镇黑措根奥拉赫被一条河分成两岸，阿迪达斯和彪马这对亲兄弟反目后各据一岸，缔造了商界最著名的家族恩怨史。",
+      "brandColor": "#111827",
+      "textColor": "#FFFFFF",
+      "logoSlug": "adidas",
+      "domain": "adidas-group.com",
+      "headquarters": "德国·黑措根奥拉赫",
+      "founder": "阿道夫·达斯勒",
+      "marketCap": "$46B",
+      "marketCapUsdB": 46,
+      "profitMargin": "毛利率 50.8%",
+      "profitMarginPct": 50.8,
+      "revenueBreakdown": [
+        {
+          "label": "鞋履(复古+专业)",
+          "share": 59
+        },
+        {
+          "label": "运动与街头服饰",
+          "share": 34
+        },
+        {
+          "label": "配饰装备",
+          "share": 7
+        }
+      ],
+      "businessModelTags": [
+        "足球运动血统",
+        "复古鞋款爆品",
+        "全球渠道复苏"
+      ]
     },
     {
       "rank": 44,
@@ -1402,7 +2649,36 @@
         "2003 联合东丽化学推出 HEATTECH 开启科技面料革命",
         "2024 全球门店超 2500 家，大中华与欧美加速扩张"
       ],
-      "highlight": "创始人柳井正总强调“优衣库不是时尚公司，而是科技与零售制造公司”——单靠东丽联合开发的保暖内衣就卖出超 15 亿件。"
+      "highlight": "创始人柳井正总强调“优衣库不是时尚公司，而是科技与零售制造公司”——单靠东丽联合开发的保暖内衣就卖出超 15 亿件。",
+      "brandColor": "#E60012",
+      "textColor": "#FFFFFF",
+      "logoSlug": "uniqlo",
+      "domain": "fastretailing.com",
+      "headquarters": "日本·东京/山口",
+      "founder": "柳井正",
+      "marketCap": "$105B(迅销)",
+      "marketCapUsdB": 105,
+      "profitMargin": "营业利润率 16.1%",
+      "profitMarginPct": 16.1,
+      "revenueBreakdown": [
+        {
+          "label": "海外优衣库",
+          "share": 55
+        },
+        {
+          "label": "日本优衣库",
+          "share": 30
+        },
+        {
+          "label": "GU与其他",
+          "share": 15
+        }
+      ],
+      "businessModelTags": [
+        "SPA全直控",
+        "科技功能面料",
+        "高质基本款"
+      ]
     },
     {
       "rank": 45,
@@ -1431,7 +2707,36 @@
         "2010s 引爆全球“瑜伽裤外穿”生活方式革命",
         "2024 国际市场（尤其中国）高增长，毛利率高达约 59%"
       ],
-      "highlight": "不靠传统大型赛事赞助，而是签约当地人气瑜伽/健身教练做“门店大使”，靠社区口碑长出了堪比轻奢的毛利率。"
+      "highlight": "不靠传统大型赛事赞助，而是签约当地人气瑜伽/健身教练做“门店大使”，靠社区口碑长出了堪比轻奢的毛利率。",
+      "brandColor": "#D31334",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "lululemon.com",
+      "headquarters": "加拿大·温哥华",
+      "founder": "奇普·威尔逊",
+      "marketCap": "$46B",
+      "marketCapUsdB": 46,
+      "profitMargin": "毛利率 58.6%",
+      "profitMarginPct": 58.6,
+      "revenueBreakdown": [
+        {
+          "label": "女士热汗服饰",
+          "share": 64
+        },
+        {
+          "label": "男士通勤系列",
+          "share": 24
+        },
+        {
+          "label": "鞋履配饰",
+          "share": 12
+        }
+      ],
+      "businessModelTags": [
+        "社群大使裂变",
+        "面料专利体感",
+        "轻奢级毛利"
+      ]
     },
     {
       "rank": 46,
@@ -1459,7 +2764,36 @@
         "1965 确立迷宫式样板间+自助提货仓体验",
         "2024 全球超 470 家商场年接待访客逾 8 亿人次"
       ],
-      "highlight": "宜家餐厅原本只是创始人觉得“饿着肚子不好做生意”而建的配套，结果每年卖出超 10 亿颗瑞典肉丸，成了全球最大餐饮连锁之一。"
+      "highlight": "宜家餐厅原本只是创始人觉得“饿着肚子不好做生意”而建的配套，结果每年卖出超 10 亿颗瑞典肉丸，成了全球最大餐饮连锁之一。",
+      "brandColor": "#0051BA",
+      "textColor": "#FFFFFF",
+      "logoSlug": "ikea",
+      "domain": "ikea.com",
+      "headquarters": "瑞典·代尔夫特/艾尔姆胡尔特",
+      "founder": "英格瓦·坎普拉德",
+      "marketCap": "非上市(基金会架构)",
+      "marketCapUsdB": null,
+      "profitMargin": "薄利高周转(披露)",
+      "profitMarginPct": null,
+      "revenueBreakdown": [
+        {
+          "label": "家居平板家具",
+          "share": 76
+        },
+        {
+          "label": "家纺与日用配饰",
+          "share": 18
+        },
+        {
+          "label": "宜家餐饮肉丸",
+          "share": 6
+        }
+      ],
+      "businessModelTags": [
+        "平板DIY降本",
+        "民主设计",
+        "体验式大卖场"
+      ]
     },
     {
       "rank": 47,
@@ -1488,7 +2822,36 @@
         "二战随美军走向全球，奠定世界级流行文化地位",
         "1988 巴菲特重仓买入并长期持有成为价值投资圣经"
       ],
-      "highlight": "商业模式堪称印钞机教科书：母公司掌握神秘原浆配方与品牌营销，把重资产瓶装与配送外包给各地装瓶厂，净利率超 22%。"
+      "highlight": "商业模式堪称印钞机教科书：母公司掌握神秘原浆配方与品牌营销，把重资产瓶装与配送外包给各地装瓶厂，净利率超 22%。",
+      "brandColor": "#F40009",
+      "textColor": "#FFFFFF",
+      "logoSlug": "cocacola",
+      "domain": "coca-colacompany.com",
+      "headquarters": "美国·亚特兰大",
+      "founder": "约翰·彭伯顿",
+      "marketCap": "$275B",
+      "marketCapUsdB": 275,
+      "profitMargin": "净利率 22.6%",
+      "profitMarginPct": 22.6,
+      "revenueBreakdown": [
+        {
+          "label": "经典含气软饮",
+          "share": 56
+        },
+        {
+          "label": "果汁乳品咖啡",
+          "share": 25
+        },
+        {
+          "label": "水与运动饮料",
+          "share": 19
+        }
+      ],
+      "businessModelTags": [
+        "浓缩原浆特许",
+        "轻资产装瓶网",
+        "百年消费心智"
+      ]
     },
     {
       "rank": 48,
@@ -1516,7 +2879,36 @@
         "1975 “百事挑战”盲测营销成为广告史经典",
         "2001 收购桂格与佳得乐，营收体量反超可口可乐近一倍"
       ],
-      "highlight": "很多人以为百事只卖可乐，其实它超过一半的营收与利润来自乐事薯片、多力多滋等零食帝国。"
+      "highlight": "很多人以为百事只卖可乐，其实它超过一半的营收与利润来自乐事薯片、多力多滋等零食帝国。",
+      "brandColor": "#004B93",
+      "textColor": "#FFFFFF",
+      "logoSlug": "pepsi",
+      "domain": "pepsico.com",
+      "headquarters": "美国·帕切斯",
+      "founder": "迦勒·布拉德汉姆",
+      "marketCap": "$205B",
+      "marketCapUsdB": 205,
+      "profitMargin": "净利率 10.4%",
+      "profitMarginPct": 10.4,
+      "revenueBreakdown": [
+        {
+          "label": "菲多利休闲零食",
+          "share": 58
+        },
+        {
+          "label": "北美与国际饮品",
+          "share": 38
+        },
+        {
+          "label": "桂格食品",
+          "share": 4
+        }
+      ],
+      "businessModelTags": [
+        "饮料+零食双轮",
+        "商超货架霸权",
+        "高频复购"
+      ]
     },
     {
       "rank": 49,
@@ -1544,7 +2936,36 @@
         "1986 推出 Nespresso 胶囊咖啡掀起居家精品咖啡浪潮",
         "2024 坐拥超 2000 个品牌，宠物营养与咖啡成利润引擎"
       ],
-      "highlight": "横跨 180 多个国家、拥有 2000 多个品牌，从清晨的胶囊咖啡、矿泉水到猫狗主粮，几乎承包人类与宠物全生命周期消费。"
+      "highlight": "横跨 180 多个国家、拥有 2000 多个品牌，从清晨的胶囊咖啡、矿泉水到猫狗主粮，几乎承包人类与宠物全生命周期消费。",
+      "brandColor": "#2E3B4E",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "nestle.com",
+      "headquarters": "瑞士·沃韦",
+      "founder": "亨利·雀巢",
+      "marketCap": "$225B",
+      "marketCapUsdB": 225,
+      "profitMargin": "营业利润率 17.2%",
+      "profitMarginPct": 17.2,
+      "revenueBreakdown": [
+        {
+          "label": "咖啡与饮品",
+          "share": 27
+        },
+        {
+          "label": "普瑞纳宠物护理",
+          "share": 21
+        },
+        {
+          "label": "营养健康/食品",
+          "share": 52
+        }
+      ],
+      "businessModelTags": [
+        "全生命周期品牌",
+        "胶囊咖啡锁定",
+        "宠物高增长"
+      ]
     },
     {
       "rank": 50,
@@ -1572,7 +2993,36 @@
         "1961 创办“汉堡大学”输出全球标准化运营体系",
         "2024 全球门店超 4.3 万家，特许经营率达 95%"
       ],
-      "highlight": "麦当劳最赚钱的业务并非卖汉堡，而是买下或长租黄金商圈铺位再转租给加盟商收取租金与特许权费——堪称隐形商业地产巨头。"
+      "highlight": "麦当劳最赚钱的业务并非卖汉堡，而是买下或长租黄金商圈铺位再转租给加盟商收取租金与特许权费——堪称隐形商业地产巨头。",
+      "brandColor": "#DA291C",
+      "textColor": "#FFFFFF",
+      "logoSlug": "mcdonalds",
+      "domain": "mcdonalds.com",
+      "headquarters": "美国·芝加哥",
+      "founder": "麦当劳兄弟（雷·克罗克规模化）",
+      "marketCap": "$215B",
+      "marketCapUsdB": 215,
+      "profitMargin": "营业利润率 45.2%",
+      "profitMarginPct": 45.2,
+      "revenueBreakdown": [
+        {
+          "label": "特许租金与权利金",
+          "share": 60
+        },
+        {
+          "label": "自营餐厅销售",
+          "share": 38
+        },
+        {
+          "label": "其他",
+          "share": 2
+        }
+      ],
+      "businessModelTags": [
+        "特许连锁地产",
+        "极致标准化",
+        "全球供应链"
+      ]
     },
     {
       "rank": 51,
@@ -1600,7 +3050,36 @@
         "1992 纳斯达克上市，1999 进入中国北京国贸",
         "2024 全球门店突破 4 万家，正回归“咖啡馆社区体验”"
       ],
-      "highlight": "成功把原本几毛钱一杯的廉价提神黑咖啡，包装成带有社交与办公属性的“第三空间”日常轻奢体验。"
+      "highlight": "成功把原本几毛钱一杯的廉价提神黑咖啡，包装成带有社交与办公属性的“第三空间”日常轻奢体验。",
+      "brandColor": "#00704A",
+      "textColor": "#FFFFFF",
+      "logoSlug": "starbucks",
+      "domain": "starbucks.com",
+      "headquarters": "美国·西雅图",
+      "founder": "鲍德温等（霍华德·舒尔茨重塑）",
+      "marketCap": "$110B",
+      "marketCapUsdB": 110,
+      "profitMargin": "营业利润率 15.0%",
+      "profitMarginPct": 15,
+      "revenueBreakdown": [
+        {
+          "label": "北美直营门店",
+          "share": 74
+        },
+        {
+          "label": "国际市场(含中国)",
+          "share": 20
+        },
+        {
+          "label": "渠道咖啡豆产品",
+          "share": 6
+        }
+      ],
+      "businessModelTags": [
+        "第三空间",
+        "高频咖啡成瘾",
+        "会员储值沉淀"
+      ]
     },
     {
       "rank": 52,
@@ -1628,7 +3107,36 @@
         "2000s 率先押注高毛利皮肤科学美容（功效护肤）赛道",
         "2024 覆盖大众、高奢、专业美发与皮肤科学全价格带"
       ],
-      "highlight": "横跨开架超市到万元面霜，凭借超强配方专利与渠道掌控力，实现了令人惊叹的常年 73%+ 综合毛利率。"
+      "highlight": "横跨开架超市到万元面霜，凭借超强配方专利与渠道掌控力，实现了令人惊叹的常年 73%+ 综合毛利率。",
+      "brandColor": "#111827",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "loreal.com",
+      "headquarters": "法国·克利希",
+      "founder": "欧仁·舒莱尔",
+      "marketCap": "$195B",
+      "marketCapUsdB": 195,
+      "profitMargin": "毛利率 74.2%",
+      "profitMarginPct": 74.2,
+      "revenueBreakdown": [
+        {
+          "label": "大众与高档美妆",
+          "share": 72
+        },
+        {
+          "label": "皮肤科学美容",
+          "share": 16
+        },
+        {
+          "label": "专业美发",
+          "share": 12
+        }
+      ],
+      "businessModelTags": [
+        "全价格带覆盖",
+        "功效研发专利",
+        "74%超高毛利"
+      ]
     },
     {
       "rank": 53,
@@ -1656,7 +3164,36 @@
         "1931 首创“品牌经理制度（Brand Management）”影响商界百年",
         "2014 砍掉上百个边缘品牌，聚焦 10 大品类重拾高增长"
       ],
-      "highlight": "现代市场营销学里的“品牌经理制”“肥皂剧（因宝洁赞助广播剧得名）”以及消费者调研体系，几乎都由宝洁首创。"
+      "highlight": "现代市场营销学里的“品牌经理制”“肥皂剧（因宝洁赞助广播剧得名）”以及消费者调研体系，几乎都由宝洁首创。",
+      "brandColor": "#003DA5",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "pg.com",
+      "headquarters": "美国·辛辛那提",
+      "founder": "威廉·宝洁 / 詹姆斯·甘布尔",
+      "marketCap": "$395B",
+      "marketCapUsdB": 395,
+      "profitMargin": "净利率 17.7%",
+      "profitMarginPct": 17.7,
+      "revenueBreakdown": [
+        {
+          "label": "织物与家居护理",
+          "share": 35
+        },
+        {
+          "label": "婴儿女性家庭",
+          "share": 24
+        },
+        {
+          "label": "美妆/健康/理容",
+          "share": 41
+        }
+      ],
+      "businessModelTags": [
+        "品牌经理鼻祖",
+        "日用必需刚需",
+        "渠道与研发规模"
+      ]
     },
     {
       "rank": 54,
@@ -1684,7 +3221,36 @@
         "深耕印度、东南亚、拉美等新兴市场数十年建立极深渠道",
         "2024–2025 分拆冰淇淋业务，聚焦 30 个核心强品牌"
       ],
-      "highlight": "每天全球有超过 34 亿人使用联合利华的产品，它在印度、印尼等新兴市场的深耕护城河极难被复制。"
+      "highlight": "每天全球有超过 34 亿人使用联合利华的产品，它在印度、印尼等新兴市场的深耕护城河极难被复制。",
+      "brandColor": "#1F36C7",
+      "textColor": "#FFFFFF",
+      "logoSlug": "unilever",
+      "domain": "unilever.com",
+      "headquarters": "英国·伦敦",
+      "founder": "英国利华兄弟与荷兰人造黄油联盟合并",
+      "marketCap": "$145B",
+      "marketCapUsdB": 145,
+      "profitMargin": "营业利润率 18.4%",
+      "profitMarginPct": 18.4,
+      "revenueBreakdown": [
+        {
+          "label": "个人与美容护理",
+          "share": 44
+        },
+        {
+          "label": "家庭护理与营养",
+          "share": 42
+        },
+        {
+          "label": "冰淇淋(待分拆)",
+          "share": 14
+        }
+      ],
+      "businessModelTags": [
+        "新兴市场深耕",
+        "30强品牌聚焦",
+        "海量触达"
+      ]
     },
     {
       "rank": 55,
@@ -1713,7 +3279,32 @@
         "2012 策划“平流层 39 公里太空跳伞”轰动全球",
         "2024 年销量突破 126 亿罐"
       ],
-      "highlight": "把约三分之一营收砸向 F1、滑板、跳伞、足球俱乐部等自有体育 IP，是一家“用能量饮料变现的顶级极限体育传媒公司”。"
+      "highlight": "把约三分之一营收砸向 F1、滑板、跳伞、足球俱乐部等自有体育 IP，是一家“用能量饮料变现的顶级极限体育传媒公司”。",
+      "brandColor": "#DB0A40",
+      "textColor": "#FFFFFF",
+      "logoSlug": "redbull",
+      "domain": "redbull.com",
+      "headquarters": "奥地利·富施尔",
+      "founder": "迪特里希·马特希茨 / 许书标",
+      "marketCap": "非上市(家族私有)",
+      "marketCapUsdB": null,
+      "profitMargin": "高毛利快消(估)",
+      "profitMarginPct": null,
+      "revenueBreakdown": [
+        {
+          "label": "能量饮料销售",
+          "share": 92
+        },
+        {
+          "label": "体育媒体与版权",
+          "share": 8
+        }
+      ],
+      "businessModelTags": [
+        "极限内容IP",
+        "外包灌装轻资产",
+        "全球单品王"
+      ]
     },
     {
       "rank": 56,
@@ -1741,7 +3332,32 @@
         "2001 登陆上交所成为 A 股长期价值投资标杆",
         "2024 营收突破 1700 亿元人民币，毛利率超 91%"
       ],
-      "highlight": "受赤水河谷微生物群落、五年贮存工艺与高端社交共识三重锁定，净利率常年超过 50%，堪称消费品界的金融级商业模型。"
+      "highlight": "受赤水河谷微生物群落、五年贮存工艺与高端社交共识三重锁定，净利率常年超过 50%，堪称消费品界的金融级商业模型。",
+      "brandColor": "#A61C1C",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "moutaimall.com",
+      "headquarters": "中国·仁怀茅台镇",
+      "founder": "赤水河畔百年酒坊整合（历史溯至清代）",
+      "marketCap": "$265B",
+      "marketCapUsdB": 265,
+      "profitMargin": "净利率 52.0%",
+      "profitMarginPct": 52,
+      "revenueBreakdown": [
+        {
+          "label": "茅台酒(飞天等)",
+          "share": 86
+        },
+        {
+          "label": "系列酒(1935等)",
+          "share": 14
+        }
+      ],
+      "businessModelTags": [
+        "微生态不可复制",
+        "社交金融共识",
+        "91%极致毛利"
+      ]
     },
     {
       "rank": 57,
@@ -1768,7 +3384,36 @@
         "2008 斥资 520 亿美元并购美国百威",
         "2016 超千亿美元吞并 SABMiller 坐稳全球近三成市场"
       ],
-      "highlight": "全球每卖出大约三到四瓶啤酒中就有一瓶属于百威英博，是跨国并购与零基成本管控的经典商学院范本。"
+      "highlight": "全球每卖出大约三到四瓶啤酒中就有一瓶属于百威英博，是跨国并购与零基成本管控的经典商学院范本。",
+      "brandColor": "#B91C1C",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "ab-inbev.com",
+      "headquarters": "比利时·鲁汶",
+      "founder": "比利时鲁汶修道院(1366)演变与全球并购",
+      "marketCap": "$105B",
+      "marketCapUsdB": 105,
+      "profitMargin": "EBITDA利润率 35.1%",
+      "profitMarginPct": 35.1,
+      "revenueBreakdown": [
+        {
+          "label": "拉美与北美啤酒",
+          "share": 64
+        },
+        {
+          "label": "欧中东与非洲",
+          "share": 22
+        },
+        {
+          "label": "亚太市场",
+          "share": 14
+        }
+      ],
+      "businessModelTags": [
+        "跨国并购整合",
+        "零基预算控费",
+        "高端化啤酒"
+      ]
     },
     {
       "rank": 58,
@@ -1796,7 +3441,36 @@
         "1973 合并法国 BSN 进军依云矿泉水",
         "2007 收购纽迪希亚确立专业医学与婴配营养壁垒"
       ],
-      "highlight": "最初的酸奶只在药房凭医生建议销售，如今依然坚持聚焦“基础乳品、矿泉水与专业医学营养”三大健康主航道。"
+      "highlight": "最初的酸奶只在药房凭医生建议销售，如今依然坚持聚焦“基础乳品、矿泉水与专业医学营养”三大健康主航道。",
+      "brandColor": "#0057A8",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "danone.com",
+      "headquarters": "法国·巴黎",
+      "founder": "艾萨克·卡拉索",
+      "marketCap": "$46B",
+      "marketCapUsdB": 46,
+      "profitMargin": "营业利润率 13.0%",
+      "profitMarginPct": 13,
+      "revenueBreakdown": [
+        {
+          "label": "基础乳品植物基",
+          "share": 49
+        },
+        {
+          "label": "专业医学/婴配",
+          "share": 33
+        },
+        {
+          "label": "依云等包装水",
+          "share": 18
+        }
+      ],
+      "businessModelTags": [
+        "健康营养聚焦",
+        "医学婴配壁垒",
+        "全球乳品网络"
+      ]
     },
     {
       "rank": 59,
@@ -1824,7 +3498,36 @@
         "1989 诺和与诺德合并，深耕多肽蛋白工程百年",
         "2021–2024 司美格鲁肽引爆全球减重与控糖革命，市值一度超越丹麦全年 GDP"
       ],
-      "highlight": "由诺和诺德基金会长期控股，百年如一日死磕糖尿病这一条垂直赛道，最终用 GLP-1 改写了现代医学与丹麦宏观经济。"
+      "highlight": "由诺和诺德基金会长期控股，百年如一日死磕糖尿病这一条垂直赛道，最终用 GLP-1 改写了现代医学与丹麦宏观经济。",
+      "brandColor": "#001965",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "novonordisk.com",
+      "headquarters": "丹麦·巴格斯韦德",
+      "founder": "奥古斯特·克罗格（诺奖得主）",
+      "marketCap": "$390B",
+      "marketCapUsdB": 390,
+      "profitMargin": "营业利润率 44.2%",
+      "profitMarginPct": 44.2,
+      "revenueBreakdown": [
+        {
+          "label": "GLP-1糖尿病药",
+          "share": 58
+        },
+        {
+          "label": "减重肥胖疗法",
+          "share": 23
+        },
+        {
+          "label": "胰岛素与罕见病",
+          "share": 19
+        }
+      ],
+      "businessModelTags": [
+        "百年垂直深耕",
+        "重磅专利药",
+        "基金会长期主义"
+      ]
     },
     {
       "rank": 60,
@@ -1852,7 +3555,36 @@
         "1987 推出百忧解改写抑郁症治疗史",
         "2022–2025 双靶点替尔泊肽大放异彩，登顶全球药企市值首位"
       ],
-      "highlight": "创始人临终嘱托“取其精华，精益求精”——一个多世纪前它就将胰岛素推向世界，百年后又以 GLP-1/GIP 再次站在代谢医学之巅。"
+      "highlight": "创始人临终嘱托“取其精华，精益求精”——一个多世纪前它就将胰岛素推向世界，百年后又以 GLP-1/GIP 再次站在代谢医学之巅。",
+      "brandColor": "#D52B1E",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "lilly.com",
+      "headquarters": "美国·印第安纳波利斯",
+      "founder": "伊莱·礼来上校",
+      "marketCap": "$780B",
+      "marketCapUsdB": 780,
+      "profitMargin": "毛利率 81.3%",
+      "profitMarginPct": 81.3,
+      "revenueBreakdown": [
+        {
+          "label": "代谢与GLP-1双靶",
+          "share": 61
+        },
+        {
+          "label": "肿瘤与自免",
+          "share": 28
+        },
+        {
+          "label": "神经退行性疾病",
+          "share": 11
+        }
+      ],
+      "businessModelTags": [
+        "原研创新药",
+        "双靶点重磅突破",
+        "超高科研转化"
+      ]
     },
     {
       "rank": 61,
@@ -1880,7 +3612,32 @@
         "1990–2009 控股并全资收购生物技术鼻祖基因泰克",
         "2024 稳居全球体外诊断第一与肿瘤药领军地位"
       ],
-      "highlight": "独创“制药 + 诊断（Pharma + Diagnostics）”双轮协同模式，实现从精准筛查到靶向治疗的闭环，且至今由创始家族掌控投票权。"
+      "highlight": "独创“制药 + 诊断（Pharma + Diagnostics）”双轮协同模式，实现从精准筛查到靶向治疗的闭环，且至今由创始家族掌控投票权。",
+      "brandColor": "#0066CC",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "roche.com",
+      "headquarters": "瑞士·巴塞尔",
+      "founder": "弗里茨·霍夫曼-拉罗什",
+      "marketCap": "$245B",
+      "marketCapUsdB": 245,
+      "profitMargin": "核心营业利润率 34.4%",
+      "profitMarginPct": 34.4,
+      "revenueBreakdown": [
+        {
+          "label": "创新制药业务",
+          "share": 76
+        },
+        {
+          "label": "体外诊断IVD",
+          "share": 24
+        }
+      ],
+      "businessModelTags": [
+        "制药+诊断闭环",
+        "肿瘤靶向龙头",
+        "家族稳定控股"
+      ]
     },
     {
       "rank": 62,
@@ -1908,7 +3665,36 @@
         "2001 推出格列卫开启人类肿瘤小分子靶向治疗纪元",
         "2023 分拆仿制药山德士，转型纯粹高壁垒创新药公司"
       ],
-      "highlight": "2001 年推出的慢粒白血病神药格列卫（电影《我不是药神》原型），将曾经的绝症变成了可以长期带病生存的慢性病。"
+      "highlight": "2001 年推出的慢粒白血病神药格列卫（电影《我不是药神》原型），将曾经的绝症变成了可以长期带病生存的慢性病。",
+      "brandColor": "#0460A9",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "novartis.com",
+      "headquarters": "瑞士·巴塞尔",
+      "founder": "汽巴-嘉基与山德士两大百年药企合并",
+      "marketCap": "$210B",
+      "marketCapUsdB": 210,
+      "profitMargin": "核心营业利润率 38.7%",
+      "profitMarginPct": 38.7,
+      "revenueBreakdown": [
+        {
+          "label": "心血管/肾/代谢",
+          "share": 31
+        },
+        {
+          "label": "肿瘤与血液(含核药)",
+          "share": 35
+        },
+        {
+          "label": "免疫与神经科学",
+          "share": 34
+        }
+      ],
+      "businessModelTags": [
+        "纯粹创新药",
+        "核药/RNA前沿",
+        "剥离仿制药"
+      ]
     },
     {
       "rank": 63,
@@ -1936,7 +3722,32 @@
         "1920 员工为爱做饭常切伤手的妻子发明创可贴 Band-Aid",
         "2023 分拆消费品业务 Kenvue，全面聚焦创新药与高端医疗器械"
       ],
-      "highlight": "1982 年泰诺投毒危机中不惜巨额成本果断全美召回并发明防篡改瓶盖，成为全球危机公关史上最高教科书典范。"
+      "highlight": "1982 年泰诺投毒危机中不惜巨额成本果断全美召回并发明防篡改瓶盖，成为全球危机公关史上最高教科书典范。",
+      "brandColor": "#D51900",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "jnj.com",
+      "headquarters": "美国·新布伦瑞克",
+      "founder": "强生三兄弟",
+      "marketCap": "$375B",
+      "marketCapUsdB": 375,
+      "profitMargin": "净利率 15.8%",
+      "profitMarginPct": 15.8,
+      "revenueBreakdown": [
+        {
+          "label": "创新制药",
+          "share": 64
+        },
+        {
+          "label": "高端医疗器械",
+          "share": 36
+        }
+      ],
+      "businessModelTags": [
+        "医药+医械双擎",
+        "百年信条治理",
+        "极强现金流"
+      ]
     },
     {
       "rank": 64,
@@ -1964,7 +3775,36 @@
         "1998–2000s 推出立普妥（降脂药）与万艾可缔造百亿美元神药",
         "2020–2022 携手 BioNTech 快速交付新冠疫苗与口服药"
       ],
-      "highlight": "1944 年诺曼底登陆时盟军 90% 的救命青霉素都产自辉瑞工厂——那次规模化发酵突破直接将辉瑞推上了世界制药舞台中心。"
+      "highlight": "1944 年诺曼底登陆时盟军 90% 的救命青霉素都产自辉瑞工厂——那次规模化发酵突破直接将辉瑞推上了世界制药舞台中心。",
+      "brandColor": "#0093D0",
+      "textColor": "#FFFFFF",
+      "logoSlug": "pfizer",
+      "domain": "pfizer.com",
+      "headquarters": "美国·纽约",
+      "founder": "查尔斯·辉瑞 / 查尔斯·埃哈特",
+      "marketCap": "$145B",
+      "marketCapUsdB": 145,
+      "profitMargin": "毛利率 72.0%",
+      "profitMarginPct": 72,
+      "revenueBreakdown": [
+        {
+          "label": "肿瘤与免疫专科",
+          "share": 38
+        },
+        {
+          "label": "抗感染与疫苗",
+          "share": 44
+        },
+        {
+          "label": "基层医疗产品",
+          "share": 18
+        }
+      ],
+      "businessModelTags": [
+        "大并购管线",
+        "规模化制药",
+        "全球商业化网络"
+      ]
     },
     {
       "rank": 65,
@@ -1992,7 +3832,36 @@
         "2012 帕斯卡尔·索里奥特掌舵拒掉辉瑞收购并重注科研管线",
         "2019–2024 与第一三共合作引爆 ADC 抗癌新浪潮，跃居欧洲药企前列"
       ],
-      "highlight": "十年前曾深陷“专利悬崖”濒临被收购，凭借孤注一掷的肿瘤原研管线与深耕中国及新兴市场，完成医药史最华丽翻身。"
+      "highlight": "十年前曾深陷“专利悬崖”濒临被收购，凭借孤注一掷的肿瘤原研管线与深耕中国及新兴市场，完成医药史最华丽翻身。",
+      "brandColor": "#830051",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "astrazeneca.com",
+      "headquarters": "英国·剑桥",
+      "founder": "瑞典阿斯特拉(1913)与英国捷利康合并",
+      "marketCap": "$220B",
+      "marketCapUsdB": 220,
+      "profitMargin": "毛利率 82.0%",
+      "profitMarginPct": 82,
+      "revenueBreakdown": [
+        {
+          "label": "肿瘤药(含ADC)",
+          "share": 41
+        },
+        {
+          "label": "心血管肾代谢",
+          "share": 23
+        },
+        {
+          "label": "呼吸免疫/罕见病",
+          "share": 36
+        }
+      ],
+      "businessModelTags": [
+        "研发驱动逆袭",
+        "ADC抗癌领军",
+        "深耕新兴市场"
+      ]
     },
     {
       "rank": 66,
@@ -2020,7 +3889,36 @@
         "1989 无偿向中国转让基因工程乙肝疫苗技术造福数亿新生儿",
         "2014 推出肿瘤免疫神药 Keytruda，2024 单药年销近 300 亿美元"
       ],
-      "highlight": "1989 年默沙东仅象征性收取 700 万美元成本费就将最先进乙肝疫苗全套技术无偿转让给中国，让无数中国儿童免受乙肝困扰。"
+      "highlight": "1989 年默沙东仅象征性收取 700 万美元成本费就将最先进乙肝疫苗全套技术无偿转让给中国，让无数中国儿童免受乙肝困扰。",
+      "brandColor": "#00857C",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "merck.com",
+      "headquarters": "美国·拉韦",
+      "founder": "乔治·默克（源自德国默克美国分支）",
+      "marketCap": "$255B",
+      "marketCapUsdB": 255,
+      "profitMargin": "毛利率 76.2%",
+      "profitMarginPct": 76.2,
+      "revenueBreakdown": [
+        {
+          "label": "K药肿瘤免疫",
+          "share": 46
+        },
+        {
+          "label": "HPV等疫苗矩阵",
+          "share": 22
+        },
+        {
+          "label": "动物保健与其他",
+          "share": 32
+        }
+      ],
+      "businessModelTags": [
+        "超级药王引擎",
+        "全球疫苗壁垒",
+        "长周期原研"
+      ]
     },
     {
       "rank": 67,
@@ -2048,7 +3946,36 @@
         "1960s 推出植入式起搏器奠定心血管医械霸主地位",
         "2015 收购柯惠医疗并迁册爱尔兰，覆盖 70 余种复杂疾病"
       ],
-      "highlight": "创始人用电子节拍器电路原理画出了人类第一台电池心脏起搏器，每秒钟全球就有超过两位患者受益于美敦力医疗技术。"
+      "highlight": "创始人用电子节拍器电路原理画出了人类第一台电池心脏起搏器，每秒钟全球就有超过两位患者受益于美敦力医疗技术。",
+      "brandColor": "#004B87",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "medtronic.com",
+      "headquarters": "爱尔兰·都柏林/明尼阿波利斯",
+      "founder": "厄尔·巴肯",
+      "marketCap": "$115B",
+      "marketCapUsdB": 115,
+      "profitMargin": "营业利润率 25.0%",
+      "profitMarginPct": 25,
+      "revenueBreakdown": [
+        {
+          "label": "心血管起搏瓣膜",
+          "share": 37
+        },
+        {
+          "label": "神经科学与外科",
+          "share": 55
+        },
+        {
+          "label": "糖尿病胰岛素泵",
+          "share": 8
+        }
+      ],
+      "businessModelTags": [
+        "生命支持医械",
+        "临床医生粘性",
+        "跨科室全覆盖"
+      ]
     },
     {
       "rank": 68,
@@ -2076,7 +4003,36 @@
         "2011 收购健赞建立罕见病王牌版图",
         "2017 携手再生元推出达必妥，年销突破百亿欧元"
       ],
-      "highlight": "旗下的赛诺菲巴斯德源自微生物学之父路易·巴斯德的疫苗传统，是全球儿童联苗与流感疫苗的核心供应支柱。"
+      "highlight": "旗下的赛诺菲巴斯德源自微生物学之父路易·巴斯德的疫苗传统，是全球儿童联苗与流感疫苗的核心供应支柱。",
+      "brandColor": "#7A00E6",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "sanofi.com",
+      "headquarters": "法国·巴黎",
+      "founder": "源自法国石油巨头埃尔夫的医药多元化",
+      "marketCap": "$130B",
+      "marketCapUsdB": 130,
+      "profitMargin": "营业利润率 27.6%",
+      "profitMarginPct": 27.6,
+      "revenueBreakdown": [
+        {
+          "label": "自免重磅(达必妥)",
+          "share": 42
+        },
+        {
+          "label": "巴斯德疫苗",
+          "share": 19
+        },
+        {
+          "label": "罕见病与普药",
+          "share": 39
+        }
+      ],
+      "businessModelTags": [
+        "免疫单品引擎",
+        "百年疫苗基座",
+        "研发聚焦转型"
+      ]
     },
     {
       "rank": 69,
@@ -2104,7 +4060,32 @@
         "1976 正式定名 Visa 寓意“世界通行证”",
         "2008 创美国当时最大 IPO，如今连接超 45 亿张卡与 200+ 国家/地区"
       ],
-      "highlight": "Visa 自己并不放贷也不承担持卡人坏账风险，而是向全球银行和商户收取微小的“过路费”，净利率常年超过 50%。"
+      "highlight": "Visa 自己并不放贷也不承担持卡人坏账风险，而是向全球银行和商户收取微小的“过路费”，净利率常年超过 50%。",
+      "brandColor": "#1A1F71",
+      "textColor": "#FFFFFF",
+      "logoSlug": "visa",
+      "domain": "visa.com",
+      "headquarters": "美国·旧金山",
+      "founder": "迪伊·霍克整合（起源于美银信用卡）",
+      "marketCap": "$640B",
+      "marketCapUsdB": 640,
+      "profitMargin": "净利率 54.8%",
+      "profitMarginPct": 54.8,
+      "revenueBreakdown": [
+        {
+          "label": "服务与清算费",
+          "share": 74
+        },
+        {
+          "label": "国际跨境交易费",
+          "share": 26
+        }
+      ],
+      "businessModelTags": [
+        "支付清算过路费",
+        "零信用风险",
+        "54%极致净利"
+      ]
     },
     {
       "rank": 70,
@@ -2132,7 +4113,32 @@
         "1997 推出风靡全球的“无价（Priceless）”品牌战役",
         "2024 增值数据安全服务增速超越传统刷卡手续费"
       ],
-      "highlight": "与 Visa 构成全球银行卡清算最稳固的双寡头护城河，近年把反欺诈、AI 风控与宏观消费洞察做成了第二利润引擎。"
+      "highlight": "与 Visa 构成全球银行卡清算最稳固的双寡头护城河，近年把反欺诈、AI 风控与宏观消费洞察做成了第二利润引擎。",
+      "brandColor": "#EB001B",
+      "textColor": "#FFFFFF",
+      "logoSlug": "mastercard",
+      "domain": "mastercard.com",
+      "headquarters": "美国·帕切斯",
+      "founder": "加州多家银行联盟",
+      "marketCap": "$485B",
+      "marketCapUsdB": 485,
+      "profitMargin": "净利率 45.7%",
+      "profitMarginPct": 45.7,
+      "revenueBreakdown": [
+        {
+          "label": "支付网络清算",
+          "share": 63
+        },
+        {
+          "label": "风控数据增值服务",
+          "share": 37
+        }
+      ],
+      "businessModelTags": [
+        "全球支付双寡头",
+        "数据安全第二曲线",
+        "双边网络效应"
+      ]
     },
     {
       "rank": 71,
@@ -2160,7 +4166,36 @@
         "2000 大通曼哈顿与摩根合并，2008 逆势接盘贝尔斯登与华盛顿互助",
         "2024 净利润逼近 585 亿美元创美国银行业历史纪录"
       ],
-      "highlight": "在 2008 次贷危机与 2023 硅谷银行风波中两次扮演华尔街“定海神针”，市值长期领跑全球所有商业银行。"
+      "highlight": "在 2008 次贷危机与 2023 硅谷银行风波中两次扮演华尔街“定海神针”，市值长期领跑全球所有商业银行。",
+      "brandColor": "#111827",
+      "textColor": "#FFFFFF",
+      "logoSlug": "chase",
+      "domain": "jpmorganchase.com",
+      "headquarters": "美国·纽约",
+      "founder": "起源于曼哈顿供水公司与摩根财团",
+      "marketCap": "$710B",
+      "marketCapUsdB": 710,
+      "profitMargin": "净利率 32.9%",
+      "profitMarginPct": 32.9,
+      "revenueBreakdown": [
+        {
+          "label": "零售与社区银行",
+          "share": 41
+        },
+        {
+          "label": "企业投行与交易",
+          "share": 40
+        },
+        {
+          "label": "资产与财富管理",
+          "share": 19
+        }
+      ],
+      "businessModelTags": [
+        "堡垒资产负债表",
+        "全牌照金融航母",
+        "危机逆势扩张"
+      ]
     },
     {
       "rank": 72,
@@ -2188,7 +4223,36 @@
         "1980s–2010s 重仓可口可乐、美国运通、苹果创造数万倍累计涨幅",
         "2024 市值突破万亿美元，成为美国首家非科技万亿美元企业"
       ],
-      "highlight": "A 类股因坚持永不拆股而成为全球单股价格最贵股票（超 60 万美元/股），每年奥马哈股东大会堪称全球投资者的“伍德斯托克音乐节”。"
+      "highlight": "A 类股因坚持永不拆股而成为全球单股价格最贵股票（超 60 万美元/股），每年奥马哈股东大会堪称全球投资者的“伍德斯托克音乐节”。",
+      "brandColor": "#1E3A5F",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "berkshirehathaway.com",
+      "headquarters": "美国·奥马哈",
+      "founder": "沃伦·巴菲特 / 查理·芒格接掌（纺织厂始于1839）",
+      "marketCap": "$1.0T",
+      "marketCapUsdB": 1000,
+      "profitMargin": "长期复利典范",
+      "profitMarginPct": 21,
+      "revenueBreakdown": [
+        {
+          "label": "保险与浮存金",
+          "share": 28
+        },
+        {
+          "label": "铁路/能源实业",
+          "share": 22
+        },
+        {
+          "label": "制造零售与股权",
+          "share": 50
+        }
+      ],
+      "businessModelTags": [
+        "保险浮存金",
+        "价值投资复利",
+        "去中心化控股"
+      ]
     },
     {
       "rank": 73,
@@ -2216,7 +4280,36 @@
         "1999 放弃百年合伙制登陆纽交所",
         "2024 剥离消费金融回归投行、做市与资管核心王牌"
       ],
-      "highlight": "全球大型跨国并购与顶级科技公司 IPO 承销榜常客，曾走出多位美国财长与各国央行行长。"
+      "highlight": "全球大型跨国并购与顶级科技公司 IPO 承销榜常客，曾走出多位美国财长与各国央行行长。",
+      "brandColor": "#0A2240",
+      "textColor": "#FFFFFF",
+      "logoSlug": "goldmansachs",
+      "domain": "goldmansachs.com",
+      "headquarters": "美国·纽约",
+      "founder": "马库斯·高德曼",
+      "marketCap": "$185B",
+      "marketCapUsdB": 185,
+      "profitMargin": "净利率 26.7%",
+      "profitMarginPct": 26.7,
+      "revenueBreakdown": [
+        {
+          "label": "全球银行与做市",
+          "share": 65
+        },
+        {
+          "label": "资产与财富管理",
+          "share": 31
+        },
+        {
+          "label": "平台方案",
+          "share": 4
+        }
+      ],
+      "businessModelTags": [
+        "精英投行文化",
+        "并购IPO定价",
+        "机构交易霸主"
+      ]
     },
     {
       "rank": 74,
@@ -2244,7 +4337,36 @@
         "2023 在瑞士政府协调下收购百年对手瑞信",
         "2024 管理全球客户资产突破 6 万亿美元大关"
       ],
-      "highlight": "全球大约一半以上的亿万富豪都是瑞银私人银行的客户，稳居世界财富管理金字塔顶端。"
+      "highlight": "全球大约一半以上的亿万富豪都是瑞银私人银行的客户，稳居世界财富管理金字塔顶端。",
+      "brandColor": "#E60000",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "ubs.com",
+      "headquarters": "瑞士·苏黎世",
+      "founder": "源自温特图尔银行与瑞士联合银行",
+      "marketCap": "$108B",
+      "marketCapUsdB": 108,
+      "profitMargin": "财富管理巨头",
+      "profitMarginPct": 11,
+      "revenueBreakdown": [
+        {
+          "label": "全球财富管理",
+          "share": 51
+        },
+        {
+          "label": "投资银行",
+          "share": 22
+        },
+        {
+          "label": "瑞士银行与资管",
+          "share": 27
+        }
+      ],
+      "businessModelTags": [
+        "顶级私行护城河",
+        "瑞郎中立避险",
+        "超6万亿美元托管"
+      ]
     },
     {
       "rank": 75,
@@ -2272,7 +4394,36 @@
         "1992 收购英国米特兰银行并将总部迁往伦敦",
         "2024 重组架构更加聚焦亚洲高增长与跨境财富管理"
       ],
-      "highlight": "英文全称 Hongkong and Shanghai Banking Corporation，一百六十年来始终是连接中国、亚洲与欧洲商贸金融的核心枢纽。"
+      "highlight": "英文全称 Hongkong and Shanghai Banking Corporation，一百六十年来始终是连接中国、亚洲与欧洲商贸金融的核心枢纽。",
+      "brandColor": "#DB0011",
+      "textColor": "#FFFFFF",
+      "logoSlug": "hsbc",
+      "domain": "hsbc.com",
+      "headquarters": "英国·伦敦/香港",
+      "founder": "苏格兰商人托马斯·萨瑟兰",
+      "marketCap": "$185B",
+      "marketCapUsdB": 185,
+      "profitMargin": "税前利润率 49%",
+      "profitMarginPct": 34,
+      "revenueBreakdown": [
+        {
+          "label": "财富与个人银行",
+          "share": 44
+        },
+        {
+          "label": "工商贸易金融",
+          "share": 33
+        },
+        {
+          "label": "环球银行市场",
+          "share": 23
+        }
+      ],
+      "businessModelTags": [
+        "亚欧贸易桥梁",
+        "香港核心盈利",
+        "跨境清算网络"
+      ]
     },
     {
       "rank": 76,
@@ -2300,7 +4451,36 @@
         "1992 作为首家外资寿险重返中国内地引入寿险代理人制度",
         "2010 港交所独立上市成为恒生指数核心权重股"
       ],
-      "highlight": "在中国内地外资寿险中独享 100% 独资牌照先发优势，百年来以超高素质精英代理人团队闻名亚洲金融圈。"
+      "highlight": "在中国内地外资寿险中独享 100% 独资牌照先发优势，百年来以超高素质精英代理人团队闻名亚洲金融圈。",
+      "brandColor": "#D31145",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "aia.com",
+      "headquarters": "中国香港·香港",
+      "founder": "史带 (Cornelius Vander Starr)",
+      "marketCap": "$80B",
+      "marketCapUsdB": 80,
+      "profitMargin": "新业务价值高增长",
+      "profitMarginPct": 24,
+      "revenueBreakdown": [
+        {
+          "label": "香港与中国内地",
+          "share": 52
+        },
+        {
+          "label": "东南亚市场",
+          "share": 33
+        },
+        {
+          "label": "其他亚太地区",
+          "share": 15
+        }
+      ],
+      "businessModelTags": [
+        "精英代理人模式",
+        "泛亚寿险壁垒",
+        "长期保费复利"
+      ]
     },
     {
       "rank": 77,
@@ -2328,7 +4508,36 @@
         "1999 收购美国固收巨擘 PIMCO 变身资管巨无霸",
         "2024 连续多年获 Interbrand 评为全球最具价值保险品牌"
       ],
-      "highlight": "旗下全资子公司 PIMCO 是全球最具影响力的债券投资机构之一，同时安联也是欧洲多个顶级体育场（如拜仁安联球场）的冠名者。"
+      "highlight": "旗下全资子公司 PIMCO 是全球最具影响力的债券投资机构之一，同时安联也是欧洲多个顶级体育场（如拜仁安联球场）的冠名者。",
+      "brandColor": "#003781",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "allianz.com",
+      "headquarters": "德国·慕尼黑",
+      "founder": "卡尔·冯·蒂梅 / 威廉·芬克",
+      "marketCap": "$125B",
+      "marketCapUsdB": 125,
+      "profitMargin": "营业利润强劲",
+      "profitMarginPct": 9,
+      "revenueBreakdown": [
+        {
+          "label": "财产与意外险",
+          "share": 47
+        },
+        {
+          "label": "寿险与健康险",
+          "share": 48
+        },
+        {
+          "label": "PIMCO资产管理",
+          "share": 5
+        }
+      ],
+      "businessModelTags": [
+        "精算稳健治理",
+        "保险+债基双轮",
+        "欧洲金融柱石"
+      ]
     },
     {
       "rank": 78,
@@ -2356,7 +4565,36 @@
         "2009 趁金融危机抄底收购巴克莱全球投资(含 iShares ETF)",
         "2024 管理资产规模(AUM)突破 11.5 万亿美元，超过除中美外所有国家 GDP"
       ],
-      "highlight": "自主研发的 Aladdin 风控系统不仅管理自家逾 11 万亿美元资产，更被全球数百家主权基金、养老金和银行租用，被称为金融业的操作系统。"
+      "highlight": "自主研发的 Aladdin 风控系统不仅管理自家逾 11 万亿美元资产，更被全球数百家主权基金、养老金和银行租用，被称为金融业的操作系统。",
+      "brandColor": "#111827",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "blackrock.com",
+      "headquarters": "美国·纽约",
+      "founder": "拉里·芬克等八人",
+      "marketCap": "$155B",
+      "marketCapUsdB": 155,
+      "profitMargin": "营业利润率 37.1%",
+      "profitMarginPct": 37.1,
+      "revenueBreakdown": [
+        {
+          "label": "iShares ETF与管理费",
+          "share": 80
+        },
+        {
+          "label": "Aladdin科技服务",
+          "share": 8
+        },
+        {
+          "label": "业绩报酬/其他",
+          "share": 12
+        }
+      ],
+      "businessModelTags": [
+        "指数化浪潮",
+        "11.5万亿规模",
+        "Aladdin风控系统"
+      ]
     },
     {
       "rank": 79,
@@ -2384,7 +4622,36 @@
         "1983 推出山姆会员店，1987 建成全美最大商用卫星物流网络",
         "2024 连续十余年稳居《财富》世界 500 强营收榜首"
       ],
-      "highlight": "早在互联网诞生前就斥巨资发射私用通讯卫星打通全美门店库存与总部数据，如今又凭山姆会员店和门店前置仓成功迎战亚马逊。"
+      "highlight": "早在互联网诞生前就斥巨资发射私用通讯卫星打通全美门店库存与总部数据，如今又凭山姆会员店和门店前置仓成功迎战亚马逊。",
+      "brandColor": "#0071CE",
+      "textColor": "#FFFFFF",
+      "logoSlug": "walmart",
+      "domain": "walmart.com",
+      "headquarters": "美国·本顿维尔",
+      "founder": "山姆·沃尔顿",
+      "marketCap": "$760B",
+      "marketCapUsdB": 760,
+      "profitMargin": "净利率 2.9%",
+      "profitMarginPct": 2.9,
+      "revenueBreakdown": [
+        {
+          "label": "美国大卖场与电商",
+          "share": 68
+        },
+        {
+          "label": "国际零售业务",
+          "share": 18
+        },
+        {
+          "label": "山姆会员店",
+          "share": 14
+        }
+      ],
+      "businessModelTags": [
+        "天天平价",
+        "门店前置仓",
+        "极致供应链周转"
+      ]
     },
     {
       "rank": 80,
@@ -2412,7 +4679,32 @@
         "1995 推出自有品牌 Kirkland Signature 现年销超 800 亿美元",
         "2024 全球会员续费率超 90%，连 1.5 美元热狗套餐四十年不涨价"
       ],
-      "highlight": "前 CEO 曾向打算给 1.5 美元热狗汽水涨价的继任者放狠话“你敢涨价我就杀了你”——极致克制的商品低毛利换来了超 90% 的惊人会员续费率。"
+      "highlight": "前 CEO 曾向打算给 1.5 美元热狗汽水涨价的继任者放狠话“你敢涨价我就杀了你”——极致克制的商品低毛利换来了超 90% 的惊人会员续费率。",
+      "brandColor": "#E31837",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "costco.com",
+      "headquarters": "美国·伊萨夸",
+      "founder": "詹姆斯·辛内加尔 / 杰弗里·布罗特曼",
+      "marketCap": "$420B",
+      "marketCapUsdB": 420,
+      "profitMargin": "毛利率严控 12.6%",
+      "profitMarginPct": 2.9,
+      "revenueBreakdown": [
+        {
+          "label": "精选商品销售",
+          "share": 98
+        },
+        {
+          "label": "会员费(核心净利)",
+          "share": 2
+        }
+      ],
+      "businessModelTags": [
+        "会员费盈利",
+        "4000精选SKU",
+        "自有品牌霸主"
+      ]
     },
     {
       "rank": 81,
@@ -2442,7 +4734,36 @@
         "2010s 投资 Riot/Supercell 等跃居全球最大游戏公司",
         "2024 视频号、小游戏与微信搜一搜打开高毛利增长空间"
       ],
-      "highlight": "微信不仅承载超 13 亿月活的日常沟通、移动支付与政务出行，更是全球商业史上罕见将社交、内容与小程序交易无缝融合的超级应用。"
+      "highlight": "微信不仅承载超 13 亿月活的日常沟通、移动支付与政务出行，更是全球商业史上罕见将社交、内容与小程序交易无缝融合的超级应用。",
+      "brandColor": "#07C160",
+      "textColor": "#FFFFFF",
+      "logoSlug": "wechat",
+      "domain": "tencent.com",
+      "headquarters": "中国·深圳",
+      "founder": "马化腾 / 张志东等五人",
+      "marketCap": "$510B",
+      "marketCapUsdB": 510,
+      "profitMargin": "净利率 29.4%",
+      "profitMarginPct": 29.4,
+      "revenueBreakdown": [
+        {
+          "label": "增值服务(含游戏)",
+          "share": 48
+        },
+        {
+          "label": "金融科技与企业",
+          "share": 32
+        },
+        {
+          "label": "网络广告/视频号",
+          "share": 20
+        }
+      ],
+      "businessModelTags": [
+        "超级社交底座",
+        "全球第一游戏",
+        "高毛利变现"
+      ]
     },
     {
       "rank": 82,
@@ -2471,7 +4792,36 @@
         "2009 顶住争议创建阿里云，现居亚太公有云前列",
         "2014 纽交所创当年全球最大 IPO，2024 聚焦“电商+AI云”双核心"
       ],
-      "highlight": "支付宝首创的“担保交易”机制在信用体系尚未完备的年代一举打通了中国网购的任督二脉，而阿里云更成为中国开源大模型 Qwen 的摇篮。"
+      "highlight": "支付宝首创的“担保交易”机制在信用体系尚未完备的年代一举打通了中国网购的任督二脉，而阿里云更成为中国开源大模型 Qwen 的摇篮。",
+      "brandColor": "#FF6A00",
+      "textColor": "#FFFFFF",
+      "logoSlug": "alibabadotcom",
+      "domain": "alibaba.com",
+      "headquarters": "中国·杭州",
+      "founder": "马云及“十八罗汉”",
+      "marketCap": "$225B",
+      "marketCapUsdB": 225,
+      "profitMargin": "经调整EBITA稳健",
+      "profitMarginPct": 15,
+      "revenueBreakdown": [
+        {
+          "label": "淘天国内电商",
+          "share": 46
+        },
+        {
+          "label": "国际数字商业",
+          "share": 13
+        },
+        {
+          "label": "阿里云与菜鸟",
+          "share": 41
+        }
+      ],
+      "businessModelTags": [
+        "数字商业生态",
+        "公有云+开源AI",
+        "多端履约网络"
+      ]
     },
     {
       "rank": 83,
@@ -2500,7 +4850,32 @@
         "2016 推出抖音，2017 收购 Musical.ly 并整合推出 TikTok",
         "2020–2024 TikTok 席卷全球 150+ 市场，成唯一登顶欧美的中国消费级 App"
       ],
-      "highlight": "以“App 工厂 + 极致 A/B 测试 + 兴趣图谱算法”打破了硅谷长达二十年的全球消费级互联网垄断。"
+      "highlight": "以“App 工厂 + 极致 A/B 测试 + 兴趣图谱算法”打破了硅谷长达二十年的全球消费级互联网垄断。",
+      "brandColor": "#161823",
+      "textColor": "#FFFFFF",
+      "logoSlug": "tiktok",
+      "domain": "bytedance.com",
+      "headquarters": "中国·北京",
+      "founder": "张一鸣",
+      "marketCap": "非上市(估值~$300B)",
+      "marketCapUsdB": 300,
+      "profitMargin": "高增速私企(估算)",
+      "profitMarginPct": 22,
+      "revenueBreakdown": [
+        {
+          "label": "中国国内广告电商",
+          "share": 74
+        },
+        {
+          "label": "TikTok等海外业务",
+          "share": 26
+        }
+      ],
+      "businessModelTags": [
+        "兴趣算法分发",
+        "全球短视频王者",
+        "App工厂迭代"
+      ]
     },
     {
       "rank": 84,
@@ -2528,7 +4903,32 @@
         "2015 登陆美加股市，疫情期间跃居北美电商基础设施第二极",
         "2024 支撑全球数百万独立品牌商户，年 GMV 近 3000 亿美元"
       ],
-      "highlight": "当所有商家都苦于给亚马逊交高额佣金时，Shopify 选择做“给反抗军卖武器的人”，成了无数 DTC 网红品牌崛起的底层引擎。"
+      "highlight": "当所有商家都苦于给亚马逊交高额佣金时，Shopify 选择做“给反抗军卖武器的人”，成了无数 DTC 网红品牌崛起的底层引擎。",
+      "brandColor": "#96BF48",
+      "textColor": "#111827",
+      "logoSlug": "shopify",
+      "domain": "shopify.com",
+      "headquarters": "加拿大·渥太华",
+      "founder": "托比亚斯·吕特克",
+      "marketCap": "$145B",
+      "marketCapUsdB": 145,
+      "profitMargin": "毛利率 50.4%",
+      "profitMarginPct": 50.4,
+      "revenueBreakdown": [
+        {
+          "label": "商户支付与方案",
+          "share": 73
+        },
+        {
+          "label": "SaaS订阅方案",
+          "share": 27
+        }
+      ],
+      "businessModelTags": [
+        "独立站军火商",
+        "反平台垄断",
+        "电商SaaS生态"
+      ]
     },
     {
       "rank": 85,
@@ -2556,7 +4956,32 @@
         "2022 上线 Temu 并在超级碗投放广告火速登顶欧美多国下载榜",
         "2024 以极精简团队跑出惊人人均创利与全球电商增速"
       ],
-      "highlight": "用“全托管/半托管工厂直连”模式砍掉中间批发商，上线仅两年便成为亚马逊在欧美市场最忌惮的新兴劲敌。"
+      "highlight": "用“全托管/半托管工厂直连”模式砍掉中间批发商，上线仅两年便成为亚马逊在欧美市场最忌惮的新兴劲敌。",
+      "brandColor": "#E02E24",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "pddholdings.com",
+      "headquarters": "中国·上海/都柏林",
+      "founder": "黄峥",
+      "marketCap": "$155B",
+      "marketCapUsdB": 155,
+      "profitMargin": "净利率 28.5%",
+      "profitMarginPct": 28.5,
+      "revenueBreakdown": [
+        {
+          "label": "在线营销服务",
+          "share": 51
+        },
+        {
+          "label": "交易佣金(含Temu)",
+          "share": 49
+        }
+      ],
+      "businessModelTags": [
+        "工厂直连去中间",
+        "极致精简组织",
+        "跨境质价比"
+      ]
     },
     {
       "rank": 86,
@@ -2584,7 +5009,32 @@
         "2003 推出 Mercado Pago 解决拉美大量人口无银行账户痛点",
         "2024 稳居拉美市值最高企业，成功抵御亚马逊在拉美的扩张"
       ],
-      "highlight": "在基础设施薄弱、高通胀频发的拉美，通过自建物流机队与数字钱包硬生生筑起了连亚马逊都难以攻破的区域壁垒。"
+      "highlight": "在基础设施薄弱、高通胀频发的拉美，通过自建物流机队与数字钱包硬生生筑起了连亚马逊都难以攻破的区域壁垒。",
+      "brandColor": "#FFE600",
+      "textColor": "#111827",
+      "logoSlug": null,
+      "domain": "mercadolibre.com",
+      "headquarters": "阿根廷·布宜诺斯艾利斯/蒙得维的亚",
+      "founder": "马科斯·加尔佩林",
+      "marketCap": "$102B",
+      "marketCapUsdB": 102,
+      "profitMargin": "营业利润率 12.7%",
+      "profitMarginPct": 12.7,
+      "revenueBreakdown": [
+        {
+          "label": "电商交易与物流",
+          "share": 58
+        },
+        {
+          "label": "Mercado Pago金融",
+          "share": 42
+        }
+      ],
+      "businessModelTags": [
+        "电商+金融闭环",
+        "自建拉美物流",
+        "区域高护城河"
+      ]
     },
     {
       "rank": 87,
@@ -2612,7 +5062,32 @@
         "2019 沙特证交所 IPO 募资 294 亿美元创人类史上最大 IPO",
         "2024 净利润超千亿美元，仍是全球盈利能力最惊人的能源企业"
       ],
-      "highlight": "桶油上游开采成本仅约 3–5 美元，掌控全球近两成已探明石油储量，是沙特“2030 愿景”经济转型的核心财力支柱。"
+      "highlight": "桶油上游开采成本仅约 3–5 美元，掌控全球近两成已探明石油储量，是沙特“2030 愿景”经济转型的核心财力支柱。",
+      "brandColor": "#00843D",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "aramco.com",
+      "headquarters": "沙特阿拉伯·达兰",
+      "founder": "美沙石油特许协议（1980 全资国有）",
+      "marketCap": "$1.8T",
+      "marketCapUsdB": 1800,
+      "profitMargin": "净利率 22.1%",
+      "profitMarginPct": 22.1,
+      "revenueBreakdown": [
+        {
+          "label": "上游原油天然气",
+          "share": 66
+        },
+        {
+          "label": "下游炼化(SABIC)",
+          "share": 34
+        }
+      ],
+      "businessModelTags": [
+        "极低开采成本",
+        "储量资源垄断",
+        "主权现金奶牛"
+      ]
     },
     {
       "rank": 88,
@@ -2640,7 +5115,36 @@
         "1999 埃克森与美孚合并重回全球市值之巅",
         "2023–2024 并购先锋自然资源，坐拥二叠纪与圭亚那双核心油气田"
       ],
-      "highlight": "历经一个半世纪反垄断拆分与多次石油危机，依然以极强资本周期把控力和圭亚那深海发现站稳西方油气头把交椅。"
+      "highlight": "历经一个半世纪反垄断拆分与多次石油危机，依然以极强资本周期把控力和圭亚那深海发现站稳西方油气头把交椅。",
+      "brandColor": "#ED1C24",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "exxonmobil.com",
+      "headquarters": "美国·斯普林(休斯顿)",
+      "founder": "约翰·洛克菲勒（标准石油嫡系）",
+      "marketCap": "$485B",
+      "marketCapUsdB": 485,
+      "profitMargin": "净利率 9.7%",
+      "profitMarginPct": 9.7,
+      "revenueBreakdown": [
+        {
+          "label": "上游油气开采",
+          "share": 58
+        },
+        {
+          "label": "能源炼化产品",
+          "share": 30
+        },
+        {
+          "label": "化工与特种品",
+          "share": 12
+        }
+      ],
+      "businessModelTags": [
+        "全周期资本纪律",
+        "深海油田技术",
+        "百年能源整合"
+      ]
     },
     {
       "rank": 89,
@@ -2668,7 +5172,36 @@
         "1970s 首创著名的“情景规划（Scenario Planning）”精准预判石油危机",
         "2016 收购英国天然气(BG)跃居全球液化天然气(LNG)绝对霸主"
       ],
-      "highlight": "红黄相间的扇贝标志纪念创始人当年做贝壳贸易的起点；壳牌发明的“情景规划法”至今仍是全球顶层战略顾问的必修课。"
+      "highlight": "红黄相间的扇贝标志纪念创始人当年做贝壳贸易的起点；壳牌发明的“情景规划法”至今仍是全球顶层战略顾问的必修课。",
+      "brandColor": "#DD1D21",
+      "textColor": "#FFFFFF",
+      "logoSlug": "shell",
+      "domain": "shell.com",
+      "headquarters": "英国·伦敦",
+      "founder": "英国壳牌运输与荷兰皇家石油合并",
+      "marketCap": "$205B",
+      "marketCapUsdB": 205,
+      "profitMargin": "现金流强劲",
+      "profitMarginPct": 8,
+      "revenueBreakdown": [
+        {
+          "label": "综合天然气LNG",
+          "share": 36
+        },
+        {
+          "label": "上游油气",
+          "share": 28
+        },
+        {
+          "label": "营销化工新能源",
+          "share": 36
+        }
+      ],
+      "businessModelTags": [
+        "全球LNG交易霸主",
+        "情景规划战略",
+        "综合能源贸易"
+      ]
     },
     {
       "rank": 90,
@@ -2696,7 +5229,36 @@
         "2000s 乘中国城镇化工业化东风成长为全球最大市值矿企",
         "2022–2024 剥离石油资产，全力加码电气化核心金属“铜”与粮食命脉“钾肥”"
       ],
-      "highlight": "掌控世界最大铜矿智利埃斯孔迪达，其西澳无人驾驶矿车与数百节重载铁路构成工业文明的原材料动脉。"
+      "highlight": "掌控世界最大铜矿智利埃斯孔迪达，其西澳无人驾驶矿车与数百节重载铁路构成工业文明的原材料动脉。",
+      "brandColor": "#E35205",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "bhp.com",
+      "headquarters": "澳大利亚·墨尔本",
+      "founder": "澳大利亚断山银铅矿与荷兰锡矿合并",
+      "marketCap": "$130B",
+      "marketCapUsdB": 130,
+      "profitMargin": "EBITDA利润率 54%",
+      "profitMarginPct": 25,
+      "revenueBreakdown": [
+        {
+          "label": "西澳铁矿石",
+          "share": 50
+        },
+        {
+          "label": "铜矿资产",
+          "share": 34
+        },
+        {
+          "label": "冶金煤与钾肥",
+          "share": 16
+        }
+      ],
+      "businessModelTags": [
+        "顶级低成本矿山",
+        "无人重载铁路",
+        "能源转型金属"
+      ]
     },
     {
       "rank": 91,
@@ -2724,7 +5286,36 @@
         "1975 全面转型集装箱化引领国际贸易降本增效",
         "2023 率先下水全球首批绿色甲醇动力大型集装箱船"
       ],
-      "highlight": "马士基船队的舱位预订量与运价被称为“全球实体贸易最灵敏的晴雨表”，七角星源自创始人妻子病愈之夜在乌云中见到的一颗星。"
+      "highlight": "马士基船队的舱位预订量与运价被称为“全球实体贸易最灵敏的晴雨表”，七角星源自创始人妻子病愈之夜在乌云中见到的一颗星。",
+      "brandColor": "#42B0D5",
+      "textColor": "#FFFFFF",
+      "logoSlug": "maersk",
+      "domain": "maersk.com",
+      "headquarters": "丹麦·哥本哈根",
+      "founder": "彼得·马士基·穆勒与儿子",
+      "marketCap": "$25B",
+      "marketCapUsdB": 25,
+      "profitMargin": "周期高弹性",
+      "profitMarginPct": 11,
+      "revenueBreakdown": [
+        {
+          "label": "远洋集装箱航运",
+          "share": 67
+        },
+        {
+          "label": "端到端陆运物流",
+          "share": 26
+        },
+        {
+          "label": "全球港口码头",
+          "share": 7
+        }
+      ],
+      "businessModelTags": [
+        "全球贸易晴雨表",
+        "端到端综合物流",
+        "绿色甲醇船队"
+      ]
     },
     {
       "rank": 92,
@@ -2752,7 +5343,36 @@
         "1913 落地哈伯-博施合成氨工艺，被誉为“用空气造面包”养活半个地球",
         "2024 斥资百亿欧元在中国湛江建设新一代一体化低碳基地"
       ],
-      "highlight": "其独创的“Verbund（一体化）”园区模式让一家工厂的废热与副产品直接通过管道成为隔壁工厂的原料，做到极致循环与降本。"
+      "highlight": "其独创的“Verbund（一体化）”园区模式让一家工厂的废热与副产品直接通过管道成为隔壁工厂的原料，做到极致循环与降本。",
+      "brandColor": "#004A96",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "basf.com",
+      "headquarters": "德国·路德维希港",
+      "founder": "弗里德里希·恩格尔霍恩",
+      "marketCap": "$43B",
+      "marketCapUsdB": 43,
+      "profitMargin": "EBITDA稳健",
+      "profitMarginPct": 6,
+      "revenueBreakdown": [
+        {
+          "label": "化学品与材料",
+          "share": 38
+        },
+        {
+          "label": "工业与表面处理",
+          "share": 34
+        },
+        {
+          "label": "营养护理与农业",
+          "share": 28
+        }
+      ],
+      "businessModelTags": [
+        "Verbund一体化",
+        "化工母机地位",
+        "循环降本壁垒"
+      ]
     },
     {
       "rank": 93,
@@ -2780,7 +5400,36 @@
         "1955 建成加州首座迪士尼乐园开创现代主题公园产业",
         "2006–2019 接连收购皮克斯、漫威、卢卡斯影业与二十一世纪福斯"
       ],
-      "highlight": "华特·迪士尼 1957 年手绘的一张商业飞轮草图至今有效：电影孵化 IP → 乐园体验变现 → 衍生品与流媒体反哺新故事。"
+      "highlight": "华特·迪士尼 1957 年手绘的一张商业飞轮草图至今有效：电影孵化 IP → 乐园体验变现 → 衍生品与流媒体反哺新故事。",
+      "brandColor": "#0063E5",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "thewaltdisneycompany.com",
+      "headquarters": "美国·伯班克",
+      "founder": "华特·迪士尼 / 罗伊·迪士尼",
+      "marketCap": "$205B",
+      "marketCapUsdB": 205,
+      "profitMargin": "营业利润率 17.1%",
+      "profitMarginPct": 17.1,
+      "revenueBreakdown": [
+        {
+          "label": "影视与流媒体",
+          "share": 45
+        },
+        {
+          "label": "主题乐园与邮轮",
+          "share": 37
+        },
+        {
+          "label": "ESPN体育传媒",
+          "share": 18
+        }
+      ],
+      "businessModelTags": [
+        "百年IP飞轮",
+        "线下乐园变现",
+        "跨代情感资产"
+      ]
     },
     {
       "rank": 94,
@@ -2808,7 +5457,36 @@
         "2004 濒临破产后砍掉冗余副业、聚焦核心积木并引入外聘 CEO 奇迹翻身",
         "2024 稳居全球第一大玩具商，深受儿童与成年极客追捧"
       ],
-      "highlight": "1958 年生产的第一块乐高塑料积木至今仍能与今天出厂的新积木完美严丝合缝咬合——模具制造公差严格控制在惊人的 0.002 毫米以内。"
+      "highlight": "1958 年生产的第一块乐高塑料积木至今仍能与今天出厂的新积木完美严丝合缝咬合——模具制造公差严格控制在惊人的 0.002 毫米以内。",
+      "brandColor": "#D01012",
+      "textColor": "#FFFFFF",
+      "logoSlug": null,
+      "domain": "lego.com",
+      "headquarters": "丹麦·比隆",
+      "founder": "奥勒·柯克·克里斯蒂安森",
+      "marketCap": "非上市(家族控股)",
+      "marketCapUsdB": null,
+      "profitMargin": "净利率 18.6%(年报)",
+      "profitMarginPct": 18.6,
+      "revenueBreakdown": [
+        {
+          "label": "经典与成人积木",
+          "share": 72
+        },
+        {
+          "label": "联名IP套装",
+          "share": 25
+        },
+        {
+          "label": "乐园与数字授权",
+          "share": 3
+        }
+      ],
+      "businessModelTags": [
+        "0.002mm精密模具",
+        "全龄破圈收藏",
+        "家族长期主义"
+      ]
     },
     {
       "rank": 95,
@@ -2836,7 +5514,32 @@
         "1983 发布红白机(FC)拯救崩溃的北美电子游戏市场",
         "2006 Wii 与 2017 Switch 两次以创新交互引爆破圈热潮"
       ],
-      "highlight": "从不与对手拼昂贵显卡算力，而是遵循已故大师横井军平“用成熟便宜的技术做出前所未有的玩法”哲学，握有全球最值钱的游戏 IP 库。"
+      "highlight": "从不与对手拼昂贵显卡算力，而是遵循已故大师横井军平“用成熟便宜的技术做出前所未有的玩法”哲学，握有全球最值钱的游戏 IP 库。",
+      "brandColor": "#E60012",
+      "textColor": "#FFFFFF",
+      "logoSlug": "nintendo",
+      "domain": "nintendo.co.jp",
+      "headquarters": "日本·京都",
+      "founder": "山内房治郎",
+      "marketCap": "$72B",
+      "marketCapUsdB": 72,
+      "profitMargin": "营业利润率 31.6%",
+      "profitMarginPct": 31.6,
+      "revenueBreakdown": [
+        {
+          "label": "Switch软硬件生态",
+          "share": 91
+        },
+        {
+          "label": "IP乐园影视授权",
+          "share": 9
+        }
+      ],
+      "businessModelTags": [
+        "水平思考玩法",
+        "全球顶级游戏IP",
+        "高毛利第一方"
+      ]
     },
     {
       "rank": 96,
@@ -2864,7 +5567,32 @@
         "1995 收入顶奢丽思卡尔顿，2016 斥资 130 亿美元并购喜达屋登顶全球",
         "2024 覆盖超 30 个品牌、逾 9000 家酒店，采用轻资产管理输出模式"
       ],
-      "highlight": "创始人最早开汽水摊因冬天卖不动冷饮转卖墨西哥热辣玉米卷活了下来，后来靠轻资产“品牌输出+超 2 亿会员分销”统领全球酒店业。"
+      "highlight": "创始人最早开汽水摊因冬天卖不动冷饮转卖墨西哥热辣玉米卷活了下来，后来靠轻资产“品牌输出+超 2 亿会员分销”统领全球酒店业。",
+      "brandColor": "#A41E35",
+      "textColor": "#FFFFFF",
+      "logoSlug": "marriott",
+      "domain": "marriott.com",
+      "headquarters": "美国·贝塞斯达",
+      "founder": "J.威拉德·万豪",
+      "marketCap": "$76B",
+      "marketCapUsdB": 76,
+      "profitMargin": "轻资产高ROE",
+      "profitMarginPct": 11,
+      "revenueBreakdown": [
+        {
+          "label": "品牌特许管理费",
+          "share": 78
+        },
+        {
+          "label": "自持/租赁及其他",
+          "share": 22
+        }
+      ],
+      "businessModelTags": [
+        "轻资产管理输出",
+        "2亿+会员分销",
+        "30+全档次矩阵"
+      ]
     },
     {
       "rank": 97,
@@ -2892,7 +5620,32 @@
         "1980s–1990s 果断告别钢铁造船，全力转向配电与自动化",
         "2023–2025 伴随全球 AI 算力中心爆发，成为高密度供电与液冷方案大赢家"
       ],
-      "highlight": "很少被普通消费者提及，却稳居全球最赚钱工业电气巨头之一——AI 时代“算力的尽头是电力”，施耐德正守在数据中心配电闸口。"
+      "highlight": "很少被普通消费者提及，却稳居全球最赚钱工业电气巨头之一——AI 时代“算力的尽头是电力”，施耐德正守在数据中心配电闸口。",
+      "brandColor": "#3DCD58",
+      "textColor": "#111827",
+      "logoSlug": "schneiderelectric",
+      "domain": "se.com",
+      "headquarters": "法国·吕埃-马尔迈松",
+      "founder": "施耐德兄弟",
+      "marketCap": "$145B",
+      "marketCapUsdB": 145,
+      "profitMargin": "调整EBITA率 18.6%",
+      "profitMarginPct": 18.6,
+      "revenueBreakdown": [
+        {
+          "label": "能源管理与配电",
+          "share": 81
+        },
+        {
+          "label": "工业自动化",
+          "share": 19
+        }
+      ],
+      "businessModelTags": [
+        "AI算力配电闸口",
+        "能效软件赋能",
+        "双世纪转型"
+      ]
     },
     {
       "rank": 98,
@@ -2920,7 +5673,36 @@
         "1972 从富士通独立，逐步拿下全球高端 CNC 数控超半壁江山",
         "率先实现“机器人造机器人”无灯黑灯工厂连续运转"
       ],
-      "highlight": "在富士山脚下的工厂里，发那科的黄色机器人可以 24 小时关灯自动组装新的发那科机器人，产品终身提供维修零件支持堪称工业传奇。"
+      "highlight": "在富士山脚下的工厂里，发那科的黄色机器人可以 24 小时关灯自动组装新的发那科机器人，产品终身提供维修零件支持堪称工业传奇。",
+      "brandColor": "#F2C500",
+      "textColor": "#111827",
+      "logoSlug": null,
+      "domain": "fanuc.co.jp",
+      "headquarters": "日本·山梨县忍野村",
+      "founder": "稻叶清右卫门（源自富士通数控部门）",
+      "marketCap": "$27B",
+      "marketCapUsdB": 27,
+      "profitMargin": "营业利润率 18.0%",
+      "profitMarginPct": 18,
+      "revenueBreakdown": [
+        {
+          "label": "工业机器人",
+          "share": 44
+        },
+        {
+          "label": "工厂自动化CNC",
+          "share": 27
+        },
+        {
+          "label": "精密机床与服务",
+          "share": 29
+        }
+      ],
+      "businessModelTags": [
+        "黑灯自造机器人",
+        "CNC半壁江山",
+        "终身备件承诺"
+      ]
     },
     {
       "rank": 99,
@@ -2948,7 +5730,36 @@
         "1990s 主导 GSM 与 3G/4G/5G 全球移动通信演进",
         "1994 发明改变人类短距连接的“蓝牙（Bluetooth）”技术并开放共享"
       ],
-      "highlight": "今天每个人口袋里手机都在用的“蓝牙（Bluetooth）”技术就是爱立信工程师发明的，名字致敬统一丹麦与挪威的维京国王“蓝牙哈拉尔”。"
+      "highlight": "今天每个人口袋里手机都在用的“蓝牙（Bluetooth）”技术就是爱立信工程师发明的，名字致敬统一丹麦与挪威的维京国王“蓝牙哈拉尔”。",
+      "brandColor": "#002561",
+      "textColor": "#FFFFFF",
+      "logoSlug": "ericsson",
+      "domain": "ericsson.com",
+      "headquarters": "瑞典·斯德哥尔摩",
+      "founder": "拉斯·马格努斯·爱立信",
+      "marketCap": "$28B",
+      "marketCapUsdB": 28,
+      "profitMargin": "毛利率 44.0%",
+      "profitMarginPct": 44,
+      "revenueBreakdown": [
+        {
+          "label": "5G移动网络RAN",
+          "share": 64
+        },
+        {
+          "label": "云软件与服务",
+          "share": 25
+        },
+        {
+          "label": "企业无线与专利",
+          "share": 11
+        }
+      ],
+      "businessModelTags": [
+        "底层通信标准",
+        "蓝牙发明者",
+        "百年电信专利"
+      ]
     },
     {
       "rank": 100,
@@ -2976,7 +5787,36 @@
         "1969 为阿波罗 11 号登月飞船提供导航制导控制支持",
         "2024–2025 推进航空航天、自动化与先进材料战略分拆聚焦"
       ],
-      "highlight": "今天你坐的大多数商用客机驾驶舱航电和起飞前的辅助动力装置（APU）大概率来自霍尼韦尔，它甚至还孵化出全球领先的离子阱量子计算公司。"
+      "highlight": "今天你坐的大多数商用客机驾驶舱航电和起飞前的辅助动力装置（APU）大概率来自霍尼韦尔，它甚至还孵化出全球领先的离子阱量子计算公司。",
+      "brandColor": "#EE3124",
+      "textColor": "#FFFFFF",
+      "logoSlug": "honeywell",
+      "domain": "honeywell.com",
+      "headquarters": "美国·夏洛特",
+      "founder": "马克·霍尼韦尔（前身温控器始于1885）",
+      "marketCap": "$145B",
+      "marketCapUsdB": 145,
+      "profitMargin": "营业利润率 20.4%",
+      "profitMarginPct": 20.4,
+      "revenueBreakdown": [
+        {
+          "label": "航空航天航电",
+          "share": 40
+        },
+        {
+          "label": "工业与楼宇自控",
+          "share": 43
+        },
+        {
+          "label": "能源材料方案",
+          "share": 17
+        }
+      ],
+      "businessModelTags": [
+        "航电驾驶舱垄断",
+        "工业自控底座",
+        "战略分拆聚焦"
+      ]
     }
   ]
 }

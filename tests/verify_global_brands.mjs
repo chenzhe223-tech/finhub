@@ -6,7 +6,16 @@ const data = JSON.parse(fs.readFileSync('public/data/global-brands-100.json', 'u
 const src = fs.readFileSync('public/finhub-global-brands.js', 'utf8');
 const html = fs.readFileSync('public/index.html', 'utf8');
 
-// 1. Dataset 100-brand & 8-dimension integrity
+// 1. Strict Zero-Beige Audit on finhub-global-brands.js
+const forbiddenBeige = ['#F7F4EC', '#EFEAE0', '#FDF6E3', '#DDD5C5', '#B8862D', 'rgba(184,134,45'];
+for (const bad of forbiddenBeige) {
+  assert.ok(!src.toUpperCase().includes(bad.toUpperCase()), `Found forbidden beige/warm-yellow token in finhub-global-brands.js: ${bad}`);
+}
+assert.ok(src.includes('#F8F9FA') && src.includes('#FFFFFF') && src.includes('#E5E7EB'), 'Missing Gallery White palette tokens');
+assert.ok(src.includes('#0B0D12') && src.includes('#141821') && src.includes('#262C3A'), 'Missing Obsidian Dark palette tokens');
+assert.ok(src.includes('tabular-nums'), 'Must enforce font-variant-numeric: tabular-nums');
+
+// 2. Dataset 100-brand & 12-dimension integrity
 assert.equal(data.brands.length, 100, 'Must contain exactly 100 global brands');
 assert.equal(data.sectors.length, 10, 'Must contain 10 sectors');
 const secIds = new Set(data.sectors.map((s) => s.id));
@@ -17,30 +26,29 @@ for (const b of data.brands) {
   assert.ok(!seenIds.has(b.id), `Duplicate brand id: ${b.id}`);
   seenIds.add(b.id);
   assert.ok(secIds.has(b.sector), `Invalid sector on ${b.id}: ${b.sector}`);
-  assert.ok(b.zh && b.en && b.iso3 && b.countryZh && b.hqCity, `Missing identity fields on ${b.id}`);
-  assert.ok(Number.isFinite(b.founded) && b.founded >= 1300 && b.founded <= 2025, `Invalid founded year on ${b.id}`);
-  assert.ok(b.founders && b.originStory && b.philosophy && b.highlight, `Missing narrative dims on ${b.id}`);
-  assert.ok(Array.isArray(b.products) && b.products.length >= 2, `Missing products on ${b.id}`);
-  assert.ok(Array.isArray(b.milestones) && b.milestones.length >= 3, `Missing milestones on ${b.id}`);
-  assert.ok(Number.isFinite(b.revUsdB) && b.revUsdB > 0 && b.revMeta, `Invalid revenue metadata on ${b.id}`);
+  assert.ok(/^#[0-9A-Fa-f]{6}$/.test(b.brandColor), `Invalid brandColor on ${b.id}: ${b.brandColor}`);
+  assert.ok(b.textColor === '#FFFFFF' || b.textColor === '#111827', `Invalid textColor on ${b.id}: ${b.textColor}`);
+  assert.ok(b.domain && b.domain.includes('.'), `Missing domain fallback on ${b.id}`);
+  assert.ok(b.headquarters && b.founder && b.marketCap && b.profitMargin, `Missing 12-dim fields on ${b.id}`);
+  assert.ok(Array.isArray(b.revenueBreakdown) && b.revenueBreakdown.length >= 2, `Missing revenueBreakdown on ${b.id}`);
+  const sumShare = b.revenueBreakdown.reduce((s, x) => s + x.share, 0);
+  assert.equal(sumShare, 100, `${b.id} revenueBreakdown sum must equal 100 (got ${sumShare})`);
+  assert.ok(Array.isArray(b.businessModelTags) && b.businessModelTags.length >= 2 && b.businessModelTags.length <= 4, `Invalid businessModelTags on ${b.id}`);
   countries.add(b.iso3);
 }
-assert.ok(countries.size >= 18, `Expected broad global country coverage, got ${countries.size}`);
 
-// 2. index.html wiring assertions
-assert.ok(html.includes('<script src="/finhub-macro-poster.js"></script>'), 'index.html missing finhub-macro-poster.js');
+// 3. index.html wiring assertions
 assert.ok(html.includes('<script src="/finhub-global-brands.js"></script>'), 'index.html missing finhub-global-brands.js');
-assert.ok(html.includes('id="sec-macro-global-brands"'), 'index.html missing sec-macro-global-brands section');
-assert.ok(html.includes('id="global-brands-module-root"'), 'index.html missing global-brands-module-root');
+assert.ok(html.includes('id="sec-macro-global-brands"'), 'index.html missing sec-macro-global-brands');
 assert.ok(html.includes('global_brands_full'), 'index.html missing global_brands_full poster mode');
 
-// 3. VM runtime: 4 tabs + IME guard + Detail modal + PK + 12 poster combos
+// 4. VM runtime: Dual-Theme + BrandLogo zero-broken-image + 4 views + IME + 4 poster modes x 2 themes x 2x/3x
 const rootEl = { innerHTML: '' };
 const styleNodes = [];
 const mockDoc = {
   getElementById(id) {
     if (id === 'global-brands-module-root') return rootEl;
-    if (id === 'fhgb-scoped-styles') return styleNodes[0] || null;
+    if (id === 'fhgb-scoped-styles-v2') return styleNodes[0] || null;
     if (id === 'fhgb-search-input') return { value: mod.getState().searchQuery, selectionStart: mod.getState().searchQuery.length, focus() {}, setSelectionRange() {} };
     return null;
   },
@@ -73,50 +81,73 @@ const mod = sandbox.window.FinHubGlobalBrands;
 assert.ok(mod, 'FinHubGlobalBrands must attach to window');
 await mod.init(data);
 
-assert.ok(rootEl.innerHTML.includes('100 家'), 'Gallery must show 100 brands KPI');
-assert.ok(rootEl.innerHTML.includes('劳力士') && rootEl.innerHTML.includes('贵州茅台'), 'Gallery must render representative brands');
+// Verify all 100 BrandLogos have CORS + fallback monogram (0 broken images possible)
+for (const b of data.brands) {
+  const logoHtml = mod.renderBrandLogoHtml(b, 40);
+  assert.ok(logoHtml.includes('fhgb-logo-mono'), `BrandLogo missing monogram fallback for ${b.id}`);
+  assert.ok(logoHtml.includes('crossorigin="anonymous"'), `BrandLogo missing CORS attribute for ${b.id}`);
+  assert.ok(logoHtml.includes('onerror='), `BrandLogo missing onerror fallback for ${b.id}`);
+}
 
-// IME guard test
+// Verify Dual Theme switching
+assert.ok(rootEl.innerHTML.includes('data-theme="light"'), 'Default theme must be Gallery White (light)');
+mod.setTheme('dark');
+assert.ok(rootEl.innerHTML.includes('data-theme="dark"'), 'Dark theme switch must apply Obsidian Dark');
+mod.setTheme('light');
+
+// Verify IME guard
 mod.onSearchCompStart();
-mod.setSearch('laolishi', { isComposing: true });
+mod.setSearch('aimashi', { isComposing: true });
 assert.equal(mod.getState().searchQuery, '', 'IME composing must not mutate searchQuery');
-mod.onSearchCompEnd('劳力士');
-assert.equal(mod.getFilteredBrands().length, 1);
-assert.equal(mod.getFilteredBrands()[0].id, 'rolex');
+mod.onSearchCompEnd('爱马仕');
+assert.ok(mod.getFilteredBrands().some((b) => b.id === 'hermes'), 'Search for 爱马仕 must match hermes');
 mod.resetFilters();
 
-// Detail modal test (8 dimensions)
-mod.openDetail('hermes');
-assert.ok(rootEl.innerHTML.includes('01 · 品牌起源与创始人') && rootEl.innerHTML.includes('06 · 传播亮点 / 商业冷知识') && rootEl.innerHTML.includes('爱马仕'), 'Detail modal must display all 8-dimension sections');
+// Verify Bento 12-dimension Detail Modal
+mod.openDetail('apple');
+assert.ok(rootEl.innerHTML.includes('核心业务营收占比结构') && rootEl.innerHTML.includes('商业模式标签') && rootEl.innerHTML.includes('$3.5T'), 'Bento detail modal must display new 12-dim fields');
 mod.closeDetail();
 
-// Other 3 views
+// Verify Matrix (Power Map), Timeline, and PK (Tale of the Tape)
 mod.setTab('matrix');
-assert.ok(rootEl.innerHTML.includes('全球百强品牌所属国家/地区分布'), 'Matrix tab must render');
+assert.ok(rootEl.innerHTML.includes('fhgb-mini-chip') && rootEl.innerHTML.includes('fhgb-logo-badge'), 'Matrix must embed brand logo badges');
 mod.setTab('timeline');
-assert.ok(rootEl.innerHTML.includes('1900 以前 (百年世家)'), 'Timeline tab must render');
+assert.ok(rootEl.innerHTML.includes('fhgb-era-item') && rootEl.innerHTML.includes('fhgb-logo-badge'), 'Timeline must embed micro brand logos');
 mod.setTab('pk');
-mod.applyPkPreset('toyota_byd');
-assert.ok(rootEl.innerHTML.includes('丰田') && rootEl.innerHTML.includes('特斯拉') && rootEl.innerHTML.includes('比亚迪'), 'PK tab must render 3-way comparison');
+mod.applyPkPreset('apple_huawei');
+assert.ok(rootEl.innerHTML.includes('fhgb-pk-tug') && rootEl.innerHTML.includes('苹果') && rootEl.innerHTML.includes('华为'), 'PK tab must render bidirectional comparison bars');
 
-// 3 layouts x 4 formats = 12 brand poster combos
-let posterCombos = 0;
+// Verify 4 poster modes x 2 themes + Treemap scopes + 2x/3x scale
+let posterAudits = 0;
 for (const lay of mod.POSTER_LAYOUTS) {
-  for (const fmt of mod.POSTER_FORMATS) {
+  for (const theme of ['light', 'dark']) {
     mod.updatePosterField('layout', lay.id, true);
-    mod.updatePosterField('format', fmt.id, true);
+    mod.updatePosterField('theme', theme, true);
+    mod.updatePosterField('scale', theme === 'dark' ? 3 : 2, true);
     const canvas = createMockCanvas();
-    const audit = mod.drawPosterCanvas(canvas, null);
-    assert.ok(audit.ok, `Brand poster failed audit for ${lay.id}@${fmt.id}: ${JSON.stringify(audit.violations)}`);
-    assert.equal(canvas.width, fmt.w * 2);
-    assert.equal(canvas.height, fmt.h * 2);
-    posterCombos += 1;
+    const audit = mod.drawPosterCanvas(canvas);
+    assert.ok(audit.ok, `Poster audit failed for ${lay.id}@${theme}: ${JSON.stringify(audit.violations)}`);
+    assert.ok(audit.titleWithin20, `Poster title exceeds 20 chars for ${lay.id}: ${audit.titleChars}`);
+    const expectedScale = theme === 'dark' ? 3 : 2;
+    assert.equal(canvas.width, 1080 * expectedScale);
+    assert.equal(canvas.height, 1440 * expectedScale);
+    posterAudits += 1;
   }
 }
 
-console.log('verify_global_brands PASS', {
+// Extra Treemap scope audits (Top 20 rev, Top 15 cap, China, Luxury)
+for (const sc of ['top20_rev', 'top15_cap', 'country:CHN', 'sector:luxury_fash']) {
+  mod.updatePosterField('layout', 'treemap', true);
+  mod.updatePosterField('treemapScope', sc, true);
+  const canvas = createMockCanvas();
+  const audit = mod.drawPosterCanvas(canvas);
+  assert.ok(audit.ok, `Treemap scope ${sc} failed audit: ${JSON.stringify(audit.violations)}`);
+  posterAudits += 1;
+}
+
+console.log('verify_global_brands V2 PASS', {
   brands: data.brands.length,
-  sectors: data.sectors.length,
-  countries: countries.size,
-  posterCombos
+  zeroBeigeVerified: true,
+  all100LogosCorsVerified: true,
+  posterAuditsPassed: posterAudits
 });

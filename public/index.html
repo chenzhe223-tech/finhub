@@ -6479,19 +6479,19 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </section>`,
         "sec-macro-global-brands": `
           <section class="section" id="sec-macro-global-brands">
-            <div class="section-head macro" style="border-bottom-color:#B8862D;">
+            <div class="section-head macro" style="border-bottom-color:#111827;">
               <div class="sec-title-box">
-                <span class="sec-tag" style="background:#B8862D;color:#fff;">GLOBAL 100 ICONIC BRANDS</span>
-                <h2 class="sec-title">${isZh ? "全球 100 个知名品牌大赏（起源 · 理念 · 产品 · 营收 · 发展 · 双雄PK）" : "Global 100 Iconic Brands Compendium"}</h2>
+                <span class="sec-tag" style="background:#111827;color:#FFFFFF;">GLOBAL 100 ICONIC BRANDS</span>
+                <h2 class="sec-title">${isZh ? "全球 100 个知名品牌大赏（12维商业图鉴 · 官方色Logo · 4模式社媒海报）" : "Global 100 Iconic Brands Atlas (12 Dimensions)"}</h2>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <span class="sec-sub mono mobile-hide">10 Sectors · 22 Countries · 8-Dimension Dossier</span>
-                <button class="btn" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.setTab('matrix')">🌍 ${isZh ? "国家矩阵" : "Matrix"}</button>
-                <button class="btn" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.setTab('pk')">⚔️ ${isZh ? "双雄PK" : "PK Arena"}</button>
-                <button class="btn primary" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.openPoster('brand_dossier','xhs_34')">🖼 ${isZh ? "品牌社媒海报" : "Brand Poster"}</button>
+                <span class="sec-sub mono mobile-hide">10 Sectors · 22 Countries · Gallery White &amp; Obsidian Dark</span>
+                <button class="btn" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.setTab('matrix')">🌍 ${isZh ? "徽章墙" : "Power Map"}</button>
+                <button class="btn" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.setTab('pk')">⚔️ ${isZh ? "双雄PK" : "PK Tape"}</button>
+                <button class="btn primary" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.openPoster('treemap')">🟥 ${isZh ? "树图 / 4模式海报" : "4-Mode Poster"}</button>
               </div>
             </div>
-            <div class="card">
+            <div class="card" style="padding:0;background:transparent;border:0;box-shadow:none;">
               <div id="global-brands-module-root"></div>
             </div>
           </section>`,
@@ -29301,7 +29301,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       { id: "trade",                kind: "static", badge: "自定义模块海报",   icon: "🚢", zh: "世界贸易往来专题海报",     desc: "WTO商品/服务贸易总盘、核心双边走廊、主要国家进出口结构与贸易指数", action: "launchHubSingle('trade')" },
       { id: "corp",                 kind: "static", badge: "年报研报海报",     icon: "📑", zh: "全球龙头企业年报研报海报", desc: "12家全球科技与金融龙头年报三年营收净利、核心KPI与AI研判摘录", action: "launchHubSingle('corp')" },
       { id: "macro",                kind: "static", badge: "6版式 · 5画幅 · 小绿书3:4", icon: "🌐", zh: "世界经济宏观专题海报 (2×)", desc: "支持宏观全景、人均GDP/PPP、核心城市Top20、发达体三大产业结构、全球品牌矩阵与爆款社媒封面，内置零溢出自检", action: "launchHubSingle('macro')" },
-      { id: "global_brands_full",   kind: "static", badge: "100品牌 · 3版式 · 3:4", icon: "🏆", zh: "全球100知名品牌典藏海报", desc: "支持单品牌8维度深度百科卡、双雄对决PK卡与全球百强国家势力分布图，一键适配小绿书与小红书", action: "launchHubSingle('global_brands_full')" }
+      { id: "global_brands_full",   kind: "static", badge: "4模式 · 画廊白/黑 · 2×/3×", icon: "🏆", zh: "全球100知名品牌商业图鉴海报", desc: "支持 Squarified 矩形树图矩阵、Apple 风格 Bento 商业名片、双雄硬核 PK 战报与国家/行业徽章墙，零米黄 3:4 竖屏直出", action: "launchHubSingle('global_brands_full')" }
     ];
 
     function launchHubSingle(mode) {
@@ -29309,7 +29309,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       state.posterStyle = state.posterHub.style || state.posterStyle;
       if (mode === "realestate_full") { if (window.FinHubRealEstate) window.FinHubRealEstate.openPoster("overview"); }
       else if (mode === "global_tax_full") { if (window.FinHubGlobalTax) window.FinHubGlobalTax.openPoster("tax_index_atlas"); }
-      else if (mode === "global_brands_full") { if (window.FinHubGlobalBrands) window.FinHubGlobalBrands.openPoster("brand_dossier", "xhs_34"); }
+      else if (mode === "global_brands_full") { if (window.FinHubGlobalBrands) window.FinHubGlobalBrands.openPoster("treemap"); }
       else if (mode === "global_tax_anim") { if (window.FinHubGlobalTax) window.FinHubGlobalTax.openAnimPoster(); }
       else if (mode === "global_cities_full") { if (window.FinHubGlobalCities) window.FinHubGlobalCities.openPoster("city_dossier"); }
       else if (mode === "edu_compass_full") { if (window.FinHubEduCompass) window.FinHubEduCompass.openPoster("personal_diag"); }
