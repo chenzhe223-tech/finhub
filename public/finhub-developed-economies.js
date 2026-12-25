@@ -453,7 +453,10 @@
               <div class="fhde-panel-title">${zh ? '🧭 全球核心优势产业图谱矩阵（点击赛道反查经济体）' : 'Global Competitive Sector Matrix'}</div>
               <div class="fhde-panel-sub">${deState.sectorFilter === 'all' ? (zh ? '点击任意赛道卡片，筛选拥有该护城河的全部经济体与代表品牌' : 'Click any sector to filter') : (zh ? `当前已筛赛道：${sectorMap[deState.sectorFilter]?.zh || ''}（再次点击取消）` : 'Active filter (click to reset)')}</div>
             </div>
-            ${deState.sectorFilter !== 'all' ? `<button type="button" class="btn-mini" onclick="FinHubDevelopedEconomies.setSector('all')">${zh ? '✕ 清除赛道筛选' : 'Clear sector'}</button>` : ''}
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              ${deState.sectorFilter !== 'all' ? `<button type="button" class="btn-mini" onclick="FinHubDevelopedEconomies.setSector('all')">${zh ? '✕ 清除赛道筛选' : 'Clear sector'}</button>` : ''}
+              <button type="button" class="btn-mini" onclick="if(window.FinHubMacroPoster) FinHubMacroPoster.openPoster('global_brands_matrix','xhs_34')">🖼 ${zh ? '导出品牌矩阵海报' : 'Export Brands Poster'}</button>
+            </div>
           </div>
           <div class="fhde-sector-grid">${sectorCardsHtml}</div>
         </div>
@@ -509,7 +512,10 @@
               <button type="button" class="fhde-sort-pill ${deState.sortKey === 'svc_desc' ? 'active' : ''}" onclick="FinHubDevelopedEconomies.setSort('svc_desc')">${zh ? '按服务业占比' : 'Services %'}</button>
               <button type="button" class="fhde-sort-pill ${deState.sortKey === 'gdp_desc' ? 'active' : ''}" onclick="FinHubDevelopedEconomies.setSort('gdp_desc')">${zh ? '按 GDP 总量' : 'GDP'}</button>
             </div>
-            ${filtered.length > 18 ? `<button type="button" class="btn-mini" onclick="FinHubDevelopedEconomies.toggleFullStack()">${deState.showFullStack ? (zh ? '仅看前 18 个' : 'Show Top 18') : (zh ? `展开全部 ${filtered.length} 个` : `Show All ${filtered.length}`)}</button>` : ''}
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              ${filtered.length > 18 ? `<button type="button" class="btn-mini" onclick="FinHubDevelopedEconomies.toggleFullStack()">${deState.showFullStack ? (zh ? '仅看前 18 个' : 'Show Top 18') : (zh ? `展开全部 ${filtered.length} 个` : `Show All ${filtered.length}`)}</button>` : ''}
+              <button type="button" class="btn-mini" onclick="if(window.FinHubMacroPoster) FinHubMacroPoster.openPoster('developed_industry','xhs_34')">🖼 ${zh ? '导出产业结构海报' : 'Export Industry Poster'}</button>
+            </div>
           </div>
           <div class="fhde-stack-wrap">${renderStackedBarChart(filtered, zh)}</div>
         </div>

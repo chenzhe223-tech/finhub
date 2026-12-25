@@ -1,0 +1,2982 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-25",
+  "methodology": {
+    "title": "全球 100 个知名品牌大赏 · 八维度商业典藏库",
+    "sourceNote": "收录横跨 10 大行业、20+ 国家/经济体的 100 家真实全球知名品牌；营收数据参考各企业公开 FY2024/FY2025 年度财报（非上市或基金会控股企业如劳力士、香奈儿、宜家、华为、字节跳动等已明确标注“官方披露/估算口径”），不编造虚假细分份额。",
+    "disclaimer": "本模块仅作全球商业史、品牌经济学与跨国产业研究参考，不构成任何证券投资建议。"
+  },
+  "sectors": [
+    {
+      "id": "tech_semi",
+      "zh": "科技 · AI · 半导体",
+      "en": "Tech, AI & Chips",
+      "color": "#24486E"
+    },
+    {
+      "id": "auto_mfg",
+      "zh": "汽车与高端制造",
+      "en": "Auto & Advanced Mfg",
+      "color": "#A63A3A"
+    },
+    {
+      "id": "luxury_fash",
+      "zh": "顶奢与时尚零售",
+      "en": "Luxury & Fashion",
+      "color": "#9A6B2F"
+    },
+    {
+      "id": "food_fmcg",
+      "zh": "食品饮料与日化",
+      "en": "Food, Bev & FMCG",
+      "color": "#6C7D47"
+    },
+    {
+      "id": "biopharma",
+      "zh": "生物医药与医械",
+      "en": "Biopharma & MedTech",
+      "color": "#2A7B76"
+    },
+    {
+      "id": "finance",
+      "zh": "金融与支付资管",
+      "en": "Finance & Payments",
+      "color": "#6E5A3C"
+    },
+    {
+      "id": "commerce",
+      "zh": "电商与超级生态",
+      "en": "Retail & Digital Eco",
+      "color": "#4B3F72"
+    },
+    {
+      "id": "energy_ship",
+      "zh": "能源矿业与航运",
+      "en": "Energy, Mining & Ship",
+      "color": "#3C6E71"
+    },
+    {
+      "id": "media_travel",
+      "zh": "文旅娱乐与标志IP",
+      "en": "Media, IP & Travel",
+      "color": "#C2593F"
+    },
+    {
+      "id": "ind_comm",
+      "zh": "工业控制与通信",
+      "en": "Industrial & Telecom",
+      "color": "#475569"
+    }
+  ],
+  "pkPresets": [
+    {
+      "id": "apple_huawei",
+      "zh": "苹果 vs 华为",
+      "ids": [
+        "apple",
+        "huawei"
+      ]
+    },
+    {
+      "id": "lvmh_hermes",
+      "zh": "LV(LVMH) vs 爱马仕",
+      "ids": [
+        "lvmh",
+        "hermes"
+      ]
+    },
+    {
+      "id": "toyota_byd",
+      "zh": "丰田 vs 特斯拉 vs 比亚迪",
+      "ids": [
+        "toyota",
+        "tesla",
+        "byd"
+      ]
+    },
+    {
+      "id": "tsmc_nvda",
+      "zh": "英伟达 vs 台积电 vs ASML",
+      "ids": [
+        "nvidia",
+        "tsmc",
+        "asml"
+      ]
+    },
+    {
+      "id": "coke_moutai",
+      "zh": "可口可乐 vs 贵州茅台",
+      "ids": [
+        "cocacola",
+        "moutai"
+      ]
+    },
+    {
+      "id": "novo_lilly",
+      "zh": "诺和诺德 vs 礼来",
+      "ids": [
+        "novonordisk",
+        "elililly"
+      ]
+    }
+  ],
+  "brands": [
+    {
+      "rank": 1,
+      "id": "apple",
+      "zh": "苹果",
+      "en": "Apple",
+      "sector": "tech_semi",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "库比蒂诺",
+      "founded": 1976,
+      "founders": "史蒂夫·乔布斯 / 沃兹尼亚克",
+      "originStory": "创立于加州洛斯阿尔托斯车库，以 Apple II 点燃个人电脑革命。",
+      "philosophy": "Think Different：将极简工业设计与软硬件垂直整合做到极致。",
+      "products": [
+        "iPhone",
+        "Mac",
+        "iPad",
+        "Apple Watch",
+        "App Store & Services"
+      ],
+      "revUsdB": 391,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "消费科技生态霸主",
+      "milestones": [
+        "1976 车库创立推出 Apple I/II",
+        "2001 iPod 与 2007 iPhone 重塑移动互联网",
+        "2020 自研 M 系列芯片完成全系架构独立",
+        "2024 全球活跃设备突破 22 亿台"
+      ],
+      "highlight": "服务业务毛利率远超硬件，形成全球最难迁出的高净值消费闭环。"
+    },
+    {
+      "rank": 2,
+      "id": "microsoft",
+      "zh": "微软",
+      "en": "Microsoft",
+      "sector": "tech_semi",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "雷德蒙德",
+      "founded": 1975,
+      "founders": "比尔·盖茨 / 保罗·艾伦",
+      "originStory": "为 Altair 8800 编写 BASIC 解释器起家，后凭借 MS-DOS 与 Windows 统治桌面时代。",
+      "philosophy": "予力全球每一人、每一组织，成就不凡。",
+      "products": [
+        "Windows",
+        "Azure 云计算",
+        "Microsoft 365",
+        "GitHub",
+        "Copilot AI"
+      ],
+      "revUsdB": 245,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "企业软件与AI云底座",
+      "milestones": [
+        "1985 发布 Windows 确立桌面操作标准",
+        "2014 纳德拉接任推行云优先与订阅转型",
+        "2019–2023 重仓投资 OpenAI 抢占生成式 AI 入口",
+        "2024 智能云与企业级 SaaS 稳居全球前列"
+      ],
+      "highlight": "少数成功穿越“PC→云计算→生成式AI”三代技术周期的科技巨头。"
+    },
+    {
+      "rank": 3,
+      "id": "nvidia",
+      "zh": "英伟达",
+      "en": "NVIDIA",
+      "sector": "tech_semi",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "圣克拉拉",
+      "founded": 1993,
+      "founders": "黄仁勋 / 马拉乔夫斯基 / 普里姆",
+      "originStory": "三名工程师在 Denny’s 餐厅构思出面向 3D 图形加速的专用芯片公司。",
+      "philosophy": "加速计算改变世界：用全栈软硬件生态定义 AI 时代基础设施。",
+      "products": [
+        "H100 / Blackwell GPU",
+        "CUDA 并行计算平台",
+        "DGX 超级计算系统",
+        "Omniverse"
+      ],
+      "revUsdB": 130.5,
+      "revMeta": "FY2025 财报 · 上市",
+      "tierTag": "AI算力绝对龙头",
+      "milestones": [
+        "1999 发明 GPU 概念推出 GeForce 256",
+        "2006 顶住华尔街质疑重金投入 CUDA 生态",
+        "2012 AlexNet 证明 GPU 适配深度学习",
+        "2023–2025 成为全球大模型训练与推理算力核心"
+      ],
+      "highlight": "真正护城河并非单颗芯片，而是深耕近二十年、全球数百万开发者绑定的 CUDA 软件生态。"
+    },
+    {
+      "rank": 4,
+      "id": "google",
+      "zh": "谷歌",
+      "en": "Google (Alphabet)",
+      "sector": "tech_semi",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "山景城",
+      "founded": 1998,
+      "founders": "拉里·佩奇 / 谢尔盖·布林",
+      "originStory": "诞生于斯坦福大学博士研究项目 BackRub，以 PageRank 算法彻底革新网页检索。",
+      "philosophy": "整合全球信息，使人人皆可访问并从中受益。",
+      "products": [
+        "Google Search",
+        "YouTube",
+        "Android",
+        "Google Cloud",
+        "Gemini AI"
+      ],
+      "revUsdB": 350,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球信息与AI先驱",
+      "milestones": [
+        "1998 创立并确立搜索广告商业模式",
+        "2005–2006 收购 Android 与 YouTube 锁定移动与视频",
+        "2017 发表 Transformer 论文奠定现代大模型基石",
+        "2024 全面将 Gemini 融入搜索、安卓与云生态"
+      ],
+      "highlight": "2017 年 Google Brain 团队发表《Attention Is All You Need》，开启了今天整个生成式 AI 时代。"
+    },
+    {
+      "rank": 5,
+      "id": "amazon",
+      "zh": "亚马逊",
+      "en": "Amazon",
+      "sector": "tech_semi",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "西雅图",
+      "founded": 1994,
+      "founders": "杰夫·贝索斯",
+      "originStory": "从车库线上书店起步，立志打造地球上品类最全的“万货商店”。",
+      "philosophy": "Day 1 长期主义与极致的顾客至上，持续将现金流投入物流与云基建。",
+      "products": [
+        "Amazon 电商与 Prime",
+        "AWS 云计算",
+        "Kindle",
+        "全球仓储物流网络"
+      ],
+      "revUsdB": 638,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "电商与云计算双料巨头",
+      "milestones": [
+        "1994 创立并迅速从图书扩展至全品类",
+        "2005 推出 Prime 会员重塑履约体验",
+        "2006 孵化 AWS 开创公有云行业",
+        "2024 广告、云与零售三驾马车驱动现金流新高"
+      ],
+      "highlight": "AWS 最初是为解决自家“黑五”电商峰值算力而建，意外长成了全球利润最丰厚的云计算帝国。"
+    },
+    {
+      "rank": 6,
+      "id": "meta",
+      "zh": "Meta",
+      "en": "Meta",
+      "sector": "tech_semi",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "门洛帕克",
+      "founded": 2004,
+      "founders": "马克·扎克伯格等",
+      "originStory": "起源于哈佛大学宿舍网站 TheFacebook，迅速席卷全球大学与大众社交网络。",
+      "philosophy": "赋予人们建立社区的力量，拉近世界彼此距离。",
+      "products": [
+        "Facebook",
+        "Instagram",
+        "WhatsApp",
+        "Llama 开源大模型",
+        "Quest VR"
+      ],
+      "revUsdB": 164.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球社交网络霸主",
+      "milestones": [
+        "2004 哈佛上线，2012 登陆纳斯达克",
+        "2012–2014 战略收购 Instagram 与 WhatsApp",
+        "2021 更名 Meta 押注下一代计算平台",
+        "2023–2025 借 AI 推荐与开源 Llama 重回高增长"
+      ],
+      "highlight": "旗下应用矩阵日活跃用户超 32 亿，几乎覆盖除中国内地外大半个地球的日常社交。"
+    },
+    {
+      "rank": 7,
+      "id": "tsmc",
+      "zh": "台积电",
+      "en": "TSMC",
+      "sector": "tech_semi",
+      "iso3": "TWN",
+      "countryZh": "中国台湾",
+      "hqCity": "新竹",
+      "founded": 1987,
+      "founders": "张忠谋",
+      "originStory": "开创全球“纯晶圆代工（Pure-Play Foundry）”商业模式，承诺永不与客户竞争。",
+      "philosophy": "诚信正直、承诺、创新、客户信任：做全球芯片设计公司的信任底座。",
+      "products": [
+        "3nm/2nm 先进制程代工",
+        "CoWoS 先进封装",
+        "车规与高性能计算晶圆"
+      ],
+      "revUsdB": 90,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球芯片代工心脏",
+      "milestones": [
+        "1987 创立开启半导体垂直分工时代",
+        "2014 拿下苹果 A 系列独家代工奠定领先",
+        "2018 率先量产 7nm 反超传统 IDM 巨头",
+        "2024–2025 垄断全球绝大多数顶级 AI 与手机先进制程"
+      ],
+      "highlight": "苹果、英伟达、AMD、高通等硅谷巨头的最前沿芯片，几乎全部离不开台积电的晶圆与先进封装。"
+    },
+    {
+      "rank": 8,
+      "id": "samsung",
+      "zh": "三星电子",
+      "en": "Samsung Electronics",
+      "sector": "tech_semi",
+      "iso3": "KOR",
+      "countryZh": "韩国",
+      "hqCity": "水原",
+      "founded": 1969,
+      "founders": "李秉喆",
+      "originStory": "从黑白电视组装起步，在 1980 年代逆周期豪赌存储芯片完成惊天跨越。",
+      "philosophy": "以人才与技术创造最佳产品和服务，贡献人类社会。",
+      "products": [
+        "Galaxy 智能手机",
+        "DRAM / NAND / HBM 存储",
+        "OLED 显示面板",
+        "高端家电"
+      ],
+      "revUsdB": 220,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "垂直整合电子巨头",
+      "milestones": [
+        "1969 成立电子板块，1983 进军半导体",
+        "1993 李健熙推行“新经营”质量革命",
+        "2011 成为全球出货量最大智能手机厂商",
+        "2024 稳居全球存储与显示面板头部阵营"
+      ],
+      "highlight": "三星以著名的“反周期投资法”闻名商学院——在行业寒冬大举扩产，熬走对手后收割下一轮周期。"
+    },
+    {
+      "rank": 9,
+      "id": "asml",
+      "zh": "阿斯麦",
+      "en": "ASML",
+      "sector": "tech_semi",
+      "iso3": "NLD",
+      "countryZh": "荷兰",
+      "hqCity": "费尔德霍芬",
+      "founded": 1984,
+      "founders": "飞利浦与 ASM 联合创立",
+      "originStory": "脱胎于飞利浦漏水仓库里的光刻部门，凭借全球协作与开放创新后来居上。",
+      "philosophy": "汇聚全球最顶尖光学与精密工程，持续推进摩尔定律极限。",
+      "products": [
+        "EUV 极紫外光刻机",
+        "High-NA EUV",
+        "DUV 深紫外光刻系统"
+      ],
+      "revUsdB": 30.6,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "半导体光刻绝对垄断",
+      "milestones": [
+        "1984 从飞利浦分拆独立",
+        "2001 凭借浸润式技术路线逆袭日系巨头",
+        "2012 引入英特尔/台积电/三星联合注资攻关 EUV",
+        "2024 交付全球首台 High-NA EUV 系统"
+      ],
+      "highlight": "一台 EUV 光刻机包含超 10 万个零件，整合德国蔡司镜片、美国光源与荷兰系统集成，是人类工业协作巅峰。"
+    },
+    {
+      "rank": 10,
+      "id": "huawei",
+      "zh": "华为",
+      "en": "Huawei",
+      "sector": "tech_semi",
+      "iso3": "CHN",
+      "countryZh": "中国",
+      "hqCity": "深圳",
+      "founded": 1987,
+      "founders": "任正非",
+      "originStory": "以 2.1 万元人民币在深圳居民楼起步代理用户交换机，随后坚持高比例自主研发。",
+      "philosophy": "以客户为中心，以奋斗者为本，长期艰苦奋斗。",
+      "products": [
+        "5G/光通信基建",
+        "昇腾 AI 算力与鸿蒙系统",
+        "Mate/Pura 旗舰终端",
+        "智能汽车解决方案"
+      ],
+      "revUsdB": 118,
+      "revMeta": "FY2024 年报 · 非上市全员持股",
+      "tierTag": "中国硬科技标杆",
+      "milestones": [
+        "1992 自研 C&C08 数字程控交换机打入市场",
+        "2000s 走“农村包围城市”出海拿下欧洲运营商",
+        "2019 面对极端外部制裁启动全栈自研替代",
+        "2024 营收重返 8600 亿元人民币量级，鸿蒙生态成型"
+      ],
+      "highlight": "长期将 15%–20%+ 营收投入研发，且坚持不上市、由员工持股会持有，以抵御资本短期主义。"
+    },
+    {
+      "rank": 11,
+      "id": "sony",
+      "zh": "索尼",
+      "en": "Sony",
+      "sector": "tech_semi",
+      "iso3": "JPN",
+      "countryZh": "日本",
+      "hqCity": "东京",
+      "founded": 1946,
+      "founders": "井深大 / 盛田昭夫",
+      "originStory": "战后在东京百货废墟创立“东京通信工业”，用晶体管收音机与 Walkman 改写“日本制造”形象。",
+      "philosophy": "用创意和科技的力量感动世界（Fill the world with emotion）。",
+      "products": [
+        "CMOS 图像传感器",
+        "PlayStation 游戏生态",
+        "索尼音乐与影视",
+        "微单相机"
+      ],
+      "revUsdB": 88,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "软硬兼备的感官帝国",
+      "milestones": [
+        "1955 推出晶体管收音机，1979 推出 Walkman",
+        "1989 收购哥伦比亚影业布局好莱坞内容",
+        "1994 PlayStation 横空出世称霸主机游戏",
+        "2024 转型“半导体传感器+文娱IP”双高毛利引擎"
+      ],
+      "highlight": "你手机摄像头里的感光元件大概率来自索尼——它在全球高端 CMOS 传感器市场长期占据半壁江山。"
+    },
+    {
+      "rank": 12,
+      "id": "oracle",
+      "zh": "甲骨文",
+      "en": "Oracle",
+      "sector": "tech_semi",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "奥斯汀",
+      "founded": 1977,
+      "founders": "拉里·埃里森等",
+      "originStory": "受 IBM 关系数据库论文启发，率先商业化落地并拿下 CIA 等政府级大单。",
+      "philosophy": "以数据驱动世界：构建最安全、高性能的企业级数据库与云设施。",
+      "products": [
+        "Oracle 关系型数据库",
+        "OCI 云基础设施",
+        "Fusion / NetSuite ERP"
+      ],
+      "revUsdB": 53,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "企业数据库与云老将",
+      "milestones": [
+        "1979 发布全球首个商用 SQL 关系型数据库",
+        "1990s–2000s 借并购仁科、Sun 壮大企业软件版图",
+        "2023–2025 凭 OCI 高速互联斩获大批 AI 算力大单"
+      ],
+      "highlight": "银行、电信与大型跨国企业的核心账务系统仍高度依赖 Oracle 数据库，客户粘性堪比基础设施。"
+    },
+    {
+      "rank": 13,
+      "id": "sap",
+      "zh": "思爱普",
+      "en": "SAP",
+      "sector": "tech_semi",
+      "iso3": "DEU",
+      "countryZh": "德国",
+      "hqCity": "沃尔多夫",
+      "founded": 1972,
+      "founders": "五位前 IBM 工程师",
+      "originStory": "五位德国工程师辞职创业，立志开发实时处理企业进销存与财务的标准软件。",
+      "philosophy": "帮助世界更好地运转，改善人们的生活。",
+      "products": [
+        "S/4HANA 云 ERP",
+        "供应链与人力管理 SaaS",
+        "BTP 业务技术平台"
+      ],
+      "revUsdB": 37,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "欧洲最大软件巨头",
+      "milestones": [
+        "1972 创立于曼海姆并推出实时财务软件",
+        "1992 发布 R/3 确立全球 ERP 行业标准",
+        "2015–2024 全面转向 S/4HANA 云订阅与商业 AI"
+      ],
+      "highlight": "全球超过 80% 的商业交易收入在某种程度上都会流经 SAP 系统，是跨国制造企业的数字神经中枢。"
+    },
+    {
+      "rank": 14,
+      "id": "adobe",
+      "zh": "奥多比",
+      "en": "Adobe",
+      "sector": "tech_semi",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "圣何塞",
+      "founded": 1982,
+      "founders": "约翰·沃诺克 / 查尔斯·格什克",
+      "originStory": "两位前施乐 PARC 研究员因 PostScript 打印语言起步，取名自屋后小溪 Adobe Creek。",
+      "philosophy": "通过数字体验改变世界：赋能全球创作者释放想象力。",
+      "products": [
+        "Photoshop / Illustrator",
+        "Premiere / After Effects",
+        "Acrobat PDF",
+        "Firefly AI"
+      ],
+      "revUsdB": 21.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "创意软件订阅典范",
+      "milestones": [
+        "1987 发布 Illustrator，1990 推出 Photoshop",
+        "1993 发明 PDF 文档格式成为全球通用标准",
+        "2013 果断放弃买断制全面转向 Creative Cloud 订阅",
+        "2024 将合规版权训练的 Firefly AI 嵌入全系软件"
+      ],
+      "highlight": "从“卖光盘买断”彻底切换为“SaaS 订阅制”的教科书级案例，毛利率常年高达 88% 左右。"
+    },
+    {
+      "rank": 15,
+      "id": "qualcomm",
+      "zh": "高通",
+      "en": "Qualcomm",
+      "sector": "tech_semi",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "圣地亚哥",
+      "founded": 1985,
+      "founders": "艾文·雅各布斯等七位学者",
+      "originStory": "七位通信学者在书房创立，押注冷门 CDMA 技术最终改写全球移动通信标准。",
+      "philosophy": "发明推动人类前进的基础无线与端侧智能技术。",
+      "products": [
+        "骁龙 Snapdragon 芯片",
+        "5G/6G 通信专利授权",
+        "智能座舱芯片"
+      ],
+      "revUsdB": 39,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "无线通信与移动芯片龙头",
+      "milestones": [
+        "1990s 凭借 CDMA 标准确立底层专利壁垒",
+        "2007 推出骁龙平台统领安卓旗舰手机芯片",
+        "2023–2025 横向拓展至智能汽车数字座舱与 AI PC"
+      ],
+      "highlight": "独创“芯片销售 + 通信标准专利授权（QTL）”双引擎，每部 5G 手机出货几乎都绕不开其底层专利。"
+    },
+    {
+      "rank": 16,
+      "id": "intel",
+      "zh": "英特尔",
+      "en": "Intel",
+      "sector": "tech_semi",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "圣克拉拉",
+      "founded": 1968,
+      "founders": "罗伯特·诺伊斯 / 戈登·摩尔",
+      "originStory": "集成电路发明人之一与“摩尔定律”提出者共同创立，取名 Integrated Electronics。",
+      "philosophy": "创造改变世界的技术，丰富地球上每个人的生活。",
+      "products": [
+        "酷睿 Core 处理器",
+        "至强 Xeon 服务器芯片",
+        "晶圆代工 Intel Foundry"
+      ],
+      "revUsdB": 53.1,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "硅谷半导体奠基者",
+      "milestones": [
+        "1971 发布世界首款商用微处理器 4004",
+        "1990s 借“Wintel 联盟”和 Intel Inside 营销称霸 PC",
+        "2021 启动 IDM 2.0 战略重建美国本土先进制程制造"
+      ],
+      "highlight": "“硅谷（Silicon Valley）”之名正源自英特尔等早期半导体先驱，其创始人提出的摩尔定律统治了科技业半个世纪。"
+    },
+    {
+      "rank": 17,
+      "id": "netflix",
+      "zh": "奈飞",
+      "en": "Netflix",
+      "sector": "tech_semi",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "洛斯加托斯",
+      "founded": 1997,
+      "founders": "里德·哈斯廷斯 / 马克·伦道夫",
+      "originStory": "据传因哈斯廷斯逾期归还录像带被罚 40 美元，萌生无逾期费邮寄 DVD 订阅模式。",
+      "philosophy": "娱乐世界：无论身处何地，都能按需畅享顶级故事。",
+      "products": [
+        "全球流媒体订阅服务",
+        "《纸牌屋》《鱿鱼游戏》等自制 IP",
+        "互动游戏与直播"
+      ],
+      "revUsdB": 39,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "流媒体时代定义者",
+      "milestones": [
+        "1997 邮寄 DVD 租赁颠覆百视达",
+        "2007 果断自我革命上线在线流媒体",
+        "2013 推出《纸牌屋》开启数据驱动原创剧集时代",
+        "2024 全球付费会员突破 3 亿大关"
+      ],
+      "highlight": "曾主动向录像带巨头百视达提出以 5000 万美元出售自己却遭婉拒，十年后彻底改写全球影视发行格局。"
+    },
+    {
+      "rank": 18,
+      "id": "spotify",
+      "zh": "Spotify",
+      "en": "Spotify",
+      "sector": "tech_semi",
+      "iso3": "SWE",
+      "countryZh": "瑞典",
+      "hqCity": "斯德哥尔摩",
+      "founded": 2006,
+      "founders": "丹尼尔·埃克 / 马丁·洛伦松",
+      "originStory": "诞生于盗版音乐泛滥的年代，用毫秒级正版流媒体体验把乐迷拉回付费正轨。",
+      "philosophy": "释放人类创造潜力，让百万创作者以艺术为生，让十亿听众尽享灵感。",
+      "products": [
+        "音乐流媒体订阅",
+        "播客与有声书平台",
+        "AI 音乐推荐引擎"
+      ],
+      "revUsdB": 17,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "北欧消费科技王牌",
+      "milestones": [
+        "2008 欧洲上线，2011 进军美国",
+        "2018 纽交所直接上市（DPO）",
+        "2024 全球月活超 6.4 亿并实现全年全面盈利"
+      ],
+      "highlight": "来自仅千万人口的瑞典，却凭借极简产品体验和算法歌单力压苹果与亚马逊稳居全球音乐订阅第一。"
+    },
+    {
+      "rank": 19,
+      "id": "toyota",
+      "zh": "丰田",
+      "en": "Toyota",
+      "sector": "auto_mfg",
+      "iso3": "JPN",
+      "countryZh": "日本",
+      "hqCity": "丰田市",
+      "founded": 1937,
+      "founders": "丰田喜一郎",
+      "originStory": "从父亲丰田佐吉的自动织布机厂分拆起步，战后独创精益生产方式享誉全球。",
+      "philosophy": "改善（Kaizen）无止境，制造经久耐用且人人负担得起的移动工具。",
+      "products": [
+        "卡罗拉/凯美瑞/RAV4",
+        "雷克萨斯豪华车",
+        "THS 混动与氢燃料技术"
+      ],
+      "revUsdB": 312,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球汽车制造标杆",
+      "milestones": [
+        "1937 正式成立丰田汽车工业",
+        "1950s–1970s 打造“丰田生产方式（TPS/精益制造）”",
+        "1997 推出全球首款量产混动车普锐斯",
+        "2024 连续多年蝉联全球单一汽车集团销量第一"
+      ],
+      "highlight": "“丰田生产方式（JIT 准时制 + 自动化）”不仅改写了汽车业，更成为全球所有制造业奉为圭臬的管理哲学。"
+    },
+    {
+      "rank": 20,
+      "id": "tesla",
+      "zh": "特斯拉",
+      "en": "Tesla",
+      "sector": "auto_mfg",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "奥斯汀",
+      "founded": 2003,
+      "founders": "马丁·艾伯哈德 / 塔彭宁（马斯克早期领投掌舵）",
+      "originStory": "以交流电之父尼古拉·特斯拉命名，立志证明电动车比燃油车更快、更酷。",
+      "philosophy": "加速世界向可持续能源的转变。",
+      "products": [
+        "Model 3 / Y / Cybertruck",
+        "Megapack 储能系统",
+        "FSD 自动驾驶",
+        "Optimus 人形机器人"
+      ],
+      "revUsdB": 97.7,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "电动与智驾革命旗手",
+      "milestones": [
+        "2008 推出电动跑车 Roadster 打破电动车笨重偏见",
+        "2012 Model S 树立智能座舱与 OTA 标杆",
+        "2019 上海超级工厂当年建厂当年交付引爆全球放量",
+        "2024 能源储能与端到端 FSD 成为第二增长曲线"
+      ],
+      "highlight": "用“第一性原理”一体化压铸、直营销售与软件定义汽车，迫使百年传统车企集体转向电动化。"
+    },
+    {
+      "rank": 21,
+      "id": "byd",
+      "zh": "比亚迪",
+      "en": "BYD",
+      "sector": "auto_mfg",
+      "iso3": "CHN",
+      "countryZh": "中国",
+      "hqCity": "深圳",
+      "founded": 1995,
+      "founders": "王传福",
+      "originStory": "从深圳布吉 250 万元借款造充电电池起步，以“技术鱼池”垂直整合杀入汽车业。",
+      "philosophy": "技术为王，创新为本；Build Your Dreams。",
+      "products": [
+        "王朝/海洋/腾势/仰望车型",
+        "刀片电池",
+        "DM-i 超级混动",
+        "云巴轨道交通"
+      ],
+      "revUsdB": 107,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球新能源车销量王者",
+      "milestones": [
+        "1995 创立迅速成长为全球手机电池巨头",
+        "2003 收购秦川汽车正式造车",
+        "2020 推出刀片电池与 DM-i 混动引爆销量",
+        "2024 年销量超 427 万辆，全球新能源车绝对领跑"
+      ],
+      "highlight": "坚持从电池、电机、电控到车规 IGBT 芯片全栈自研，是全球极少数掌握三电全产业链的汽车巨头。"
+    },
+    {
+      "rank": 22,
+      "id": "mercedes",
+      "zh": "梅赛德斯-奔驰",
+      "en": "Mercedes-Benz",
+      "sector": "auto_mfg",
+      "iso3": "DEU",
+      "countryZh": "德国",
+      "hqCity": "斯图加特",
+      "founded": 1886,
+      "founders": "卡尔·本茨 / 戈特利布·戴姆勒",
+      "originStory": "1886 年卡尔·本茨获人类第一张汽车专利，被公认为现代汽车工业的诞生日。",
+      "philosophy": "The Best or Nothing（唯有最好）：以安全、工艺与豪华定义出行标准。",
+      "products": [
+        "S级 / E级 / G级越野",
+        "AMG 高性能系列",
+        "迈巴赫顶奢座驾"
+      ],
+      "revUsdB": 157,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "现代汽车发明者",
+      "milestones": [
+        "1886 发明世界首辆内燃机汽车",
+        "1926 戴姆勒与本茨合并诞生三叉星徽",
+        "1950s–1970s 率先普及溃缩区、ABS 等救命安全技术",
+        "2024 聚焦高端豪华矩阵与电动化转型"
+      ],
+      "highlight": "三叉星徽象征“陆地、海洋、天空”全面机械化梦想，现代汽车无数安全标准皆由奔驰率先发明并向行业开放。"
+    },
+    {
+      "rank": 23,
+      "id": "bmw",
+      "zh": "宝马",
+      "en": "BMW",
+      "sector": "auto_mfg",
+      "iso3": "DEU",
+      "countryZh": "德国",
+      "hqCity": "慕尼黑",
+      "founded": 1916,
+      "founders": "拉普 / 奥托等",
+      "originStory": "起源于巴伐利亚飞机发动机制造厂，蓝白徽标致敬巴伐利亚州旗配色。",
+      "philosophy": "纯粹驾驶乐趣（Sheer Driving Pleasure）。",
+      "products": [
+        "3系 / 5系 / 7系 / X系列",
+        "BMW M 高性能",
+        "MINI 与劳斯莱斯"
+      ],
+      "revUsdB": 154,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "德系运动豪华标杆",
+      "milestones": [
+        "1916 创立于慕尼黑从航空发动机起步",
+        "1960s Neue Klasse 轿车确立运动豪华基因",
+        "1998 收入劳斯莱斯品牌完善金字塔顶层",
+        "2024 推进“新世代（Neue Klasse）”纯电架构"
+      ],
+      "highlight": "坚持 50:50 前后配重与后驱操控调校，在百年间将“驾驶者之车”的心智牢牢植入全球消费者脑海。"
+    },
+    {
+      "rank": 24,
+      "id": "porsche",
+      "zh": "保时捷",
+      "en": "Porsche",
+      "sector": "auto_mfg",
+      "iso3": "DEU",
+      "countryZh": "德国",
+      "hqCity": "斯图加特",
+      "founded": 1931,
+      "founders": "费迪南德·保时捷",
+      "originStory": "由传奇汽车工程大师创立设计事务所，1948 年造出首款跑车 356。",
+      "philosophy": "以赛道工程美学造就日常可驾驶的终极性能跑车。",
+      "products": [
+        "911 传奇跑车",
+        "Cayenne / Macan SUV",
+        "Taycan 纯电跑车"
+      ],
+      "revUsdB": 43,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "赛道豪华利润王者",
+      "milestones": [
+        "1948 打造 356 跑车，1963 推出常青树 911",
+        "2002 推出首款豪华运动 SUV 卡宴实现商业腾飞",
+        "2022 法兰克福独立上市成欧洲史上最大 IPO 之一"
+      ],
+      "highlight": "据统计，历史上生产的所有保时捷汽车至今仍有超过 70% 依然能够合法上路行驶，印证其极致机械品质。"
+    },
+    {
+      "rank": 25,
+      "id": "ferrari",
+      "zh": "法拉利",
+      "en": "Ferrari",
+      "sector": "auto_mfg",
+      "iso3": "ITA",
+      "countryZh": "意大利",
+      "hqCity": "马拉内罗",
+      "founded": 1947,
+      "founders": "恩佐·法拉利",
+      "originStory": "为资助 F1 赛车队而开始向富豪出售公路跑车，跃马徽章源自一战王牌飞行员。",
+      "philosophy": "永远比市场需求少造一辆车：以极致稀缺与赛道传奇铸就奢品溢价。",
+      "products": [
+        "296 / SF90 / 12Cilindri",
+        "Purosangue",
+        "F1 车队与定制中心"
+      ],
+      "revUsdB": 7.2,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "超跑界的爱马仕",
+      "milestones": [
+        "1947 推出首款 125 S 跑车",
+        "1950 至今唯一全勤参加每一届 F1 锦标赛的车队",
+        "2015 从菲亚特克莱斯勒分拆独立上市",
+        "2024 营业利润率超 28%，市值超越诸多大众车企"
+      ],
+      "highlight": "年交付量严格克制在 1.4 万辆以内，却凭超过 28% 的营业利润率享受奢侈品而非汽车股的估值体系。"
+    },
+    {
+      "rank": 26,
+      "id": "volkswagen",
+      "zh": "大众集团",
+      "en": "Volkswagen Group",
+      "sector": "auto_mfg",
+      "iso3": "DEU",
+      "countryZh": "德国",
+      "hqCity": "沃尔夫斯堡",
+      "founded": 1937,
+      "founders": "德国汽车工业体系",
+      "originStory": "旨在打造普通家庭买得起的“国民汽车”，甲壳虫与高尔夫风靡全球半个多世纪。",
+      "philosophy": "以规模化平台工程赋能多元品牌矩阵，覆盖从国民车到超跑全谱系。",
+      "products": [
+        "大众 / 奥迪 / 保时捷 / 斯柯达",
+        "宾利 / 兰博基尼 / 杜卡迪",
+        "MEB/PPE 电动平台"
+      ],
+      "revUsdB": 350,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "欧洲最大汽车航母",
+      "milestones": [
+        "1945 后甲壳虫创下单车型全球传奇",
+        "1974 推出高尔夫定义现代两厢车标杆",
+        "1984 率先进入中国合资深耕四十年",
+        "2024 旗下坐拥十余个全球知名乘用车与商用车品牌"
+      ],
+      "highlight": "开创汽车工业 MQB 模块化平台战略，让不同级别、不同品牌车型共享底盘架构以极致摊薄成本。"
+    },
+    {
+      "rank": 27,
+      "id": "catl",
+      "zh": "宁德时代",
+      "en": "CATL",
+      "sector": "auto_mfg",
+      "iso3": "CHN",
+      "countryZh": "中国",
+      "hqCity": "宁德",
+      "founded": 2011,
+      "founders": "曾毓群",
+      "originStory": "脱胎于消费锂电巨头 ATL 的动力电池团队，在福建宁德崛起为全球锂电心脏。",
+      "philosophy": "以极限制造和材料电化学创新，为全球新能源应用提供一流方案。",
+      "products": [
+        "麒麟电池 / 神行超充电池",
+        "天恒储能系统",
+        "钠离子与凝聚态电池"
+      ],
+      "revUsdB": 50,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球动力电池霸主",
+      "milestones": [
+        "2011 创立并迅速切入宝马华晨严苛供应链",
+        "2017 登顶全球动力电池装机量第一并蝉联至今",
+        "2022–2024 推出麒麟与 4C 神行超充电池引领技术迭代"
+      ],
+      "highlight": "连续多年稳居全球动力电池装机量第一（市占逾三成），德国与匈牙利工厂成为欧洲车企电动化关键支撑。"
+    },
+    {
+      "rank": 28,
+      "id": "airbus",
+      "zh": "空客",
+      "en": "Airbus",
+      "sector": "auto_mfg",
+      "iso3": "FRA",
+      "countryZh": "法国",
+      "hqCity": "图卢兹",
+      "founded": 1970,
+      "founders": "法德英西欧洲四国联合",
+      "originStory": "欧洲多国为打破美国在民航客机领域的垄断联合组建，如今反超成为全球交付第一。",
+      "philosophy": "We pioneer sustainable aerospace for a safe and united world.",
+      "products": [
+        "A320neo 窄体机",
+        "A350 宽体机",
+        "直升机与防务航天"
+      ],
+      "revUsdB": 74.8,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "欧洲航空工业皇冠",
+      "milestones": [
+        "1974 推出全球首款双发宽体客机 A300",
+        "1988 A320 率先在民航大规模引入电传操纵系统",
+        "2019 至今连续蝉联全球民航客机年度交付量冠军"
+      ],
+      "highlight": "空客的机翼产自英国、机身来自德国法国、尾翼产自西班牙，用“大白鲸”特种货机运到图卢兹总装，是欧洲一体化的工业结晶。"
+    },
+    {
+      "rank": 29,
+      "id": "boeing",
+      "zh": "波音",
+      "en": "Boeing",
+      "sector": "auto_mfg",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "阿灵顿",
+      "founded": 1916,
+      "founders": "威廉·波音",
+      "originStory": "木材商人威廉·波音在西雅图湖畔造出双翼水上飞机，奠基百年航空霸业。",
+      "philosophy": "连接、保护、探索并激励世界，打造跨洲际航空航天力量。",
+      "products": [
+        "737 / 787 梦想客机 / 777X",
+        "防务战机与卫星",
+        "太空发射系统"
+      ],
+      "revUsdB": 66.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "百年航空航天巨擘",
+      "milestones": [
+        "1958 推出 707 开启全球喷气客机时代",
+        "1969 推出“空中女皇”747 彻底普及跨洋航空旅行",
+        "1997 合并麦道成为美国唯一大型干线民航制造商",
+        "2024 正经历深度质量文化重塑与产能恢复"
+      ],
+      "highlight": "历史上 707、737、747 与 787 几乎书写了整部现代民航史，同时也为制造业敲响了“工程文化不能让位于财务短期主义”的警钟。"
+    },
+    {
+      "rank": 30,
+      "id": "siemens",
+      "zh": "西门子",
+      "en": "Siemens",
+      "sector": "auto_mfg",
+      "iso3": "DEU",
+      "countryZh": "德国",
+      "hqCity": "慕尼黑",
+      "founded": 1847,
+      "founders": "维尔纳·冯·西门子",
+      "originStory": "从柏林后院制造指针式电报机起步，亲历并推动了电气化与工业 4.0 两次大潮。",
+      "philosophy": "科技成就非凡日常（Technology to transform the everyday）。",
+      "products": [
+        "工厂自动化 PLC 与工业软件",
+        "智能电网配电",
+        "西门子医疗",
+        "高铁轨道交通"
+      ],
+      "revUsdB": 82,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "工业4.0百年灯塔",
+      "milestones": [
+        "1847 柏林创立，1866 发明自励式发电机",
+        "1879 造出世界首列电气化火车",
+        "2010s 剥离家电与传统火电，精准聚焦工业软件与自动化"
+      ],
+      "highlight": "横跨 178 年仍居世界制造之巅的秘诀：敢于不断“断臂求生”，果断剥离低毛利旧业务转向高附加值工业软件。"
+    },
+    {
+      "rank": 31,
+      "id": "abb",
+      "zh": "ABB",
+      "en": "ABB",
+      "sector": "auto_mfg",
+      "iso3": "CHE",
+      "countryZh": "瑞士",
+      "hqCity": "苏黎世",
+      "founded": 1988,
+      "founders": "瑞典 ASEA (1883) 与瑞士 BBC (1891) 合并",
+      "originStory": "由两家百年欧洲电气先驱跨国合并而成，基因融合瑞式精密与北欧工程。",
+      "philosophy": "Engineered to Outrun：以电气化与自动化赋能更高效低碳的工业未来。",
+      "products": [
+        "工业机器人",
+        "中低压电气与电网",
+        "工业运动控制与过程自动化"
+      ],
+      "revUsdB": 32.9,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "电气与机器人四大家族",
+      "milestones": [
+        "1988 瑞瑞合并创欧洲跨国工业整合典范",
+        "1974 前身推出全球首台全电动微机控制工业机器人",
+        "2020 出售电网业务聚焦自动化与电气化高毛利赛道"
+      ],
+      "highlight": "位列全球工业机器人“四大家族”，在高压直流输电与数据中心配电领域拥有深厚百年护城河。"
+    },
+    {
+      "rank": 32,
+      "id": "bosch",
+      "zh": "博世",
+      "en": "Bosch",
+      "sector": "auto_mfg",
+      "iso3": "DEU",
+      "countryZh": "德国",
+      "hqCity": "斯图加特",
+      "founded": 1886,
+      "founders": "罗伯特·博世",
+      "originStory": "从精密机械和电气工程作坊起步，因发明汽车高压磁电机点火系统一举成名。",
+      "philosophy": "科技成就生活之美（Invented for life）：宁失金钱，不失信任。",
+      "products": [
+        "汽车底盘/ESP/智驾系统",
+        "博世家电",
+        "电动工具",
+        "MEMS 传感器"
+      ],
+      "revUsdB": 97.5,
+      "revMeta": "FY2024 年报 · 基金会控股非上市",
+      "tierTag": "全球第一汽配巨头",
+      "milestones": [
+        "1897 发明汽车磁电机奠定行业地位",
+        "1978 率先量产 ABS 防抱死与 1995 ESP 电子稳定系统",
+        "2024 保持全球最大汽车一级供应商与 MEMS 传感器龙头"
+      ],
+      "highlight": "94% 股权归属公益性的罗伯特·博世基金会，不受股市季报裹挟，得以持续数十年投入底层汽车与传感技术。"
+    },
+    {
+      "rank": 33,
+      "id": "lvmh",
+      "zh": "路威酩轩 (LV)",
+      "en": "LVMH (Louis Vuitton)",
+      "sector": "luxury_fash",
+      "iso3": "FRA",
+      "countryZh": "法国",
+      "hqCity": "巴黎",
+      "founded": 1987,
+      "founders": "贝尔纳·阿尔诺整合（LV 始于1854）",
+      "originStory": "由百年箱包世家路易威登（1854）与酩悦轩尼诗合并，阿尔诺将其打造成顶奢航空母舰。",
+      "philosophy": "将数百年欧洲手工艺遗产与现代全球资本、零售控制力完美融合。",
+      "products": [
+        "Louis Vuitton / Dior / Celine",
+        "Tiffany / 宝格丽",
+        "轩尼诗 / 酩悦香槟",
+        "丝芙兰"
+      ],
+      "revUsdB": 91.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球奢侈品绝对帝国",
+      "milestones": [
+        "1854 路易威登在巴黎创平顶旅行箱",
+        "1987 合并成立 LVMH 并逐步收编 75 家顶级屋",
+        "2021 斥资 158 亿美元收购蒂芙尼补齐硬奢珠宝",
+        "2024 稳居全球最大奢侈品集团，阿尔诺屡登全球首富"
+      ],
+      "highlight": "旗下囊括 75 个传奇品牌（Maison），以“直营不打折+品牌独立创意+集团共享顶级选址与资本”成为全球商业奇迹。"
+    },
+    {
+      "rank": 34,
+      "id": "hermes",
+      "zh": "爱马仕",
+      "en": "Hermès",
+      "sector": "luxury_fash",
+      "iso3": "FRA",
+      "countryZh": "法国",
+      "hqCity": "巴黎",
+      "founded": 1837,
+      "founders": "蒂埃里·爱马仕",
+      "originStory": "最初在巴黎为欧洲贵族制作顶级马具和马鞍，汽车时代华丽转身顶级皮具。",
+      "philosophy": "手工艺高于营销：坚持法式匠人单人从头至尾缝制，用稀缺守护永恒价值。",
+      "products": [
+        "Birkin / Kelly 传奇手袋",
+        "丝巾领带",
+        "高级成衣与家居",
+        "香水腕表"
+      ],
+      "revUsdB": 16.4,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "顶奢金字塔尖",
+      "milestones": [
+        "1837 巴黎马具作坊创立",
+        "1920s 引入拉链率先转型箱包皮具",
+        "1956 凯莉包、1984 铂金包缔造全球稀缺神话",
+        "2024 营业利润率超 40%，穿越全球消费周期逆势增长"
+      ],
+      "highlight": "每一只 Birkin 或 Kelly 均由法国工坊单名资深皮匠耗时数十小时手工缝制，其二手市场甚至具备金融级保值属性。"
+    },
+    {
+      "rank": 35,
+      "id": "chanel",
+      "zh": "香奈儿",
+      "en": "Chanel",
+      "sector": "luxury_fash",
+      "iso3": "FRA",
+      "countryZh": "法国",
+      "hqCity": "巴黎",
+      "founded": 1910,
+      "founders": "嘉柏丽尔·香奈儿",
+      "originStory": "从巴黎康朋街一家女帽店起家，用针织套装与小黑裙彻底解放了现代女性的身体。",
+      "philosophy": "潮流易逝，风格永存（Fashion fades, only style remains the same）。",
+      "products": [
+        "高级定制与成衣",
+        "2.55 / CF 经典菱格包",
+        "N°5 五号香水",
+        "高级珠宝腕表"
+      ],
+      "revUsdB": 18.7,
+      "revMeta": "FY2024 披露 · 家族私有",
+      "tierTag": "独立顶奢传奇",
+      "milestones": [
+        "1910 创立女帽店，1921 推出传奇 N°5 香水",
+        "1926 推出“小黑裙”改写西方时尚史",
+        "1983 老佛爷卡尔·拉格斐接掌复兴品牌长达 36 年",
+        "2024 保持家族完全私有且全球直营不触碰电商打折"
+      ],
+      "highlight": "坚持百年不上市，由韦特海默家族私有控股，连标志性手袋与成衣都拒绝在线上直接售卖以维系顶级仪式感。"
+    },
+    {
+      "rank": 36,
+      "id": "gucci",
+      "zh": "古驰 (开云)",
+      "en": "Gucci (Kering)",
+      "sector": "luxury_fash",
+      "iso3": "ITA",
+      "countryZh": "意大利",
+      "hqCity": "佛罗伦萨",
+      "founded": 1921,
+      "founders": "古驰奥·古驰",
+      "originStory": "创始人曾在伦敦萨沃伊酒店当行李员，深受贵族箱包启发，返乡在佛罗伦萨开创皮具坊。",
+      "philosophy": "融合意式百年皮具工艺与大胆前卫的时尚叙事。",
+      "products": [
+        "竹节包 / 马衔扣乐福鞋",
+        "时尚成衣",
+        "开云旗下 YSL / BV / 巴黎世家"
+      ],
+      "revUsdB": 18.5,
+      "revMeta": "FY2024 开云集团财报 · 上市",
+      "tierTag": "意式时尚奢品代表",
+      "milestones": [
+        "1921 佛罗伦萨创立马具皮具店",
+        "1947 战后物资匮乏中妙用日本竹节造出经典竹节包",
+        "1990s Tom Ford 时期与 2015 米开理时期两度引爆潮流",
+        "2024 开云集团正推进品牌重奢回归策略"
+      ],
+      "highlight": "1947 年因二战后意大利皮革短缺，工匠用火烤弯竹子替代提手，意外诞生了流传近八十年的“竹节包”经典。"
+    },
+    {
+      "rank": 37,
+      "id": "cartier",
+      "zh": "卡地亚 (历峰)",
+      "en": "Cartier (Richemont)",
+      "sector": "luxury_fash",
+      "iso3": "FRA",
+      "countryZh": "法国",
+      "hqCity": "巴黎",
+      "founded": 1847,
+      "founders": "路易-弗朗索瓦·卡地亚",
+      "originStory": "接手师父位于巴黎的珠宝工坊，因获英王爱德华七世盛赞“皇帝的珠宝商”享誉欧洲。",
+      "philosophy": "以大胆几何美学与隽永符号，缔造跨越百年的硬奢经典。",
+      "products": [
+        "Love / Juste un Clou 珠宝",
+        "Tank / Santos 腕表",
+        "猎豹高级珠宝"
+      ],
+      "revUsdB": 22.5,
+      "revMeta": "FY2024 历峰集团财报 · 上市",
+      "tierTag": "皇帝的珠宝商",
+      "milestones": [
+        "1847 巴黎创立，1904 为飞行员造出全球首批现代腕表 Santos",
+        "1917 推出 Tank 坦克腕表成为百年设计图标",
+        "1969 纽约推出需螺丝刀佩戴的 Love 手镯风靡全球",
+        "2024 作为历峰核心支柱领跑全球硬奢珠宝增速"
+      ],
+      "highlight": "卡地亚不仅是珠宝巨擘，更是现代男表先驱——1904 年为好友飞行员桑托斯设计的方形腕表比怀表早开启了腕表时代。"
+    },
+    {
+      "rank": 38,
+      "id": "rolex",
+      "zh": "劳力士",
+      "en": "Rolex",
+      "sector": "luxury_fash",
+      "iso3": "CHE",
+      "countryZh": "瑞士",
+      "hqCity": "日内瓦",
+      "founded": 1905,
+      "founders": "汉斯·威尔斯多夫",
+      "originStory": "起初在伦敦创立腕表分销公司，立志打造像怀表一样精准且防水防尘的腕表。",
+      "philosophy": "一劳永逸：极致精准、恒久耐用与无可撼动的社会辨识度。",
+      "products": [
+        "潜航者(水鬼)",
+        "宇宙计型迪通拿",
+        "日志型 / 星期日历型"
+      ],
+      "revUsdB": 11.5,
+      "revMeta": "FY2024 估算口径 · 非营利基金会控股",
+      "tierTag": "全球腕表绝对王者",
+      "milestones": [
+        "1926 发明世界首款防水防尘“蚝式”表壳",
+        "1931 发明恒动摆陀奠定现代自动机械表标准",
+        "1953 伴随人类登顶珠峰与深潜马里亚纳海沟",
+        "2024 独自占据瑞士名表零售市场约三成份额"
+      ],
+      "highlight": "劳力士归属非营利性的汉斯·威尔斯多夫基金会所有，不上市、不分红给外部股东，年产约百万枚仍在全球一表难求。"
+    },
+    {
+      "rank": 39,
+      "id": "prada",
+      "zh": "普拉达",
+      "en": "Prada",
+      "sector": "luxury_fash",
+      "iso3": "ITA",
+      "countryZh": "意大利",
+      "hqCity": "米兰",
+      "founded": 1913,
+      "founders": "马里奥·普拉达",
+      "originStory": "在米兰埃马努埃莱二世长廊开设奢华皮具旅行箱精品店，曾获意大利皇室御用认证。",
+      "philosophy": "反叛传统奢华的知识分子极简主义与先锋材质实验。",
+      "products": [
+        "尼龙系列与 Saffiano 杀手包",
+        "Miu Miu 少女先锋品牌",
+        "先锋成衣"
+      ],
+      "revUsdB": 5.9,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "知识分子美学先锋",
+      "milestones": [
+        "1913 米兰创立皇家皮具店",
+        "1978 孙女缪西娅接掌，用工业降落伞尼龙颠覆奢侈品定义",
+        "1993 创立副线 Miu Miu，2023–2024 成全球最炙手可热品牌"
+      ],
+      "highlight": "缪西娅·普拉达本是政治学博士与哑剧演员，却用“廉价”黑色工业尼龙做出了售价上万的传奇手袋，重新定义现代奢华。"
+    },
+    {
+      "rank": 40,
+      "id": "dior",
+      "zh": "迪奥",
+      "en": "Christian Dior",
+      "sector": "luxury_fash",
+      "iso3": "FRA",
+      "countryZh": "法国",
+      "hqCity": "巴黎",
+      "founded": 1946,
+      "founders": "克里斯汀·迪奥",
+      "originStory": "二战刚结束，迪奥先生在纺织大亨资助下在巴黎蒙田大道 30 号创办高级定制屋。",
+      "philosophy": "以优雅建筑廓形重燃女性浪漫梦想（New Look 新风貌）。",
+      "products": [
+        "Lady Dior 戴妃包",
+        "蒙田高定成衣",
+        "真我 / 旷野香水",
+        "迪奥彩妆"
+      ],
+      "revUsdB": 10,
+      "revMeta": "FY2024 估算口径 · LVMH 核心屋",
+      "tierTag": "法式优雅高定图腾",
+      "milestones": [
+        "1947 首秀“New Look”以蜂腰大摆震惊战后巴黎",
+        "1995 因戴安娜王妃钟爱成就传奇 Lady Dior 手袋",
+        "2017 并入 LVMH 集团后营收实现数倍跃升"
+      ],
+      "highlight": "1947 年战后布料仍实行配给制，迪奥却豪用 20 码面料造出极致优雅的 New Look 裙装，一举把全球时尚中心夺回巴黎。"
+    },
+    {
+      "rank": 41,
+      "id": "zara",
+      "zh": "Zara (Inditex)",
+      "en": "Zara (Inditex)",
+      "sector": "luxury_fash",
+      "iso3": "ESP",
+      "countryZh": "西班牙",
+      "hqCity": "拉科鲁尼亚",
+      "founded": 1975,
+      "founders": "阿曼西奥·奥特加",
+      "originStory": "西班牙穷裁缝之子从制作睡衣起步，开设 Zara 店铺把 T 台潮流以亲民价火速搬进街头。",
+      "philosophy": "以数据驱动极速柔性供应链：两周内完成从设计到全球门店上架。",
+      "products": [
+        "Zara 快时尚男女装",
+        "Massimo Dutti",
+        "Pull&Bear",
+        "Bershka"
+      ],
+      "revUsdB": 41.5,
+      "revMeta": "FY2024 Inditex 财报 · 上市",
+      "tierTag": "全球快时尚供应链之王",
+      "milestones": [
+        "1975 西班牙西北部首店开业",
+        "1990s 首创“小批量多批次、几乎不打广告、黄金商圈开大店”模式",
+        "2024 Inditex 营收再创新高，成为欧洲最赚钱服饰巨头"
+      ],
+      "highlight": "Zara 几乎从不花重金请顶流明星投电视广告，而是把预算全砸在全球最核心步行街的黄金橱窗与 48 小时航空补货系统。"
+    },
+    {
+      "rank": 42,
+      "id": "nike",
+      "zh": "耐克",
+      "en": "Nike",
+      "sector": "luxury_fash",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "比弗顿",
+      "founded": 1964,
+      "founders": "菲尔·奈特 / 比尔·鲍尔曼",
+      "originStory": "俄勒冈田径教练与学生从倒卖日本鬼冢虎跑鞋起步，在华夫饼机里倒橡胶做出初代鞋底。",
+      "philosophy": "Just Do It：只要你有一副身体，你就是一名运动员。",
+      "products": [
+        "Air Jordan / Air Max / Dunk",
+        "专业竞速跑鞋",
+        "全球体育装备与服装"
+      ],
+      "revUsdB": 51.4,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球运动品牌头号图腾",
+      "milestones": [
+        "1971 35 美元买下经典 Swoosh 对勾 Logo",
+        "1984 豪赌新秀迈克尔·乔丹缔造史上最强球鞋 IP",
+        "2024 稳居全球第一大运动服饰集团，加速产品创新周期"
+      ],
+      "highlight": "那个价值百亿美元的经典 Swoosh 对勾标志，1971 年是由一位大学生设计师以仅 35 美元画出来的（耐克后来慷慨赠予了她大量股票）。"
+    },
+    {
+      "rank": 43,
+      "id": "adidas",
+      "zh": "阿迪达斯",
+      "en": "Adidas",
+      "sector": "luxury_fash",
+      "iso3": "DEU",
+      "countryZh": "德国",
+      "hqCity": "黑措根奥拉赫",
+      "founded": 1949,
+      "founders": "阿道夫·达斯勒",
+      "originStory": "鞋匠阿迪在母亲洗衣房做钉鞋起家，与兄长分家后分别创立了阿迪达斯与彪马。",
+      "philosophy": "Impossible is Nothing：以运动科学底蕴与复古街头文化双轮驱动。",
+      "products": [
+        "三条纹足球与跑步装备",
+        "Samba / Gazelle 复古德训鞋",
+        "Originals 三叶草"
+      ],
+      "revUsdB": 25.6,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "欧洲运动与足球霸主",
+      "milestones": [
+        "1954 凭可换鞋钉助西德队夺世界杯“伯尔尼奇迹”",
+        "1970 至今连续设计每一届国际足联世界杯官方比赛用球",
+        "2023–2024 借 Samba/Spezial 复古潮实现业绩强劲反转"
+      ],
+      "highlight": "德国小镇黑措根奥拉赫被一条河分成两岸，阿迪达斯和彪马这对亲兄弟反目后各据一岸，缔造了商界最著名的家族恩怨史。"
+    },
+    {
+      "rank": 44,
+      "id": "uniqlo",
+      "zh": "优衣库 (迅销)",
+      "en": "Uniqlo (Fast Retailing)",
+      "sector": "luxury_fash",
+      "iso3": "JPN",
+      "countryZh": "日本",
+      "hqCity": "东京/山口",
+      "founded": 1984,
+      "founders": "柳井正",
+      "originStory": "接手父亲西服店，在广岛开出“Unique Clothing Warehouse”仓储式休闲服店。",
+      "philosophy": "LifeWear 服适人生：以科技面料打造极简、高质、人人可穿的日常基础款。",
+      "products": [
+        "HEATTECH 保暖内衣",
+        "轻型羽绒服",
+        "AIRism 凉感系列",
+        "基础牛仔与针织"
+      ],
+      "revUsdB": 20.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "亚洲服装SPA模式标杆",
+      "milestones": [
+        "1998 借 1900 日元摇粒绒引爆日本全民热潮",
+        "2003 联合东丽化学推出 HEATTECH 开启科技面料革命",
+        "2024 全球门店超 2500 家，大中华与欧美加速扩张"
+      ],
+      "highlight": "创始人柳井正总强调“优衣库不是时尚公司，而是科技与零售制造公司”——单靠东丽联合开发的保暖内衣就卖出超 15 亿件。"
+    },
+    {
+      "rank": 45,
+      "id": "lululemon",
+      "zh": "Lululemon",
+      "en": "Lululemon",
+      "sector": "luxury_fash",
+      "iso3": "CAN",
+      "countryZh": "加拿大",
+      "hqCity": "温哥华",
+      "founded": 1998,
+      "founders": "奇普·威尔逊",
+      "originStory": "最初白天是服装设计室、晚上是瑜伽馆，靠高弹亲肤面料开创“运动休闲（Athleisure）”新品类。",
+      "philosophy": "通过社群体验与极致面料体感，让消费者活出热汗与健康生活方式。",
+      "products": [
+        "Align 裸感瑜伽裤",
+        "Define 夹克",
+        "男士 ABC 通勤裤",
+        "运动鞋履"
+      ],
+      "revUsdB": 10.6,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "高毛利运动新贵",
+      "milestones": [
+        "1998 温哥华首店融合瑜伽社区与直营零售",
+        "2010s 引爆全球“瑜伽裤外穿”生活方式革命",
+        "2024 国际市场（尤其中国）高增长，毛利率高达约 59%"
+      ],
+      "highlight": "不靠传统大型赛事赞助，而是签约当地人气瑜伽/健身教练做“门店大使”，靠社区口碑长出了堪比轻奢的毛利率。"
+    },
+    {
+      "rank": 46,
+      "id": "ikea",
+      "zh": "宜家",
+      "en": "IKEA",
+      "sector": "luxury_fash",
+      "iso3": "SWE",
+      "countryZh": "瑞典",
+      "hqCity": "代尔夫特/艾尔姆胡尔特",
+      "founded": 1943,
+      "founders": "英格瓦·坎普拉德",
+      "originStory": "17 岁瑞典少年靠卖火柴、圆珠笔和邮购家具起步，从拆掉桌子腿塞进车后备箱发明平板包装。",
+      "philosophy": "为大众创造更美好的日常生活：兼具北欧民主设计与极致平价。",
+      "products": [
+        "比利书柜 / 马尔姆系列",
+        "平板DIY家具",
+        "宜家餐厅瑞典肉丸"
+      ],
+      "revUsdB": 49,
+      "revMeta": "FY2024 Ingka/Inter IKEA 披露 · 基金会架构",
+      "tierTag": "全球家居民主设计典范",
+      "milestones": [
+        "1956 发明平板包装（Flat-pack）革命性降低物流成本",
+        "1965 确立迷宫式样板间+自助提货仓体验",
+        "2024 全球超 470 家商场年接待访客逾 8 亿人次"
+      ],
+      "highlight": "宜家餐厅原本只是创始人觉得“饿着肚子不好做生意”而建的配套，结果每年卖出超 10 亿颗瑞典肉丸，成了全球最大餐饮连锁之一。"
+    },
+    {
+      "rank": 47,
+      "id": "cocacola",
+      "zh": "可口可乐",
+      "en": "Coca-Cola",
+      "sector": "food_fmcg",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "亚特兰大",
+      "founded": 1886,
+      "founders": "约翰·彭伯顿",
+      "originStory": "亚特兰大药剂师调配出焦糖色含气糖浆，在药房汽水柜台以 5 美分一杯开卖。",
+      "philosophy": "畅爽世界，带来改变：只卖浓缩糖浆与百年品牌心智，把装瓶重资产交给全球伙伴。",
+      "products": [
+        "可口可乐 / 无糖可乐",
+        "雪碧 / 芬达",
+        "美汁源",
+        "Costa 咖啡"
+      ],
+      "revUsdB": 47.1,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球最知名消费符号",
+      "milestones": [
+        "1886 诞生，1915 推出独一无二的弧形玻璃瓶",
+        "二战随美军走向全球，奠定世界级流行文化地位",
+        "1988 巴菲特重仓买入并长期持有成为价值投资圣经"
+      ],
+      "highlight": "商业模式堪称印钞机教科书：母公司掌握神秘原浆配方与品牌营销，把重资产瓶装与配送外包给各地装瓶厂，净利率超 22%。"
+    },
+    {
+      "rank": 48,
+      "id": "pepsico",
+      "zh": "百事公司",
+      "en": "PepsiCo",
+      "sector": "food_fmcg",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "帕切斯",
+      "founded": 1898,
+      "founders": "迦勒·布拉德汉姆",
+      "originStory": "药剂师研制助消化碳酸饮料起家，1965 年与零食巨头菲多利合并完成战略蜕变。",
+      "philosophy": "饮料 + 咸味零食双轮驱动，在货架上占据消费者每一口休闲场景。",
+      "products": [
+        "百事可乐 / 佳得乐",
+        "乐事薯片 / 多力多滋",
+        "桂格燕麦"
+      ],
+      "revUsdB": 91.9,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "饮料与零食双栖巨头",
+      "milestones": [
+        "1965 合并菲多利（乐事母公司）走出差异化护城河",
+        "1975 “百事挑战”盲测营销成为广告史经典",
+        "2001 收购桂格与佳得乐，营收体量反超可口可乐近一倍"
+      ],
+      "highlight": "很多人以为百事只卖可乐，其实它超过一半的营收与利润来自乐事薯片、多力多滋等零食帝国。"
+    },
+    {
+      "rank": 49,
+      "id": "nestle",
+      "zh": "雀巢",
+      "en": "Nestlé",
+      "sector": "food_fmcg",
+      "iso3": "CHE",
+      "countryZh": "瑞士",
+      "hqCity": "沃韦",
+      "founded": 1866,
+      "founders": "亨利·雀巢",
+      "originStory": "德国裔药剂师在瑞士研制出挽救早产婴儿生命的“牛奶麦片”，以家族姓氏“鸟巢”为徽。",
+      "philosophy": "充分发掘食品的力量，提升每个个体的生活品质。",
+      "products": [
+        "雀巢咖啡 / Nespresso",
+        "奇巧 / 普瑞纳宠物粮",
+        "巴黎水 / 婴幼儿营养"
+      ],
+      "revUsdB": 103,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球最大食品集团",
+      "milestones": [
+        "1867 研制婴儿乳粉，1938 发明全球首款速溶咖啡",
+        "1986 推出 Nespresso 胶囊咖啡掀起居家精品咖啡浪潮",
+        "2024 坐拥超 2000 个品牌，宠物营养与咖啡成利润引擎"
+      ],
+      "highlight": "横跨 180 多个国家、拥有 2000 多个品牌，从清晨的胶囊咖啡、矿泉水到猫狗主粮，几乎承包人类与宠物全生命周期消费。"
+    },
+    {
+      "rank": 50,
+      "id": "mcdonalds",
+      "zh": "麦当劳",
+      "en": "McDonald’s",
+      "sector": "food_fmcg",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "芝加哥",
+      "founded": 1940,
+      "founders": "麦当劳兄弟（雷·克罗克规模化）",
+      "originStory": "加州兄弟俩发明“速食流水线系统”，奶昔机推销员克罗克发现商机将其推向全球。",
+      "philosophy": "QSC&V（品质、服务、清洁、价值）：用工业化标准输出全球一致的快乐餐体验。",
+      "products": [
+        "巨无霸 / 麦辣鸡腿堡",
+        "黄金薯条",
+        "麦咖啡 McCafé"
+      ],
+      "revUsdB": 25.9,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球快餐与商业地产传奇",
+      "milestones": [
+        "1955 雷·克罗克开设首家加盟店开启连锁帝国",
+        "1961 创办“汉堡大学”输出全球标准化运营体系",
+        "2024 全球门店超 4.3 万家，特许经营率达 95%"
+      ],
+      "highlight": "麦当劳最赚钱的业务并非卖汉堡，而是买下或长租黄金商圈铺位再转租给加盟商收取租金与特许权费——堪称隐形商业地产巨头。"
+    },
+    {
+      "rank": 51,
+      "id": "starbucks",
+      "zh": "星巴克",
+      "en": "Starbucks",
+      "sector": "food_fmcg",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "西雅图",
+      "founded": 1971,
+      "founders": "鲍德温等（霍华德·舒尔茨重塑）",
+      "originStory": "最初只是西雅图派克市场一家卖咖啡豆的小店，舒尔茨受米兰咖啡馆启发将其改造成“第三空间”。",
+      "philosophy": "激发并孕育人文精神——每人、每杯、每个社区。",
+      "products": [
+        "拿铁 / 星冰乐 / 冷萃",
+        "精选烘焙咖啡豆",
+        "全球超 4 万家门店网络"
+      ],
+      "revUsdB": 36.2,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "现代咖啡文化布道者",
+      "milestones": [
+        "1987 舒尔茨收购星巴克确立意式咖啡馆模式",
+        "1992 纳斯达克上市，1999 进入中国北京国贸",
+        "2024 全球门店突破 4 万家，正回归“咖啡馆社区体验”"
+      ],
+      "highlight": "成功把原本几毛钱一杯的廉价提神黑咖啡，包装成带有社交与办公属性的“第三空间”日常轻奢体验。"
+    },
+    {
+      "rank": 52,
+      "id": "loreal",
+      "zh": "欧莱雅",
+      "en": "L’Oréal",
+      "sector": "food_fmcg",
+      "iso3": "FRA",
+      "countryZh": "法国",
+      "hqCity": "克利希",
+      "founded": 1909,
+      "founders": "欧仁·舒莱尔",
+      "originStory": "年轻化学家在自家厨房研制出世界首款无毒合成染发剂，奠基全球最大美妆帝国。",
+      "philosophy": "创造美，让世界为之所动（Beauty that moves the world）。",
+      "products": [
+        "兰蔻 / 赫莲娜 / YSL美妆",
+        "修丽可 / 理肤泉 / 适乐肤",
+        "巴黎欧莱雅 / 卡诗"
+      ],
+      "revUsdB": 47,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球第一美妆集团",
+      "milestones": [
+        "1909 靠安全染发剂起家，后收购兰蔻、碧欧泉等名牌",
+        "2000s 率先押注高毛利皮肤科学美容（功效护肤）赛道",
+        "2024 覆盖大众、高奢、专业美发与皮肤科学全价格带"
+      ],
+      "highlight": "横跨开架超市到万元面霜，凭借超强配方专利与渠道掌控力，实现了令人惊叹的常年 73%+ 综合毛利率。"
+    },
+    {
+      "rank": 53,
+      "id": "pg",
+      "zh": "宝洁",
+      "en": "Procter & Gamble",
+      "sector": "food_fmcg",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "辛辛那提",
+      "founded": 1837,
+      "founders": "威廉·宝洁 / 詹姆斯·甘布尔",
+      "originStory": "英国蜡烛商与爱尔兰肥皂商两位连襟携手创业，开创了现代快消品品牌管理体系。",
+      "philosophy": "以细微而有意义的日常创新，改善全球数代消费者的生活。",
+      "products": [
+        "海飞丝 / 潘婷 / SK-II",
+        "汰渍 / 碧浪",
+        "帮宝适 / 护舒宝 / 欧乐B"
+      ],
+      "revUsdB": 84,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "现代品牌管理鼻祖",
+      "milestones": [
+        "1879 推出“能浮在水面”的象牙香皂风靡全美",
+        "1931 首创“品牌经理制度（Brand Management）”影响商界百年",
+        "2014 砍掉上百个边缘品牌，聚焦 10 大品类重拾高增长"
+      ],
+      "highlight": "现代市场营销学里的“品牌经理制”“肥皂剧（因宝洁赞助广播剧得名）”以及消费者调研体系，几乎都由宝洁首创。"
+    },
+    {
+      "rank": 54,
+      "id": "unilever",
+      "zh": "联合利华",
+      "en": "Unilever",
+      "sector": "food_fmcg",
+      "iso3": "GBR",
+      "countryZh": "英国",
+      "hqCity": "伦敦",
+      "founded": 1929,
+      "founders": "英国利华兄弟与荷兰人造黄油联盟合并",
+      "originStory": "英荷两家百年日化与食品巨头强强联手，建立起深入全球新兴市场的庞大日用网络。",
+      "philosophy": "让可持续生活常态化，服务全球数十亿家庭日常所需。",
+      "products": [
+        "多芬 / 力士 / 凡士林",
+        "家乐 / 梦龙 / 和路雪",
+        "奥妙 / 清扬"
+      ],
+      "revUsdB": 65.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "新兴市场日化之王",
+      "milestones": [
+        "1929 英荷合并成欧洲首批跨国超级巨头",
+        "深耕印度、东南亚、拉美等新兴市场数十年建立极深渠道",
+        "2024–2025 分拆冰淇淋业务，聚焦 30 个核心强品牌"
+      ],
+      "highlight": "每天全球有超过 34 亿人使用联合利华的产品，它在印度、印尼等新兴市场的深耕护城河极难被复制。"
+    },
+    {
+      "rank": 55,
+      "id": "redbull",
+      "zh": "红牛",
+      "en": "Red Bull",
+      "sector": "food_fmcg",
+      "iso3": "AUT",
+      "countryZh": "奥地利",
+      "hqCity": "富施尔",
+      "founded": 1984,
+      "founders": "迪特里希·马特希茨 / 许书标",
+      "originStory": "奥地利营销奇才在泰国出差喝到当地提神饮料 Krating Daeng 消除时差，携手泰方配方师将其改造推向欧美。",
+      "philosophy": "红牛给你翅膀：不卖饮料本身，而是用极限运动、F1 与电音构建人类冒险精神图腾。",
+      "products": [
+        "红牛能量饮料（银蓝罐）",
+        "红牛 F1 冠军车队",
+        "全球极限体育媒体帝国"
+      ],
+      "revUsdB": 12.2,
+      "revMeta": "FY2024 披露 · 家族私有",
+      "tierTag": "内容营销封神之作",
+      "milestones": [
+        "1987 在奥地利上市开创全球能量饮料新品类",
+        "2005 收购捷豹 F1 车队打造出多届世界冠军王朝",
+        "2012 策划“平流层 39 公里太空跳伞”轰动全球",
+        "2024 年销量突破 126 亿罐"
+      ],
+      "highlight": "把约三分之一营收砸向 F1、滑板、跳伞、足球俱乐部等自有体育 IP，是一家“用能量饮料变现的顶级极限体育传媒公司”。"
+    },
+    {
+      "rank": 56,
+      "id": "moutai",
+      "zh": "贵州茅台",
+      "en": "Kweichow Moutai",
+      "sector": "food_fmcg",
+      "iso3": "CHN",
+      "countryZh": "中国",
+      "hqCity": "仁怀茅台镇",
+      "founded": 1951,
+      "founders": "赤水河畔百年酒坊整合（历史溯至清代）",
+      "originStory": "整合茅台镇成义、荣和、恒兴三大百年烧房，依托赤水河独特微生态酿造酱香白酒。",
+      "philosophy": "顺天敬人、明理厚德：坚守“端午制曲、重阳下沙”五年酿造周期与极高品牌稀缺性。",
+      "products": [
+        "53度飞天茅台",
+        "生肖与年份陈酿",
+        "茅台1935系列酒"
+      ],
+      "revUsdB": 24,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "中国消费品毛利明珠",
+      "milestones": [
+        "1915 巴拿马万国博览会扬名国际",
+        "2001 登陆上交所成为 A 股长期价值投资标杆",
+        "2024 营收突破 1700 亿元人民币，毛利率超 91%"
+      ],
+      "highlight": "受赤水河谷微生物群落、五年贮存工艺与高端社交共识三重锁定，净利率常年超过 50%，堪称消费品界的金融级商业模型。"
+    },
+    {
+      "rank": 57,
+      "id": "abinbev",
+      "zh": "百威英博",
+      "en": "AB InBev",
+      "sector": "food_fmcg",
+      "iso3": "BEL",
+      "countryZh": "比利时",
+      "hqCity": "鲁汶",
+      "founded": 2008,
+      "founders": "比利时鲁汶修道院(1366)演变与全球并购",
+      "originStory": "溯源至 1366 年比利时时代啤酒修道院，后经巴西 3G 资本操盘接连并购百威与 SABMiller。",
+      "philosophy": "敢梦敢创，未来共喝彩：以极致零基预算与规模并购统领全球啤酒版图。",
+      "products": [
+        "百威 / 科罗娜 / 时代啤酒",
+        "福佳白啤 / 哈尔滨啤酒"
+      ],
+      "revUsdB": 59.8,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球第一啤酒帝国",
+      "milestones": [
+        "1366 比利时时代啤酒起源",
+        "2008 斥资 520 亿美元并购美国百威",
+        "2016 超千亿美元吞并 SABMiller 坐稳全球近三成市场"
+      ],
+      "highlight": "全球每卖出大约三到四瓶啤酒中就有一瓶属于百威英博，是跨国并购与零基成本管控的经典商学院范本。"
+    },
+    {
+      "rank": 58,
+      "id": "danone",
+      "zh": "达能",
+      "en": "Danone",
+      "sector": "food_fmcg",
+      "iso3": "FRA",
+      "countryZh": "法国",
+      "hqCity": "巴黎",
+      "founded": 1919,
+      "founders": "艾萨克·卡拉索",
+      "originStory": "巴塞罗那商人受巴斯德研究所启发，在药房售卖帮助儿童肠道健康的酸奶，以爱子昵称 Danone 命名。",
+      "philosophy": "通过食品，为尽可能多的人带来健康（One Planet. One Health）。",
+      "products": [
+        "爱他美 / 诺优能婴配粉",
+        "依云 / 脉动饮品",
+        "达能酸奶与医学营养"
+      ],
+      "revUsdB": 29.6,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "健康与医学营养龙头",
+      "milestones": [
+        "1919 巴塞罗那药房卖酸奶起家",
+        "1973 合并法国 BSN 进军依云矿泉水",
+        "2007 收购纽迪希亚确立专业医学与婴配营养壁垒"
+      ],
+      "highlight": "最初的酸奶只在药房凭医生建议销售，如今依然坚持聚焦“基础乳品、矿泉水与专业医学营养”三大健康主航道。"
+    },
+    {
+      "rank": 59,
+      "id": "novonordisk",
+      "zh": "诺和诺德",
+      "en": "Novo Nordisk",
+      "sector": "biopharma",
+      "iso3": "DNK",
+      "countryZh": "丹麦",
+      "hqCity": "巴格斯韦德",
+      "founded": 1923,
+      "founders": "奥古斯特·克罗格（诺奖得主）",
+      "originStory": "诺贝尔奖得主携患糖尿病的妻子赴加拿大带回胰岛素技术，回丹麦立志造福患者。",
+      "philosophy": "驱动改变，战胜严重慢性疾病。",
+      "products": [
+        "司美格鲁肽(Ozempic/Wegovy)",
+        "胰岛素全系列",
+        "罕见出血性疾病药物"
+      ],
+      "revUsdB": 42,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "GLP-1 代谢药王者",
+      "milestones": [
+        "1923 生产北欧首批胰岛素",
+        "1989 诺和与诺德合并，深耕多肽蛋白工程百年",
+        "2021–2024 司美格鲁肽引爆全球减重与控糖革命，市值一度超越丹麦全年 GDP"
+      ],
+      "highlight": "由诺和诺德基金会长期控股，百年如一日死磕糖尿病这一条垂直赛道，最终用 GLP-1 改写了现代医学与丹麦宏观经济。"
+    },
+    {
+      "rank": 60,
+      "id": "elililly",
+      "zh": "礼来",
+      "en": "Eli Lilly",
+      "sector": "biopharma",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "印第安纳波利斯",
+      "founded": 1876,
+      "founders": "伊莱·礼来上校",
+      "originStory": "南北战争老兵兼药剂师不满当时市面伪劣药品泛滥，立誓只造基于科学证据的良心药。",
+      "philosophy": "将关爱与探索结合，让全球人民生活更美好。",
+      "products": [
+        "替尔泊肽(Mounjaro/Zepbound)",
+        "阿尔茨海默病新药",
+        "肿瘤与自免药"
+      ],
+      "revUsdB": 45,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球最高市值药企",
+      "milestones": [
+        "1923 全球率先实现胰岛素商业化量产",
+        "1987 推出百忧解改写抑郁症治疗史",
+        "2022–2025 双靶点替尔泊肽大放异彩，登顶全球药企市值首位"
+      ],
+      "highlight": "创始人临终嘱托“取其精华，精益求精”——一个多世纪前它就将胰岛素推向世界，百年后又以 GLP-1/GIP 再次站在代谢医学之巅。"
+    },
+    {
+      "rank": 61,
+      "id": "roche",
+      "zh": "罗氏",
+      "en": "Roche",
+      "sector": "biopharma",
+      "iso3": "CHE",
+      "countryZh": "瑞士",
+      "hqCity": "巴塞尔",
+      "founded": 1896,
+      "founders": "弗里茨·霍夫曼-拉罗什",
+      "originStory": "28 岁瑞士青年洞察到工业化标准化制药将取代药房手工配药，创立了全球最早跨国药企之一。",
+      "philosophy": "先患者之需而行（Doing now what patients need next）。",
+      "products": [
+        "抗肿瘤靶向/免疫药物",
+        "体外诊断(IVD)系统",
+        "基因泰克研发管线"
+      ],
+      "revUsdB": 68,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "肿瘤药与体外诊断霸主",
+      "milestones": [
+        "1896 巴塞尔创立，1930s 率先工业化合成维生素 C",
+        "1990–2009 控股并全资收购生物技术鼻祖基因泰克",
+        "2024 稳居全球体外诊断第一与肿瘤药领军地位"
+      ],
+      "highlight": "独创“制药 + 诊断（Pharma + Diagnostics）”双轮协同模式，实现从精准筛查到靶向治疗的闭环，且至今由创始家族掌控投票权。"
+    },
+    {
+      "rank": 62,
+      "id": "novartis",
+      "zh": "诺华",
+      "en": "Novartis",
+      "sector": "biopharma",
+      "iso3": "CHE",
+      "countryZh": "瑞士",
+      "hqCity": "巴塞尔",
+      "founded": 1996,
+      "founders": "汽巴-嘉基与山德士两大百年药企合并",
+      "originStory": "由瑞士两家源于 18 世纪染料化工的百年药企合并，拉丁语名意为“新技术”。",
+      "philosophy": "创想医药未来，改善并延长人类生命。",
+      "products": [
+        "心血管/免疫/肿瘤原研药",
+        "放射性配体疗法(核药)",
+        "基因与 RNA 疗法"
+      ],
+      "revUsdB": 50.3,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "纯粹创新药巨头",
+      "milestones": [
+        "1996 创当年全球最大规模医药并购诞生诺华",
+        "2001 推出格列卫开启人类肿瘤小分子靶向治疗纪元",
+        "2023 分拆仿制药山德士，转型纯粹高壁垒创新药公司"
+      ],
+      "highlight": "2001 年推出的慢粒白血病神药格列卫（电影《我不是药神》原型），将曾经的绝症变成了可以长期带病生存的慢性病。"
+    },
+    {
+      "rank": 63,
+      "id": "jnj",
+      "zh": "强生",
+      "en": "Johnson & Johnson",
+      "sector": "biopharma",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "新布伦瑞克",
+      "founded": 1886,
+      "founders": "强生三兄弟",
+      "originStory": "受无菌外科理论启发，率先推出全球首批即用型无菌手术敷料和缝合线。",
+      "philosophy": "我们的信条（Our Credo）：永远把患者、医生与家庭放在股东利益之前。",
+      "products": [
+        "肿瘤与免疫生物药",
+        "骨科/心电生理/外科医械",
+        "强生视力健"
+      ],
+      "revUsdB": 88.8,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "百年医疗健康常青树",
+      "milestones": [
+        "1886 首创无菌外科敷料拯救无数生命",
+        "1920 员工为爱做饭常切伤手的妻子发明创可贴 Band-Aid",
+        "2023 分拆消费品业务 Kenvue，全面聚焦创新药与高端医疗器械"
+      ],
+      "highlight": "1982 年泰诺投毒危机中不惜巨额成本果断全美召回并发明防篡改瓶盖，成为全球危机公关史上最高教科书典范。"
+    },
+    {
+      "rank": 64,
+      "id": "pfizer",
+      "zh": "辉瑞",
+      "en": "Pfizer",
+      "sector": "biopharma",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "纽约",
+      "founded": 1849,
+      "founders": "查尔斯·辉瑞 / 查尔斯·埃哈特",
+      "originStory": "德国移民表兄弟在纽约布鲁克林以 2500 美元借款开化工厂，靠柠檬酸与驱虫糖起步。",
+      "philosophy": "为改变患者生活的突破而创新。",
+      "products": [
+        "肿瘤靶向与 ADC 药物",
+        "肺炎/mRNA 疫苗",
+        "抗感染与罕见病药"
+      ],
+      "revUsdB": 63.6,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球制药工业巨擘",
+      "milestones": [
+        "1944 二战凭借深层发酵技术实现青霉素大规模量产",
+        "1998–2000s 推出立普妥（降脂药）与万艾可缔造百亿美元神药",
+        "2020–2022 携手 BioNTech 快速交付新冠疫苗与口服药"
+      ],
+      "highlight": "1944 年诺曼底登陆时盟军 90% 的救命青霉素都产自辉瑞工厂——那次规模化发酵突破直接将辉瑞推上了世界制药舞台中心。"
+    },
+    {
+      "rank": 65,
+      "id": "astrazeneca",
+      "zh": "阿斯利康",
+      "en": "AstraZeneca",
+      "sector": "biopharma",
+      "iso3": "GBR",
+      "countryZh": "英国",
+      "hqCity": "剑桥",
+      "founded": 1999,
+      "founders": "瑞典阿斯特拉(1913)与英国捷利康合并",
+      "originStory": "英瑞两家科研底蕴深厚的药企合并，2010 年代重押肿瘤与 ADC 靶向药实现惊艳逆袭。",
+      "philosophy": "开拓科学边界，研发改变生命的药物。",
+      "products": [
+        "肺癌靶向药泰瑞沙",
+        "ADC 神药德曲妥珠单抗(联合)",
+        "慢病与罕见病药"
+      ],
+      "revUsdB": 54.1,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "肿瘤创新与新兴市场领军",
+      "milestones": [
+        "1999 英瑞合并成立",
+        "2012 帕斯卡尔·索里奥特掌舵拒掉辉瑞收购并重注科研管线",
+        "2019–2024 与第一三共合作引爆 ADC 抗癌新浪潮，跃居欧洲药企前列"
+      ],
+      "highlight": "十年前曾深陷“专利悬崖”濒临被收购，凭借孤注一掷的肿瘤原研管线与深耕中国及新兴市场，完成医药史最华丽翻身。"
+    },
+    {
+      "rank": 66,
+      "id": "merck",
+      "zh": "默沙东",
+      "en": "Merck & Co. (MSD)",
+      "sector": "biopharma",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "拉韦",
+      "founded": 1891,
+      "founders": "乔治·默克（源自德国默克美国分支）",
+      "originStory": "一战后独立发展为美国医药巨头，坚持“药物是为人类而生产，不是为追求利润”的信条。",
+      "philosophy": "药物为人类而造，利润随之而来。",
+      "products": [
+        "K药(Keytruda 肿瘤免疫)",
+        "九价 HPV 疫苗佳达修",
+        "动物保健"
+      ],
+      "revUsdB": 64.2,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球药王与疫苗龙头",
+      "milestones": [
+        "1940s–1950s 推动链霉素与多款经典疫苗问世",
+        "1989 无偿向中国转让基因工程乙肝疫苗技术造福数亿新生儿",
+        "2014 推出肿瘤免疫神药 Keytruda，2024 单药年销近 300 亿美元"
+      ],
+      "highlight": "1989 年默沙东仅象征性收取 700 万美元成本费就将最先进乙肝疫苗全套技术无偿转让给中国，让无数中国儿童免受乙肝困扰。"
+    },
+    {
+      "rank": 67,
+      "id": "medtronic",
+      "zh": "美敦力",
+      "en": "Medtronic",
+      "sector": "biopharma",
+      "iso3": "IRL",
+      "countryZh": "爱尔兰",
+      "hqCity": "都柏林/明尼阿波利斯",
+      "founded": 1949,
+      "founders": "厄尔·巴肯",
+      "originStory": "车库医疗设备维修坊起家，1957 年明尼苏达一次大停电促使其在四周内造出全球首台电池驱动便携式心脏起搏器。",
+      "philosophy": "减轻病痛、恢复健康、延长寿命。",
+      "products": [
+        "心脏起搏器与瓣膜",
+        "胰岛素泵",
+        "外科手术机器人与神经调控"
+      ],
+      "revUsdB": 32.4,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球医疗器械头号巨头",
+      "milestones": [
+        "1957 发明全球首款可穿戴电池心脏起搏器",
+        "1960s 推出植入式起搏器奠定心血管医械霸主地位",
+        "2015 收购柯惠医疗并迁册爱尔兰，覆盖 70 余种复杂疾病"
+      ],
+      "highlight": "创始人用电子节拍器电路原理画出了人类第一台电池心脏起搏器，每秒钟全球就有超过两位患者受益于美敦力医疗技术。"
+    },
+    {
+      "rank": 68,
+      "id": "sanofi",
+      "zh": "赛诺菲",
+      "en": "Sanofi",
+      "sector": "biopharma",
+      "iso3": "FRA",
+      "countryZh": "法国",
+      "hqCity": "巴黎",
+      "founded": 1973,
+      "founders": "源自法国石油巨头埃尔夫的医药多元化",
+      "originStory": "起步于法国工业集团的医药布局，经多次合并安万特、健赞成长为免疫与疫苗巨擘。",
+      "philosophy": "追寻科学奇迹，焕发生命光彩。",
+      "products": [
+        "度普利尤单抗(达必妥)",
+        "巴斯德疫苗全系列",
+        "罕见病疗法"
+      ],
+      "revUsdB": 45,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "法国医药与疫苗支柱",
+      "milestones": [
+        "2004 合并安万特跻身全球前列",
+        "2011 收购健赞建立罕见病王牌版图",
+        "2017 携手再生元推出达必妥，年销突破百亿欧元"
+      ],
+      "highlight": "旗下的赛诺菲巴斯德源自微生物学之父路易·巴斯德的疫苗传统，是全球儿童联苗与流感疫苗的核心供应支柱。"
+    },
+    {
+      "rank": 69,
+      "id": "visa",
+      "zh": "Visa",
+      "en": "Visa",
+      "sector": "finance",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "旧金山",
+      "founded": 1958,
+      "founders": "迪伊·霍克整合（起源于美银信用卡）",
+      "originStory": "1958 年美国银行在加州弗雷斯诺向 6 万户家庭“空投”未申请的信用卡，引爆现代消费支付革命。",
+      "philosophy": "成为世界各地每个人、每个地方最好的支付和收款方式。",
+      "products": [
+        "全球银行卡清算网络",
+        "Visa Direct 实时跨境汇款",
+        "反欺诈风控网络"
+      ],
+      "revUsdB": 35.9,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球支付清算高速公路",
+      "milestones": [
+        "1958 弗雷斯诺空投试验开创通用循环信用卡",
+        "1976 正式定名 Visa 寓意“世界通行证”",
+        "2008 创美国当时最大 IPO，如今连接超 45 亿张卡与 200+ 国家/地区"
+      ],
+      "highlight": "Visa 自己并不放贷也不承担持卡人坏账风险，而是向全球银行和商户收取微小的“过路费”，净利率常年超过 50%。"
+    },
+    {
+      "rank": 70,
+      "id": "mastercard",
+      "zh": "万事达卡",
+      "en": "Mastercard",
+      "sector": "finance",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "帕切斯",
+      "founded": 1966,
+      "founders": "加州多家银行联盟",
+      "originStory": "多家区域银行联合组建银行间卡协会以对抗美银垄断，演化为全球支付双寡头之一。",
+      "philosophy": "驱动包容性的数字经济：连接并赋能全球商业流通。",
+      "products": [
+        "全球支付清算网络",
+        "跨境旅行支付",
+        "网络安全与数据分析服务"
+      ],
+      "revUsdB": 28.2,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球支付双寡头",
+      "milestones": [
+        "1966 银行联盟创立，1979 正式定名 MasterCard",
+        "1997 推出风靡全球的“无价（Priceless）”品牌战役",
+        "2024 增值数据安全服务增速超越传统刷卡手续费"
+      ],
+      "highlight": "与 Visa 构成全球银行卡清算最稳固的双寡头护城河，近年把反欺诈、AI 风控与宏观消费洞察做成了第二利润引擎。"
+    },
+    {
+      "rank": 71,
+      "id": "jpmorgan",
+      "zh": "摩根大通",
+      "en": "JPMorgan Chase",
+      "sector": "finance",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "纽约",
+      "founded": 1799,
+      "founders": "起源于曼哈顿供水公司与摩根财团",
+      "originStory": "血脉融合 1799 年汉密尔顿对手创立的曼哈顿公司与 19 世纪金融霸主 J.P. Morgan。",
+      "philosophy": "打造“堡垒式资产负债表（Fortress Balance Sheet）”，穿越每一次金融风暴。",
+      "products": [
+        "零售银行 Chase",
+        "全球顶级投行与交易",
+        "商业银行与资产管理"
+      ],
+      "revUsdB": 177.6,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球商业银行之王",
+      "milestones": [
+        "1907 J.P. 摩根以个人威望稳住华尔街恐慌，间接催生美联储",
+        "2000 大通曼哈顿与摩根合并，2008 逆势接盘贝尔斯登与华盛顿互助",
+        "2024 净利润逼近 585 亿美元创美国银行业历史纪录"
+      ],
+      "highlight": "在 2008 次贷危机与 2023 硅谷银行风波中两次扮演华尔街“定海神针”，市值长期领跑全球所有商业银行。"
+    },
+    {
+      "rank": 72,
+      "id": "berkshire",
+      "zh": "伯克希尔·哈撒韦",
+      "en": "Berkshire Hathaway",
+      "sector": "finance",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "奥马哈",
+      "founded": 1965,
+      "founders": "沃伦·巴菲特 / 查理·芒格接掌（纺织厂始于1839）",
+      "originStory": "原是新英格兰一家夕阳纺织厂，巴菲特接管后用保险浮存金将其打造成世界最传奇的投资控股帝国。",
+      "philosophy": "以合理价格买入伟大企业并长期持有，绝不亏钱是第一准则。",
+      "products": [
+        "GEICO 等保险与再保险",
+        "BNSF 铁路与能源",
+        "苹果等巨额蓝筹股权组合"
+      ],
+      "revUsdB": 371,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "价值投资最高殿堂",
+      "milestones": [
+        "1965 巴菲特控股并收购保险公司开启“浮存金+复利”模式",
+        "1980s–2010s 重仓可口可乐、美国运通、苹果创造数万倍累计涨幅",
+        "2024 市值突破万亿美元，成为美国首家非科技万亿美元企业"
+      ],
+      "highlight": "A 类股因坚持永不拆股而成为全球单股价格最贵股票（超 60 万美元/股），每年奥马哈股东大会堪称全球投资者的“伍德斯托克音乐节”。"
+    },
+    {
+      "rank": 73,
+      "id": "goldman",
+      "zh": "高盛",
+      "en": "Goldman Sachs",
+      "sector": "finance",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "纽约",
+      "founded": 1869,
+      "founders": "马库斯·高德曼",
+      "originStory": "德国移民在纽约松树街地下室买卖商业票据起步，凭借精英合伙人文化站上华尔街之巅。",
+      "philosophy": "客户利益永远第一；以最顶尖交易、并购与资本运作智慧服务全球机构。",
+      "products": [
+        "全球并购与 IPO 投行",
+        "大宗/外汇/衍生品做市",
+        "资产与财富管理"
+      ],
+      "revUsdB": 53.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "华尔街投行明珠",
+      "milestones": [
+        "1869 地下室票据业务起步，1906 操盘西尔斯 IPO 奠定投行声望",
+        "1999 放弃百年合伙制登陆纽交所",
+        "2024 剥离消费金融回归投行、做市与资管核心王牌"
+      ],
+      "highlight": "全球大型跨国并购与顶级科技公司 IPO 承销榜常客，曾走出多位美国财长与各国央行行长。"
+    },
+    {
+      "rank": 74,
+      "id": "ubs",
+      "zh": "瑞银集团",
+      "en": "UBS",
+      "sector": "finance",
+      "iso3": "CHE",
+      "countryZh": "瑞士",
+      "hqCity": "苏黎世",
+      "founded": 1862,
+      "founders": "源自温特图尔银行与瑞士联合银行",
+      "originStory": "瑞士百年金融中立与保密传统的集大成者，2023 年历史性接管瑞信成就超级私行巨无霸。",
+      "philosophy": "为全球超高净值家族与机构守护并传承跨代财富。",
+      "products": [
+        "全球财富管理(GWM)",
+        "瑞士本土银行",
+        "资产管理与投资银行"
+      ],
+      "revUsdB": 48.6,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球第一私人银行",
+      "milestones": [
+        "1998 瑞士联合银行与瑞士银行公司合并成立新 UBS",
+        "2023 在瑞士政府协调下收购百年对手瑞信",
+        "2024 管理全球客户资产突破 6 万亿美元大关"
+      ],
+      "highlight": "全球大约一半以上的亿万富豪都是瑞银私人银行的客户，稳居世界财富管理金字塔顶端。"
+    },
+    {
+      "rank": 75,
+      "id": "hsbc",
+      "zh": "汇丰银行",
+      "en": "HSBC",
+      "sector": "finance",
+      "iso3": "GBR",
+      "countryZh": "英国",
+      "hqCity": "伦敦/香港",
+      "founded": 1865,
+      "founders": "苏格兰商人托马斯·萨瑟兰",
+      "originStory": "1865 年同时在香港与上海创立，旨在为亚欧远东国际贸易提供就地融资与结算。",
+      "philosophy": "汇丰全球视野，连接东西方贸易、资本与机遇。",
+      "products": [
+        "全球贸易与商业银行",
+        "香港与英国零售业务",
+        "亚洲财富管理"
+      ],
+      "revUsdB": 65.9,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "东西方贸易金融桥梁",
+      "milestones": [
+        "1865 立足香港上海服务亚洲商贸",
+        "1992 收购英国米特兰银行并将总部迁往伦敦",
+        "2024 重组架构更加聚焦亚洲高增长与跨境财富管理"
+      ],
+      "highlight": "英文全称 Hongkong and Shanghai Banking Corporation，一百六十年来始终是连接中国、亚洲与欧洲商贸金融的核心枢纽。"
+    },
+    {
+      "rank": 76,
+      "id": "aia",
+      "zh": "友邦保险",
+      "en": "AIA",
+      "sector": "finance",
+      "iso3": "HKG",
+      "countryZh": "中国香港",
+      "hqCity": "香港",
+      "founded": 1919,
+      "founders": "史带 (Cornelius Vander Starr)",
+      "originStory": "1919 年美国创业者在上海外滩创办保险代理行，成为把现代寿险代理人制度引入亚洲的先驱。",
+      "philosophy": "健康长久好生活：深耕泛亚中产家庭保障与长期稳健储蓄。",
+      "products": [
+        "重疾与医疗保障",
+        "长期分红寿险与养老规划",
+        "精英代理人渠道"
+      ],
+      "revUsdB": 24,
+      "revMeta": "FY2024 披露口径 · 上市",
+      "tierTag": "泛亚寿险绝对标杆",
+      "milestones": [
+        "1919 创立于上海外滩",
+        "1992 作为首家外资寿险重返中国内地引入寿险代理人制度",
+        "2010 港交所独立上市成为恒生指数核心权重股"
+      ],
+      "highlight": "在中国内地外资寿险中独享 100% 独资牌照先发优势，百年来以超高素质精英代理人团队闻名亚洲金融圈。"
+    },
+    {
+      "rank": 77,
+      "id": "allianz",
+      "zh": "安联集团",
+      "en": "Allianz",
+      "sector": "finance",
+      "iso3": "DEU",
+      "countryZh": "德国",
+      "hqCity": "慕尼黑",
+      "founded": 1890,
+      "founders": "卡尔·冯·蒂梅 / 威廉·芬克",
+      "originStory": "在柏林以运输与意外险起步，1906 年旧金山大地震与 1912 年泰坦尼克号沉没后迅速全额理赔一战立信。",
+      "philosophy": "We secure your future：用德式精算稳健守护全球个人、企业与资产。",
+      "products": [
+        "财险与寿险",
+        "PIMCO 全球债券资管",
+        "安联贸易信用保险"
+      ],
+      "revUsdB": 190,
+      "revMeta": "FY2024 总业务量 · 上市",
+      "tierTag": "欧洲保险与债基霸主",
+      "milestones": [
+        "1906 旧金山震灾闪电赔付赢得跨国声誉",
+        "1999 收购美国固收巨擘 PIMCO 变身资管巨无霸",
+        "2024 连续多年获 Interbrand 评为全球最具价值保险品牌"
+      ],
+      "highlight": "旗下全资子公司 PIMCO 是全球最具影响力的债券投资机构之一，同时安联也是欧洲多个顶级体育场（如拜仁安联球场）的冠名者。"
+    },
+    {
+      "rank": 78,
+      "id": "blackrock",
+      "zh": "贝莱德",
+      "en": "BlackRock",
+      "sector": "finance",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "纽约",
+      "founded": 1988,
+      "founders": "拉里·芬克等八人",
+      "originStory": "芬克在经历债券交易亏损后痛定思痛，决心打造一套以严密风控技术为核心的资管公司。",
+      "philosophy": "让越来越多人享有财务福祉：用指数化低费率与 Aladdin 科技重塑全球资管业。",
+      "products": [
+        "iShares 安硕 ETF",
+        "Aladdin 投资风控系统",
+        "主动股权/固收与私募基建"
+      ],
+      "revUsdB": 20.4,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球最大资产管理巨头",
+      "milestones": [
+        "1988 从黑石集团内部一间办公室起步",
+        "2009 趁金融危机抄底收购巴克莱全球投资(含 iShares ETF)",
+        "2024 管理资产规模(AUM)突破 11.5 万亿美元，超过除中美外所有国家 GDP"
+      ],
+      "highlight": "自主研发的 Aladdin 风控系统不仅管理自家逾 11 万亿美元资产，更被全球数百家主权基金、养老金和银行租用，被称为金融业的操作系统。"
+    },
+    {
+      "rank": 79,
+      "id": "walmart",
+      "zh": "沃尔玛",
+      "en": "Walmart",
+      "sector": "commerce",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "本顿维尔",
+      "founded": 1962,
+      "founders": "山姆·沃尔顿",
+      "originStory": "阿肯色小镇杂货商通过深耕被大商场忽视的美国乡村，用极致低价和自有卫星物流逆袭成世界营收第一。",
+      "philosophy": "天天平价（Everyday Low Prices）：省钱，过更好的生活。",
+      "products": [
+        "沃尔玛大卖场",
+        "山姆会员商店 (Sam’s Club)",
+        "电商与广告业务"
+      ],
+      "revUsdB": 648,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球营收规模第一企业",
+      "milestones": [
+        "1962 阿肯色罗杰斯开设首店",
+        "1983 推出山姆会员店，1987 建成全美最大商用卫星物流网络",
+        "2024 连续十余年稳居《财富》世界 500 强营收榜首"
+      ],
+      "highlight": "早在互联网诞生前就斥巨资发射私用通讯卫星打通全美门店库存与总部数据，如今又凭山姆会员店和门店前置仓成功迎战亚马逊。"
+    },
+    {
+      "rank": 80,
+      "id": "costco",
+      "zh": "开市客",
+      "en": "Costco",
+      "sector": "commerce",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "伊萨夸",
+      "founded": 1983,
+      "founders": "詹姆斯·辛内加尔 / 杰弗里·布罗特曼",
+      "originStory": "师承仓储会员鼻祖 Price Club，首创“严选 4000 SKU + 绝不靠商品加价赚暴利”的反常识模式。",
+      "philosophy": "商品毛利率严控在 14% 以下，真正利润来自会员续费与极致信任。",
+      "products": [
+        "精选大包装商品",
+        "Kirkland 自有品牌",
+        "付费会员制仓库"
+      ],
+      "revUsdB": 254.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "会员制零售信仰级标杆",
+      "milestones": [
+        "1983 西雅图首店开业",
+        "1995 推出自有品牌 Kirkland Signature 现年销超 800 亿美元",
+        "2024 全球会员续费率超 90%，连 1.5 美元热狗套餐四十年不涨价"
+      ],
+      "highlight": "前 CEO 曾向打算给 1.5 美元热狗汽水涨价的继任者放狠话“你敢涨价我就杀了你”——极致克制的商品低毛利换来了超 90% 的惊人会员续费率。"
+    },
+    {
+      "rank": 81,
+      "id": "tencent",
+      "zh": "腾讯",
+      "en": "Tencent",
+      "sector": "commerce",
+      "iso3": "CHN",
+      "countryZh": "中国",
+      "hqCity": "深圳",
+      "founded": 1998,
+      "founders": "马化腾 / 张志东等五人",
+      "originStory": "以 50 万元在深圳赛格科技园起步，推出 OICQ（QQ）解决中国人早期上网社交需求。",
+      "philosophy": "用户为本，科技向善：做数字时代各行各业的连接器。",
+      "products": [
+        "微信 / QQ 超级生态",
+        "全球第一游戏矩阵",
+        "微信支付与腾讯云",
+        "混元 AI"
+      ],
+      "revUsdB": 91,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "中国超级数字连接器",
+      "milestones": [
+        "1999 推出 QQ，2004 港交所上市",
+        "2011 张小龙团队推出微信拿到移动互联网船票",
+        "2010s 投资 Riot/Supercell 等跃居全球最大游戏公司",
+        "2024 视频号、小游戏与微信搜一搜打开高毛利增长空间"
+      ],
+      "highlight": "微信不仅承载超 13 亿月活的日常沟通、移动支付与政务出行，更是全球商业史上罕见将社交、内容与小程序交易无缝融合的超级应用。"
+    },
+    {
+      "rank": 82,
+      "id": "alibaba",
+      "zh": "阿里巴巴",
+      "en": "Alibaba",
+      "sector": "commerce",
+      "iso3": "CHN",
+      "countryZh": "中国",
+      "hqCity": "杭州",
+      "founded": 1999,
+      "founders": "马云及“十八罗汉”",
+      "originStory": "在杭州湖畔花园住宅里集资 50 万元创立 B2B 网站，帮助中国中小制造工厂对接全球买家。",
+      "philosophy": "让天下没有难做的生意。",
+      "products": [
+        "淘宝 / 天猫",
+        "阿里云",
+        "菜鸟物流",
+        "速卖通 / Lazada 国际电商"
+      ],
+      "revUsdB": 130,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "中国数字商业与云基建先驱",
+      "milestones": [
+        "1999 创立 B2B 网站，2003 推出淘宝与支付宝解决网购信任",
+        "2009 顶住争议创建阿里云，现居亚太公有云前列",
+        "2014 纽交所创当年全球最大 IPO，2024 聚焦“电商+AI云”双核心"
+      ],
+      "highlight": "支付宝首创的“担保交易”机制在信用体系尚未完备的年代一举打通了中国网购的任督二脉，而阿里云更成为中国开源大模型 Qwen 的摇篮。"
+    },
+    {
+      "rank": 83,
+      "id": "bytedance",
+      "zh": "字节跳动",
+      "en": "ByteDance",
+      "sector": "commerce",
+      "iso3": "CHN",
+      "countryZh": "中国",
+      "hqCity": "北京",
+      "founded": 2012,
+      "founders": "张一鸣",
+      "originStory": "在北京锦秋家园民宅创立，率先用机器学习信息流推荐重构全球内容分发效率。",
+      "philosophy": "激发创造，丰富生活（Inspire Creativity, Enrich Life）。",
+      "products": [
+        "抖音 / TikTok",
+        "今日头条",
+        "剪映 / CapCut",
+        "豆包大模型与火山引擎"
+      ],
+      "revUsdB": 145,
+      "revMeta": "FY2024 估算口径 · 非上市",
+      "tierTag": "全球算法与短视频之王",
+      "milestones": [
+        "2012 推出今日头条革新图文分发",
+        "2016 推出抖音，2017 收购 Musical.ly 并整合推出 TikTok",
+        "2020–2024 TikTok 席卷全球 150+ 市场，成唯一登顶欧美的中国消费级 App"
+      ],
+      "highlight": "以“App 工厂 + 极致 A/B 测试 + 兴趣图谱算法”打破了硅谷长达二十年的全球消费级互联网垄断。"
+    },
+    {
+      "rank": 84,
+      "id": "shopify",
+      "zh": "Shopify",
+      "en": "Shopify",
+      "sector": "commerce",
+      "iso3": "CAN",
+      "countryZh": "加拿大",
+      "hqCity": "渥太华",
+      "founded": 2006,
+      "founders": "托比亚斯·吕特克",
+      "originStory": "德国程序员移居加拿大后想开网店卖滑雪板，不满现有建站工具，干脆自己写了一套电商系统。",
+      "philosophy": "让商业对每个人都更美好：武装全球数百万独立品牌对抗平台垄断。",
+      "products": [
+        "独立站建站 SaaS",
+        "Shop Pay 支付",
+        "跨境履约与 POS 系统"
+      ],
+      "revUsdB": 8.9,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球独立站电商军火商",
+      "milestones": [
+        "2006 卖滑雪板意外孵化 SaaS 平台",
+        "2015 登陆美加股市，疫情期间跃居北美电商基础设施第二极",
+        "2024 支撑全球数百万独立品牌商户，年 GMV 近 3000 亿美元"
+      ],
+      "highlight": "当所有商家都苦于给亚马逊交高额佣金时，Shopify 选择做“给反抗军卖武器的人”，成了无数 DTC 网红品牌崛起的底层引擎。"
+    },
+    {
+      "rank": 85,
+      "id": "pdd",
+      "zh": "拼多多 (Temu)",
+      "en": "PDD Holdings",
+      "sector": "commerce",
+      "iso3": "CHN",
+      "countryZh": "中国",
+      "hqCity": "上海/都柏林",
+      "founded": 2015,
+      "founders": "黄峥",
+      "originStory": "切入微信社交拼团与农产品上行蓝海，以极致质价比模式打破国内电商既有格局。",
+      "philosophy": "本分与普惠：以极简组织和供应链直连，将中国制造质价比输送至全球。",
+      "products": [
+        "拼多多主站",
+        "Temu 跨境电商",
+        "多多买菜"
+      ],
+      "revUsdB": 54,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "极简高效的跨境电商黑马",
+      "milestones": [
+        "2015 创立，仅用三年登陆纳斯达克",
+        "2022 上线 Temu 并在超级碗投放广告火速登顶欧美多国下载榜",
+        "2024 以极精简团队跑出惊人人均创利与全球电商增速"
+      ],
+      "highlight": "用“全托管/半托管工厂直连”模式砍掉中间批发商，上线仅两年便成为亚马逊在欧美市场最忌惮的新兴劲敌。"
+    },
+    {
+      "rank": 86,
+      "id": "mercadolibre",
+      "zh": "美客多",
+      "en": "MercadoLibre",
+      "sector": "commerce",
+      "iso3": "ARG",
+      "countryZh": "阿根廷",
+      "hqCity": "布宜诺斯艾利斯/蒙得维的亚",
+      "founded": 1999,
+      "founders": "马科斯·加尔佩林",
+      "originStory": "斯坦福商学院 MBA 毕业生把论文写成了商业计划书，在车库创立拉美版“eBay + 支付宝”。",
+      "philosophy": "让拉丁美洲的商业与金融服务走向普惠化。",
+      "products": [
+        "拉美第一电商平台",
+        "Mercado Pago 金融支付",
+        "自建拉美空陆物流"
+      ],
+      "revUsdB": 20.8,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "拉美互联网绝对王者",
+      "milestones": [
+        "1999 布宜诺斯艾利斯车库创业，2007 登陆纳斯达克",
+        "2003 推出 Mercado Pago 解决拉美大量人口无银行账户痛点",
+        "2024 稳居拉美市值最高企业，成功抵御亚马逊在拉美的扩张"
+      ],
+      "highlight": "在基础设施薄弱、高通胀频发的拉美，通过自建物流机队与数字钱包硬生生筑起了连亚马逊都难以攻破的区域壁垒。"
+    },
+    {
+      "rank": 87,
+      "id": "aramco",
+      "zh": "沙特阿美",
+      "en": "Saudi Aramco",
+      "sector": "energy_ship",
+      "iso3": "SAU",
+      "countryZh": "沙特阿拉伯",
+      "hqCity": "达兰",
+      "founded": 1933,
+      "founders": "美沙石油特许协议（1980 全资国有）",
+      "originStory": "1938 年在达曼 7 号井喷出高产原油，改变了中东乃至整个现代工业世界的地缘格局。",
+      "philosophy": "以全球最低开采成本与最高可靠性，保障世界能源与化工原料供应。",
+      "products": [
+        "原油与天然气开采",
+        "炼油与基础石化(SABIC)",
+        "低碳蓝氢与碳捕集"
+      ],
+      "revUsdB": 480,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球最赚钱能源巨兽",
+      "milestones": [
+        "1938 发现全球最大陆上油田加瓦尔等世界级资源",
+        "2019 沙特证交所 IPO 募资 294 亿美元创人类史上最大 IPO",
+        "2024 净利润超千亿美元，仍是全球盈利能力最惊人的能源企业"
+      ],
+      "highlight": "桶油上游开采成本仅约 3–5 美元，掌控全球近两成已探明石油储量，是沙特“2030 愿景”经济转型的核心财力支柱。"
+    },
+    {
+      "rank": 88,
+      "id": "exxonmobil",
+      "zh": "埃克森美孚",
+      "en": "ExxonMobil",
+      "sector": "energy_ship",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "斯普林(休斯顿)",
+      "founded": 1870,
+      "founders": "约翰·洛克菲勒（标准石油嫡系）",
+      "originStory": "源自洛克菲勒创立的标准石油帝国，1911 年被反垄断拆分后，最大的两支在 1999 年世纪重聚。",
+      "philosophy": "以超级工程技术与资本纪律驱动全球能源供应与低碳捕集。",
+      "products": [
+        "上游油气(圭亚那/二叠纪)",
+        "美孚润滑油",
+        "高端石化与碳捕集"
+      ],
+      "revUsdB": 349,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "欧美油气工业旗帜",
+      "milestones": [
+        "1870 洛克菲勒创立标准石油重塑现代托拉斯",
+        "1999 埃克森与美孚合并重回全球市值之巅",
+        "2023–2024 并购先锋自然资源，坐拥二叠纪与圭亚那双核心油气田"
+      ],
+      "highlight": "历经一个半世纪反垄断拆分与多次石油危机，依然以极强资本周期把控力和圭亚那深海发现站稳西方油气头把交椅。"
+    },
+    {
+      "rank": 89,
+      "id": "shell",
+      "zh": "壳牌",
+      "en": "Shell",
+      "sector": "energy_ship",
+      "iso3": "GBR",
+      "countryZh": "英国",
+      "hqCity": "伦敦",
+      "founded": 1907,
+      "founders": "英国壳牌运输与荷兰皇家石油合并",
+      "originStory": "最初是伦敦古董商靠卖东方贝壳装饰品起家，后来用轮船运煤油与荷兰皇家石油联姻成霸。",
+      "philosophy": "Powering Progress：引领全球 LNG 液化天然气贸易与综合能源转型。",
+      "products": [
+        "全球第一 LNG 贸易",
+        "加油与充电网络",
+        "壳牌润滑油与化工"
+      ],
+      "revUsdB": 289,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球LNG与能源贸易霸主",
+      "milestones": [
+        "1833 贝壳古董店起家，1907 英荷合并成立皇家荷兰壳牌",
+        "1970s 首创著名的“情景规划（Scenario Planning）”精准预判石油危机",
+        "2016 收购英国天然气(BG)跃居全球液化天然气(LNG)绝对霸主"
+      ],
+      "highlight": "红黄相间的扇贝标志纪念创始人当年做贝壳贸易的起点；壳牌发明的“情景规划法”至今仍是全球顶层战略顾问的必修课。"
+    },
+    {
+      "rank": 90,
+      "id": "bhp",
+      "zh": "必和必拓",
+      "en": "BHP",
+      "sector": "energy_ship",
+      "iso3": "AUS",
+      "countryZh": "澳大利亚",
+      "hqCity": "墨尔本",
+      "founded": 1885,
+      "founders": "澳大利亚断山银铅矿与荷兰锡矿合并",
+      "originStory": "始于 1885 年澳洲新南威尔士牧场发现巨型银矿，百余年间成长为地球上最具影响力的矿业巨无霸。",
+      "philosophy": "汇聚人才与资源，构建更美好的世界：押注面向未来的铜、铁矿与钾肥。",
+      "products": [
+        "西澳铁矿石",
+        "智利埃斯孔迪达铜矿",
+        "冶金煤与加拿大钾肥"
+      ],
+      "revUsdB": 55.7,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球矿业资源霸主",
+      "milestones": [
+        "1885 澳洲断山银矿起步，2001 与比尔顿合并成 BHP Billiton",
+        "2000s 乘中国城镇化工业化东风成长为全球最大市值矿企",
+        "2022–2024 剥离石油资产，全力加码电气化核心金属“铜”与粮食命脉“钾肥”"
+      ],
+      "highlight": "掌控世界最大铜矿智利埃斯孔迪达，其西澳无人驾驶矿车与数百节重载铁路构成工业文明的原材料动脉。"
+    },
+    {
+      "rank": 91,
+      "id": "maersk",
+      "zh": "马士基",
+      "en": "A.P. Moller - Maersk",
+      "sector": "energy_ship",
+      "iso3": "DNK",
+      "countryZh": "丹麦",
+      "hqCity": "哥本哈根",
+      "founded": 1904,
+      "founders": "彼得·马士基·穆勒与儿子",
+      "originStory": "丹麦船长买下一艘二手蒸汽货轮起步，用那颗七角白星标见证并连接了整部全球化海运史。",
+      "philosophy": "畅通无阻，一路同行：从海运巨头转型端到端全球综合集装箱物流商。",
+      "products": [
+        "远洋集装箱海运",
+        "APM 全球港口码头",
+        "绿色甲醇碳中和船队"
+      ],
+      "revUsdB": 55.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球化海运风向标",
+      "milestones": [
+        "1904 丹麦斯文堡成立蒸汽船公司",
+        "1975 全面转型集装箱化引领国际贸易降本增效",
+        "2023 率先下水全球首批绿色甲醇动力大型集装箱船"
+      ],
+      "highlight": "马士基船队的舱位预订量与运价被称为“全球实体贸易最灵敏的晴雨表”，七角星源自创始人妻子病愈之夜在乌云中见到的一颗星。"
+    },
+    {
+      "rank": 92,
+      "id": "basf",
+      "zh": "巴斯夫",
+      "en": "BASF",
+      "sector": "energy_ship",
+      "iso3": "DEU",
+      "countryZh": "德国",
+      "hqCity": "路德维希港",
+      "founded": 1865,
+      "founders": "弗里德里希·恩格尔霍恩",
+      "originStory": "从煤焦油提炼苯胺染料起家，在莱茵河畔建起全球规模最宏大的化工一体化园区。",
+      "philosophy": "创造化学新作用——追求可持续发展的未来。",
+      "products": [
+        "基础与特种化学品",
+        "电池正极材料",
+        "汽车涂料与农业方案"
+      ],
+      "revUsdB": 70.6,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球化工工业之母",
+      "milestones": [
+        "1865 创立，1897 攻克人工合成靛蓝染料颠覆农业种植",
+        "1913 落地哈伯-博施合成氨工艺，被誉为“用空气造面包”养活半个地球",
+        "2024 斥资百亿欧元在中国湛江建设新一代一体化低碳基地"
+      ],
+      "highlight": "其独创的“Verbund（一体化）”园区模式让一家工厂的废热与副产品直接通过管道成为隔壁工厂的原料，做到极致循环与降本。"
+    },
+    {
+      "rank": 93,
+      "id": "disney",
+      "zh": "迪士尼",
+      "en": "The Walt Disney Company",
+      "sector": "media_travel",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "伯班克",
+      "founded": 1923,
+      "founders": "华特·迪士尼 / 罗伊·迪士尼",
+      "originStory": "怀揣 40 美元赴好莱坞的卡通画家在车库创办动画工作室，1928 年画出米老鼠一举封神。",
+      "philosophy": "以无与伦比的讲故事能力创造跨越几代人的魔法体验。",
+      "products": [
+        "迪士尼/皮克斯/漫威/星战 IP",
+        "全球六大主题乐园与邮轮",
+        "ESPN 与 Disney+"
+      ],
+      "revUsdB": 91.4,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "百年全球 IP 造梦帝国",
+      "milestones": [
+        "1928 《威利汽船》米老鼠诞生，1937 推出首部彩色长片《白雪公主》",
+        "1955 建成加州首座迪士尼乐园开创现代主题公园产业",
+        "2006–2019 接连收购皮克斯、漫威、卢卡斯影业与二十一世纪福斯"
+      ],
+      "highlight": "华特·迪士尼 1957 年手绘的一张商业飞轮草图至今有效：电影孵化 IP → 乐园体验变现 → 衍生品与流媒体反哺新故事。"
+    },
+    {
+      "rank": 94,
+      "id": "lego",
+      "zh": "乐高",
+      "en": "LEGO",
+      "sector": "media_travel",
+      "iso3": "DNK",
+      "countryZh": "丹麦",
+      "hqCity": "比隆",
+      "founded": 1932,
+      "founders": "奥勒·柯克·克里斯蒂安森",
+      "originStory": "经济大萧条下失业的丹麦木匠为孩子做木头玩具起步，品牌名源自丹麦语“玩得好（Leg Godt）”。",
+      "philosophy": "只有最好才足够好（Only the best is good enough）：用无限拼搭激发创造力。",
+      "products": [
+        "经典颗粒与机械组",
+        "星战/哈利波特联名IP",
+        "乐高乐园与成人收藏系"
+      ],
+      "revUsdB": 10.8,
+      "revMeta": "FY2024 财报 · 家族私有",
+      "tierTag": "全球玩具界常青王者",
+      "milestones": [
+        "1958 申请经典“凸点管柱耦合系统”塑料砖块专利",
+        "2004 濒临破产后砍掉冗余副业、聚焦核心积木并引入外聘 CEO 奇迹翻身",
+        "2024 稳居全球第一大玩具商，深受儿童与成年极客追捧"
+      ],
+      "highlight": "1958 年生产的第一块乐高塑料积木至今仍能与今天出厂的新积木完美严丝合缝咬合——模具制造公差严格控制在惊人的 0.002 毫米以内。"
+    },
+    {
+      "rank": 95,
+      "id": "nintendo",
+      "zh": "任天堂",
+      "en": "Nintendo",
+      "sector": "media_travel",
+      "iso3": "JPN",
+      "countryZh": "日本",
+      "hqCity": "京都",
+      "founded": 1889,
+      "founders": "山内房治郎",
+      "originStory": "1889 年在京都卖手工花札纸牌起家，经历出租车、宾馆等失败转型后于 1983 年凭红白机重塑游戏史。",
+      "philosophy": "枯萎技术的水平思考：不为参数内卷，只为纯粹的“好玩（Fun）”。",
+      "products": [
+        "Switch 游戏主机",
+        "马力欧 / 塞尔达 / 宝可梦 IP",
+        "环球影城任天堂世界"
+      ],
+      "revUsdB": 11.2,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "游戏界灵魂工匠",
+      "milestones": [
+        "1889 京都创立纸牌铺",
+        "1983 发布红白机(FC)拯救崩溃的北美电子游戏市场",
+        "2006 Wii 与 2017 Switch 两次以创新交互引爆破圈热潮"
+      ],
+      "highlight": "从不与对手拼昂贵显卡算力，而是遵循已故大师横井军平“用成熟便宜的技术做出前所未有的玩法”哲学，握有全球最值钱的游戏 IP 库。"
+    },
+    {
+      "rank": 96,
+      "id": "marriott",
+      "zh": "万豪国际",
+      "en": "Marriott International",
+      "sector": "media_travel",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "贝塞斯达",
+      "founded": 1927,
+      "founders": "J.威拉德·万豪",
+      "originStory": "从华盛顿特区一家仅有 9 个座位的 A&W 根汁汽水小店起步，1957 年开设首家汽车旅馆进军酒店业。",
+      "philosophy": "照顾好你的员工，员工就会照顾好你的客人。",
+      "products": [
+        "丽思卡尔顿 / 瑞吉 / W酒店",
+        "万豪 / 喜来登 / 威斯汀",
+        "万豪旅享家 2 亿+ 会员"
+      ],
+      "revUsdB": 25.1,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "全球最大酒店集团",
+      "milestones": [
+        "1927 九座汽水摊起步，1957 进军酒店业",
+        "1995 收入顶奢丽思卡尔顿，2016 斥资 130 亿美元并购喜达屋登顶全球",
+        "2024 覆盖超 30 个品牌、逾 9000 家酒店，采用轻资产管理输出模式"
+      ],
+      "highlight": "创始人最早开汽水摊因冬天卖不动冷饮转卖墨西哥热辣玉米卷活了下来，后来靠轻资产“品牌输出+超 2 亿会员分销”统领全球酒店业。"
+    },
+    {
+      "rank": 97,
+      "id": "schneider",
+      "zh": "施耐德电气",
+      "en": "Schneider Electric",
+      "sector": "ind_comm",
+      "iso3": "FRA",
+      "countryZh": "法国",
+      "hqCity": "吕埃-马尔迈松",
+      "founded": 1836,
+      "founders": "施耐德兄弟",
+      "originStory": "起源于法国钢铁、重型机械与造船业，用近两个世纪完成从重工业到数字化能效管理的优雅转身。",
+      "philosophy": "赋能所有人对能源和资源的最大化利用，推动人类进步与可持续发展。",
+      "products": [
+        "中低压配电与数据中心供电",
+        "EcoStruxure 工业物联网",
+        "楼宇与能源管理软件"
+      ],
+      "revUsdB": 41.3,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "AI数据中心供电隐形冠军",
+      "milestones": [
+        "1836 法国创立重工业集团",
+        "1980s–1990s 果断告别钢铁造船，全力转向配电与自动化",
+        "2023–2025 伴随全球 AI 算力中心爆发，成为高密度供电与液冷方案大赢家"
+      ],
+      "highlight": "很少被普通消费者提及，却稳居全球最赚钱工业电气巨头之一——AI 时代“算力的尽头是电力”，施耐德正守在数据中心配电闸口。"
+    },
+    {
+      "rank": 98,
+      "id": "fanuc",
+      "zh": "发那科",
+      "en": "FANUC",
+      "sector": "ind_comm",
+      "iso3": "JPN",
+      "countryZh": "日本",
+      "hqCity": "山梨县忍野村",
+      "founded": 1956,
+      "founders": "稻叶清右卫门（源自富士通数控部门）",
+      "originStory": "坐落在富士山脚下森林深处，全体员工穿醒目“发那科黄”工服，极致专注数控系统与机械臂。",
+      "philosophy": "严密与透明：以近乎零故障的可靠性成为全球精密制造工厂的“黄色心脏”。",
+      "products": [
+        "CNC 数控系统",
+        "黄色工业机器人",
+        "全电动注塑机与钻攻中心"
+      ],
+      "revUsdB": 5.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "富士山脚下的数控隐形王者",
+      "milestones": [
+        "1956 研制出日本首台数控机床控制系统",
+        "1972 从富士通独立，逐步拿下全球高端 CNC 数控超半壁江山",
+        "率先实现“机器人造机器人”无灯黑灯工厂连续运转"
+      ],
+      "highlight": "在富士山脚下的工厂里，发那科的黄色机器人可以 24 小时关灯自动组装新的发那科机器人，产品终身提供维修零件支持堪称工业传奇。"
+    },
+    {
+      "rank": 99,
+      "id": "ericsson",
+      "zh": "爱立信",
+      "en": "Ericsson",
+      "sector": "ind_comm",
+      "iso3": "SWE",
+      "countryZh": "瑞典",
+      "hqCity": "斯德哥尔摩",
+      "founded": 1876,
+      "founders": "拉斯·马格努斯·爱立信",
+      "originStory": "1876 年——正是贝尔发明电话的同一年——瑞典机械师在斯德哥尔摩厨房开设电报维修作坊。",
+      "philosophy": "想象无限可能：以底层移动通信网络标准连接全球数十亿人。",
+      "products": [
+        "5G/6G 无线接入网(RAN)",
+        "核心网与云软件",
+        "通信标准专利池"
+      ],
+      "revUsdB": 23.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "百年移动通信奠基者",
+      "milestones": [
+        "1876 创立并迅速造出比贝尔更轻便的听筒话筒一体电话",
+        "1990s 主导 GSM 与 3G/4G/5G 全球移动通信演进",
+        "1994 发明改变人类短距连接的“蓝牙（Bluetooth）”技术并开放共享"
+      ],
+      "highlight": "今天每个人口袋里手机都在用的“蓝牙（Bluetooth）”技术就是爱立信工程师发明的，名字致敬统一丹麦与挪威的维京国王“蓝牙哈拉尔”。"
+    },
+    {
+      "rank": 100,
+      "id": "honeywell",
+      "zh": "霍尼韦尔",
+      "en": "Honeywell",
+      "sector": "ind_comm",
+      "iso3": "USA",
+      "countryZh": "美国",
+      "hqCity": "夏洛特",
+      "founded": 1906,
+      "founders": "马克·霍尼韦尔（前身温控器始于1885）",
+      "originStory": "从自动调节煤炭暖气炉的“挡板拍打器（温控器鼻祖）”起步，成长为横跨航空航电与工业自控的科技巨擘。",
+      "philosophy": "以自动化、未来航空与能源转型三大主线构建安全高效的物理世界。",
+      "products": [
+        "飞机驾驶舱航电与辅助动力",
+        "楼宇与石化过程自控",
+        "量子计算(Quantinuum)"
+      ],
+      "revUsdB": 38.5,
+      "revMeta": "FY2024 财报 · 上市",
+      "tierTag": "航电与工业自控百年巨头",
+      "milestones": [
+        "1885 发明现代恒温器雏形，1953 经典圆形温控器入选现代设计博物馆",
+        "1969 为阿波罗 11 号登月飞船提供导航制导控制支持",
+        "2024–2025 推进航空航天、自动化与先进材料战略分拆聚焦"
+      ],
+      "highlight": "今天你坐的大多数商用客机驾驶舱航电和起飞前的辅助动力装置（APU）大概率来自霍尼韦尔，它甚至还孵化出全球领先的离子阱量子计算公司。"
+    }
+  ]
+}
