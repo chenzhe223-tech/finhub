@@ -52,6 +52,7 @@
     scale: 2,                   // 2 | 3
     treemapScope: 'top15_rev',
     powerMapGroup: 'country',
+    powerMapRankMode: 'composite', // composite | cap | rev
     brandId: 'apple',
     customTitle: '',
     customSubtitle: '',
@@ -1131,17 +1132,25 @@
     });
   }
 
+  function pickRepBrands(items, mode, limit) {
+    if (typeof window !== 'undefined' && window.FinHubGlobalBrands && typeof window.FinHubGlobalBrands.pickRepresentativeBrands === 'function') {
+      return window.FinHubGlobalBrands.pickRepresentativeBrands(items, mode, limit);
+    }
+    return (items || []).slice().sort((a, b) => (b.marketCapUsdB || 0) - (a.marketCapUsdB || 0) || (b.revUsdB || 0) - (a.revUsdB || 0)).slice(0, limit || 8);
+  }
+
   function drawPowerMapBody(ctx, all, data, isDark, padX, bodyTop, bodyBottom, innerW, reg) {
     const pal = isDark
       ? { card: '#141821', soft: '#1C2230', border: '#262C3A', ink: '#F9FAFB', sub: '#9CA3AF', track: '#262C3A' }
       : { card: '#FFFFFF', soft: '#F3F4F6', border: '#E5E7EB', ink: '#111827', sub: '#6B7280', track: '#E5E7EB' };
     const isSector = state.powerMapGroup === 'sector';
+    const rMode = state.powerMapRankMode || 'composite';
     let groups = [];
     if (isSector) {
-      groups = (data?.sectors || []).map((s) => {
-        const items = all.filter((b) => b.sector === s.id).sort((a, b) => b.revUsdB - a.revUsdB);
+      groups = (data?.macroDimensions || data?.sectors || []).map((s) => {
+        const items = all.filter((b) => (b.macroDim || b.sector) === s.id);
         const rev = items.reduce((acc, b) => acc + b.revUsdB, 0);
-        return { label: s.zh, metric: rev, metricText: `$${Math.round(rev)}B · ${items.length}家`, color: s.color, items };
+        return { label: s.zh, metric: rev, metricText: `$${Math.round(rev)}B · ${items.length}家`, color: s.color, items: pickRepBrands(items, rMode, 8) };
       }).sort((a, b) => b.metric - a.metric).slice(0, 10);
     } else {
       const byC = {};
@@ -1152,7 +1161,7 @@
       });
       groups = Object.values(byC).sort((a, b) => b.items.length - a.items.length || b.rev - a.rev).slice(0, 10).map((g) => ({
         label: g.label, metric: g.items.length, metricText: `${g.items.length} 家 · $${Math.round(g.rev)}B`,
-        color: g.iso3 === 'CHN' ? '#DC2626' : '#2563EB', items: g.items.sort((a, b) => b.revUsdB - a.revUsdB)
+        color: g.iso3 === 'CHN' ? '#DC2626' : '#2563EB', items: pickRepBrands(g.items, rMode, 8)
       }));
     }
 
@@ -1401,9 +1410,16 @@
         ` : ''}
 
         ${(!is3D && state.layout === 'power_map') ? `
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn-mini" style="flex:1;${state.powerMapGroup === 'country' ? 'background:#111827;color:#fff;' : ''}" onclick="FinHubBrandsPoster.updateField('powerMapGroup','country')">按所属国家</button>
-            <button type="button" class="btn-mini" style="flex:1;${state.powerMapGroup === 'sector' ? 'background:#111827;color:#fff;' : ''}" onclick="FinHubBrandsPoster.updateField('powerMapGroup','sector')">按十大行业</button>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-mini" style="flex:1;${state.powerMapGroup === 'country' ? 'background:#111827;color:#fff;' : ''}" onclick="FinHubBrandsPoster.updateField('powerMapGroup','country')">按所属国家</button>
+              <button type="button" class="btn-mini" style="flex:1;${state.powerMapGroup === 'sector' ? 'background:#111827;color:#fff;' : ''}" onclick="FinHubBrandsPoster.updateField('powerMapGroup','sector')">按八大维度</button>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="btn-mini" style="flex:1;${state.powerMapRankMode === 'composite' ? 'background:#2563EB;color:#fff;border-color:#2563EB;' : ''}" onclick="FinHubBrandsPoster.updateField('powerMapRankMode','composite')">综合标杆</button>
+              <button type="button" class="btn-mini" style="flex:1;${state.powerMapRankMode === 'cap' ? 'background:#2563EB;color:#fff;border-color:#2563EB;' : ''}" onclick="FinHubBrandsPoster.updateField('powerMapRankMode','cap')">按市值</button>
+              <button type="button" class="btn-mini" style="flex:1;${state.powerMapRankMode === 'rev' ? 'background:#2563EB;color:#fff;border-color:#2563EB;' : ''}" onclick="FinHubBrandsPoster.updateField('powerMapRankMode','rev')">按营收</button>
+            </div>
           </div>
         ` : ''}
 

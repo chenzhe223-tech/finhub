@@ -14,6 +14,8 @@
   const SEARCH_ID = 'fhgb-search-input';
   const THEME_KEY = 'finhub_gb_theme_v2';
   const DATA_URL = '/data/global-brands-100.json';
+  const F500_URL = '/data/fortune-global-500.json';
+  const F500_SEARCH_ID = 'fhgb-f500-search';
   const QR_URL = '/assets/wechat-official-qr.webp';
 
   const THEMES = {
@@ -86,11 +88,23 @@
     tab: 'gallery',            // gallery | matrix | timeline | pk
     searchQuery: '',
     sectorFilter: 'all',
+    macroDimFilter: 'all',
     countryFilter: 'all',
     eraFilter: 'all',
     sortKey: 'rank_asc',       // rank_asc | rev_desc | cap_desc | founded_asc | name_zh
+    badgeSortMode: 'composite',// composite | cap | rev
     detailId: null,
     pkIds: ['apple', 'huawei'],
+    // Fortune Global 500 collapsible benchmark (collapsed by default!)
+    f500Expanded: false,
+    f500Loaded: false,
+    f500Loading: false,
+    f500Error: null,
+    f500Data: null,
+    f500Query: '',
+    f500Country: 'all',
+    f500Dim: 'all',
+    f500Sort: 'rank_asc',
     poster: {
       layout: 'treemap',       // treemap | bento_dossier | pk_tape | power_map
       format: 'xhs_34',
@@ -107,6 +121,7 @@
   };
 
   let isSearchComposing = false;
+  let isF500Composing = false;
   let qrImg = null;
   let qrLoaded = false;
   const logoCache = new Map(); // key: `${slug}:${hex}` -> { status: 'loading'|'ok'|'fail', img: Image|null }
@@ -354,6 +369,53 @@
     return '$' + (b.revUsdB >= 100 ? Math.round(b.revUsdB) : b.revUsdB.toFixed(1)) + 'B';
   }
 
+  // Multi-dimensional representative brand picker for Power Map / Country Badges
+  // Ensures high-market-cap tech titans (like NVIDIA $3.3T) are NEVER cut off by pure revenue sorting
+  function pickRepresentativeBrands(items, mode, limit) {
+    const arr = Array.isArray(items) ? items.slice() : [];
+    const maxN = limit || 7;
+    if (!arr.length) return [];
+    if (mode === 'rev') return arr.sort((a, b) => (b.revUsdB || 0) - (a.revUsdB || 0)).slice(0, maxN);
+    if (mode === 'cap') return arr.sort((a, b) => (b.marketCapUsdB || -1) - (a.marketCapUsdB || -1) || (b.revUsdB || 0) - (a.revUsdB || 0)).slice(0, maxN);
+
+    const maxRev = Math.max(1, ...arr.map((b) => b.revUsdB || 0));
+    const maxCap = Math.max(1, ...arr.map((b) => b.marketCapUsdB || 0));
+    const scored = arr.map((b) => {
+      const nRev = (b.revUsdB || 0) / maxRev;
+      const nCap = (b.marketCapUsdB || 0) / maxCap;
+      const score = nCap * 0.50 + nRev * 0.45 + (b.fortune500Rank && b.fortune500Rank <= 20 ? 0.05 : 0);
+      return { b, score };
+    }).sort((x, y) => y.score - x.score);
+
+    // Pass 1: Always lock top 2 by composite score + top 2 by market cap (so $3T+ global titans like NVIDIA/Apple/Microsoft are NEVER dropped)
+    const chosen = [];
+    const seenIds = new Set();
+    const seenDims = new Set();
+    const addBrand = (b) => {
+      if (!b || seenIds.has(b.id) || chosen.length >= maxN) return;
+      chosen.push(b);
+      seenIds.add(b.id);
+      if (b.macroDim) seenDims.add(b.macroDim);
+    };
+    const byCap = arr.slice().sort((a, b) => (b.marketCapUsdB || -1) - (a.marketCapUsdB || -1));
+    for (let i = 0; i < Math.min(2, scored.length); i++) addBrand(scored[i].b);
+    for (let i = 0; i < Math.min(2, byCap.length); i++) {
+      if ((byCap[i].marketCapUsdB || 0) >= 200) addBrand(byCap[i]);
+    }
+    // Pass 2: Fill remaining slots with top representatives from uncovered macro dimensions
+    for (const item of scored) {
+      if (chosen.length >= maxN) break;
+      if (seenIds.has(item.b.id)) continue;
+      if (item.b.macroDim && !seenDims.has(item.b.macroDim)) addBrand(item.b);
+    }
+    // Pass 3: Fill any remaining slots by composite score
+    for (const item of scored) {
+      if (chosen.length >= maxN) break;
+      addBrand(item.b);
+    }
+    return chosen;
+  }
+
   function getFilteredBrands() {
     const all = (gbState.data && gbState.data.brands) || [];
     const q = (gbState.searchQuery || '').trim().toLowerCase();
@@ -361,6 +423,7 @@
 
     const list = all.filter((b) => {
       if (gbState.sectorFilter !== 'all' && b.sector !== gbState.sectorFilter) return false;
+      if (gbState.macroDimFilter !== 'all' && b.macroDim !== gbState.macroDimFilter) return false;
       if (gbState.countryFilter !== 'all' && b.iso3 !== gbState.countryFilter) return false;
       if (b.founded < era.min || b.founded > era.max) return false;
       if (!q) return true;
@@ -415,7 +478,14 @@
           </div>
         </div>
         <div class="fhgb-chips">
-          <button type="button" class="fhgb-chip ${gbState.sectorFilter === 'all' ? 'active' : ''}" onclick="FinHubGlobalBrands.setSector('all')">全部行业 (${all.length})</button>
+          <button type="button" class="fhgb-chip ${gbState.macroDimFilter === 'all' ? 'active' : ''}" onclick="FinHubGlobalBrands.setMacroDim('all')">全部 8 大产业维度 (${all.length})</button>
+          ${(gbState.data.macroDimensions || []).map((d) => {
+            const cnt = all.filter((b) => b.macroDim === d.id).length;
+            return `<button type="button" class="fhgb-chip ${gbState.macroDimFilter === d.id ? 'active' : ''}" onclick="FinHubGlobalBrands.setMacroDim('${esc(d.id)}')">${esc(d.zh)} (${cnt})</button>`;
+          }).join('')}
+        </div>
+        <div class="fhgb-chips">
+          <button type="button" class="fhgb-chip ${gbState.sectorFilter === 'all' ? 'active' : ''}" onclick="FinHubGlobalBrands.setSector('all')">全部细分赛道</button>
           ${(gbState.data.sectors || []).map((s) => {
             const cnt = all.filter((b) => b.sector === s.id).length;
             return `<button type="button" class="fhgb-chip ${gbState.sectorFilter === s.id ? 'active' : ''}" onclick="FinHubGlobalBrands.setSector('${esc(s.id)}')">${esc(s.zh)} (${cnt})</button>`;
@@ -424,8 +494,8 @@
       </div>
 
       <div style="font-size:12px;color:var(--gb-sub);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <span>命中 <strong class="fhgb-num" style="color:var(--gb-ink);">${filtered.length}</strong> / ${all.length} 家全球传奇品牌 · 点击任意卡片展开 12 维 Apple Bento 商业档案</span>
-        ${(gbState.searchQuery || gbState.sectorFilter !== 'all' || gbState.countryFilter !== 'all' || gbState.eraFilter !== 'all')
+        <span>命中 <strong class="fhgb-num" style="color:var(--gb-ink);">${filtered.length}</strong> / ${all.length} 家全球标杆品牌 · 点击任意卡片展开 12 维 Apple Bento 商业档案</span>
+        ${(gbState.searchQuery || gbState.sectorFilter !== 'all' || gbState.macroDimFilter !== 'all' || gbState.countryFilter !== 'all' || gbState.eraFilter !== 'all')
           ? `<button type="button" class="fhgb-btn" onclick="FinHubGlobalBrands.resetFilters()">✕ 重置筛选</button>` : ''}
       </div>
 
@@ -494,58 +564,75 @@
     const cList = Object.values(byCountry).sort((a, b) => b.items.length - a.items.length || b.rev - a.rev);
     const maxC = cList[0]?.items.length || 1;
 
-    const bySector = (gbState.data.sectors || []).map((s) => {
-      const items = all.filter((b) => b.sector === s.id).sort((a, b) => (b.revUsdB || 0) - (a.revUsdB || 0));
+    const dims = gbState.data.macroDimensions || [];
+    const byDim = dims.map((d) => {
+      const items = all.filter((b) => b.macroDim === d.id);
       const rev = items.reduce((acc, b) => acc + (b.revUsdB || 0), 0);
-      return Object.assign({}, s, { items, rev });
+      return Object.assign({}, d, { items, rev });
     }).sort((a, b) => b.rev - a.rev);
-    const maxRev = bySector[0]?.rev || 1;
+    const maxRev = byDim[0]?.rev || 1;
+    const bMode = gbState.badgeSortMode || 'composite';
 
     return `
+      <div class="fhgb-panel" style="padding:11px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:12px;color:var(--gb-sub);">
+          <strong style="color:var(--gb-ink);">徽章推选规则：</strong>默认按「综合标杆（市值50% + 营收45% + 跨行业覆盖）」推选各国多维代表（避免纯营收截断英伟达等高市值科技巨头）。
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="fhgb-chip ${bMode === 'composite' ? 'active' : ''}" onclick="FinHubGlobalBrands.setBadgeSortMode('composite')">⭐ 综合标杆（推荐）</button>
+          <button type="button" class="fhgb-chip ${bMode === 'cap' ? 'active' : ''}" onclick="FinHubGlobalBrands.setBadgeSortMode('cap')">📈 按市值领跑</button>
+          <button type="button" class="fhgb-chip ${bMode === 'rev' ? 'active' : ''}" onclick="FinHubGlobalBrands.setBadgeSortMode('rev')">💰 按营收领跑</button>
+        </div>
+      </div>
+
       <div class="fhgb-matrix-grid">
         <div class="fhgb-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
             <div>
               <div style="font-size:14.5px;font-weight:800;">🌍 全球百强国家势力徽章墙</div>
-              <div style="font-size:11.5px;color:var(--gb-sub);">点击任意国家切回典藏馆 · 右侧直观平铺代表品牌 Logo</div>
+              <div style="font-size:11.5px;color:var(--gb-sub);">点击任意国家筛选全部成员 · 直观呈现各国跨行业标杆</div>
             </div>
             <button type="button" class="fhgb-btn" onclick="FinHubGlobalBrands.openPoster('power_map')">🖼 导出徽章墙海报</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            ${cList.slice(0, 12).map((c) => `
-              <div class="fhgb-power-row" onclick="FinHubGlobalBrands.jumpCountryFilter('${esc(c.iso3)}')">
+            ${cList.slice(0, 12).map((c) => {
+              const rep = pickRepresentativeBrands(c.items, bMode, 7);
+              return `
+              <div class="fhgb-power-row" data-country-iso3="${esc(c.iso3)}" onclick="FinHubGlobalBrands.jumpCountryFilter('${esc(c.iso3)}')">
                 <div class="fhgb-power-top">
                   <div style="font-size:12.5px;font-weight:700;">${esc(c.zh)}</div>
-                  <div class="fhgb-bar-track"><div class="fhgb-bar-fill" style="width:${(c.items.length / maxC * 100).toFixed(1)}%;background:${c.iso3 === 'CHN' ? '#E60012' : '#2563EB'};"></div></div>
+                  <div class="fhgb-bar-track"><div class="fhgb-bar-fill" style="width:${(c.items.length / maxC * 100).toFixed(1)}%;background:${c.iso3 === 'CHN' ? '#DC2626' : '#2563EB'};"></div></div>
                   <div class="fhgb-num" style="font-size:12px;font-weight:800;text-align:right;">${c.items.length} 家</div>
                 </div>
                 <div class="fhgb-mini-logos">
-                  ${c.items.slice(0, 6).map((b) => `<span class="fhgb-mini-chip">${renderBrandLogoHtml(b, 18, { radius: 5 })}${esc(b.zh.replace(/\s*\(.*?\)/g, ''))}</span>`).join('')}
-                  ${c.items.length > 6 ? `<span style="font-size:10.5px;color:var(--gb-sub);">+${c.items.length - 6}</span>` : ''}
+                  ${rep.map((b) => `<span class="fhgb-mini-chip" data-badge-brand="${esc(b.id)}">${renderBrandLogoHtml(b, 18, { radius: 5 })}${esc(b.zh.replace(/\s*\(.*?\)/g, ''))}</span>`).join('')}
+                  ${c.items.length > rep.length ? `<span style="font-size:10.5px;color:var(--gb-sub);">+${c.items.length - rep.length}</span>` : ''}
                 </div>
-              </div>
-            `).join('')}
+              </div>`;
+            }).join('')}
           </div>
         </div>
 
         <div class="fhgb-panel">
           <div style="margin-bottom:10px;">
-            <div style="font-size:14.5px;font-weight:800;">🏭 十大行业累计年营收与代表龙头</div>
-            <div style="font-size:11.5px;color:var(--gb-sub);">按累计公开营收排序 · 点击行业筛选全部成员</div>
+            <div style="font-size:14.5px;font-weight:800;">🏭 八大国民经济与商业维度标杆墙</div>
+            <div style="font-size:11.5px;color:var(--gb-sub);">覆盖制造/硬件/软件/服务/金融/基建通信/电力电网/能源 · 点击筛选</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            ${bySector.map((s) => `
-              <div class="fhgb-power-row" onclick="FinHubGlobalBrands.jumpSectorFilter('${esc(s.id)}')">
+            ${byDim.map((d) => {
+              const rep = pickRepresentativeBrands(d.items, bMode, 6);
+              return `
+              <div class="fhgb-power-row" onclick="FinHubGlobalBrands.jumpMacroDimFilter('${esc(d.id)}')">
                 <div class="fhgb-power-top" style="grid-template-columns:132px 1fr 94px;">
-                  <div style="font-size:12px;font-weight:700;">${esc(s.zh)}</div>
-                  <div class="fhgb-bar-track"><div class="fhgb-bar-fill" style="width:${(s.rev / maxRev * 100).toFixed(1)}%;background:${esc(s.color)};"></div></div>
-                  <div class="fhgb-num" style="font-size:11.5px;font-weight:800;text-align:right;">$${Math.round(s.rev)}B</div>
+                  <div style="font-size:12px;font-weight:700;">${esc(d.zh)}</div>
+                  <div class="fhgb-bar-track"><div class="fhgb-bar-fill" style="width:${(d.rev / maxRev * 100).toFixed(1)}%;background:${esc(d.color)};"></div></div>
+                  <div class="fhgb-num" style="font-size:11.5px;font-weight:800;text-align:right;">${d.items.length}家 · $${Math.round(d.rev)}B</div>
                 </div>
                 <div class="fhgb-mini-logos">
-                  ${s.items.slice(0, 5).map((b) => `<span class="fhgb-mini-chip">${renderBrandLogoHtml(b, 18, { radius: 5 })}${esc(b.zh.replace(/\s*\(.*?\)/g, ''))}</span>`).join('')}
+                  ${rep.map((b) => `<span class="fhgb-mini-chip">${renderBrandLogoHtml(b, 18, { radius: 5 })}${esc(b.zh.replace(/\s*\(.*?\)/g, ''))}</span>`).join('')}
                 </div>
-              </div>
-            `).join('')}
+              </div>`;
+            }).join('')}
           </div>
         </div>
       </div>
@@ -754,6 +841,142 @@
     `;
   }
 
+  function renderFortune500Panel() {
+    const exp = Boolean(gbState.f500Expanded);
+    const fd = gbState.f500Data;
+    const dimMap = Object.fromEntries(((gbState.data && gbState.data.macroDimensions) || []).map((d) => [d.id, d]));
+
+    let expandedBody = '';
+    if (exp) {
+      if (gbState.f500Loading) {
+        expandedBody = '<div style="padding:20px;text-align:center;color:var(--gb-sub);font-size:12.5px;">正在加载《财富》世界 500 强榜单数据...</div>';
+      } else if (gbState.f500Error) {
+        expandedBody = `<div style="padding:16px;color:#DC2626;font-size:12px;">加载失败：${esc(gbState.f500Error)} <button type="button" class="fhgb-btn" onclick="FinHubGlobalBrands.ensureFortune500Loaded(true)">重试</button></div>`;
+      } else if (fd) {
+        const q = (gbState.f500Query || '').trim().toLowerCase();
+        const rows = (fd.top50 || []).filter((r) => {
+          if (gbState.f500Country !== 'all' && r.iso3 !== gbState.f500Country) return false;
+          if (gbState.f500Dim !== 'all' && r.macroDim !== gbState.f500Dim) return false;
+          if (!q) return true;
+          return [r.zh, r.en, r.countryZh, r.tag, dimMap[r.macroDim]?.zh || ''].join(' ').toLowerCase().includes(q);
+        }).slice().sort((a, b) => {
+          if (gbState.f500Sort === 'rev_desc') return (b.revB || 0) - (a.revB || 0);
+          if (gbState.f500Sort === 'profit_desc') return (b.profitB || 0) - (a.profitB || 0);
+          return (a.rank || 0) - (b.rank || 0);
+        });
+
+        const maxCnt = Math.max(1, ...(fd.countryCounts || []).map((c) => c.count));
+        expandedBody = `
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--gb-border);display:flex;flex-direction:column;gap:12px;">
+            <div style="font-size:12px;color:var(--gb-sub);line-height:1.55;">${esc(fd.summary?.note || '')}</div>
+
+            <div class="fhgb-matrix-grid">
+              <div style="border:1px solid var(--gb-border);border-radius:10px;padding:12px;background:var(--gb-canvas);">
+                <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">世界 500 强主要国家上榜家数（全榜 500 家口径）</div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  ${(fd.countryCounts || []).slice(0, 8).map((c) => `
+                    <div style="display:grid;grid-template-columns:112px 1fr 78px;gap:8px;align-items:center;font-size:11.5px;">
+                      <span style="font-weight:700;">${esc(c.zh)}</span>
+                      <div class="fhgb-bar-track"><div class="fhgb-bar-fill" style="width:${(c.count / maxCnt * 100).toFixed(1)}%;background:${c.iso3 === 'CHN' ? '#DC2626' : '#2563EB'};"></div></div>
+                      <span class="fhgb-num" style="text-align:right;font-weight:700;">${c.count}家 (${c.sharePct}%)</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div style="border:1px solid var(--gb-border);border-radius:10px;padding:12px;background:var(--gb-canvas);">
+                <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">世界 500 强 8 大实体与商业维度份额</div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  ${(fd.dimensionBreakdown || []).map((d) => `
+                    <div style="display:grid;grid-template-columns:116px 1fr 56px;gap:8px;align-items:center;font-size:11.5px;">
+                      <span style="font-weight:700;">${esc(d.zh)}</span>
+                      <div class="fhgb-bar-track"><div class="fhgb-bar-fill" style="width:${Math.min(100, d.sharePct * 3.8).toFixed(1)}%;background:${esc(dimMap[d.id]?.color || '#475569')};"></div></div>
+                      <span class="fhgb-num" style="text-align:right;font-weight:700;">${d.sharePct}%</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="fhgb-row">
+              <input id="${F500_SEARCH_ID}" class="fhgb-search" type="search" value="${esc(gbState.f500Query)}"
+                placeholder="搜 500 强企业、国家或行业（如 国家电网 / 沃尔玛 / 英伟达 / 能源）..."
+                oncompositionstart="FinHubGlobalBrands.onF500CompStart()"
+                oncompositionend="FinHubGlobalBrands.onF500CompEnd(this.value)"
+                oninput="FinHubGlobalBrands.setF500Query(this.value, event)" />
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <select class="fhgb-select" onchange="FinHubGlobalBrands.setF500Filter('f500Country', this.value)">
+                  <option value="all">全部国家 (Top 50)</option>
+                  <option value="USA" ${gbState.f500Country === 'USA' ? 'selected' : ''}>美国</option>
+                  <option value="CHN" ${gbState.f500Country === 'CHN' ? 'selected' : ''}>中国</option>
+                  <option value="DEU" ${gbState.f500Country === 'DEU' ? 'selected' : ''}>德国</option>
+                  <option value="JPN" ${gbState.f500Country === 'JPN' ? 'selected' : ''}>日本</option>
+                  <option value="GBR" ${gbState.f500Country === 'GBR' ? 'selected' : ''}>英国</option>
+                  <option value="FRA" ${gbState.f500Country === 'FRA' ? 'selected' : ''}>法国</option>
+                </select>
+                <select class="fhgb-select" onchange="FinHubGlobalBrands.setF500Filter('f500Dim', this.value)">
+                  <option value="all">全部 8 大维度</option>
+                  ${(gbState.data.macroDimensions || []).map((d) => `<option value="${esc(d.id)}" ${gbState.f500Dim === d.id ? 'selected' : ''}>${esc(d.zh)}</option>`).join('')}
+                </select>
+                <select class="fhgb-select" onchange="FinHubGlobalBrands.setF500Filter('f500Sort', this.value)">
+                  <option value="rank_asc" ${gbState.f500Sort === 'rank_asc' ? 'selected' : ''}>按 500 强排名</option>
+                  <option value="rev_desc" ${gbState.f500Sort === 'rev_desc' ? 'selected' : ''}>按营收高→低</option>
+                  <option value="profit_desc" ${gbState.f500Sort === 'profit_desc' ? 'selected' : ''}>按净利润高→低</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="fhgb-pk-table fhgb-num">
+                <thead>
+                  <tr>
+                    <th style="width:64px;">排名</th>
+                    <th style="width:auto;">企业名称</th>
+                    <th style="width:92px;">国家/地区</th>
+                    <th style="width:128px;">产业维度</th>
+                    <th style="width:104px;text-align:right;">年营收 ($B)</th>
+                    <th style="width:104px;text-align:right;">净利润 ($B)</th>
+                    <th style="width:118px;">深度档案</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((r) => `
+                    <tr>
+                      <td><strong>#${r.rank}</strong></td>
+                      <td><strong>${esc(r.zh)}</strong> <span style="font-size:11px;color:var(--gb-sub);">${esc(r.en)}</span><div style="font-size:11px;color:var(--gb-sub);">${esc(r.tag)}</div></td>
+                      <td>${esc(r.countryZh)}</td>
+                      <td><span class="fhgb-tag">${esc(dimMap[r.macroDim]?.zh || r.macroDim)}</span></td>
+                      <td style="text-align:right;font-weight:800;">$${Number(r.revB).toFixed(1)}B</td>
+                      <td style="text-align:right;color:${r.profitB >= 0 ? '#059669' : '#DC2626'};font-weight:700;">$${Number(r.profitB).toFixed(1)}B</td>
+                      <td>${r.brandId ? `<button type="button" class="fhgb-btn" style="padding:3px 8px;font-size:11px;" onclick="FinHubGlobalBrands.openDetail('${esc(r.brandId)}')">12维档案 →</button>` : '<span style="font-size:11px;color:var(--gb-muted);">500强标尺</span>'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    return `
+      <div class="fhgb-panel" id="fhgb-f500-section" data-f500-expanded="${exp ? 'true' : 'false'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-size:14.5px;font-weight:800;color:var(--gb-ink);">🏛 《财富》世界 500 强标尺榜单（Fortune Global 500 · 默认折叠）</div>
+            <div class="fhgb-num" style="font-size:11.5px;color:var(--gb-sub);margin-top:3px;">
+              全球 500 强合计营收 <strong>$41.0T</strong> · 门槛 <strong>$32.1B</strong> · 美国 <strong>139</strong> 家 / 中国(含港澳台) <strong>133</strong> 家 / 日本 <strong>40</strong> 家 / 德国 <strong>29</strong> 家 / 法国 <strong>24</strong> 家
+            </div>
+          </div>
+          <button type="button" class="fhgb-btn ${exp ? '' : 'primary'}" onclick="FinHubGlobalBrands.toggleFortune500()">
+            ${exp ? '▴ 收起世界 500 强榜单' : '▾ 展开世界 500 强榜单 (Top 50 & 国别结构)'}
+          </button>
+        </div>
+        ${expandedBody}
+      </div>
+    `;
+  }
+
   function render() {
     injectStyles();
     const root = typeof document !== 'undefined' ? document.getElementById(ROOT_ID) : null;
@@ -843,8 +1066,10 @@
         </div>
 
         ${tabBody}
-        <div style="font-size:11px;color:var(--gb-sub);line-height:1.5;padding-top:6px;border-top:1px solid var(--gb-border);">
-          ${esc(gbState.data.methodology?.sourceNote || '')}
+        ${renderFortune500Panel()}
+        <div style="font-size:11.5px;color:var(--gb-sub);line-height:1.6;padding-top:8px;border-top:1px solid var(--gb-border);">
+          <div><strong style="color:var(--gb-ink);">选品规则：</strong>${esc(gbState.data.methodology?.selectionRule || '')}</div>
+          <div style="margin-top:3px;">${esc(gbState.data.methodology?.sourceNote || '')}</div>
         </div>
         ${renderDetailModal(all, secMap)}
       </div>
@@ -1778,9 +2003,28 @@
     return gbState.data;
   }
 
-  function restoreFocus(pos) {
+  async function ensureFortune500Loaded(forceReload) {
+    if (!forceReload && (gbState.f500Loaded || gbState.f500Loading)) return gbState.f500Data;
+    gbState.f500Loading = true;
+    gbState.f500Error = null;
+    render();
+    try {
+      const res = await fetch(F500_URL);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      gbState.f500Data = await res.json();
+      gbState.f500Loaded = true;
+    } catch (err) {
+      gbState.f500Error = err && err.message ? err.message : String(err);
+    } finally {
+      gbState.f500Loading = false;
+      render();
+    }
+    return gbState.f500Data;
+  }
+
+  function restoreFocusById(id, pos) {
     if (typeof document === 'undefined') return;
-    const next = document.getElementById(SEARCH_ID);
+    const next = document.getElementById(id);
     if (!next) return;
     try { next.focus({ preventScroll: true }); } catch (_) { try { next.focus(); } catch (__) {} }
     if (typeof next.setSelectionRange === 'function') {
@@ -1788,6 +2032,10 @@
       const p = (typeof pos === 'number' && pos >= 0) ? Math.min(pos, len) : len;
       try { next.setSelectionRange(p, p); } catch (_) {}
     }
+  }
+
+  function restoreFocus(pos) {
+    restoreFocusById(SEARCH_ID, pos);
   }
 
   function normalizeLayoutId(id) {
@@ -1842,18 +2090,47 @@
       restoreFocus(pos);
     },
     setSector(id) { gbState.sectorFilter = id || 'all'; render(); },
+    setMacroDim(id) { gbState.macroDimFilter = id || 'all'; render(); },
+    setBadgeSortMode(m) { gbState.badgeSortMode = m || 'composite'; render(); },
     setCountry(iso3) { gbState.countryFilter = iso3 || 'all'; render(); },
     setEra(id) { gbState.eraFilter = id || 'all'; render(); },
     setSort(k) { gbState.sortKey = k || 'rank_asc'; render(); },
     resetFilters() {
       gbState.searchQuery = '';
       gbState.sectorFilter = 'all';
+      gbState.macroDimFilter = 'all';
       gbState.countryFilter = 'all';
       gbState.eraFilter = 'all';
       render();
     },
-    jumpCountryFilter(iso3) { gbState.countryFilter = iso3; gbState.sectorFilter = 'all'; gbState.tab = 'gallery'; render(); },
-    jumpSectorFilter(sec) { gbState.sectorFilter = sec; gbState.countryFilter = 'all'; gbState.tab = 'gallery'; render(); },
+    jumpCountryFilter(iso3) { gbState.countryFilter = iso3; gbState.sectorFilter = 'all'; gbState.macroDimFilter = 'all'; gbState.tab = 'gallery'; render(); },
+    jumpSectorFilter(sec) { gbState.sectorFilter = sec; gbState.countryFilter = 'all'; gbState.macroDimFilter = 'all'; gbState.tab = 'gallery'; render(); },
+    jumpMacroDimFilter(dim) { gbState.macroDimFilter = dim; gbState.sectorFilter = 'all'; gbState.countryFilter = 'all'; gbState.tab = 'gallery'; render(); },
+    toggleFortune500(dataOverride) {
+      gbState.f500Expanded = !gbState.f500Expanded;
+      if (dataOverride) {
+        gbState.f500Data = dataOverride;
+        gbState.f500Loaded = true;
+        gbState.f500Loading = false;
+      } else if (gbState.f500Expanded && !gbState.f500Loaded) {
+        ensureFortune500Loaded(false);
+        return;
+      }
+      render();
+    },
+    ensureFortune500Loaded,
+    onF500CompStart() { isF500Composing = true; },
+    onF500CompEnd(val) { isF500Composing = false; this.setF500Query(val, null, true); },
+    setF500Query(val, evt, force) {
+      if (!force && (isF500Composing || (evt && evt.isComposing))) return;
+      const prev = typeof document !== 'undefined' ? document.getElementById(F500_SEARCH_ID) : null;
+      const pos = prev && typeof prev.selectionStart === 'number' ? prev.selectionStart : null;
+      gbState.f500Query = String(val || '');
+      render();
+      restoreFocusById(F500_SEARCH_ID, pos);
+    },
+    setF500Filter(key, val) { gbState[key] = val; render(); },
+    pickRepresentativeBrands,
     openDetail(id) { gbState.detailId = id; render(); },
     closeDetail() { gbState.detailId = null; render(); },
     applyPkPreset(presetId) {

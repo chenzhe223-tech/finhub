@@ -42,7 +42,21 @@
     tencent:    { light: ['#0AC866', '#059B4D', '#FFFFFF', '#FFFFFF'], dark: ['#079A4E', '#046B35', '#FFFFFF', '#FFFFFF'] },
     alibaba:    { light: ['#FF740A', '#DC5700', '#FFFFFF', '#FFFFFF'], dark: ['#C95500', '#8D3900', '#FFFFFF', '#FFFFFF'] },
     bytedance:  { light: ['#1E2233', '#10121C', '#FFFFFF', '#FFFFFF'], dark: ['#1E2438', '#0F131F', '#FFFFFF', '#FFFFFF'] },
-    moutai:     { light: ['#B82020', '#871212', '#FFFFFF', '#FFFFFF'], dark: ['#8F1818', '#5E0E0E', '#FFFFFF', '#FFFFFF'] }
+    moutai:     { light: ['#B82020', '#871212', '#FFFFFF', '#FFFFFF'], dark: ['#8F1818', '#5E0E0E', '#FFFFFF', '#FFFFFF'] },
+    sgcc:       { light: ['#007A6E', '#00564D', '#FFFFFF', '#FFFFFF'], dark: ['#006359', '#003F39', '#FFFFFF', '#FFFFFF'] },
+    sinopec:    { light: ['#D81430', '#A30A21', '#FFFFFF', '#FFFFFF'], dark: ['#A60F24', '#6E0716', '#FFFFFF', '#FFFFFF'] },
+    cnpc:       { light: ['#EA580C', '#C2410C', '#FFFFFF', '#FFFFFF'], dark: ['#B44108', '#7C2B05', '#FFFFFF', '#FFFFFF'] },
+    unitedhealth:{ light: ['#0B388C', '#06225C', '#FFFFFF', '#FFFFFF'], dark: ['#0E3378', '#071E4B', '#FFFFFF', '#FFFFFF'] },
+    cscec:      { light: ['#0068C2', '#00498C', '#FFFFFF', '#FFFFFF'], dark: ['#00529A', '#003466', '#FFFFFF', '#FFFFFF'] },
+    icbc:       { light: ['#C80B18', '#920610', '#FFFFFF', '#FFFFFF'], dark: ['#9A0812', '#65040A', '#FFFFFF', '#FFFFFF'] },
+    pingan:     { light: ['#F05D0A', '#C44500', '#FFFFFF', '#FFFFFF'], dark: ['#BC4606', '#822E02', '#FFFFFF', '#FFFFFF'] },
+    chinamobile:{ light: ['#0090E0', '#006AAB', '#FFFFFF', '#FFFFFF'], dark: ['#006FA8', '#004A73', '#FFFFFF', '#FFFFFF'] },
+    xiaomi:     { light: ['#FF6F0A', '#DE5600', '#FFFFFF', '#FFFFFF'], dark: ['#C95406', '#8C3802', '#FFFFFF', '#FFFFFF'] },
+    midea:      { light: ['#009DE6', '#0074AD', '#FFFFFF', '#FFFFFF'], dark: ['#0076AD', '#004F78', '#FFFFFF', '#FFFFFF'] },
+    cosco:      { light: ['#0A4AA8', '#052F72', '#FFFFFF', '#FFFFFF'], dark: ['#0B3B84', '#062456', '#FFFFFF', '#FFFFFF'] },
+    nextera:    { light: ['#0082BA', '#005B85', '#FFFFFF', '#FFFFFF'], dark: ['#00638E', '#00405E', '#FFFFFF', '#FFFFFF'] },
+    iberdrola:  { light: ['#439643', '#2B6E2B', '#FFFFFF', '#FFFFFF'], dark: ['#307230', '#1D4D1D', '#FFFFFF', '#FFFFFF'] },
+    ntt:        { light: ['#0074C9', '#00518F', '#FFFFFF', '#FFFFFF'], dark: ['#005A9C', '#003A68', '#FFFFFF', '#FFFFFF'] }
   };
 
   function adjustHex(hex, factor) {
@@ -246,6 +260,62 @@
     moutai: {
       viewBox: '0 0 64 64', wide: false,
       svg: '<g fill="none" stroke="currentColor" stroke-width="4.2"><circle cx="32" cy="32" r="24"/><path d="M16 32c5-12 13-12 16 0s11 12 16 0" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="currentColor"/></g>'
+    },
+    sgcc: {
+      viewBox: '0 0 64 64', wide: false,
+      svg: '<g fill="none" stroke="currentColor" stroke-width="3.6"><circle cx="32" cy="32" r="25"/><ellipse cx="32" cy="32" rx="12" ry="25"/><line x1="7" y1="32" x2="57" y2="32"/><line x1="12" y1="20" x2="52" y2="20"/><line x1="12" y1="44" x2="52" y2="44"/></g>'
+    },
+    sinopec: {
+      viewBox: '0 0 64 64', wide: false,
+      svg: '<g fill="currentColor"><path d="M32 6a26 26 0 1 0 0 52 26 26 0 0 0 0-52zm0 6a20 20 0 1 1 0 40 20 20 0 0 1 0-40z"/><circle cx="32" cy="24" r="9"/><rect x="14" y="37" width="36" height="5.5" rx="2"/></g>'
+    },
+    cnpc: {
+      viewBox: '0 0 64 64', wide: false,
+      svg: '<g fill="currentColor">' + [0,36,72,108,144,180,216,252,288,324].map((a) => `<ellipse cx="32" cy="14" rx="4.6" ry="10" transform="rotate(${a} 32 32)"/>`).join('') + '<circle cx="32" cy="32" r="9"/></g>'
+    },
+    unitedhealth: {
+      viewBox: '0 0 64 64', wide: false,
+      svg: '<g fill="currentColor"><path d="M14 10h9v26c0 6.5 3.8 10.5 9 10.5s9-4 9-10.5V10h9v26c0 12-7.5 19.5-18 19.5S14 48 14 36V10z"/><rect x="27" y="10" width="10" height="22" rx="3"/></g>'
+    },
+    cscec: {
+      viewBox: '0 0 64 64', wide: false,
+      svg: '<g fill="none" stroke="currentColor" stroke-width="5.2"><rect x="10" y="10" width="44" height="44" rx="4"/><line x1="32" y1="10" x2="32" y2="54"/><line x1="10" y1="32" x2="54" y2="32"/><rect x="23" y="23" width="18" height="18" fill="currentColor" stroke="none"/></g>'
+    },
+    icbc: {
+      viewBox: '0 0 64 64', wide: false,
+      svg: '<g fill="currentColor"><path d="M32 5a27 27 0 1 0 0 54 27 27 0 0 0 0-54zm0 6.5a20.5 20.5 0 1 1 0 41 20.5 20.5 0 0 1 0-41z"/><rect x="19" y="21" width="26" height="5.5"/><rect x="19" y="37.5" width="26" height="5.5"/><rect x="29" y="24" width="6" height="16"/></g>'
+    },
+    pingan: {
+      viewBox: '0 0 120 40', wide: true,
+      svg: '<text x="2" y="31" fill="currentColor" font-family="Arial Black, sans-serif" font-weight="900" font-size="27">PINGAN</text>'
+    },
+    chinamobile: {
+      viewBox: '0 0 64 64', wide: false,
+      svg: '<g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"><circle cx="32" cy="32" r="24"/><path d="M16 28c6-7 12-7 16 0s10 7 16 0"/><path d="M16 38c6-7 12-7 16 0s10 7 16 0"/></g>'
+    },
+    xiaomi: {
+      viewBox: '0 0 64 64', wide: false,
+      svg: '<g fill="currentColor"><path d="M10 16h24c6 0 10 4 10 10v22h-8V27c0-2.5-1.5-4-4-4H18v25h-8V16z"/><rect x="22" y="28" width="8" height="20"/><rect x="48" y="16" width="8" height="32"/></g>'
+    },
+    midea: {
+      viewBox: '0 0 112 40', wide: true,
+      svg: '<text x="2" y="32" fill="currentColor" font-family="Arial, sans-serif" font-style="italic" font-weight="800" font-size="33">Midea</text>'
+    },
+    cosco: {
+      viewBox: '0 0 116 40', wide: true,
+      svg: '<text x="2" y="32" fill="currentColor" font-family="Arial Black, sans-serif" font-weight="900" font-size="31">COSCO</text>'
+    },
+    nextera: {
+      viewBox: '0 0 126 40', wide: true,
+      svg: '<text x="2" y="31" fill="currentColor" font-family="Arial Black, sans-serif" font-weight="800" font-size="27">NextEra</text>'
+    },
+    iberdrola: {
+      viewBox: '0 0 64 64', wide: false,
+      svg: '<g fill="currentColor"><path d="M32 8c10 10 14 22 6 34-6 8-16 8-20 0-4-10 2-24 14-34z"/><path d="M48 16c6 8 6 20-2 28-4 4-9 4-12 1 6-8 10-18 14-29z" fill-opacity="0.72"/></g>'
+    },
+    ntt: {
+      viewBox: '0 0 64 64', wide: false,
+      svg: '<path fill="none" stroke="currentColor" stroke-width="4.5" d="M12 34c0-13 9-22 20-22s20 9 20 20c0 10-7 18-17 18-8 0-14-6-14-13 0-6 5-11 11-11 5 0 9 4 9 8"/>'
     }
   };
 
@@ -536,11 +606,99 @@
       return { w, h };
     }
 
+    if (id === 'sgcc') {
+      const cx = w / 2, cy = h / 2, rad = h * 0.44;
+      ctx.lineWidth = Math.max(2, h * 0.068);
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx, cy, rad * 0.48, rad, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - rad, cy); ctx.lineTo(cx + rad, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - rad * 0.85, cy - rad * 0.48); ctx.lineTo(cx + rad * 0.85, cy - rad * 0.48); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - rad * 0.85, cy + rad * 0.48); ctx.lineTo(cx + rad * 0.85, cy + rad * 0.48); ctx.stroke();
+      ctx.restore();
+      return { w, h };
+    }
+
+    if (id === 'sinopec') {
+      const cx = w / 2, cy = h / 2, rad = h * 0.44;
+      ctx.lineWidth = Math.max(2.2, h * 0.085);
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy - h * 0.10, h * 0.16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(cx - rad * 0.68, cy + h * 0.12, rad * 1.36, h * 0.10);
+      ctx.restore();
+      return { w, h };
+    }
+
+    if (id === 'cnpc') {
+      const cx = w / 2, cy = h / 2;
+      for (let i = 0; i < 10; i++) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((i * Math.PI * 2) / 10);
+        ctx.beginPath();
+        ctx.ellipse(0, -h * 0.28, h * 0.075, h * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, h * 0.14, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      return { w, h };
+    }
+
+    if (id === 'unitedhealth') {
+      ctx.lineWidth = Math.max(2.4, h * 0.12);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.24, h * 0.16);
+      ctx.lineTo(w * 0.24, h * 0.56);
+      ctx.arc(w * 0.50, h * 0.56, w * 0.26, Math.PI, 0, true);
+      ctx.lineTo(w * 0.76, h * 0.16);
+      ctx.stroke();
+      ctx.fillRect(w * 0.43, h * 0.16, w * 0.14, h * 0.36);
+      ctx.restore();
+      return { w, h };
+    }
+
+    if (id === 'cscec') {
+      const pad = h * 0.14, side = h - pad * 2;
+      ctx.lineWidth = Math.max(2.2, h * 0.08);
+      ctx.strokeRect(pad, pad, side, side);
+      ctx.beginPath();
+      ctx.moveTo(w / 2, pad); ctx.lineTo(w / 2, h - pad);
+      ctx.moveTo(pad, h / 2); ctx.lineTo(w - pad, h / 2);
+      ctx.stroke();
+      ctx.fillRect(w * 0.36, h * 0.36, w * 0.28, h * 0.28);
+      ctx.restore();
+      return { w, h };
+    }
+
+    if (id === 'icbc') {
+      const cx = w / 2, cy = h / 2, rad = h * 0.44;
+      ctx.lineWidth = Math.max(2.2, h * 0.09);
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillRect(cx - rad * 0.48, cy - rad * 0.36, rad * 0.96, h * 0.09);
+      ctx.fillRect(cx - rad * 0.48, cy + rad * 0.22, rad * 0.96, h * 0.09);
+      ctx.fillRect(cx - h * 0.05, cy - rad * 0.28, h * 0.10, rad * 0.54);
+      ctx.restore();
+      return { w, h };
+    }
+
+    if (id === 'xiaomi') {
+      ctx.scale(sx, sy);
+      ctx.fillRect(10, 16, 8, 32);
+      ctx.fillRect(10, 16, 26, 7);
+      ctx.fillRect(36, 22, 8, 26);
+      ctx.fillRect(22, 28, 8, 20);
+      ctx.fillRect(48, 16, 8, 32);
+      ctx.restore();
+      return { w, h };
+    }
+
     // Crisp typographic wordmark for remaining registered/general brands (no ugly box!)
     const wordMap = {
       byd: 'BYD', hermes: 'HERMÈS', lvmh: 'LVMH', visa: 'VISA', sony: 'SONY', asml: 'ASML',
       catl: 'CATL', tencent: 'Tencent', alibaba: 'Alibaba', cocacola: 'Coca-Cola', tsmc: 'tsmc',
-      chanel: 'CC', rolex: 'ROLEX', meta: 'Meta', huawei: 'HUAWEI', disney: 'Disney', lego: 'LEGO'
+      chanel: 'CC', rolex: 'ROLEX', meta: 'Meta', huawei: 'HUAWEI', disney: 'Disney', lego: 'LEGO',
+      pingan: 'PINGAN', midea: 'Midea', cosco: 'COSCO', nextera: 'NextEra', chinamobile: 'CMCC', ntt: 'NTT', iberdrola: 'Iberdrola'
     };
     const label = wordMap[id] || String((brand && brand.en) || '').replace(/\(.*?\)/g, '').trim().split(/\s+/)[0] || 'B';
     const isSerif = ['hermes', 'lvmh', 'sony', 'rolex', 'cocacola'].includes(id);
