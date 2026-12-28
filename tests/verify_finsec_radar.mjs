@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   computeRadarMetrics,
+  buildLiveCatalystAndHeadlines,
   evaluateCandidate,
   handleFinSecRadarRequest
 } from '../finsec-radar-api.js';
@@ -116,6 +117,11 @@ assert.equal(getJson.supplyChainLayers.length, 3);
 assert.equal(getJson.cnEtfs.length, 4);
 assert.equal(getJson.globalBellwethers.length, 8);
 assert.ok(getJson.metrics && typeof getJson.metrics.cnPulseTemp === 'number');
+assert.ok(getJson.liveCatalyst && getJson.liveCatalyst.tier, 'API payload missing liveCatalyst');
+assert.equal(getJson.dynamicHeadlines.length, 3, 'API payload missing 3 dynamicHeadlines');
+for (const h of getJson.dynamicHeadlines) {
+  assert.ok(Array.from(h.zh).length <= 20, `Dynamic headline exceeds 20 chars: ${h.zh}`);
+}
 
 const evalUrl = new URL('https://finhub.local/api/finsec-radar/evaluate');
 const evalResp = await handleFinSecRadarRequest(
@@ -175,11 +181,51 @@ assert.ok(posterSrc.includes('收藏') && posterSrc.includes('转发') && poster
 assert.ok(posterSrc.includes('风险提示：市场有风险，投资需谨慎') && posterSrc.includes('不构成任何具体证券买卖或投资建议'), 'poster missing mandatory investment risk disclaimer');
 assert.ok(!posterSrc.includes('AI生图') && !posterSrc.includes('AI示意图'), 'poster should not contain unnecessary AI generation labels');
 
-const titleMatches = [...posterSrc.matchAll(/zh:\s*'([^']+)'/g)].slice(0, 3);
-assert.equal(titleMatches.length, 3, 'Expected 3 headline presets');
+assert.ok(posterSrc.includes('#fhfs-custom-title') && posterSrc.includes('#fhfs-title-count'), 'poster missing live editable headline & char counter');
+assert.ok(posterSrc.includes('resolveCatalyst'), 'poster missing dynamic catalyst resolver');
+
+const titleMatches = [...posterSrc.matchAll(/id:\s*'live_[^']+',\s*tagZh:\s*'[^']+',\s*zh:\s*'([^']+)'/g)];
+assert.equal(titleMatches.length, 3, 'Expected 3 fallback headline presets');
 for (const [, title] of titleMatches) {
   const len = Array.from(title).length;
-  assert.ok(len <= 20, `Cover title exceeds 20 chars: "${title}" (${len})`);
+  assert.ok(len <= 20, `Fallback cover title exceeds 20 chars: "${title}" (${len})`);
 }
-console.log(`PASS: Poster studio, QR asset & 3 cover headlines (<=20 chars) verified`);
+console.log(`PASS: Poster studio, QR asset, live title editor & fallback headlines (<=20 chars) verified`);
+
+console.log('--- Suite 7: Real-Time Catalyst Aging & Daily Dynamic Headlines ---');
+const futureNowMs = Date.parse('2027-01-12T04:00:00Z'); // 18 days after Dec 25 Maybank case
+const agedRes = buildLiveCatalystAndHeadlines({
+  nowMs: futureNowMs,
+  triggerCase: radarData.triggerCase,
+  osintFeed: radarData.fallbackOsint,
+  metrics: coolMetrics,
+  supplyChainLayers: [
+    { id: 'upstream_crypto_hw', stats: { avgPct: 2.8, leader: { name: '三未信安', code: '688489', pct: 4.1 } } },
+    { id: 'mid_upstream_identity_ai', stats: { avgPct: 0.9 } }
+  ]
+});
+assert.equal(agedRes.liveCatalyst.tier, 'market_signal', 'Expected stale Maybank case to auto-switch to live market_signal');
+assert.equal(agedRes.historicalBenchmark.isArchived, true, 'Expected Maybank case marked archived after >7 days');
+assert.equal(agedRes.dynamicHeadlines.length, 3);
+for (const h of agedRes.dynamicHeadlines) {
+  assert.ok(Array.from(h.zh).length <= 20, `Aged dynamic headline >20 chars: ${h.zh}`);
+}
+
+const spikeDynamic = buildLiveCatalystAndHeadlines({
+  nowMs: futureNowMs,
+  triggerCase: radarData.triggerCase,
+  osintFeed: [
+    { date: '2027-01-11', tag: '银行攻击', title: 'Major European bank reports API breach', source: 'reuters.com', url: 'https://example.com/news' }
+  ],
+  metrics: spikeMetrics,
+  supplyChainLayers: [
+    { id: 'mid_upstream_identity_ai', stats: { avgPct: 6.2 } }
+  ]
+});
+assert.equal(spikeDynamic.liveCatalyst.tier, 'live_osint', 'Expected fresh 24h OSINT to take priority');
+assert.notEqual(agedRes.dynamicHeadlines[0].zh, spikeDynamic.dynamicHeadlines[0].zh, 'Headlines must dynamically change across regimes');
+for (const h of spikeDynamic.dynamicHeadlines) {
+  assert.ok(Array.from(h.zh).length <= 20, `Fresh OSINT headline >20 chars: ${h.zh}`);
+}
+console.log(`PASS: Aged->${agedRes.liveCatalyst.tier} ("${agedRes.dynamicHeadlines[0].zh}"), FreshOSINT->${spikeDynamic.liveCatalyst.tier} ("${spikeDynamic.dynamicHeadlines[0].zh}")`);
 console.log('ALL FINSEC RADAR CHECKS PASSED!');

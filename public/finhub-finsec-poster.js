@@ -10,10 +10,10 @@
 
   const QR_ASSET_URL = '/assets/davylab-mp-qr.png';
 
-  const TITLE_PRESETS = [
-    { id: 'hook',   zh: '银行遭黑客攻击，普通人看这四层', en: 'Bank Hacked: 4 Layers to Watch' },
-    { id: 'map',    zh: '金融安全大升级：四层供应链图谱', en: 'FinSec Upgrade: 4-Layer Map' },
-    { id: 'action', zh: 'AI攻防升级：普通人防脉冲布局',   en: 'AI Cyber Wave: Retail Playbook' }
+  const FALLBACK_TITLE_PRESETS = [
+    { id: 'live_temp',     tagZh: '今日温度', zh: '金融安全降温44分，四层低吸图' },
+    { id: 'live_leader',   tagZh: '领涨/温差', zh: '中美网安共振，普通人看这四层' },
+    { id: 'live_catalyst', tagZh: '周期主线', zh: '2026金融换锁潮：普通人看四层' }
   ];
 
   const POSTER_THEMES = {
@@ -57,7 +57,11 @@
     open: false,
     format: 'social_34',
     theme: 'paper',
-    titleId: 'hook',
+    titleId: 'live_temp',
+    customTitle: '',
+    catalystMode: 'live', // live | benchmark | custom
+    customCatalystTitle: '',
+    customCatalystSummary: '',
     pageIdx: 0,
     qrImg: null,
     qrStatus: 'idle', // idle | loading | loaded | error
@@ -119,9 +123,63 @@
     return `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
   }
 
-  function getSelectedTitle() {
-    const found = TITLE_PRESETS.find((t) => t.id === studioState.titleId) || TITLE_PRESETS[0];
-    return found.zh;
+  function getDynamicHeadlines(d) {
+    if (d && Array.isArray(d.dynamicHeadlines) && d.dynamicHeadlines.length >= 3) {
+      return d.dynamicHeadlines;
+    }
+    const temp = Math.round(Number(d?.metrics?.cnPulseTemp ?? 44));
+    const h1 = temp >= 72
+      ? `网安脉冲${temp}分！防追高看这四层`
+      : (temp < 48 ? `金融安全降温${temp}分，四层低吸图` : `金融安全温度${temp}分，四层轮动图`);
+    return [
+      { id: 'live_temp', tagZh: '今日温度', zh: h1, charCount: Array.from(h1).length },
+      ...FALLBACK_TITLE_PRESETS.slice(1).map((x) => ({ ...x, charCount: Array.from(x.zh).length }))
+    ];
+  }
+
+  function getSelectedTitle(d) {
+    const manual = String(studioState.customTitle || '').trim();
+    if (manual) return manual;
+    const list = getDynamicHeadlines(d || getData());
+    const found = list.find((t) => t.id === studioState.titleId) || list[0];
+    return found ? found.zh : FALLBACK_TITLE_PRESETS[0].zh;
+  }
+
+  function resolveCatalyst(d) {
+    const data = d || getData();
+    const todayDate = String(data?.fetchedAt || '2026-12-28').slice(0, 10);
+    if (studioState.catalystMode === 'custom') {
+      return {
+        badgeZh: `自定义实时催化 · ${todayDate}`,
+        titleZh: String(studioState.customCatalystTitle || '').trim() || '今日金融安全突发与主线观察',
+        summaryZh: String(studioState.customCatalystSummary || '').trim() || '可在左侧输入今日最新金融网安快讯、大行招标或监管政策要点，即时生成合规海报。',
+        isDanger: true
+      };
+    }
+    if (studioState.catalystMode === 'benchmark' && (data?.historicalBenchmark || data?.triggerCase)) {
+      const bm = data.historicalBenchmark || data.triggerCase;
+      return {
+        badgeZh: bm.badgeZh || `历史典型标杆案 · ${bm.date}`,
+        titleZh: bm.titleZh,
+        summaryZh: bm.summaryZh,
+        isDanger: false
+      };
+    }
+    if (data?.liveCatalyst) {
+      return {
+        badgeZh: data.liveCatalyst.badgeZh,
+        titleZh: data.liveCatalyst.titleZh,
+        summaryZh: data.liveCatalyst.summaryZh,
+        isDanger: data.liveCatalyst.tier !== 'market_signal'
+      };
+    }
+    const tc = data?.triggerCase || {};
+    return {
+      badgeZh: `标杆案例 · ${tc.date || todayDate}`,
+      titleZh: tc.titleZh || '全球金融网络韧性升级观察',
+      summaryZh: tc.summaryZh || '',
+      isDanger: true
+    };
   }
 
   // ==================== CANVAS DRAWING PRIMITIVES ====================
@@ -404,71 +462,85 @@
   function drawSlide1Cover(ctx, W, H, th, d) {
     const pad = 54;
     const m = d.metrics;
-    const tc = d.triggerCase;
+    const cat = resolveCatalyst(d);
+    const mainTitle = getSelectedTitle(d);
+
+    // Measure main title dynamically to eliminate excess blank gap on 1-line headlines
+    ctx.save();
+    ctx.font = '900 56px "PingFang SC", "Microsoft YaHei", sans-serif';
+    const titleLines = wrapLines(ctx, mainTitle, W - pad * 2 - 64, 2);
+    ctx.restore();
+
+    const isOneLine = titleLines.length <= 1;
+    const heroH = isOneLine ? 364 : 424;
 
     // Top Hero Dark Banner
-    fillCard(ctx, pad, 46, W - pad * 2, 420, 20, th.bannerBg, th.accent);
-    drawBadge(ctx, 'FINHUB 深度产业图谱 · 01 / 04', pad + 32, 78, th.accent, '#FFFFFF', 20);
+    fillCard(ctx, pad, 44, W - pad * 2, heroH, 20, th.bannerBg, th.accent);
+    drawBadge(ctx, 'FINHUB 深度产业图谱 · 01 / 04', pad + 32, 74, th.accent, '#FFFFFF', 20);
 
-    // Main Title (<=20 Unicode code points!)
-    const mainTitle = getSelectedTitle();
+    // Main Title
     ctx.fillStyle = th.bannerInk;
-    ctx.font = '900 58px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '900 56px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textBaseline = 'top';
-    drawWrappedText(ctx, mainTitle, pad + 32, 136, W - pad * 2 - 64, 72, 2);
+    titleLines.forEach((line, idx) => {
+      ctx.fillText(line, pad + 32, 130 + idx * 68);
+    });
 
-    // Subtitle
+    // Dynamic Subtitle right below actual title lines
+    const subY = 130 + titleLines.length * 68 + (isOneLine ? 24 : 16);
     ctx.fillStyle = th.bannerSub;
-    ctx.font = '600 25px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '600 24px "PingFang SC", "Microsoft YaHei", sans-serif';
     drawWrappedText(
       ctx,
       'AI 攻防失衡 × 后量子密码（PQC）换锁 × 金融信创深水区\n普通人如何看懂真上游，避开新闻脉冲收割？',
       pad + 32,
-      296,
+      subY,
       W - pad * 2 - 64,
-      36,
+      35,
       2
     );
 
-    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
     ctx.font = '600 19px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(`A 股核心主线 + 全球网安风向标  ·  更新于 ${d.fetchedAt || '2026-12-28'}`, pad + 32, 412);
+    ctx.fillText(`A 股核心主线 + 全球网安风向标  ·  实时数据 ${d.fetchedAt || '2026-12-28'}`, pad + 32, 44 + heroH - 44);
 
-    // Trigger Case Card (Maybank SG)
-    const yCase = 492;
-    fillCard(ctx, pad, yCase, W - pad * 2, 224, 16, th.card, th.border);
-    drawBadge(ctx, `真实触发案 · ${tc.date}`, pad + 24, yCase + 20, th.danger, '#FFFFFF', 19);
+    // Live Catalyst / Benchmark Card (auto-adapts to today's signal or 72h breaking event)
+    const yCase = 44 + heroH + 22;
+    const caseH = isOneLine ? 248 : 220;
+    fillCard(ctx, pad, yCase, W - pad * 2, caseH, 16, th.card, th.border);
+    drawBadge(ctx, cat.badgeZh, pad + 24, yCase + 20, cat.isDanger ? th.danger : th.accent, '#FFFFFF', 19);
     ctx.fillStyle = th.ink;
-    ctx.font = '800 28px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '800 26px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textBaseline = 'top';
-    ctx.fillText(tc.titleZh, pad + 24, yCase + 64);
+    const catTitleEndY = drawWrappedText(ctx, cat.titleZh, pad + 24, yCase + 62, W - pad * 2 - 48, 34, 2);
 
     ctx.fillStyle = th.muted;
-    ctx.font = '500 22px "PingFang SC", "Microsoft YaHei", sans-serif';
-    drawWrappedText(ctx, tc.summaryZh, pad + 24, yCase + 106, W - pad * 2 - 48, 32, 3);
+    ctx.font = '500 21px "PingFang SC", "Microsoft YaHei", sans-serif';
+    drawWrappedText(ctx, cat.summaryZh, pad + 24, catTitleEndY + 8, W - pad * 2 - 48, 30, 3);
 
     // Key Misconception Correction Callout
-    const yCorr = 740;
-    fillCard(ctx, pad, yCorr, W - pad * 2, 156, 16, th.accentSoft, th.accent);
+    const yCorr = yCase + caseH + 20;
+    const corrH = 152;
+    fillCard(ctx, pad, yCorr, W - pad * 2, corrH, 16, th.accentSoft, th.accent);
     ctx.fillStyle = th.accent;
     ctx.font = '800 24px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textBaseline = 'top';
-    ctx.fillText('核心认知纠偏：别去买铜和硅，看懂真正的“数字原材料”', pad + 26, yCorr + 22);
+    ctx.fillText('核心认知纠偏：别去买铜和硅，看懂真正的“数字原材料”', pad + 26, yCorr + 20);
 
     ctx.fillStyle = th.ink;
-    ctx.font = '600 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '600 21.5px "PingFang SC", "Microsoft YaHei", sans-serif';
     drawWrappedText(
       ctx,
       '金融安全升级是大额高毛利 IT 资本开支，钱真正流向：L1 密码芯片/HSM → L2 AI反欺诈/身份 → L3 金融核心信创 → L4 主题 ETF 底仓。',
       pad + 26,
-      yCorr + 62,
+      yCorr + 60,
       W - pad * 2 - 52,
-      34,
+      33,
       2
     );
 
     // Dual-Market Live Temperature Cards
-    const yDual = 922;
+    const yDual = yCorr + corrH + 20;
     const halfW = (W - pad * 2 - 20) / 2;
     const dualH = 276;
 
@@ -511,17 +583,17 @@
     ctx.fillText(`海外 - A 股温差 ${fmtPct(m.crossSpread)}（领先1–2季）`, rx + 22, yDual + 220);
 
     // 4-KPI compact strip
-    const yKpi = 1224;
+    const yKpi = Math.min(yDual + dualH + 20, H - 194);
     const kw = (W - pad * 2 - 36) / 4;
     (d.kpis || []).slice(0, 4).forEach((k, i) => {
       const kx = pad + i * (kw + 12);
-      fillCard(ctx, kx, yKpi, kw, 118, 12, th.cardAlt, th.border);
+      fillCard(ctx, kx, yKpi, kw, 114, 12, th.cardAlt, th.border);
       ctx.fillStyle = th.ink;
-      ctx.font = '900 30px "Consolas", "PingFang SC", sans-serif';
-      ctx.fillText(k.value, kx + 14, yKpi + 16);
+      ctx.font = '900 29px "Consolas", "PingFang SC", sans-serif';
+      ctx.fillText(k.value, kx + 14, yKpi + 14);
       ctx.font = '700 18px "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.fillStyle = th.muted;
-      drawWrappedText(ctx, k.labelZh, kx + 14, yKpi + 58, kw - 24, 24, 2);
+      drawWrappedText(ctx, k.labelZh, kx + 14, yKpi + 54, kw - 24, 24, 2);
     });
 
     drawCompactFooter(ctx, W, H, th, '风险提示：市场有风险，投资需谨慎；仅供研究参考，不构成投资建议', '左滑看四层供应链 →');
@@ -685,26 +757,26 @@
   function drawSingleLongInfographic(ctx, W, H, th, d) {
     const pad = 48;
     const m = d.metrics;
-    const tc = d.triggerCase;
+    const cat = resolveCatalyst(d);
 
     // Header Banner
     fillCard(ctx, pad, 36, W - pad * 2, 276, 18, th.bannerBg, th.accent);
-    drawBadge(ctx, 'FINHUB 一图读懂 · 金融安全大升级四层供应链', pad + 28, 62, th.accent, '#FFFFFF', 19);
+    drawBadge(ctx, `FINHUB 一图读懂 · ${cat.badgeZh}`, pad + 28, 62, th.accent, '#FFFFFF', 19);
 
     ctx.fillStyle = th.bannerInk;
-    ctx.font = '900 50px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '900 48px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textBaseline = 'top';
-    ctx.fillText(getSelectedTitle(), pad + 28, 114);
+    ctx.fillText(getSelectedTitle(d), pad + 28, 112);
 
     ctx.fillStyle = th.bannerSub;
-    ctx.font = '600 21px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '600 20.5px "PingFang SC", "Microsoft YaHei", sans-serif';
     drawWrappedText(
       ctx,
-      `${tc.titleZh}（138人失窃116万元）警示：别炒铜和硅，聚焦 A 股四层数字基础设施 + 全球风向标`,
+      `${cat.titleZh}｜别炒铜和硅，紧盯 A 股四层数字基础设施 + 全球风向标`,
       pad + 28,
-      180,
+      176,
       W - pad * 2 - 56,
-      30,
+      29,
       2
     );
 
@@ -906,7 +978,7 @@
       defaultAspect: fmt.aspect === 'original' ? '9:16' : fmt.aspect,
       defaultDuration: 16,
       defaultBgm: 'tech_pulse',
-      defaultNarration: `${getSelectedTitle()}。马来亚银行新加坡分行遭袭暴露AI时代金融架构脆弱性。普通人布局别买铜和硅，重点跟踪密码芯片HSM、AI反欺诈与身份安全、金融核心信创以及主题ETF四层供应链，严守新闻脉冲日不追高铁律。`,
+      defaultNarration: `${getSelectedTitle(d)}。${resolveCatalyst(d).titleZh}。普通人布局别买铜和硅，重点跟踪密码芯片HSM、AI反欺诈与身份安全、金融核心信创以及主题ETF四层供应链，严守新闻脉冲日不追高铁律。`,
       bgColor: th.bg,
       isDark: th.isDark,
       renderFrame: (ctx, srcW, srcH, progress) => {
@@ -936,8 +1008,14 @@
 
   function renderModalBody() {
     if (!studioState.modalEl) return;
+    const d = getData();
     const isZh = getLang() !== 'en';
     const isMulti = studioState.format !== 'single_long';
+    const headlines = getDynamicHeadlines(d);
+    const activeTitle = getSelectedTitle(d);
+    const charLen = Array.from(activeTitle).length;
+    const overLimit = charLen > 20;
+    const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     studioState.modalEl.innerHTML = `
       <div class="fhfs-modal-card" role="dialog" aria-modal="true" aria-label="金融安全四层供应链海报工坊">
@@ -945,7 +1023,7 @@
           <div>
             <div style="font-size:15px;font-weight:800;">🖼 ${isZh ? '金融安全大升级 · 四层供应链海报工坊' : 'FinSec 4-Layer Supply Chain Poster Studio'}</div>
             <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:2px;">
-              ${isZh ? '3:4 小绿书 4 页套图 / 一图读懂长图 / 动态视频导出 · 内置 DAVYLAB 官方二维码原图' : '3:4 4-Slide Pack / Long Infographic / Dynamic Export with Official QR'}
+              ${isZh ? '每日实时标题引擎 + 72h 催化分级 · 3:4 小绿书套图 / 一图读懂长图 / 动态视频导出' : 'Daily Live Headline Engine + 72h Catalyst Tiering · 3:4 / Long / Motion'}
             </div>
           </div>
           <button class="fhfs-btn-xs" id="fhfs-modal-close" style="padding:5px 10px;font-size:13px;">✕ 关闭</button>
@@ -963,16 +1041,33 @@
             </div>
 
             <div class="fhfs-ctrl-group">
-              <div class="fhfs-ctrl-label">${isZh ? '2. 封面主标题（≤20字符，小绿书规范）' : '2. Cover Headline'}</div>
+              <div class="fhfs-ctrl-label" style="display:flex;justify-content:space-between;align-items:center;">
+                <span>${isZh ? '2. 今日实时标题（随行情与事件自动变化）' : '2. Daily Live Headline'}</span>
+                <span class="fhfs-char-count ${overLimit ? 'over' : ''}" id="fhfs-title-count">${charLen} / 20 字${overLimit ? ' · 超红线' : ''}</span>
+              </div>
               <div class="fhfs-ctrl-pills">
-                ${TITLE_PRESETS.map((t) => `
-                  <button class="fhfs-btn-xs ${studioState.titleId === t.id ? 'active' : ''}" data-poster-title="${t.id}">${t.zh} (${Array.from(t.zh).length}字)</button>
+                ${headlines.map((t) => `
+                  <button class="fhfs-btn-xs ${!studioState.customTitle && studioState.titleId === t.id ? 'active' : ''}" data-poster-title="${t.id}">[${escHtml(t.tagZh)}] ${escHtml(t.zh)}</button>
                 `).join('')}
               </div>
+              <input class="fhfs-input" id="fhfs-custom-title" type="text" placeholder="或直接输入今日自定义主标题（建议 12–18 字，≤20 字）" value="${escHtml(studioState.customTitle || activeTitle)}" />
             </div>
 
             <div class="fhfs-ctrl-group">
-              <div class="fhfs-ctrl-label">${isZh ? '3. 杂志配色主题' : '3. Editorial Theme'}</div>
+              <div class="fhfs-ctrl-label">${isZh ? '3. 封面催化卡片来源（防旧闻过时）' : '3. Cover Catalyst Source'}</div>
+              <div class="fhfs-ctrl-pills">
+                <button class="fhfs-btn-xs ${studioState.catalystMode === 'live' ? 'active' : ''}" data-poster-cat="live">今日实时催化/盘面</button>
+                <button class="fhfs-btn-xs ${studioState.catalystMode === 'benchmark' ? 'active' : ''}" data-poster-cat="benchmark">历史标杆案 (Maybank)</button>
+                <button class="fhfs-btn-xs ${studioState.catalystMode === 'custom' ? 'active' : ''}" data-poster-cat="custom">自定义今日突发</button>
+              </div>
+              ${studioState.catalystMode === 'custom' ? `
+                <input class="fhfs-input" id="fhfs-custom-cat-title" type="text" placeholder="输入今日突发新闻标题" value="${escHtml(studioState.customCatalystTitle)}" />
+                <textarea class="fhfs-textarea" id="fhfs-custom-cat-summary" rows="2" placeholder="输入 1–2 句核心事实摘要...">${escHtml(studioState.customCatalystSummary)}</textarea>
+              ` : ''}
+            </div>
+
+            <div class="fhfs-ctrl-group">
+              <div class="fhfs-ctrl-label">${isZh ? '4. 杂志配色主题' : '4. Editorial Theme'}</div>
               <div class="fhfs-ctrl-pills">
                 ${Object.entries(POSTER_THEMES).map(([k, t]) => `
                   <button class="fhfs-btn-xs ${studioState.theme === k ? 'active' : ''}" data-poster-theme="${k}">${isZh ? t.zh : t.en}</button>
@@ -982,7 +1077,7 @@
 
             ${isMulti ? `
               <div class="fhfs-ctrl-group">
-                <div class="fhfs-ctrl-label">${isZh ? '4. 切换预览页（点击可逐页检查）' : '4. Slide Preview'}</div>
+                <div class="fhfs-ctrl-label">${isZh ? '5. 切换预览页（点击逐页检查）' : '5. Slide Preview'}</div>
                 <div class="fhfs-ctrl-pills">
                   ${['P1 封面与温差', 'P2 L1/L2 真上游', 'P3 L3信创+ETF', 'P4 铁律与二维码尾页'].map((lbl, idx) => `
                     <button class="fhfs-btn-xs ${studioState.pageIdx === idx ? 'active' : ''}" data-poster-page="${idx}">${lbl}</button>
@@ -998,7 +1093,7 @@
                 <button class="btn" id="fhfs-dl-motion">⚡ 导出动态海报（MP4 / WebM / GIF）</button>
               </div>
               <div style="font-size:11px;color:var(--ink-secondary);line-height:1.5;margin-top:6px;">
-                提示：尾页/长图底部已自动合成官方原图二维码（/assets/davylab-mp-qr.png）并保留白底净空，下载后可直接发布微信小绿书、朋友圈或小红书。
+                提示：已内置每日动态标题、标准化投资风险提示与官方二维码原图（/assets/davylab-mp-qr.png）。
               </div>
             </div>
           </div>
@@ -1027,8 +1122,33 @@
     studioState.modalEl.querySelectorAll('[data-poster-title]').forEach((b) => {
       b.addEventListener('click', () => {
         studioState.titleId = b.getAttribute('data-poster-title');
+        studioState.customTitle = '';
         renderModalBody();
       });
+    });
+    studioState.modalEl.querySelector('#fhfs-custom-title')?.addEventListener('input', (ev) => {
+      studioState.customTitle = ev.target.value;
+      const len = Array.from(String(ev.target.value || '').trim()).length;
+      const badge = studioState.modalEl?.querySelector('#fhfs-title-count');
+      if (badge) {
+        badge.textContent = `${len} / 20 字${len > 20 ? ' · 超红线' : ''}`;
+        badge.classList.toggle('over', len > 20);
+      }
+      renderPreviewCanvas();
+    });
+    studioState.modalEl.querySelectorAll('[data-poster-cat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        studioState.catalystMode = b.getAttribute('data-poster-cat') || 'live';
+        renderModalBody();
+      });
+    });
+    studioState.modalEl.querySelector('#fhfs-custom-cat-title')?.addEventListener('input', (ev) => {
+      studioState.customCatalystTitle = ev.target.value;
+      renderPreviewCanvas();
+    });
+    studioState.modalEl.querySelector('#fhfs-custom-cat-summary')?.addEventListener('input', (ev) => {
+      studioState.customCatalystSummary = ev.target.value;
+      renderPreviewCanvas();
     });
     studioState.modalEl.querySelectorAll('[data-poster-theme]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -1092,7 +1212,7 @@
     open: (format = 'social_34') => openStudio(format, false),
     openMotion: () => openStudio('vertical_916', true),
     close: closeStudio,
-    TITLE_PRESETS,
+    FALLBACK_TITLE_PRESETS,
     QR_ASSET_URL
   };
 })();

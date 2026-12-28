@@ -249,14 +249,29 @@
   function renderOverview(d, isZh) {
     const m = d.metrics;
     const tc = d.triggerCase;
+    const cat = d.liveCatalyst || {
+      tier: 'fresh_event',
+      badgeZh: `标杆案例 · ${tc.date}`,
+      badgeEn: `Catalyst Case · ${tc.date}`,
+      titleZh: tc.titleZh,
+      titleEn: tc.titleEn,
+      summaryZh: tc.summaryZh,
+      summaryEn: tc.summaryEn
+    };
+    const bm = d.historicalBenchmark;
     const takeaways = isZh ? (tc?.takeawaysZh || []) : (tc?.takeawaysEn || []);
     return `
       <div class="fhfs-banner">
         <div class="fhfs-banner-head">
-          <div class="fhfs-banner-title">⚡ ${isZh ? '触发样本 · ' : 'Catalyst Case · '}${esc(isZh ? tc.titleZh : tc.titleEn)}</div>
-          <span class="fhfs-pill danger">${esc(tc.date)} · ${isZh ? 'AI 攻防失衡警示' : 'AI Offense/Defense Alert'}</span>
+          <div class="fhfs-banner-title">⚡ ${esc(isZh ? cat.titleZh : cat.titleEn)}</div>
+          <span class="fhfs-pill ${cat.tier === 'market_signal' ? 'warn' : 'danger'}">${esc(isZh ? cat.badgeZh : cat.badgeEn)}</span>
         </div>
-        <div class="fhfs-banner-text">${esc(isZh ? tc.summaryZh : tc.summaryEn)}</div>
+        <div class="fhfs-banner-text">${esc(isZh ? cat.summaryZh : cat.summaryEn)}</div>
+        ${bm && cat.tier === 'market_signal' ? `
+          <div style="font-size:11.3px;color:var(--ink-secondary);padding-top:4px;border-top:1px dashed var(--border-hairline);">
+            📌 <strong>${esc(isZh ? bm.badgeZh : bm.badgeEn)}：</strong>${esc(isZh ? bm.titleZh : bm.titleEn)}
+          </div>
+        ` : ''}
         <div class="fhfs-takeaways">
           ${takeaways.map((t, idx) => `<div class="fhfs-takeaway-item"><strong>0${idx + 1}.</strong> ${esc(t)}</div>`).join('')}
         </div>

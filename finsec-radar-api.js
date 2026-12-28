@@ -24,10 +24,34 @@ function jsonResponse(data, status = 200, cacheMaxAge = 0) {
   });
 }
 
-function getBeijingNow() {
-  const d = new Date(Date.now() + 8 * 3600 * 1000);
+function getBeijingDateParts(nowMs = Date.now()) {
+  const d = new Date(nowMs + 8 * 3600 * 1000);
   const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  const year = d.getUTCFullYear();
+  const month = pad(d.getUTCMonth() + 1);
+  const day = pad(d.getUTCDate());
+  return {
+    year,
+    dateStr: `${year}-${month}-${day}`,
+    tsStr: `${year}-${month}-${day} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`
+  };
+}
+
+function getBeijingNow(nowMs = Date.now()) {
+  return getBeijingDateParts(nowMs).tsStr;
+}
+
+function truncateChars(str, maxLen = 20) {
+  const chars = Array.from(String(str || '').trim());
+  return chars.length <= maxLen ? chars.join('') : chars.slice(0, maxLen).join('');
+}
+
+function daysBetweenDateStr(dateStr, nowMs = Date.now()) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}/.test(String(dateStr))) return 999;
+  const parsed = Date.parse(`${String(dateStr).slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(parsed)) return 999;
+  const bjNow = nowMs + 8 * 3600 * 1000;
+  return (bjNow - parsed) / (24 * 3600 * 1000);
 }
 
 async function loadBaseline(env, url) {
@@ -288,6 +312,150 @@ export function computeRadarMetrics({ layers, cnEtfs, globalBellwethers, csi300Q
   };
 }
 
+export function buildLiveCatalystAndHeadlines({
+  nowMs = Date.now(),
+  triggerCase = null,
+  osintFeed = [],
+  metrics,
+  supplyChainLayers = []
+}) {
+  const { year, dateStr } = getBeijingDateParts(nowMs);
+  const sortedLayers = [...(supplyChainLayers || [])].sort(
+    (a, b) => Number(b?.stats?.avgPct ?? -999) - Number(a?.stats?.avgPct ?? -999)
+  );
+  const topLayer = sortedLayers[0] || null;
+  const topLayerName = topLayer?.id === 'upstream_crypto_hw'
+    ? 'L1 密码芯片/HSM'
+    : (topLayer?.id === 'mid_upstream_identity_ai'
+      ? 'L2 AI反欺诈/身份'
+      : (topLayer?.id === 'midstream_fin_xinchuang' ? 'L3 金融核心信创' : '金融安全核心链'));
+  const topLayerPct = Number(topLayer?.stats?.avgPct ?? 0);
+  const fmtSigned = (v) => `${v > 0 ? '+' : ''}${Number(v).toFixed(2)}%`;
+
+  // 1. Determine Live Catalyst with strict time-decay (Tier 1: <=72h OSINT / fresh trigger -> Tier 2: Live Market Signal)
+  const freshOsint = (osintFeed || []).find((item) => {
+    const age = daysBetweenDateStr(item?.date, nowMs);
+    return age >= -1 && age <= 3 && item?.url;
+  });
+  const triggerAge = triggerCase ? daysBetweenDateStr(triggerCase.date, nowMs) : 999;
+
+  let liveCatalyst;
+  if (freshOsint) {
+    liveCatalyst = {
+      tier: 'live_osint',
+      isFresh: true,
+      date: freshOsint.date || dateStr,
+      badgeZh: `72h 全球实时催化 · ${freshOsint.tag || '金融网安'}`,
+      badgeEn: `72h Live OSINT · ${freshOsint.tag || 'FinSec'}`,
+      tag: freshOsint.tag || '金融网安',
+      titleZh: freshOsint.title,
+      titleEn: freshOsint.title,
+      summaryZh: `来源：${freshOsint.source || 'GDELT OSINT'}（${freshOsint.date || dateStr}）。全球金融安全催化持续发酵，今日 A 股情绪温度 ${metrics.cnPulseTemp}/100（${metrics.cnPulseZone.labelZh}），${topLayerName} 领跑（${fmtSigned(topLayerPct)}）。`,
+      summaryEn: `Source: ${freshOsint.source || 'GDELT OSINT'} (${freshOsint.date || dateStr}). A-Share pulse ${metrics.cnPulseTemp}/100; ${topLayerName} leads (${fmtSigned(topLayerPct)}).`,
+      url: freshOsint.url || ''
+    };
+  } else if (triggerCase && triggerAge >= -1 && triggerAge <= 3) {
+    liveCatalyst = {
+      tier: 'fresh_event',
+      isFresh: true,
+      date: triggerCase.date,
+      badgeZh: `近 72h 突发样本 · ${triggerCase.date}`,
+      badgeEn: `72h Breaking Case · ${triggerCase.date}`,
+      tag: '银行攻击',
+      titleZh: triggerCase.titleZh,
+      titleEn: triggerCase.titleEn,
+      summaryZh: triggerCase.summaryZh,
+      summaryEn: triggerCase.summaryEn,
+      url: ''
+    };
+  } else {
+    // Auto-switch to Today's Live Market & Cross-Market Signal when no 72h breaking attack exists
+    const leaderTxt = topLayer?.stats?.leader
+      ? `领涨样本 ${topLayer.stats.leader.name}(${topLayer.stats.leader.code}) ${fmtSigned(topLayer.stats.leader.pct)}`
+      : '';
+    liveCatalyst = {
+      tier: 'market_signal',
+      isFresh: true,
+      date: dateStr,
+      badgeZh: `今日盘面实时信号 · ${dateStr}`,
+      badgeEn: `Live Market Signal · ${dateStr}`,
+      tag: metrics.resonance.code === 'GLOBAL_LEAD' ? '跨市场温差' : '盘面轮动',
+      titleZh: `${metrics.resonance.labelZh}：${topLayerName}表现领先（${fmtSigned(topLayerPct)}）`,
+      titleEn: `${metrics.resonance.labelEn}: ${topLayerName} leads (${fmtSigned(topLayerPct)})`,
+      summaryZh: `截至 ${dateStr}，A 股金融安全情绪温度 ${metrics.cnPulseTemp}/100（${metrics.cnPulseZone.labelZh}），美股网安 ETF 均涨 ${fmtSigned(metrics.globalEtfAvgPct)}，海外-A股温差 ${fmtSigned(metrics.crossSpread)}。${leaderTxt ? leaderTxt + '。' : ''}${metrics.cnPulseZone.actionZh}`,
+      summaryEn: `As of ${dateStr}, A-share FinSec temp ${metrics.cnPulseTemp}/100, US cyber ETFs ${fmtSigned(metrics.globalEtfAvgPct)}, spread ${fmtSigned(metrics.crossSpread)}.`,
+      url: ''
+    };
+  }
+
+  // Historical Benchmark (clearly labeled so old news never pretends to be breaking today)
+  const historicalBenchmark = triggerCase
+    ? {
+        ...triggerCase,
+        isArchived: triggerAge > 7,
+        badgeZh: triggerAge > 7 ? `历史典型标杆案 · ${triggerCase.date}` : `近期标杆案例 · ${triggerCase.date}`,
+        badgeEn: triggerAge > 7 ? `Archived Case · ${triggerCase.date}` : `Recent Case · ${triggerCase.date}`
+      }
+    : null;
+
+  // 2. Synthesize 3 Daily Dynamic Headlines (each strictly <= 20 Unicode code points)
+  const temp = Math.round(Number(metrics.cnPulseTemp || 50));
+  let hTemp;
+  if (temp >= 72) {
+    hTemp = `网安脉冲${temp}分！防追高看这四层`;
+  } else if (temp < 48) {
+    hTemp = `金融安全降温${temp}分，四层低吸图`;
+  } else {
+    hTemp = `金融安全温度${temp}分，四层轮动图`;
+  }
+
+  let hLeader;
+  if (metrics.resonance.code === 'GLOBAL_LEAD') {
+    hLeader = '美股网安领跑，A股四层映射窗';
+  } else if (metrics.resonance.code === 'CN_OVERHEAT') {
+    hLeader = 'A股网安脉冲过热，四层防追高';
+  } else if (topLayer?.id === 'upstream_crypto_hw') {
+    hLeader = '密码芯片领涨，金融安全四层图';
+  } else if (topLayer?.id === 'mid_upstream_identity_ai') {
+    hLeader = 'AI反欺诈走强，金融安全看四层';
+  } else if (topLayer?.id === 'midstream_fin_xinchuang') {
+    hLeader = '金融信创领跑，四层供应链梳理';
+  } else {
+    hLeader = '中美网安共振，普通人看这四层';
+  }
+
+  let hCatalyst;
+  if (liveCatalyst.tier === 'live_osint' || liveCatalyst.tier === 'fresh_event') {
+    if (liveCatalyst.tag === '后量子 PQC') {
+      hCatalyst = '后量子换锁提速，普通人看四层';
+    } else if (liveCatalyst.tag === '强监管合规') {
+      hCatalyst = '金融强监管落地，安全看这四层';
+    } else {
+      hCatalyst = '银行再遭攻击，普通人看这四层';
+    }
+  } else {
+    hCatalyst = `${year}金融换锁潮：普通人看四层`;
+  }
+
+  const rawHeadlines = [
+    { id: 'live_temp',     tagZh: '今日温度', zh: hTemp },
+    { id: 'live_leader',   tagZh: '领涨/温差', zh: hLeader },
+    { id: 'live_catalyst', tagZh: liveCatalyst.tier === 'market_signal' ? '周期主线' : '72h突发', zh: hCatalyst }
+  ];
+
+  const dynamicHeadlines = rawHeadlines.map((item) => {
+    const clean = truncateChars(item.zh, 20);
+    return {
+      id: item.id,
+      tagZh: item.tagZh,
+      zh: clean,
+      charCount: Array.from(clean).length
+    };
+  });
+
+  return { liveCatalyst, historicalBenchmark, dynamicHeadlines };
+}
+
 export function evaluateCandidate(body) {
   const name = String(body?.name || '自定义标的').trim().slice(0, 32);
   const finRevPct = Number(body?.finRevPct ?? 30);
@@ -495,6 +663,14 @@ export async function handleFinSecRadarRequest(request, env, url) {
       ? [...(baseline.fallbackOsint || []).slice(0, 1), ...liveOsint].slice(0, 7)
       : (baseline.fallbackOsint || []);
 
+    const { liveCatalyst, historicalBenchmark, dynamicHeadlines } = buildLiveCatalystAndHeadlines({
+      nowMs: Date.now(),
+      triggerCase: baseline.triggerCase,
+      osintFeed,
+      metrics,
+      supplyChainLayers
+    });
+
     const payload = {
       ok: true,
       fetchedAt: getBeijingNow(),
@@ -508,6 +684,9 @@ export async function handleFinSecRadarRequest(request, env, url) {
       },
       meta: baseline.meta,
       triggerCase: baseline.triggerCase,
+      liveCatalyst,
+      historicalBenchmark,
+      dynamicHeadlines,
       kpis: baseline.kpis,
       metrics,
       cnEtfs,
