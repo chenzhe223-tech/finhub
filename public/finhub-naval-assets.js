@@ -891,15 +891,39 @@
   const USN_FLEET_DOSSIERS = [
     {
       code: '7th',
+      num: '7TH',
       title: '美海军第 7 舰队',
       shortTitle: '第 7 舰队 · 西太平洋 / 印太前沿',
       nameEn: 'United States Seventh Fleet',
       established: '1943年03月',
-      hq: '日本神奈川县横须贺海军基地 (Yokosuka)',
-      flagship: 'LCC-19 蓝岭号两栖指挥舰 (USS Blue Ridge)',
-      combatantCommand: '美国印太司令部 (USINDOPACOM) · 太平洋舰队',
+      hq: '日本横须贺海军基地 (Yokosuka)',
+      flagship: 'LCC-19 蓝岭号指挥舰 (USS Blue Ridge)',
+      combatantCommand: '美国印太司令部 (USINDOPACOM)',
+      aorAreaShort: '1.24 亿 km² · 日期变更线以西至印巴边界',
       aorArea: '约 1.24 亿平方公里，覆盖国际日期变更线以西至印巴边界、千岛群岛至南极的整个西太平洋与东印度洋',
       zoneShort: '东海 · 台海 · 南海 · 菲律宾海 · 马六甲',
+      aorBounds: [92, 162, -12, 48],
+      hqCoord: [139.67, 35.29],
+      baseCoords: [
+        { name: '横须贺 HQ', lon: 139.67, lat: 35.29, hq: true },
+        { name: '佐世保', lon: 129.72, lat: 33.16 },
+        { name: '冲绳', lon: 127.90, lat: 26.30 },
+        { name: '关岛', lon: 144.66, lat: 13.44 },
+        { name: '新加坡樟宜', lon: 104.00, lat: 1.32 }
+      ],
+      chokepointCoords: [
+        { name: '台湾海峡', lon: 119.5, lat: 24.1 },
+        { name: '马六甲海峡', lon: 101.2, lat: 2.5 },
+        { name: '宫古海峡', lon: 125.8, lat: 25.3 }
+      ],
+      fleetScale: '常备 50–70 艘舰艇 · ~150 架战机 · 2.7 万人',
+      taskForces: [
+        { code: 'CTF-70', desc: '航母打击群与前沿水面主力（常驻 CSG-5 + 巡洋/驱逐舰中队）' },
+        { code: 'CTF-71', desc: '前沿驱逐舰防空反导中队 (DESRON 15，驻横须贺)' },
+        { code: 'CTF-74', desc: '西太核潜艇部队（攻击核潜艇 SSN，驻关岛与轮换）' },
+        { code: 'CTF-76', desc: '远征打击两栖戒备群（驻佐世保，搭载第 31 海军陆战远征队）' }
+      ],
+      escortProfile: '常驻横须贺第 15 驱逐舰中队（9+ 艘阿利·伯克级宙斯盾驱逐舰）、提康德罗加级巡洋舰、关岛基地洛杉矶/弗吉尼亚级核潜艇及 P-8A 反潜巡逻机中队。',
       keyChokepoints: ['台湾海峡', '马六甲海峡', '宫古海峡', '巴士海峡', '巽他/龙目海峡'],
       keyBases: ['日本横须贺 (航母前沿母港)', '日本佐世保 (两栖前沿母港)', '日本冲绳白滩', '关岛阿普拉港', '新加坡樟宜补给站', '韩国釜山/镇海'],
       forceStructure: '美军规模最大的前沿部署编号舰队，常态保持约 50–70 艘水面舰艇与潜艇、约 150 架战机及 2.7 万余名官兵；核心为 1 支常驻前沿航母打击群 (CSG-5) + 1 支前沿两栖戒备群 + 轮换增援 CSG。',
@@ -909,6 +933,7 @@
     },
     {
       code: '5th',
+      num: '5TH',
       title: '美海军第 5 舰队',
       shortTitle: '第 5 舰队 · 中东 / 波斯湾 / 红海',
       nameEn: 'United States Fifth Fleet',
@@ -916,10 +941,32 @@
       hq: '巴林麦纳麦海军支援设施 (NSA Bahrain)',
       flagship: '岸基联合海上指挥中心 (NAVCENT / CMF)',
       combatantCommand: '美国中央司令部 (USCENTCOM)',
-      aorArea: '约 650 万平方公里，涵盖波斯湾、红海、阿曼湾、亚丁湾、阿拉伯海及部分印度洋海域',
+      aorAreaShort: '650 万 km² · 波斯湾 / 红海 / 阿拉伯海',
+      aorArea: '约 650 万平方公里，涵盖波斯湾、红海、阿曼湾、亚丁湾、阿拉伯海及部分印度洋海域，直接拱卫全球核心油气通道',
       zoneShort: '红海 · 曼德海峡 · 霍尔木兹 · 阿拉伯海',
+      aorBounds: [30, 74, 4, 34],
+      hqCoord: [50.60, 26.21],
+      baseCoords: [
+        { name: '巴林麦纳麦 HQ', lon: 50.60, lat: 26.21, hq: true },
+        { name: '杰贝阿里', lon: 55.06, lat: 25.01 },
+        { name: '阿曼杜库姆', lon: 57.70, lat: 19.66 },
+        { name: '吉布提', lon: 43.15, lat: 11.58 }
+      ],
+      chokepointCoords: [
+        { name: '霍尔木兹海峡', lon: 56.3, lat: 26.5 },
+        { name: '曼德海峡', lon: 43.3, lat: 12.6 },
+        { name: '苏伊士南口', lon: 32.6, lat: 29.9 }
+      ],
+      fleetScale: '轮换 1–2 支 CSG/ARG · 20–35 艘护航/扫雷舰 · 第 59 无人集群',
+      taskForces: [
+        { code: 'CTF-50', desc: '中东航母打击与远程海空威慑特遣队（轮换核航母 + 宙斯盾护航）' },
+        { code: 'CTF-51', desc: '中东两栖戒备与快速危机响应特遣队（ARG / MEU）' },
+        { code: 'CTF-52', desc: '波斯湾与红海水雷对抗/通道清扫特遣队（复仇者级扫雷舰 + MH-53E）' },
+        { code: 'CTF-59', desc: '美海军首支人工智能与无人水面艇/无人机海上感知特遣集群' }
+      ],
+      escortProfile: '由大西洋/太平洋舰队轮换派驻宙斯盾驱逐舰承担红海防空反导（标-2/标-6 拦截无人机与反舰弹道导弹），常驻巴林扫雷与快速巡逻编队并统筹 40+ 国联合海上力量 (CMF)。',
       keyChokepoints: ['霍尔木兹海峡', '曼德海峡', '苏伊士运河南口'],
-      keyBases: ['巴林麦纳麦 (舰队司令部)', '阿联酋杰贝阿里港', '阿曼杜库姆港', '吉布提莱蒙尼尔营外港', '卡塔尔乌代德协同设施'],
+      keyBases: ['巴林麦纳麦 (舰队司令部)', '阿联酋杰贝阿里港 (最大海外靠泊港)', '阿曼杜库姆深水港', '吉布提莱蒙尼尔营外港', '卡塔尔乌代德协同设施'],
       forceStructure: '由大西洋/太平洋舰队轮换派驻 1–2 支航母打击群或两栖戒备群，配属驱逐舰防空反导护航编队、扫雷舰、海岸警卫队巡逻艇及第 59 特遣队（无人水面艇/无人机集群）。',
       coreMission: '维护全球核心能源咽喉（霍尔木兹与曼德海峡）通航安全、红海防空反导护航、打击海上非对称威胁及联合多国海上特遣队 (CMF) 行动。',
       colorLight: '#D97706',
@@ -927,17 +974,40 @@
     },
     {
       code: '6th',
+      num: '6TH',
       title: '美海军第 6 舰队',
       shortTitle: '第 6 舰队 · 地中海 / 欧非周边',
       nameEn: 'United States Sixth Fleet',
       established: '1950年02月',
       hq: '意大利那不勒斯海军支援设施 (NSA Naples)',
-      flagship: 'LCC-20 惠特尼山号两栖指挥舰 (USS Mount Whitney · 驻加埃塔)',
-      combatantCommand: '美国欧洲司令部 (USEUCOM) & 非洲司令部 (USAFRICOM)',
-      aorArea: '覆盖东大西洋、整个地中海、黑海周边、波罗的海、北海及非洲东西两岸海域（跨欧洲与非洲两大司令部）',
+      flagship: 'LCC-20 惠特尼山号指挥舰 (驻加埃塔)',
+      combatantCommand: '美欧洲司令部 (USEUCOM) & 非洲司令部',
+      aorAreaShort: '跨欧非两大战区 · 地中海 / 黑海周边 / 东大西洋',
+      aorArea: '覆盖东大西洋、整个地中海、黑海周边、波罗的海、北海及非洲东西两岸海域（同时支援欧洲与非洲两大司令部）',
       zoneShort: '东地中海 · 黎凡特 · 黑海外围 · 东大西洋',
+      aorBounds: [-16, 44, 24, 62],
+      hqCoord: [14.27, 40.85],
+      baseCoords: [
+        { name: '那不勒斯 HQ', lon: 14.27, lat: 40.85, hq: true },
+        { name: '西班牙罗塔', lon: -6.35, lat: 36.62 },
+        { name: '希腊苏达湾', lon: 24.15, lat: 35.49 },
+        { name: '西戈内拉', lon: 14.92, lat: 37.40 }
+      ],
+      chokepointCoords: [
+        { name: '直布罗陀海峡', lon: -5.6, lat: 36.0 },
+        { name: '博斯普鲁斯', lon: 29.1, lat: 41.1 },
+        { name: '苏伊士北口', lon: 32.3, lat: 31.3 }
+      ],
+      fleetScale: '常驻指挥舰 + 罗塔宙斯盾反导中队 + 轮换 CSG/ARG',
+      taskForces: [
+        { code: 'CTF-60', desc: '欧洲与地中海航母打击/水面作战特遣队' },
+        { code: 'CTF-64', desc: '北约欧洲海基弹道导弹防御 (BMD) 宙斯盾驱逐舰特遣队' },
+        { code: 'CTF-67', desc: '西戈内拉 P-8A 岸基海上反潜巡逻与侦察航空联队' },
+        { code: 'CTF-69', desc: '地中海与北大西洋攻击/巡航导弹核潜艇特遣队' }
+      ],
+      escortProfile: '常驻西班牙罗塔 4–6 艘宙斯盾驱逐舰 (FDNF-E) 执行欧洲反导值班，配属希腊苏达湾深水航母/潜艇补给节点，与北约常备海上力量 (SNMG) 高频联演。',
       keyChokepoints: ['直布罗陀海峡', '博斯普鲁斯海峡外围', '苏伊士运河北口', '丹麦海峡'],
-      keyBases: ['意大利那不勒斯 & 加埃塔', '西班牙罗塔 (4–6艘宙斯盾驱逐舰常驻)', '希腊苏达湾 (克里特岛深水锚地)', '意大利西戈内拉 (反潜巡逻航空基地)'],
+      keyBases: ['意大利那不勒斯 & 加埃塔 (旗舰驻地)', '西班牙罗塔 (宙斯盾反导母港)', '希腊苏达湾 (克里特岛深水港)', '意大利西戈内拉 (P-8A 反潜航空基地)'],
       forceStructure: '常驻前沿指挥舰 + 西班牙罗塔前沿驱逐舰中队 (FDNF-E，承担欧洲弹道导弹防御 BMD) + 轮换航母/两栖打击群 + 核潜艇与 P-8A 反潜中队。',
       coreMission: '支撑北约东翼与地中海集体防务、执行欧洲海基反导任务、对东地中海与黎凡特/红海北向方向提供快速海空机动支援。',
       colorLight: '#EA580C',
@@ -945,15 +1015,37 @@
     },
     {
       code: '2nd',
+      num: '2ND',
       title: '美海军第 2 舰队',
       shortTitle: '第 2 舰队 · 北大西洋 / 美东与船厂',
       nameEn: 'United States Second Fleet',
       established: '1950年02月 (2018年重建)',
       hq: '美国弗吉尼亚州诺福克海军基地 (NS Norfolk)',
-      flagship: '诺福克大西洋舰队指挥中心',
-      combatantCommand: '美国北方司令部 (USNORTHCOM) / 美国舰队司令部 (USFFC)',
-      aorArea: '覆盖美国东海岸、北大西洋至北极圈及巴伦支海方向航道，是美军大西洋方向战备生成与跨洋投送枢纽',
+      flagship: '诺福克大西洋舰队联合作战指挥中心',
+      combatantCommand: '美北方司令部 (USNORTHCOM) / 美舰队司令部',
+      aorAreaShort: '美东海岸 · 北大西洋 · 北极航道与大西洋造船体系',
+      aorArea: '覆盖美国东海岸、北大西洋至北极圈及巴伦支海方向航道，是美军大西洋方向战备生成、核航母建造大修与跨洋投送核心枢纽',
       zoneShort: '北大西洋 · 美东 · 诺福克 & 纽波特纽斯船厂',
+      aorBounds: [-94, -14, 16, 62],
+      hqCoord: [-76.30, 36.95],
+      baseCoords: [
+        { name: '诺福克 HQ', lon: -76.30, lat: 36.95, hq: true },
+        { name: '纽波特纽斯船厂', lon: -76.45, lat: 37.05 },
+        { name: '金斯湾核潜艇港', lon: -81.55, lat: 30.80 },
+        { name: '新伦敦潜艇港', lon: -72.09, lat: 41.39 }
+      ],
+      chokepointCoords: [
+        { name: 'GIUK 缺口', lon: -24.0, lat: 62.5 },
+        { name: '佛罗里达海峡', lon: -80.2, lat: 24.5 }
+      ],
+      fleetScale: '美东全部大西洋核航母/两栖母港池 + RCOH/PIA 船厂维护体系',
+      taskForces: [
+        { code: 'CTF-20', desc: '北大西洋水面作战、航母战备认证 (COMPTUEX) 与远征投送' },
+        { code: 'CSG-12 / CSG-8', desc: '福特号/杜鲁门号/艾森豪威尔号等大西洋航母打击群编成管理' },
+        { code: 'RCOH / PIA', desc: '纽波特纽斯与诺福克船厂核燃料中期换料大修及周期增量维护' },
+        { code: 'JFC Norfolk', desc: '与北约大西洋联合部队司令部协同监控 GIUK 反潜走廊' }
+      ],
+      escortProfile: '诺福克基地常驻美军约半数现役航母打击群、大西洋两栖戒备群及战略/攻击核潜艇部队，承担向第 6 / 第 5 舰队持续轮换输出战备兵力的后方枢纽职能。',
       keyChokepoints: ['GIUK 缺口 (格陵兰-冰岛-英国)', '佛罗里达海峡', '圣劳伦斯入海口'],
       keyBases: ['弗吉尼亚诺福克 (全球最大海军基地)', '纽波特纽斯造船厂 (全美唯一核航母建造/RCOH大修厂)', '诺福克海军船厂 (PIA维护)', '佐治亚金斯湾 (战略核潜艇基地)'],
       forceStructure: '负责美东全部大西洋航母打击群、两栖群的维护（RCOH/PIA/SRA）、战备认证、训练与跨大西洋向第 6 / 第 5 舰队的兵力投送。',
@@ -963,17 +1055,39 @@
     },
     {
       code: '3rd',
+      num: '3RD',
       title: '美海军第 3 舰队',
       shortTitle: '第 3 舰队 · 东太平洋 / 美西与船厂',
       nameEn: 'United States Third Fleet',
       established: '1943年03月 (1973年重组)',
-      hq: '美国加州圣迭戈洛马角海军基地 (Point Loma, San Diego)',
+      hq: '美国加州圣迭戈洛马角海军基地 (San Diego)',
       flagship: '圣迭戈东太平洋指挥中心',
       combatantCommand: '美国印太司令部 (USINDOPACOM) · 太平洋舰队',
+      aorAreaShort: '1.29 亿 km² · 美西海岸至日期变更线与夏威夷',
       aorArea: '约 1.29 亿平方公里，覆盖美国西海岸至国际日期变更线的整个东太平洋、夏威夷、阿拉斯加与白令海方向',
       zoneShort: '东太平洋 · 圣迭戈 · 布雷默顿船厂 · 夏威夷',
+      aorBounds: [-176, -108, 8, 62],
+      hqCoord: [-117.24, 32.68],
+      baseCoords: [
+        { name: '圣迭戈 HQ', lon: -117.24, lat: 32.68, hq: true },
+        { name: '布雷默顿 DPIA船厂', lon: -122.64, lat: 47.56 },
+        { name: '珍珠港', lon: -157.95, lat: 21.35 },
+        { name: '埃弗雷特', lon: -122.22, lat: 47.99 }
+      ],
+      chokepointCoords: [
+        { name: '夏威夷中太航道', lon: -157.8, lat: 21.3 },
+        { name: '阿留申水道', lon: -168.0, lat: 53.5 }
+      ],
+      fleetScale: '美西庞大航母/两栖兵力池 · RIMPAC 环太军演主办方',
+      taskForces: [
+        { code: 'CSG-1 / 3 / 9 / 11', desc: '文森号、林肯号、罗斯福号、尼米兹号太平洋航母打击群本土母港与轮换' },
+        { code: 'DPIA 布雷默顿', desc: '普吉特湾海军船厂承担核航母干坞增量维护（含里根号 DPIA）' },
+        { code: 'CTF-31 / RIMPAC', desc: '主办全球最大规模“环太平洋 (RIMPAC)”多国联合海上演习' },
+        { code: '3rd Fleet Forward', desc: '战时或危机期可越过日期变更线与第 7 舰队并行前推指挥' }
+      ],
+      escortProfile: '圣迭戈与珍珠港集结太平洋舰队主力宙斯盾巡驱舰、无人水面舰发展中队 (USVDIV-1) 与核潜艇编队，向西太第 7 舰队与中东第 5 舰队源源不断输送轮换航母与两栖力量。',
       keyChokepoints: ['白令海峡', '阿留申群岛水道', '夏威夷中太航道'],
-      keyBases: ['加州圣迭戈 (美西核心航母/两栖母港)', '华盛顿州布雷默顿 / 普吉特湾海军船厂 (DPIA干坞大修)', '华盛顿州埃弗雷特', '夏威夷珍珠港 (太平洋舰队总部)'],
+      keyBases: ['加州圣迭戈 (美西核心航母/两栖母港)', '华盛顿州布雷默顿 / 普吉特湾船厂 (DPIA干坞)', '华盛顿州埃弗雷特', '夏威夷珍珠港 (太平洋舰队总部)'],
       forceStructure: '拥有美军最庞大的航母打击群与两栖戒备群本土兵力池，同时承担“环太平洋 (RIMPAC)”多国军演主办与向第 7 舰队的前推指挥协同。',
       coreMission: '保障美西与中东太平洋海空安全、负责太平洋舰队主力舰艇干坞维护（DPIA）与战备训练，并在必要时越过日期变更线执行“第 3 舰队前沿行动”。',
       colorLight: '#059669',
@@ -981,6 +1095,7 @@
     },
     {
       code: '4th',
+      num: '4TH',
       title: '美海军第 4 舰队',
       shortTitle: '第 4 舰队 · 加勒比海 / 中南美',
       nameEn: 'United States Fourth Fleet',
@@ -988,10 +1103,32 @@
       hq: '美国佛罗里达州梅波特海军基地 (NS Mayport)',
       flagship: '梅波特美军南方海军司令部 (USNAVSO)',
       combatantCommand: '美国南方司令部 (USSOUTHCOM)',
+      aorAreaShort: '加勒比海 · 巴拿马运河 · 中南美洲双洋海域',
       aorArea: '覆盖加勒比海、中美洲与南美洲周边大西洋及东太平洋水域（不含墨西哥近海），紧邻巴拿马运河战略通道',
       zoneShort: '加勒比海 · 巴拿马运河周边 · 南美海域',
+      aorBounds: [-102, -32, -42, 34],
+      hqCoord: [-81.40, 30.39],
+      baseCoords: [
+        { name: '梅波特 HQ', lon: -81.40, lat: 30.39, hq: true },
+        { name: '基韦斯特', lon: -81.78, lat: 24.55 },
+        { name: '关塔那摩湾', lon: -75.15, lat: 19.90 },
+        { name: '波多黎各', lon: -66.10, lat: 18.46 }
+      ],
+      chokepointCoords: [
+        { name: '巴拿马运河', lon: -79.7, lat: 9.1 },
+        { name: '尤卡坦海峡', lon: -85.8, lat: 21.5 },
+        { name: '向风海峡', lon: -73.8, lat: 20.0 }
+      ],
+      fleetScale: '濒海战斗舰 (LCS) · 驱逐舰 · 远征快船 (EPF) · 轮换两栖编队',
+      taskForces: [
+        { code: 'DESRON 40', desc: '梅波特驱逐舰与濒海战斗舰 (LCS) 前沿水面巡逻中队' },
+        { code: 'JIATF South', desc: '基韦斯特南方联合跨部门特遣队（加勒比海上拦截与态势感知）' },
+        { code: 'UNITAS', desc: '主导全球历史最悠久的“南方海域”拉美多国海军年度联演' },
+        { code: 'USNS Comfort', desc: '协调医疗船“舒适号”与远征快船执行拉美医疗人道与灾备响应' }
+      ],
+      escortProfile: '不常驻固定航母打击群，而是灵活调用梅波特濒海战斗舰 (LCS)、伯克级驱逐舰、海岸警卫队巡逻舰及大西洋轮换两栖戒备群（如硫磺岛号）保障西半球航道安全。',
       keyChokepoints: ['巴拿马运河', '尤卡坦海峡', '向风海峡', '麦哲伦海峡'],
-      keyBases: ['佛罗里达梅波特 (舰队司令部与驱逐舰/濒海舰母港)', '古巴关塔那摩湾基地', '佛罗里达基韦斯特联合特遣基地', '波多黎各前沿补给点'],
+      keyBases: ['佛罗里达梅波特 (舰队司令部与驱逐舰/LCS母港)', '古巴关塔那摩湾基地', '佛罗里达基韦斯特联合特遣基地', '波多黎各前沿补给点'],
       forceStructure: '以濒海战斗舰 (LCS)、驱逐舰、远征快速运输船 (EPF)、医院船及轮换两栖戒备群为主，协同美国海岸警卫队与拉美多国海军开展联合行动。',
       coreMission: '维护巴拿马运河与加勒比海上通道安全、海上禁毒与反跨国非法活动、人道主义救援以及“南方海域 (UNITAS)”拉美多国联合演训。',
       colorLight: '#0284C7',

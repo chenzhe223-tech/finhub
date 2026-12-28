@@ -172,7 +172,8 @@ for (const lay of sp.LAYOUTS) {
         assert.ok(allTxt.includes('CVN-74') && allTxt.includes('CVN-76'), `Missing maintenance ships CVN-74/76 in usn_global_fleets@${fmt.id}`);
       }
       if (lay.id === 'usn_fleet_single') {
-        assert.ok(allTxt.includes('责任防区（AOR）与核心海军基地网') && allTxt.includes('常备兵力结构与核心战略使命'), `Missing command/AOR sections in usn_fleet_single@${fmt.id}`);
+        assert.ok(allTxt.includes('舰队指挥体系与防区概况') && allTxt.includes('下辖核心特遣部队（Task Forces）编成'), `Missing command/CTF sections in usn_fleet_single@${fmt.id}`);
+        assert.ok(!allTxt.includes('满…') && !allTxt.includes('舰…') && !allTxt.includes('航…'), `Spec label truncated in usn_fleet_single@${fmt.id}`);
       }
     }
   }
