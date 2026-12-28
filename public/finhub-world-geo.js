@@ -208,7 +208,7 @@
     return segments;
   }
 
-  // Real oceanic maritime shipping lanes following true sea channels (no overland shortcuts)
+  // Real oceanic maritime shipping lanes following true sea channels (dense ocean-only waypoints, zero overland crossing)
   const REAL_TRADE_ROUTES = [
     {
       id: 'asia-eu-suez',
@@ -217,10 +217,12 @@
       primary: true,
       speed: 0.22,
       points: [
-        [121.8, 31.0], [120.2, 23.8], [114.2, 21.8], [109.5, 11.5], [103.8, 1.2],
-        [100.4, 3.6], [94.5, 6.2], [80.4, 5.4], [69.0, 10.5], [53.5, 13.0],
-        [43.4, 12.6], [38.5, 20.5], [32.6, 30.8], [26.0, 34.5], [14.8, 36.2],
-        [3.0, 37.2], [-5.6, 36.0], [-10.0, 39.5], [-6.5, 49.0], [4.2, 51.9]
+        [122.4, 30.8], [120.0, 24.0], [115.2, 20.5], [111.5, 13.5], [107.2, 5.8],
+        [103.8, 1.2], [100.3, 3.8], [95.0, 6.2], [87.2, 5.4], [80.4, 4.8],
+        [72.2, 8.8], [62.0, 12.6], [52.0, 12.8], [43.4, 12.6], [40.2, 18.0],
+        [36.8, 24.4], [33.2, 29.8], [32.3, 31.6], [25.5, 34.4], [17.0, 35.6],
+        [10.8, 37.5], [2.5, 37.2], [-5.6, 36.0], [-10.8, 38.2], [-11.0, 44.5],
+        [-6.0, 49.5], [3.6, 52.0]
       ]
     },
     {
@@ -231,9 +233,10 @@
       detour: true,
       speed: 0.16,
       points: [
-        [103.8, 1.2], [90.0, -4.0], [72.0, -14.0], [52.0, -25.0],
-        [32.0, -34.0], [18.2, -35.8], [7.0, -24.0], [-6.0, -5.0],
-        [-18.5, 14.0], [-15.0, 32.0], [-10.0, 39.5]
+        [103.8, 1.2], [97.5, 4.5], [88.5, -2.0], [76.5, -11.0], [63.5, -20.5],
+        [50.5, -28.5], [37.0, -34.5], [24.0, -37.2], [15.5, -35.8], [9.5, -29.0],
+        [4.5, -19.5], [-2.5, -9.5], [-10.5, 0.5], [-18.5, 11.5], [-20.5, 22.5],
+        [-16.5, 32.0], [-10.8, 38.2]
       ]
     },
     {
@@ -243,9 +246,19 @@
       primary: true,
       speed: 0.26,
       points: [
-        [50.5, 27.5], [56.3, 26.5], [61.5, 23.0], [67.0, 16.5],
-        [77.5, 6.5], [94.5, 6.2], [100.4, 3.6], [103.8, 1.2],
-        [111.0, 12.5], [119.5, 24.1], [129.0, 30.5], [139.8, 35.4]
+        [50.2, 27.6], [56.3, 26.5], [60.5, 23.8], [66.5, 17.5], [73.5, 10.0],
+        [80.4, 4.8], [87.2, 5.4], [95.0, 6.2], [100.3, 3.8], [103.8, 1.2],
+        [109.5, 10.5], [116.5, 19.5], [119.8, 24.1], [127.0, 29.5], [139.6, 35.3]
+      ]
+    },
+    {
+      id: 'med-atlantic-us',
+      name: '地中海—直布罗陀—跨大西洋—美东干线',
+      chokepointId: 'bosphorus',
+      primary: true,
+      speed: 0.24,
+      points: [
+        [-5.6, 36.0], [-16.0, 36.2], [-30.0, 37.2], [-46.0, 38.2], [-60.0, 39.2], [-73.5, 40.3]
       ]
     },
     {
@@ -255,8 +268,8 @@
       primary: true,
       speed: 0.20,
       points: [
-        [121.8, 31.0], [131.0, 31.5], [141.5, 35.8], [160.0, 41.0],
-        [179.0, 42.5], [-162.0, 41.5], [-138.0, 37.5], [-118.4, 33.7]
+        [122.4, 30.8], [131.5, 31.8], [141.5, 35.5], [156.0, 39.8],
+        [179.5, 41.5], [-179.5, 41.5], [-158.0, 40.8], [-138.0, 37.5], [-119.8, 33.8]
       ]
     },
     {
@@ -266,30 +279,19 @@
       primary: true,
       speed: 0.24,
       points: [
-        [-73.8, 40.4], [-74.5, 28.0], [-74.0, 18.0], [-79.7, 9.1],
-        [-84.0, 7.2], [-106.0, 14.5], [-135.0, 21.5], [-168.0, 26.5],
-        [165.0, 28.5], [142.0, 32.0], [129.0, 30.5]
+        [-73.5, 40.3], [-73.8, 32.0], [-73.5, 24.0], [-74.5, 16.5], [-79.7, 9.1],
+        [-85.0, 6.2], [-98.0, 9.5], [-116.0, 15.0], [-138.0, 21.0], [-162.0, 25.5],
+        [-179.5, 27.8], [179.5, 27.8], [158.0, 30.2], [140.0, 32.8], [128.0, 30.5]
       ]
     },
     {
-      id: 'blacksea-med-atlantic',
-      name: '黑海—博斯普鲁斯—地中海—跨大西洋航线',
+      id: 'blacksea-med',
+      name: '黑海—博斯普鲁斯—爱琴海—地中海粮油线',
       chokepointId: 'bosphorus',
       primary: true,
       speed: 0.29,
       points: [
-        [31.8, 45.2], [29.1, 41.1], [25.2, 37.2], [14.8, 36.2],
-        [-5.6, 36.0], [-24.0, 36.5], [-48.0, 37.5], [-73.8, 40.4]
-      ]
-    },
-    {
-      id: 'atlantic-north',
-      name: '欧洲—跨大西洋—北美东岸干线',
-      chokepointId: 'panama',
-      primary: false,
-      speed: 0.19,
-      points: [
-        [4.2, 51.9], [-6.5, 49.0], [-28.0, 46.5], [-52.0, 43.0], [-73.8, 40.4]
+        [32.8, 44.6], [30.5, 42.5], [29.1, 41.1], [25.6, 38.2], [24.2, 35.4], [17.0, 35.6]
       ]
     }
   ];
@@ -349,14 +351,47 @@
     'taiwan-strait': { dx: 64,  dy: 32, shortZh: '台湾海峡' }
   };
 
-  // Safe non-overlapping naval OSINT display markers for clean 2D/3D map view
+  // Safe non-overlapping naval OSINT display markers (kept clear of L1/L2 airspace polygons)
   const NAVAL_MAP_OFFSETS = {
-    'CVN-75': { lon: 25.0, lat: 33.5, dx: -34, dy: 12 },
-    'CVN-72': { lon: 63.0, lat: 14.0, dx: 0,   dy: 18 },
-    'CVN-73': { lon: 136.5, lat: 25.5, dx: 26, dy: 0 },
-    'CVN-70': { lon: 118.5, lat: 13.0, dx: 22, dy: 14 },
-    'CVN-78': { lon: -58.0, lat: 34.5, dx: 0,  dy: 18 }
+    'CVN-75': { lon: -32.0, lat: 24.5, dx: 0,  dy: 16 },
+    'CVN-72': { lon: 65.5,  lat: 11.5, dx: 0,  dy: 16 },
+    'CVN-73': { lon: 138.0, lat: 18.0, dx: 0,  dy: 16 },
+    'CVN-70': { lon: 152.0, lat: 27.5, dx: 0,  dy: 16 },
+    'CVN-78': { lon: -56.0, lat: 33.0, dx: 0,  dy: 16 }
   };
+
+  // Centripetal Catmull-Rom spline sampler for silky ocean curves (eliminates sharp V-bends)
+  function sampleCatmullRom(pts, stepsPerSeg) {
+    if (!Array.isArray(pts) || pts.length < 3) return pts ? pts.slice() : [];
+    const n = stepsPerSeg || 6;
+    const out = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      for (let s = 0; s < n; s++) {
+        const t = s / n;
+        const t2 = t * t;
+        const t3 = t2 * t;
+        const x = 0.5 * (
+          (2 * p1[0]) +
+          (-p0[0] + p2[0]) * t +
+          (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
+          (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
+        );
+        const y = 0.5 * (
+          (2 * p1[1]) +
+          (-p0[1] + p2[1]) * t +
+          (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
+          (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
+        );
+        out.push([x, y]);
+      }
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
 
   // Repulsion refinement solver so callout boxes never collide or exit map bounds
   function resolveCalloutCollisions(items, bounds) {
@@ -463,6 +498,7 @@
     CHOKEPOINT_CALLOUT_ANCHORS,
     NAVAL_MAP_OFFSETS,
     resolveCalloutCollisions,
+    sampleCatmullRom,
     pointsToSmoothSvgPath,
     strokeSmoothCanvasPath
   };

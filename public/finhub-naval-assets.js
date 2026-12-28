@@ -701,9 +701,11 @@
         status: statusBadge,
         statusBadge,
         statusLevel,
-        osintHits: Number(live.osintHits || 0),
-        latestHeadline: live.latestHeadline || '',
-        latestUrl: live.latestUrl || '',
+        osintMentions14d: Number(live.osintMentions14d ?? live.osintHits ?? 0),
+        osintHits: Number(live.osintMentions14d ?? live.osintHits ?? 0),
+        latestIntel: live.latestIntel || null,
+        latestHeadline: (live.latestIntel && live.latestIntel.title) || live.latestHeadline || '',
+        latestUrl: (live.latestIntel && live.latestIntel.url) || live.latestUrl || '',
         lat: live.lat,
         lon: live.lon
       });

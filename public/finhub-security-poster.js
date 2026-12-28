@@ -972,17 +972,19 @@
         const lw = r.detour ? 2.0 : (2.4 + (risk / 100) * 2.1);
         const segs = geo.splitRouteAtAntimeridian(r.points);
         segs.forEach((seg) => {
-          const pts = seg.map((ll) => toScreen(ll[0], ll[1]));
+          const smoothLL = typeof geo.sampleCatmullRom === 'function' ? geo.sampleCatmullRom(seg, 5) : seg;
+          const pts = smoothLL.map((ll) => toScreen(ll[0], ll[1]));
           ctx.save();
           if (r.detour) ctx.setLineDash([6, 4]);
-          // Glow halo
-          ctx.strokeStyle = pal.trade + (pal.isDark ? '3A' : '2A');
-          ctx.lineWidth = lw * 2.4;
-          ctx.lineCap = 'round';
-          geo.strokeSmoothCanvasPath(ctx, pts);
-          // Main lane stroke
+          if (pal.isDark) {
+            ctx.strokeStyle = pal.trade + '34';
+            ctx.lineWidth = lw * 2.1;
+            ctx.lineCap = 'round';
+            geo.strokeSmoothCanvasPath(ctx, pts);
+          }
           ctx.strokeStyle = risk >= 60 ? pal.tradeHot : pal.trade;
           ctx.lineWidth = lw;
+          ctx.lineCap = 'round';
           geo.strokeSmoothCanvasPath(ctx, pts);
           ctx.setLineDash([]);
           ctx.restore();
@@ -1133,7 +1135,7 @@
   }
 
   // ==================== Layout 1 & 2: 3D Diorama & 2D Radar Overview (Unified 3:4 Architecture) ====================
-  function drawGlobalFourFlowPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor, mode3D, timeSec) {
+  function drawGlobalFourFlowPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor, mode3D, timeSec, staticSnapshot) {
     const availH = bodyBottom - bodyTop;
     const isWide = W >= 1600;
     const kpiH = isWide ? 84 : 96;
@@ -1161,6 +1163,7 @@
             naval: spState.showNavalLayer
           },
           timeSec: typeof timeSec === 'number' ? timeSec : 1.4,
+          staticSnapshot: Boolean(staticSnapshot),
           dragPitch: spState.dragPitch,
           dragYaw: spState.dragYaw,
           radius: 14
@@ -1566,7 +1569,7 @@
       : (loopStartMs ? (Date.now() - loopStartMs) / 1000 : 1.4);
 
     if (spState.layout === 'diorama_3d') {
-      drawGlobalFourFlowPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor, true, nowSec);
+      drawGlobalFourFlowPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor, true, nowSec, Boolean(o.staticSnapshot));
       // Start live animation loop in Poster Studio preview when playing
       if (!o.staticSnapshot && !o.noLoopStart && spState.isPlaying && typeof requestAnimationFrame === 'function') {
         if (!loopStartMs) loopStartMs = Date.now();

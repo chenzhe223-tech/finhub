@@ -229,8 +229,10 @@ assert.ok(rootEl.innerHTML.includes('data-theme="dark"'), 'Theme A (dark) toggle
 api.setTheme('light');
 assert.ok(rootEl.innerHTML.includes('data-theme="light"'), 'Theme B (light) toggle failed');
 
-// Verify USN + PLAN dual sections, 6-cell specs, blueprint silhouettes & CJK IME guard on naval search
+// Verify USN + PLAN dual sections, US Navy Global Deployment Distribution AOR panel, 6-cell specs & CJK IME guard
 api.setTab('naval');
+assert.ok(rootEl.innerHTML.includes('美军舰队全球动向分布'), 'Restored US Navy Global Deployment Distribution AOR module must render');
+assert.ok(rootEl.innerHTML.includes('第 7 舰队') && rootEl.innerHTML.includes('第 5 舰队') && rootEl.innerHTML.includes('第 6 舰队'), 'All US Navy AOR fleets must render in distribution panel');
 assert.ok(rootEl.innerHTML.includes('USN · 美军主力航母与两栖编队'), 'USN section banner must render');
 assert.ok(rootEl.innerHTML.includes('PLAN · 中国海军航母与大型两栖编队'), 'PLAN section banner must render');
 assert.ok(rootEl.innerHTML.includes('CV-18 福建舰') && rootEl.innerHTML.includes('LHD-51 四川舰') && rootEl.innerHTML.includes('LHD-31 海南舰'), 'PLAN capital fleet & Type 075 must render');
@@ -241,11 +243,11 @@ api.onImeStart('naval');
 api.onSearchInput('naval', { value: 'huasheng' }, { isComposing: true });
 assert.equal(rootEl.innerHTML, beforeHtml, 'IME composition must NOT trigger re-render mid-pinyin');
 api.onImeEnd('naval', { value: '华盛顿' });
-const tabBodyHtml = rootEl.innerHTML.split('fh-sec-tab-body')[1] || '';
+const tabBodyHtml = rootEl.innerHTML.split('fh-sec-faction-banner')[1] || '';
 assert.ok(tabBodyHtml.includes('CVN-73'), 'IME commit should filter to USS George Washington (CVN-73)');
 assert.ok(!tabBodyHtml.includes('CVN-78'), 'IME commit should exclude non-matching carriers from naval list');
 api.onImeEnd('naval', { value: '福建' });
-const planBodyHtml = rootEl.innerHTML.split('fh-sec-tab-body')[1] || '';
+const planBodyHtml = rootEl.innerHTML.split('fh-sec-faction-banner')[1] || '';
 assert.ok(planBodyHtml.includes('CV-18'), 'IME search for 福建 should match CNS Fujian (CV-18)');
 
 // 7. Integration anchors check in index.html & worker.js

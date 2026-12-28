@@ -506,11 +506,12 @@
         const col = risk >= 60 ? tradeHot : tradeCol;
         const segs = geo.splitRouteAtAntimeridian(r.points);
         return segs.map(seg => {
-          const pts = seg.map(ll => toXY(ll[0], ll[1]));
+          const smoothLL = typeof geo.sampleCatmullRom === 'function' ? geo.sampleCatmullRom(seg, 4) : seg;
+          const pts = smoothLL.map(ll => toXY(ll[0], ll[1]));
           const d = geo.pointsToSmoothSvgPath(pts);
           const dash = r.detour ? 'stroke-dasharray="5 4"' : '';
           return `
-            <path d="${d}" fill="none" stroke="${col}" stroke-opacity="0.22" stroke-width="${(lw * 2.2).toFixed(1)}" stroke-linecap="round" ${dash} />
+            ${isDark ? `<path d="${d}" fill="none" stroke="${col}" stroke-opacity="0.22" stroke-width="${(lw * 2.1).toFixed(1)}" stroke-linecap="round" ${dash} />` : ''}
             <path d="${d}" fill="none" stroke="${col}" stroke-opacity="0.92" stroke-width="${lw.toFixed(1)}" stroke-linecap="round" ${dash} />
           `;
         }).join('');
@@ -906,6 +907,15 @@
     const filteredUsn = showUsn ? usnAll.filter(matchShip) : [];
     const filteredPlan = showPlan ? planAll.filter(matchShip) : [];
 
+    const fleetAors = [
+      { code: '7th', title: '第 7 舰队 · 西太平洋 / 印太前沿', zone: '东海 · 菲律宾海 · 南海', color: isDark ? '#38BDF8' : '#1D4ED8' },
+      { code: '5th', title: '第 5 舰队 · 中东 / 红海 / 波斯湾', zone: '阿拉伯海 · 霍尔木兹 · 曼德', color: isDark ? '#F59E0B' : '#D97706' },
+      { code: '6th', title: '第 6 舰队 · 地中海 / 欧非周边', zone: '东地中海 · 黑海外围', color: isDark ? '#F97316' : '#EA580C' },
+      { code: '2nd', title: '第 2 舰队 · 北大西洋 / 美东', zone: '大西洋机动 · 诺福克母港', color: isDark ? '#A855F7' : '#6D4AFF' },
+      { code: '3rd', title: '第 3 舰队 · 东太平洋 / 美西', zone: '圣迭戈 / 布雷默顿轮换演训', color: isDark ? '#34D399' : '#059669' }
+    ];
+    const recentReports = nav.recentReports || [];
+
     const renderShipCard = (s, isPlan) => {
       const faction = isPlan ? 'PLAN' : 'USN';
       const silHtml = assets ? assets.renderSilhouetteSvg(s.silhouette, { isDark, faction, width: 126, height: 30 }) : '';
@@ -920,7 +930,7 @@
           <div class="fh-sec-ship-head">
             <div class="fh-sec-ship-title-col">
               <div class="fh-sec-card-title">${esc(s.hull)} ${esc(s.name)} <span style="font-weight:500;font-size:11.5px;color:var(--sec-text-muted)">(${esc(s.nameEn || '')})</span></div>
-              <div class="fh-sec-card-sub">${esc(s.shipClass || '')}</div>
+              <div class="fh-sec-card-sub">${esc(s.shipClass || '')}${!isPlan && s.homeport ? ` · 母港：${esc(s.homeport)}` : ''}</div>
               <span class="fh-sec-ship-badge" style="background:${badgeBg};color:${badgeFg}">${esc(s.statusBadge || s.status || '战备部署')}</span>
             </div>
             <div class="fh-sec-ship-sil">${silHtml}</div>
@@ -935,7 +945,13 @@
           </div>
           <div class="fh-sec-ship-deploy">
             <div><strong>所属战区/舰队：</strong>${esc(s.fleetLabel || '')} · ${esc(s.region || '')}</div>
-            <div><strong>核心载机/两栖编制：</strong>${esc(s.airWing || '')}</div>
+            <div><strong>核心载机/两栖编制：</strong>${esc(s.airWing || '')}${!isPlan && s.osintMentions14d > 0 ? ` · 近14日 OSINT 提及 ${s.osintMentions14d} 条` : ''}</div>
+            ${!isPlan && s.latestIntel ? `
+              <a class="fh-sec-alert-link" style="margin-top:4px;" href="${esc(safeHref(s.latestIntel.url))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+                <span>${esc((s.latestIntel.title || '').slice(0, 88))}</span>
+                <span style="white-space:nowrap;opacity:0.75">${esc(s.latestIntel.source || 'OSINT')} · ${esc(s.latestIntel.date || '')}</span>
+              </a>
+            ` : ''}
           </div>
         </div>
       `;
@@ -952,6 +968,44 @@
           <div class="fh-sec-vs-title">PLAN 中国海军主力</div>
           <div class="fh-sec-vs-sub">三航母体系（福建/山东/辽宁）· 076 四川舰 + 075 型四舰（共 ${planAll.length} 艘主力舰）</div>
         </div>
+      </div>
+
+      <div class="fh-sec-aor-panel" aria-label="美军舰队全球动向分布">
+        <div class="fh-sec-aor-head">
+          <div>
+            <div class="fh-sec-eyebrow">US NAVY GLOBAL DEPLOYMENT DISTRIBUTION</div>
+            <div class="fh-sec-card-title" style="font-size:14px;">美军舰队全球动向分布（按作战舰队战区 AOR 实时汇总 · 非实时 GPS）</div>
+          </div>
+          <span class="fh-sec-source-tag osint">${esc(nav.sourceLabel || 'USNI / GDELT 公开防务 OSINT')}</span>
+        </div>
+        <div class="fh-sec-aor-grid">
+          ${fleetAors.map(aor => {
+            const ships = usnAll.filter(u => String(u.fleet || '').toLowerCase() === aor.code);
+            const depCnt = ships.filter(u => u.statusLevel === 'deployed').length;
+            return `
+              <div class="fh-sec-aor-card" style="border-top:2.5px solid ${aor.color}">
+                <div class="fh-sec-aor-title">${esc(aor.title)}</div>
+                <div class="fh-sec-aor-zone">${esc(aor.zone)}</div>
+                <div class="fh-sec-aor-stat">在位编队 <strong>${ships.length}</strong> 支 · 前沿部署 <strong>${depCnt}</strong> 支</div>
+                <div class="fh-sec-aor-chips">
+                  ${ships.length ? ships.map(u => `
+                    <button type="button" class="fh-sec-aor-chip" onclick="window.FinHubGlobalSecurity.selectEntity('naval','${esc(u.hull)}')">${esc(u.hull)} ${esc(u.shortName || u.name)}</button>
+                  `).join('') : '<span class="fh-sec-card-sub">当前无公开航母/两栖主力编队</span>'}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        ${recentReports.length ? `
+          <div class="fh-sec-alert-list" style="margin-top:10px;">
+            ${recentReports.slice(0, 3).map(r => `
+              <a class="fh-sec-alert-link" href="${esc(safeHref(r.url))}" target="_blank" rel="noopener noreferrer">
+                <span>${esc((r.title || '').slice(0, 96))}</span>
+                <span style="white-space:nowrap;opacity:0.75">${esc(r.source || 'USNI')} · ${esc(r.date || '')}</span>
+              </a>
+            `).join('')}
+          </div>
+        ` : ''}
       </div>
 
       <div class="fh-sec-toolbar">
