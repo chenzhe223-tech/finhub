@@ -46,6 +46,18 @@
       defaultSub: '航母打击群 · 两栖戒备群 · 舰艇核心技战术参数与战区公开 OSINT'
     },
     {
+      id: 'usn_global_fleets',
+      zh: '美国整体舰队档案',
+      defaultTitle: '美国海军全球六大舰队档案',
+      defaultSub: '全 11 艘核航母 · 6 大主力两栖群 · 6 大作战舰队战区与维修休整全景'
+    },
+    {
+      id: 'usn_fleet_single',
+      zh: '美国单舰队深度档案',
+      defaultTitle: '美海军第 7 舰队深度档案',
+      defaultSub: '司令部与旗舰 · 责任防区与咽喉 · 核心基地网 · 配属主力舰全态档案'
+    },
+    {
       id: 'theaters_6',
       zh: '6 大热点战区评估',
       defaultTitle: '全球六大热点战区风险榜',
@@ -152,6 +164,7 @@
     layout: 'diorama_3d',
     format: 'xhs_34',
     theme: 'obsidian_dark',
+    fleetCode: '7th',
     scale: 2,
     customTitle: '',
     customSubtitle: '',
@@ -1376,6 +1389,355 @@
     });
   }
 
+  // ==================== Shared Helper: 4-State Readiness Pill Meta ====================
+  function usnStatusStyle(lvl, isDark) {
+    if (lvl === 'deployed') return { tag: '前沿', label: '前沿部署', bg: isDark ? 'rgba(16,185,129,0.22)' : '#15803D', fg: isDark ? '#6EE7B7' : '#FFFFFF', dot: '#10B981' };
+    if (lvl === 'underway') return { tag: '演训', label: '战备演训', bg: isDark ? 'rgba(56,189,248,0.22)' : '#1D4ED8', fg: isDark ? '#7DD3FC' : '#FFFFFF', dot: '#38BDF8' };
+    if (lvl === 'maintenance') return { tag: '维修', label: '船厂维修/大修', bg: isDark ? 'rgba(245,158,11,0.24)' : '#B45309', fg: isDark ? '#FDE68A' : '#FFFFFF', dot: '#F59E0B' };
+    return { tag: '休整', label: '母港休整', bg: isDark ? 'rgba(148,163,184,0.22)' : '#475569', fg: isDark ? '#CBD5E1' : '#FFFFFF', dot: '#94A3B8' };
+  }
+
+  // ==================== Layout 3B: 《美国海军全球六大舰队档案》 (All 6 Fleets + All 17 Ships incl. Maintenance/Inport) ====================
+  function drawUsnGlobalFleetsPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
+    const navalAssets = getNavalAssets();
+    const dossiers = (navalAssets && navalAssets.USN_FLEET_DOSSIERS) || [];
+    const usnAll = navalAssets ? navalAssets.mergeUsnWithOsint((snap && snap.naval && snap.naval.fleet) || []) : [];
+
+    const availH = bodyBottom - bodyTop;
+    const isWide = W >= 1600;
+    const isCompactH = availH < 860;
+    const gap = isCompactH ? 10 : 12;
+
+    // 1. Top 4-State Global Readiness KPI Strip
+    const kpiH = isCompactH ? 56 : 70;
+    const cntDep = usnAll.filter((s) => s.statusLevel === 'deployed').length;
+    const cntUw = usnAll.filter((s) => s.statusLevel === 'underway').length;
+    const cntIn = usnAll.filter((s) => s.statusLevel === 'inport').length;
+    const cntMt = usnAll.filter((s) => s.statusLevel === 'maintenance').length;
+    const kpis = [
+      { label: '海外前沿部署', val: cntDep, sub: '现役战区威慑编队', col: pal.isDark ? '#34D399' : '#059669' },
+      { label: '战备演训机动', val: cntUw, sub: '联演认证与轮换待命', col: pal.isDark ? '#38BDF8' : '#1D4ED8' },
+      { label: '母港休整待命', val: cntIn, sub: '诺福克 / 圣迭戈 / 布雷默顿', col: pal.isDark ? '#CBD5E1' : '#475569' },
+      { label: '船厂维修/大修', val: cntMt, sub: 'RCOH 换料 / DPIA / PIA / SRA', col: pal.isDark ? '#FBBF24' : '#B45309' }
+    ];
+    const kpiW = (innerW - gap * 3) / 4;
+    kpis.forEach((k, idx) => {
+      const kx = padX + idx * (kpiW + gap);
+      fillCard(ctx, kx, bodyTop, kpiW, kpiH, 10, pal.card, pal.border);
+      fillCard(ctx, kx + 1, bodyTop + 10, 3.5, kpiH - 20, 2, k.col);
+      ctx.font = `700 ${isCompactH ? 11 : 12}px "PingFang SC", system-ui, sans-serif`;
+      ctx.fillStyle = pal.muted;
+      auditor.drawTrackedText(ctx, k.label, kx + 14, bodyTop + (isCompactH ? 7 : 10), kpiW - 72, 12, { allowOverlap: true });
+      ctx.font = `800 ${isCompactH ? 24 : 30}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.fillStyle = k.col;
+      auditor.drawTrackedText(ctx, `${k.val}`, kx + kpiW - 14, bodyTop + (isCompactH ? 6 : 8), 52, 28, { align: 'right', allowOverlap: true });
+      ctx.font = `500 ${isCompactH ? 9.8 : 10.8}px "PingFang SC", system-ui, sans-serif`;
+      ctx.fillStyle = pal.sub;
+      auditor.drawTrackedText(ctx, k.sub, kx + 14, bodyTop + kpiH - (isCompactH ? 19 : 23), kpiW - 24, 11, { allowOverlap: true });
+    });
+
+    // 2. 6 Numbered Operational Fleets Matrix (3x2 on 16:9, 2x3 on portrait/square)
+    const gridTop = bodyTop + kpiH + gap;
+    const cols = isWide ? 3 : 2;
+    const rows = Math.ceil(Math.max(1, dossiers.length) / cols);
+    const cardW = (innerW - gap * (cols - 1)) / cols;
+    const cardH = Math.floor((bodyBottom - gridTop - gap * (rows - 1)) / rows);
+    const tight = cardH < 255;
+
+    dossiers.slice(0, 6).forEach((fl, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const cx = padX + col * (cardW + gap);
+      const cy = gridTop + row * (cardH + gap);
+      const accent = pal.isDark ? fl.colorDark : fl.colorLight;
+      const ships = usnAll.filter((u) => String(u.fleet || '').toLowerCase() === fl.code);
+      const depC = ships.filter((u) => u.statusLevel === 'deployed').length;
+      const restC = ships.filter((u) => u.statusLevel === 'inport' || u.statusLevel === 'maintenance').length;
+
+      fillCard(ctx, cx, cy, cardW, cardH, 12, pal.card, pal.border);
+      fillCard(ctx, cx + 12, cy, cardW - 24, 3.5, 2, accent);
+
+      // Fleet header
+      ctx.font = `800 ${tight ? 15 : 17}px "PingFang SC", system-ui, sans-serif`;
+      ctx.fillStyle = pal.ink;
+      auditor.drawTrackedText(ctx, fl.title, cx + 14, cy + (tight ? 10 : 12), cardW - 120, tight ? 15 : 17, { allowOverlap: true });
+
+      const statPill = `在籍 ${ships.length} · 前沿 ${depC} · 休整/维修 ${restC}`;
+      ctx.font = `700 ${tight ? 9.5 : 10.5}px "PingFang SC", system-ui, sans-serif`;
+      const spW = Math.min(cardW * 0.56, ctx.measureText(statPill).width + 14);
+      fillCard(ctx, cx + cardW - spW - 12, cy + (tight ? 9 : 11), spW, tight ? 19 : 21, 5, pal.soft, pal.border);
+      ctx.fillStyle = accent;
+      auditor.drawTrackedText(ctx, statPill, cx + cardW - 12 - spW / 2, cy + (tight ? 13 : 15), spW - 8, 10, { align: 'center', allowOverlap: true });
+
+      // Command & HQ metadata
+      ctx.font = `600 ${tight ? 10.2 : 11.2}px "PingFang SC", system-ui, sans-serif`;
+      ctx.fillStyle = pal.sub;
+      auditor.drawTrackedText(ctx, `司令部：${fl.hq}`, cx + 14, cy + (tight ? 32 : 38), cardW - 28, 11, { allowOverlap: true });
+      ctx.fillStyle = pal.muted;
+      auditor.drawTrackedText(ctx, `上级：${fl.combatantCommand} ｜ 防区：${fl.zoneShort}`, cx + 14, cy + (tight ? 48 : 56), cardW - 28, 11, { allowOverlap: true });
+
+      // Key chokepoints pill line (when room allows)
+      let rosterTop = cy + (tight ? 66 : 78);
+      if (!tight && fl.keyChokepoints && fl.keyChokepoints.length) {
+        ctx.font = '600 10.2px "PingFang SC", system-ui, sans-serif';
+        ctx.fillStyle = accent;
+        auditor.drawTrackedText(ctx, `核心咽喉：${fl.keyChokepoints.slice(0, 4).join(' · ')}`, cx + 14, rosterTop, cardW - 28, 10.5, { allowOverlap: true });
+        rosterTop += 19;
+      }
+
+      // Assigned vessels list (incl. maintenance & inport — zero clipping!)
+      const rosterBoxH = Math.max(48, cy + cardH - rosterTop - 10);
+      fillCard(ctx, cx + 12, rosterTop, cardW - 24, rosterBoxH, 8, pal.soft, pal.border);
+
+      if (ships.length) {
+        const useTwoCols = ships.length >= 4 && cardW >= 420;
+        const sCols = useTwoCols ? 2 : 1;
+        const sRows = Math.ceil(ships.length / sCols);
+        const sColW = (cardW - 36) / sCols;
+        const rowH = Math.min(tight ? 26 : 34, Math.floor((rosterBoxH - 10) / Math.max(1, sRows)));
+
+        ships.forEach((s, si) => {
+          const sc = si % sCols;
+          const sr = Math.floor(si / sCols);
+          const sx = cx + 18 + sc * sColW;
+          const sy = rosterTop + 6 + sr * rowH;
+          if (sy + 14 > rosterTop + rosterBoxH) return;
+          const st = usnStatusStyle(s.statusLevel, pal.isDark);
+
+          // Status dot
+          ctx.beginPath();
+          ctx.arc(sx + 4, sy + rowH * 0.45, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = st.dot;
+          ctx.fill();
+
+          // Status mini pill on right of cell
+          const pillTxt = st.tag;
+          const pW = 30, pH = 15;
+          const pX = sx + sColW - pW - 6;
+          const pY = sy + Math.max(1, (rowH - pH) / 2);
+          fillCard(ctx, pX, pY, pW, pH, 4, st.bg);
+          ctx.font = '700 9px "PingFang SC", system-ui, sans-serif';
+          ctx.fillStyle = st.fg;
+          auditor.drawTrackedText(ctx, pillTxt, pX + pW / 2, pY + 2.5, pW - 4, 9, { align: 'center', allowOverlap: true });
+
+          // Hull + shortName + detail
+          const txtW = sColW - pW - 22;
+          ctx.font = `700 ${tight ? 10.5 : 11.5}px ui-monospace, "PingFang SC", monospace`;
+          ctx.fillStyle = pal.ink;
+          const labelMain = useTwoCols
+            ? `${s.hull} ${s.shortName || s.name}`
+            : `${s.hull} ${s.shortName || s.name} · ${s.statusBadge || s.status}`;
+          auditor.drawTrackedText(ctx, labelMain, sx + 12, sy + (useTwoCols ? Math.max(2, (rowH - 12) / 2) : 2), txtW, 11, { allowOverlap: true });
+          if (!useTwoCols && rowH >= 28) {
+            ctx.font = '500 9.8px "PingFang SC", system-ui, sans-serif';
+            ctx.fillStyle = pal.muted;
+            auditor.drawTrackedText(ctx, `${s.region || ''} ｜ ${s.displacement || ''}`, sx + 12, sy + 15.5, txtW, 10, { allowOverlap: true });
+          }
+        });
+      } else {
+        ctx.font = '500 11px "PingFang SC", system-ui, sans-serif';
+        ctx.fillStyle = pal.muted;
+        auditor.drawTrackedText(ctx, '以濒海战斗舰、宙斯盾驱逐舰及轮换两栖编队执行防区巡航', cx + 22, rosterTop + 14, cardW - 44, 11, { allowOverlap: true });
+      }
+    });
+  }
+
+  // ==================== Layout 3C: 《美海军第 X 舰队深度档案》 (Individual Numbered Fleet Deep Dossier) ====================
+  function drawUsnSingleFleetPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
+    const navalAssets = getNavalAssets();
+    const dossiers = (navalAssets && navalAssets.USN_FLEET_DOSSIERS) || [];
+    const fleet = dossiers.find((f) => f.code === spState.fleetCode) || dossiers[0];
+    if (!fleet) return;
+
+    const usnAll = navalAssets ? navalAssets.mergeUsnWithOsint((snap && snap.naval && snap.naval.fleet) || []) : [];
+    const assigned = usnAll.filter((u) => String(u.fleet || '').toLowerCase() === fleet.code);
+    const accent = pal.isDark ? fleet.colorDark : fleet.colorLight;
+
+    const availH = bodyBottom - bodyTop;
+    const isWide = W >= 1600;
+    const isCompactH = availH < 860;
+    const gap = isCompactH ? 10 : 12;
+
+    // 1. Top 4-Cell Command Profile Strip
+    const metaH = isCompactH ? 54 : 66;
+    const depC = assigned.filter((s) => s.statusLevel === 'deployed').length;
+    const uwC = assigned.filter((s) => s.statusLevel === 'underway').length;
+    const restC = assigned.filter((s) => s.statusLevel === 'inport' || s.statusLevel === 'maintenance').length;
+    const metaCells = [
+      { k: '舰队司令部驻地', v: fleet.hq },
+      { k: '指挥旗舰 / 指挥中心', v: fleet.flagship },
+      { k: '上级作战司令部', v: fleet.combatantCommand },
+      { k: `在籍主力舰 (${assigned.length} 艘)`, v: `前沿 ${depC} · 演训 ${uwC} · 休整/维修 ${restC}` }
+    ];
+    const mW = (innerW - gap * 3) / 4;
+    metaCells.forEach((mc, idx) => {
+      const mx = padX + idx * (mW + gap);
+      fillCard(ctx, mx, bodyTop, mW, metaH, 10, pal.card, pal.border);
+      fillCard(ctx, mx + 1, bodyTop + 10, 3, metaH - 20, 1.5, accent);
+      ctx.font = '700 10.5px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.muted;
+      auditor.drawTrackedText(ctx, mc.k, mx + 12, bodyTop + 8, mW - 20, 10.5, { allowOverlap: true });
+      ctx.font = `700 ${isCompactH ? 11.2 : 12}px "PingFang SC", system-ui, sans-serif`;
+      ctx.fillStyle = idx === 3 ? accent : pal.ink;
+      const lines = wrapLines(ctx, mc.v, mW - 20, 2);
+      lines.forEach((ln, li) => {
+        auditor.drawTrackedText(ctx, ln, mx + 12, bodyTop + 25 + li * 15, mW - 20, 11.5, { allowOverlap: true });
+      });
+    });
+
+    // 2. Strategic Intelligence Two-Column Card (AOR + Bases | Force Structure + Core Mission)
+    const intelY = bodyTop + metaH + gap;
+    const intelH = isCompactH ? 136 : (assigned.length >= 4 ? 176 : 210);
+    const colW = (innerW - gap) / 2;
+
+    // Left: AOR & Base Network
+    fillCard(ctx, padX, intelY, colW, intelH, 12, pal.card, pal.border);
+    ctx.font = '800 13.5px "PingFang SC", system-ui, sans-serif';
+    ctx.fillStyle = accent;
+    auditor.drawTrackedText(ctx, '责任防区（AOR）与核心海军基地网', padX + 14, intelY + 11, colW - 28, 13.5, { allowOverlap: true });
+    ctx.font = `500 ${isCompactH ? 10.8 : 11.8}px "PingFang SC", system-ui, sans-serif`;
+    ctx.fillStyle = pal.sub;
+    const aorLines = wrapLines(ctx, fleet.aorArea, colW - 28, isCompactH ? 2 : 3);
+    aorLines.forEach((ln, li) => {
+      auditor.drawTrackedText(ctx, ln, padX + 14, intelY + 32 + li * 16, colW - 28, 11.5, { allowOverlap: true });
+    });
+    const baseStartY = intelY + 36 + aorLines.length * 16;
+    ctx.font = `600 ${isCompactH ? 10.2 : 11}px "PingFang SC", system-ui, sans-serif`;
+    ctx.fillStyle = pal.ink;
+    const chokeTxt = `关键咽喉：${(fleet.keyChokepoints || []).join(' · ')}`;
+    auditor.drawTrackedText(ctx, chokeTxt, padX + 14, baseStartY, colW - 28, 11, { allowOverlap: true });
+    ctx.font = `500 ${isCompactH ? 10.2 : 11}px "PingFang SC", system-ui, sans-serif`;
+    ctx.fillStyle = pal.muted;
+    const baseTxt = `核心基地：${(fleet.keyBases || []).join(' · ')}`;
+    wrapLines(ctx, baseTxt, colW - 28, isCompactH ? 2 : 3).forEach((ln, li) => {
+      if (baseStartY + 18 + li * 15 + 12 <= intelY + intelH) {
+        auditor.drawTrackedText(ctx, ln, padX + 14, baseStartY + 18 + li * 15, colW - 28, 11, { allowOverlap: true });
+      }
+    });
+
+    // Right: Force Structure & Core Mission
+    const rx = padX + colW + gap;
+    fillCard(ctx, rx, intelY, colW, intelH, 12, pal.card, pal.border);
+    ctx.font = '800 13.5px "PingFang SC", system-ui, sans-serif';
+    ctx.fillStyle = accent;
+    auditor.drawTrackedText(ctx, '常备兵力结构与核心战略使命', rx + 14, intelY + 11, colW - 28, 13.5, { allowOverlap: true });
+    ctx.font = `500 ${isCompactH ? 10.8 : 11.8}px "PingFang SC", system-ui, sans-serif`;
+    ctx.fillStyle = pal.sub;
+    const fLines = wrapLines(ctx, `【兵力结构】${fleet.forceStructure}`, colW - 28, isCompactH ? 3 : 4);
+    fLines.forEach((ln, li) => {
+      auditor.drawTrackedText(ctx, ln, rx + 14, intelY + 32 + li * 16, colW - 28, 11.5, { allowOverlap: true });
+    });
+    const mStartY = intelY + 38 + fLines.length * 16;
+    const mLines = wrapLines(ctx, `【战略使命】${fleet.coreMission}`, colW - 28, isCompactH ? 2 : 3);
+    mLines.forEach((ln, li) => {
+      if (mStartY + li * 16 + 12 <= intelY + intelH) {
+        auditor.drawTrackedText(ctx, ln, rx + 14, mStartY + li * 16, colW - 28, 11.5, { allowOverlap: true });
+      }
+    });
+
+    // 3. Assigned Fleet Roster Cards (Blueprints + 6-Cell Specs + Maintenance/Deployment Status)
+    const secY = intelY + intelH + gap;
+    const secH = 26;
+    fillCard(ctx, padX, secY, innerW, secH, 7, pal.isDark ? '#16243D' : '#1E293B', pal.isDark ? accent + '66' : '#1E293B');
+    ctx.font = '800 13px "PingFang SC", system-ui, sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    auditor.drawTrackedText(ctx, `${fleet.title} · 配属与在籍主力舰艇全景（共 ${assigned.length} 艘 · 含前沿/演训/休整/维修）`, padX + 14, secY + 6, innerW - 28, 13, { allowOverlap: true });
+
+    const rosterY = secY + secH + 10;
+    const rosterH = Math.max(120, bodyBottom - rosterY);
+    const rCols = isWide ? Math.min(3, Math.max(1, assigned.length)) : (assigned.length >= 3 ? 2 : 1);
+    const rRows = Math.ceil(Math.max(1, assigned.length) / rCols);
+    const rCardW = (innerW - gap * (rCols - 1)) / rCols;
+    const rCardH = Math.floor((rosterH - gap * Math.max(0, rRows - 1)) / rRows);
+    const tight = rCardH < 156;
+
+    assigned.forEach((ship, i) => {
+      const sc = i % rCols;
+      const sr = Math.floor(i / rCols);
+      const cx = padX + sc * (rCardW + gap);
+      const cy = rosterY + sr * (rCardH + gap);
+      const st = usnStatusStyle(ship.statusLevel, pal.isDark);
+
+      fillCard(ctx, cx, cy, rCardW, rCardH, 11, pal.card, pal.isDark ? accent + '44' : pal.border);
+      fillCard(ctx, cx + 1, cy + 10, 3.5, Math.min(34, rCardH - 20), 2, st.dot);
+
+      const silW = Math.min(tight ? 116 : 164, rCardW * 0.30);
+      const silH = Math.round(silW * (52 / 220));
+      if (navalAssets && typeof navalAssets.drawSilhouetteCanvas === 'function') {
+        navalAssets.drawSilhouetteCanvas(ctx, ship.silhouette, cx + rCardW - silW - 12, cy + (tight ? 8 : 12), silW, silH, {
+          isDark: pal.isDark,
+          faction: 'USN'
+        });
+      }
+
+      const headW = rCardW - silW - 28;
+      ctx.font = `800 ${tight ? 13 : 15.5}px "PingFang SC", system-ui, sans-serif`;
+      ctx.fillStyle = pal.ink;
+      auditor.drawTrackedText(ctx, `${ship.hull} ${ship.name} (${ship.nameEn.replace(/^USS\s+/, '')})`, cx + 14, cy + (tight ? 7 : 10), headW, tight ? 13 : 15.5, { allowOverlap: true });
+
+      ctx.font = `600 ${tight ? 10 : 11.5}px "PingFang SC", system-ui, sans-serif`;
+      ctx.fillStyle = pal.muted;
+      auditor.drawTrackedText(ctx, `${ship.shipClass} · 母港：${ship.homeport || '—'}`, cx + 14, cy + (tight ? 24 : 30), headW, 11, { allowOverlap: true });
+
+      const badgeTxt = ship.statusBadge || ship.status || st.label;
+      ctx.font = `700 ${tight ? 9.8 : 11}px "PingFang SC", system-ui, sans-serif`;
+      const bW = Math.min(headW, ctx.measureText(badgeTxt).width + 16);
+      const bH = tight ? 17 : 20;
+      const bY = cy + (tight ? 38 : 48);
+      fillCard(ctx, cx + 14, bY, bW, bH, 5, st.bg);
+      ctx.fillStyle = st.fg;
+      auditor.drawTrackedText(ctx, badgeTxt, cx + 22, bY + (tight ? 3 : 4), bW - 12, 10.5, { allowOverlap: true });
+
+      // 6-cell technical spec grid
+      const gridTopOff = tight ? 60 : 76;
+      const footH = tight ? 22 : 40;
+      const gridY = cy + gridTopOff;
+      const gridH = Math.max(42, rCardH - gridTopOff - footH - 6);
+      const cellW = (rCardW - 24) / 2;
+      const cellH = gridH / 3;
+      const specs = [
+        ['满排', ship.displacementShort || ship.displacement],
+        ['舰长', ship.dimensions],
+        ['航速', ship.speed],
+        ['服役', ship.commissionedShort || ship.commissioned],
+        ['造价', ship.costShort || ship.cost],
+        ['动力', ship.propulsionShort || ship.propulsion]
+      ];
+      fillCard(ctx, cx + 12, gridY, rCardW - 24, gridH, 7, pal.soft, pal.border);
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(cx + 12 + cellW, gridY); ctx.lineTo(cx + 12 + cellW, gridY + gridH);
+      ctx.moveTo(cx + 12, gridY + cellH); ctx.lineTo(cx + rCardW - 12, gridY + cellH);
+      ctx.moveTo(cx + 12, gridY + cellH * 2); ctx.lineTo(cx + rCardW - 12, gridY + cellH * 2);
+      ctx.stroke();
+
+      const spFont = tight ? 9.6 : 11;
+      specs.forEach(([k, v], si) => {
+        const c2 = si % 2;
+        const r2 = Math.floor(si / 2);
+        const sx = cx + 12 + c2 * cellW + 8;
+        const sy = gridY + r2 * cellH + Math.max(2, (cellH - spFont) / 2);
+        ctx.font = `600 ${spFont}px "PingFang SC", system-ui, sans-serif`;
+        ctx.fillStyle = pal.muted;
+        auditor.drawTrackedText(ctx, `${k}：`, sx, sy, 32, spFont, { allowOverlap: true });
+        ctx.font = `700 ${spFont}px ui-monospace, "PingFang SC", monospace`;
+        ctx.fillStyle = pal.ink;
+        auditor.drawTrackedText(ctx, String(v || ''), sx + 32, sy, cellW - 40, spFont, { allowOverlap: true });
+      });
+
+      const fY = gridY + gridH + (tight ? 4 : 7);
+      const deployLine = `当前位置/船厂：${ship.region || '—'} ｜ 载机编制：${ship.airWing || '—'}`;
+      ctx.font = `500 ${tight ? 9.6 : 11}px "PingFang SC", system-ui, sans-serif`;
+      ctx.fillStyle = pal.sub;
+      wrapLines(ctx, deployLine, rCardW - 24, tight ? 1 : 2).forEach((ln, li) => {
+        if (fY + li * 15 + 10 <= cy + rCardH) {
+          auditor.drawTrackedText(ctx, ln, cx + 12, fY + li * 15, rCardW - 24, tight ? 9.6 : 11, { allowOverlap: true });
+        }
+      });
+    });
+  }
+
   // ==================== Specialty Layouts 4-7 (Upgraded with Theme A/B Tokens) ====================
   function drawTheaters6(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
     const theaters = (snap && snap.theaters) || [];
@@ -1557,9 +1919,16 @@
     const footerTop = H - footerH;
     const auditor = createAuditor(W, H, footerTop);
 
-    const title = (spState.customTitle || '').trim() || lay.defaultTitle;
-    const subtitle = (spState.customSubtitle || '').trim() || lay.defaultSub;
-    const isNaval = spState.layout === 'naval_osint';
+    const navalAssets = getNavalAssets();
+    const activeFleet = spState.layout === 'usn_fleet_single' && navalAssets
+      ? (navalAssets.USN_FLEET_DOSSIERS || []).find((f) => f.code === spState.fleetCode) || (navalAssets.USN_FLEET_DOSSIERS || [])[0]
+      : null;
+    const autoTitle = activeFleet ? `${activeFleet.title}深度档案` : lay.defaultTitle;
+    const autoSub = activeFleet ? `${activeFleet.nameEn} · ${activeFleet.hq} · ${activeFleet.combatantCommand}` : lay.defaultSub;
+
+    const title = (spState.customTitle || '').trim() || autoTitle;
+    const subtitle = (spState.customSubtitle || '').trim() || autoSub;
+    const isNaval = spState.layout === 'naval_osint' || spState.layout === 'usn_global_fleets' || spState.layout === 'usn_fleet_single';
 
     const bodyTop = drawHeader(ctx, pal, W, padX, title, subtitle, snap, auditor, { isNaval });
     const bodyBottom = footerTop - 16;
@@ -1591,6 +1960,10 @@
         drawGlobalFourFlowPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor, false, 0);
       } else if (spState.layout === 'naval_osint') {
         drawNavalFleetPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor);
+      } else if (spState.layout === 'usn_global_fleets') {
+        drawUsnGlobalFleetsPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor);
+      } else if (spState.layout === 'usn_fleet_single') {
+        drawUsnSingleFleetPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor);
       } else if (spState.layout === 'theaters_6') {
         drawTheaters6(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor);
       } else if (spState.layout === 'trade_chokepoints') {
@@ -1632,16 +2005,27 @@
     const panel = typeof document !== 'undefined' ? document.getElementById('poster-custom-panel') : null;
     if (!panel) return;
     const lay = getLayoutMeta(spState.layout);
-    const effTitle = (spState.customTitle || '').trim() || lay.defaultTitle;
+    const navalAssets = getNavalAssets();
+    const dossiers = (navalAssets && navalAssets.USN_FLEET_DOSSIERS) || [];
+    const activeFleet = spState.layout === 'usn_fleet_single'
+      ? dossiers.find((f) => f.code === spState.fleetCode) || dossiers[0]
+      : null;
+    const effTitle = (spState.customTitle || '').trim() || (activeFleet ? `${activeFleet.title}深度档案` : lay.defaultTitle);
     const tLen = unicodeLen(effTitle);
     const audit = spState.lastAudit;
     const is3D = spState.layout === 'diorama_3d';
     const isNaval = spState.layout === 'naval_osint';
+    const isUsnGlobal = spState.layout === 'usn_global_fleets';
+    const isUsnSingle = spState.layout === 'usn_fleet_single';
     const pngBtnLabel = is3D
       ? '导出立体海报（PNG）'
       : isNaval
         ? '导出中美舰队档案（PNG）'
-        : `导出高清态势图（PNG ${spState.scale}×）`;
+        : isUsnGlobal
+          ? '导出美国整体舰队海报（PNG）'
+          : isUsnSingle && activeFleet
+            ? `导出${activeFleet.title.replace('美海军', '')}档案海报（PNG）`
+            : `导出高清态势图（PNG ${spState.scale}×）`;
 
     panel.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:11px;">
@@ -1664,6 +2048,18 @@
             `).join('')}
           </div>
         </div>
+
+        ${isUsnSingle ? `
+          <div style="padding:8px 10px;border:1px solid var(--border-hairline);border-radius:8px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-size:11.5px;font-weight:800;">选择要导出的美国编号舰队</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
+              ${dossiers.map(d => `
+                <button type="button" class="btn-mini" style="padding:5px 6px;${spState.fleetCode === d.code ? 'background:#1D4ED8;color:#fff;border-color:#1D4ED8;font-weight:700;' : ''}"
+                  onclick="FinHubSecurityPoster.updateField('fleetCode','${esc(d.code)}')">${esc(d.title.replace('美海军', ''))}</button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
 
         ${is3D ? `
           <div style="padding:8px 10px;border:1px solid var(--border-hairline);border-radius:8px;display:flex;flex-direction:column;gap:6px;">
@@ -1723,7 +2119,19 @@
           <button type="button" class="btn primary" style="width:100%;justify-content:center;" onclick="FinHubSecurityPoster.exportPng()">
             ${esc(pngBtnLabel)}
           </button>
-          ${is3D ? `
+          ${isUsnSingle ? `
+          <div style="padding:8px 10px;border:1px solid var(--border-hairline);border-radius:8px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-size:11.5px;font-weight:800;">选择要导出的美国编号舰队</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
+              ${dossiers.map(d => `
+                <button type="button" class="btn-mini" style="padding:5px 6px;${spState.fleetCode === d.code ? 'background:#1D4ED8;color:#fff;border-color:#1D4ED8;font-weight:700;' : ''}"
+                  onclick="FinHubSecurityPoster.updateField('fleetCode','${esc(d.code)}')">${esc(d.title.replace('美海军', ''))}</button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${is3D ? `
             <button type="button" class="btn" style="width:100%;justify-content:center;background:#1D4ED8;color:#FFFFFF;border-color:#1D4ED8;font-weight:700;" ${spState.isRecording ? 'disabled' : ''} onclick="FinHubSecurityPoster.exportDynamicVideo()">
               <span id="fhsp-rec-prog">${spState.isRecording ? `正在渲染动态态势图 ${spState.recordProgress}%` : '导出动态态势视频（WebM/MP4）'}</span>
             </button>
@@ -1813,6 +2221,12 @@
     if (spState.layout === 'naval_osint') {
       return `USN-PLAN-NAVAL-FLEET-${themeSlug}-${spState.format.toUpperCase()}-${spState.scale}X`;
     }
+    if (spState.layout === 'usn_global_fleets') {
+      return `USN-GLOBAL-6-FLEETS-${themeSlug}-${spState.format.toUpperCase()}-${spState.scale}X`;
+    }
+    if (spState.layout === 'usn_fleet_single') {
+      return `USN-${String(spState.fleetCode || '7th').toUpperCase()}-FLEET-DOSSIER-${themeSlug}-${spState.format.toUpperCase()}-${spState.scale}X`;
+    }
     return `GLOBAL-SECURITY-${spState.layout.toUpperCase()}-${themeSlug}-${spState.format.toUpperCase()}-${spState.scale}X`;
   }
 
@@ -1827,9 +2241,10 @@
     FORMATS,
     LAYOUTS,
     THEMES,
-    openPoster(layoutId, formatId) {
+    openPoster(layoutId, formatId, fleetCode) {
       if (layoutId && LAYOUTS.some(l => l.id === layoutId)) spState.layout = layoutId;
       if (formatId && FORMATS.some(f => f.id === formatId)) spState.format = formatId;
+      if (fleetCode) spState.fleetCode = fleetCode;
       if (spState.layout === 'diorama_3d') {
         loopStartMs = Date.now();
         spState.isPlaying = true;
@@ -1840,6 +2255,9 @@
         if (ms && ms.theme === 'dark') spState.theme = 'obsidian_dark';
       }
       if (typeof window.openPosterModal === 'function') window.openPosterModal('global_security_full');
+    },
+    openFleetPoster(fleetCode, formatId) {
+      this.openPoster('usn_fleet_single', formatId || spState.format, fleetCode || '7th');
     },
     updateField(key, val, quietPanel) {
       if (key === 'theme') {

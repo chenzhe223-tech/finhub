@@ -998,11 +998,14 @@
             <div class="fh-sec-eyebrow">US NAVY GLOBAL DEPLOYMENT &amp; MAINTENANCE DISTRIBUTION</div>
             <div class="fh-sec-card-title" style="font-size:14px;">美军舰队全球动向分布（全部 6 大现役舰队 · 含母港休整与船厂维修 · 点击任意舰队打开完整档案）</div>
           </div>
-          <div class="fh-sec-aor-legend">
-            <span><i style="background:#10B981"></i>前沿部署 ${cntDeployed}</span>
-            <span><i style="background:#38BDF8"></i>战备演训 ${cntUnderway}</span>
-            <span><i style="background:#94A3B8"></i>母港休整 ${cntInport}</span>
-            <span><i style="background:#F59E0B"></i>船厂维修/大修 ${cntMaint}</span>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="fh-sec-aor-legend">
+              <span><i style="background:#10B981"></i>前沿部署 ${cntDeployed}</span>
+              <span><i style="background:#38BDF8"></i>战备演训 ${cntUnderway}</span>
+              <span><i style="background:#94A3B8"></i>母港休整 ${cntInport}</span>
+              <span><i style="background:#F59E0B"></i>船厂维修/大修 ${cntMaint}</span>
+            </div>
+            <button type="button" class="fh-sec-btn primary" style="padding:5px 10px;font-size:11.5px;" onclick="window.FinHubGlobalSecurity.openPoster('usn_global_fleets')">导出美国整体舰队海报（PNG）</button>
           </div>
         </div>
         <div class="fh-sec-aor-grid">
@@ -1136,7 +1139,10 @@
                 </button>
               `).join('')}
             </div>
-            <button type="button" class="fh-sec-modal-close" aria-label="关闭档案" onclick="window.FinHubGlobalSecurity.closeFleetDossier()">✕ 关闭</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="fh-sec-btn primary" style="padding:5px 11px;font-size:12px;" onclick="window.FinHubGlobalSecurity.exportFleetDossierPoster('${esc(fleet.code)}')">导出本舰队档案海报（PNG）</button>
+              <button type="button" class="fh-sec-modal-close" aria-label="关闭档案" onclick="window.FinHubGlobalSecurity.closeFleetDossier()">✕ 关闭</button>
+            </div>
           </div>
 
           <div class="fh-sec-modal-body">
@@ -1541,8 +1547,16 @@
       }
       return '';
     },
-    openPoster: (layoutId, formatId) => {
-      if (window.FinHubSecurityPoster) window.FinHubSecurityPoster.openPoster(layoutId || 'diorama_3d', formatId);
+    openPoster: (layoutId, formatId, fleetCode) => {
+      if (window.FinHubSecurityPoster) window.FinHubSecurityPoster.openPoster(layoutId || 'diorama_3d', formatId, fleetCode);
+    },
+    exportFleetDossierPoster: (fleetCode) => {
+      state.activeFleetDossier = null;
+      state.dossierHighlightHull = null;
+      render();
+      if (window.FinHubSecurityPoster && typeof window.FinHubSecurityPoster.openFleetPoster === 'function') {
+        window.FinHubSecurityPoster.openFleetPoster(fleetCode || '7th');
+      }
     },
     openActiveTabPoster: () => {
       const map = {

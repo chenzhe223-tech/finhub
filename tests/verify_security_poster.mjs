@@ -115,7 +115,7 @@ assert.ok(sandbox.window.FinHubWorldGeo && sandbox.window.FinHubWorldGeo.getCoun
 assert.ok(sandbox.window.FinHubNavalAssets, 'FinHubNavalAssets must register on window');
 assert.ok(sandbox.window.FinHubSecurity3DDiorama, 'FinHubSecurity3DDiorama must register on window');
 assert.ok(sp, 'FinHubSecurityPoster must register on window');
-assert.equal(sp.LAYOUTS.length, 7, 'Expected 7 security poster layouts (diorama_3d + 6 static)');
+assert.equal(sp.LAYOUTS.length, 9, 'Expected 9 security poster layouts (diorama_3d + 8 static incl. USN global & single fleet)');
 assert.equal(sp.FORMATS.length, 5, 'Expected 5 poster formats');
 
 // Verify antimeridian splitting on all real trade routes (zero screen-crossing straight lines)
@@ -167,9 +167,32 @@ for (const lay of sp.LAYOUTS) {
         assert.ok(allTxt.includes('USN · 美军主力航母与两栖编队') && allTxt.includes('PLAN · 中国海军航母与大型两栖编队'), `Missing USN/PLAN sections in naval_osint@${fmt.id}`);
         assert.ok(allTxt.includes('CVN-78') && allTxt.includes('CV-18 福建舰') && allTxt.includes('LHD-51 四川舰'), `Missing key USN/PLAN ships in naval_osint@${fmt.id}`);
       }
+      if (lay.id === 'usn_global_fleets') {
+        assert.ok(allTxt.includes('美海军第 7 舰队') && allTxt.includes('美海军第 2 舰队') && allTxt.includes('美海军第 4 舰队'), `Missing numbered fleets in usn_global_fleets@${fmt.id}`);
+        assert.ok(allTxt.includes('CVN-74') && allTxt.includes('CVN-76'), `Missing maintenance ships CVN-74/76 in usn_global_fleets@${fmt.id}`);
+      }
+      if (lay.id === 'usn_fleet_single') {
+        assert.ok(allTxt.includes('责任防区（AOR）与核心海军基地网') && allTxt.includes('常备兵力结构与核心战略使命'), `Missing command/AOR sections in usn_fleet_single@${fmt.id}`);
+      }
     }
   }
 }
+
+// Audit ALL 6 individual US Navy fleet dossiers in 3:4 across both Theme A & Theme B
+sp.updateField('layout', 'usn_fleet_single', true);
+sp.updateField('format', 'xhs_34', true);
+for (const fc of ['7th', '5th', '6th', '2nd', '3rd', '4th']) {
+  for (const thId of ['obsidian_dark', 'editorial_light']) {
+    sp.updateField('fleetCode', fc, true);
+    sp.updateField('theme', thId, true);
+    const sc = createMockCanvas();
+    const rep = sp.drawPosterCanvas(sc, null, { staticSnapshot: true, noLoopStart: true });
+    assert.ok(rep && rep.ok, `Single fleet dossier failed for ${fc}@${thId}: ${JSON.stringify(rep)}`);
+    const txt = sc.texts.map(t => t.txt).join(' ');
+    assert.ok(txt.includes(`第 ${fc.replace(/[^\d]/g, '')} 舰队`), `Missing fleet header for ${fc}@${thId}`);
+  }
+}
+assert.ok(sp.getPosterFilenameSlug().includes('4TH-FLEET-DOSSIER'), 'Single fleet filename slug must include fleet code');
 
 // Multi-frame 3D animation audit across 9-second seamless loop
 sp.updateField('layout', 'diorama_3d', true);

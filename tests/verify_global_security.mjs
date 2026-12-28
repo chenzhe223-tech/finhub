@@ -239,9 +239,11 @@ assert.ok(rootEl.innerHTML.includes('CVN-74') && rootEl.innerHTML.includes('CVN-
 assert.ok(rootEl.innerHTML.includes('船厂维修/大修') && rootEl.innerHTML.includes('母港休整'), 'Maintenance and inport statuses must be explicitly shown');
 assert.ok(rootEl.innerHTML.includes('USN · 美军主力航母与两栖编队'), 'USN section banner must render');
 
-// Verify clicking any fleet opens its full Fleet Dossier Modal and switching/closing works
+assert.ok(rootEl.innerHTML.includes('导出美国整体舰队海报（PNG）'), 'Global US fleets poster export button must render');
+// Verify clicking any fleet opens its full Fleet Dossier Modal with single-fleet export button and switching/closing works
 api.openFleetDossier('2nd', 'CVN-74');
 assert.ok(rootEl.innerHTML.includes('fh-sec-modal-backdrop'), 'Clicking fleet card must open Fleet Dossier Modal');
+assert.ok(rootEl.innerHTML.includes('导出本舰队档案海报（PNG）'), 'Single fleet dossier modal must expose direct poster export button');
 assert.ok(rootEl.innerHTML.includes('美海军第 2 舰队') && rootEl.innerHTML.includes('纽波特纽斯造船厂') && rootEl.innerHTML.includes('CVN-74'), '2nd Fleet dossier must render HQ, bases and maintenance ship CVN-74');
 api.openFleetDossier('4th');
 assert.ok(rootEl.innerHTML.includes('美海军第 4 舰队') && rootEl.innerHTML.includes('佛罗里达州梅波特'), 'Switching to 4th Fleet dossier inside modal must work');
