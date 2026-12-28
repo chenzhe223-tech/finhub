@@ -172,6 +172,7 @@ assert.ok(radarClientSrc.includes('getData()'), 'finhub-finsec-radar.js missing 
 assert.ok(posterSrc.includes("'/assets/davylab-mp-qr.png'"), 'poster missing official QR path');
 assert.ok(fs.existsSync(path.resolve('public/assets/davylab-mp-qr.png')), 'official QR file missing in public/assets/');
 assert.ok(posterSrc.includes('收藏') && posterSrc.includes('转发') && posterSrc.includes('关注 DAVYLAB 公众号') && posterSrc.includes('By DAVYLAB'), 'poster missing 5-item compliance footer');
+assert.ok(posterSrc.includes('风险提示：市场有风险，投资需谨慎') && posterSrc.includes('不构成任何具体证券买卖或投资建议'), 'poster missing mandatory investment risk disclaimer');
 assert.ok(!posterSrc.includes('AI生图') && !posterSrc.includes('AI示意图'), 'poster should not contain unnecessary AI generation labels');
 
 const titleMatches = [...posterSrc.matchAll(/zh:\s*'([^']+)'/g)].slice(0, 3);

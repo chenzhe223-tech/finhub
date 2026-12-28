@@ -283,28 +283,40 @@
     const textMaxW = w - qrBoxSize - 76;
     const tx = x + 28;
 
-    drawBadge(ctx, '收藏 · 转发 · 关注 DAVYLAB 公众号', tx, y + 24, th.accent, '#FFFFFF', 20);
+    drawBadge(ctx, '收藏 · 转发 · 关注 DAVYLAB 公众号', tx, y + 16, th.accent, '#FFFFFF', 18);
 
     ctx.fillStyle = th.bannerInk;
-    ctx.font = '800 30px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '800 26px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textBaseline = 'top';
-    ctx.fillText('扫码关注 DAVYLAB 公众号', tx, y + 72);
+    ctx.fillText('扫码关注 DAVYLAB 公众号', tx, y + 56);
 
     ctx.fillStyle = th.bannerSub;
-    ctx.font = '600 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '600 18px "PingFang SC", "Microsoft YaHei", sans-serif';
     drawWrappedText(
       ctx,
-      '持续跟踪金融安全升级、A 股四层供应链与全球先行指标。觉得有价值，欢迎点赞、收藏、转发给身边的朋友。',
+      '持续跟踪金融安全升级、A 股四层供应链与全球先行指标，欢迎点赞、收藏、转发。',
       tx,
-      y + 112,
+      y + 90,
       textMaxW,
-      28,
+      24,
       2
     );
 
+    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+    ctx.font = '700 16px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(`By DAVYLAB  ·  FinHub 财智中枢  ·  ${dateStr || '2026-12-28'}`, tx, y + h - 54);
+
     ctx.fillStyle = 'rgba(255,255,255,0.72)';
-    ctx.font = '700 18px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(`By DAVYLAB  ·  FinHub 财智中枢  ·  ${dateStr || '2026-12-28'}`, tx, y + h - 36);
+    ctx.font = '500 13.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+    drawWrappedText(
+      ctx,
+      '风险提示：市场有风险，投资需谨慎。内容及所列标的仅为行业研究与信息整理，不构成任何具体证券买卖或投资建议。',
+      tx,
+      y + h - 32,
+      textMaxW,
+      17,
+      2
+    );
   }
 
   function drawLayerBlock(ctx, x, y, w, h, th, layer, compact = false) {
@@ -512,7 +524,7 @@
       drawWrappedText(ctx, k.labelZh, kx + 14, yKpi + 58, kw - 24, 24, 2);
     });
 
-    drawCompactFooter(ctx, W, H, th, '向左滑动 → 拆解 L1–L4 四层供应链图谱与实操纪律', 'FinHub · By DAVYLAB');
+    drawCompactFooter(ctx, W, H, th, '风险提示：市场有风险，投资需谨慎；仅供研究参考，不构成投资建议', '左滑看四层供应链 →');
   }
 
   function drawSlide2Upstream(ctx, W, H, th, d) {
@@ -528,7 +540,7 @@
       drawLayerBlock(ctx, pad, cy, W - pad * 2, 540, th, layers[1], false);
     }
 
-    drawCompactFooter(ctx, W, H, th, '所列代码仅为产业链代表样本，不构成个股买卖建议', '02 / 04 · FinHub');
+    drawCompactFooter(ctx, W, H, th, '风险提示：市场有风险，投资需谨慎；所列代码仅为产业链样本，不构成投资建议', '02 / 04 · FinHub');
   }
 
   function drawSlide3MidAndEtf(ctx, W, H, th, d) {
@@ -613,7 +625,7 @@
       drawWrappedText(ctx, g.name, gx + 12, gy + 36, gw - 24, 18, 1);
     });
 
-    drawCompactFooter(ctx, W, H, th, '下一页 → 普通人 4 条排雷铁律与仓位纪律清单', '03 / 04 · FinHub');
+    drawCompactFooter(ctx, W, H, th, '风险提示：市场有风险，投资需谨慎；ETF与海外标的仅作研究参考，不构成投资建议', '03 / 04 · FinHub');
   }
 
   function drawSlide4PlaybookOutro(ctx, W, H, th, d) {
