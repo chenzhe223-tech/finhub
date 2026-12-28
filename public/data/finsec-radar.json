@@ -1,0 +1,501 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "updatedAt": "2026-12-28",
+    "titleZh": "金融安全大升级 · A 股主线与全球风向标",
+    "titleEn": "Financial Cyber Upgrade · A-Share Mainline & Global Bellwethers",
+    "subtitleZh": "由 AI 攻防失衡、后量子密码（PQC）换锁与金融信创深水区驱动的 3–5 年资本开支追踪雷达",
+    "subtitleEn": "3–5Y CapEx Radar driven by AI Offense/Defense Asymmetry, PQC Migration & Core Banking Xinchuang"
+  },
+  "triggerCase": {
+    "date": "2026-12-25",
+    "titleZh": "马来亚银行（Maybank）新加坡分行网络攻击事件",
+    "titleEn": "Maybank Singapore Online Banking Cyber Incident",
+    "summaryZh": "12 月 24 日检测异常、25 日起暂停 Maybank2u SG 网页端访问；约 1,160 名客户受影响、138 人遭遇未授权转账共 22.7 万新元（约 116 万元人民币），银行承诺全额赔付并临时收紧 FAST/PayNow 单笔限额至 800 新元，新加坡 MAS/CSA/警方介入调查。",
+    "summaryEn": "Detected Dec 24; Maybank2u SG web banking suspended Dec 25. ~1,160 accounts affected, 138 suffered S$227k unauthorized transfers. Full reimbursement pledged; FAST/PayNow capped at S$800; MAS/CSA/SPF investigating.",
+    "takeawaysZh": [
+      "金额不大但冲击极大：迫使主流商业银行节假日关停核心网页渠道并压降实时支付限额",
+      "“全绿灯欺诈”击穿传统防线：AI 自动化漏洞挖掘、会话劫持与深伪令静态密码与边界防火墙失效",
+      "商业逻辑清晰：银行被迫全额赔付 + 强监管问责，资金最先流向“直接止损（反欺诈/身份）”与“底层换锁（HSM/PQC/信创）”"
+    ],
+    "takeawaysEn": [
+      "Modest loss yet systemic shock: forced holiday web-channel shutdown and real-time payment caps",
+      "All-Green Fraud bypasses legacy perimeters via AI-automated exploitation, session hijacking & deepfakes",
+      "Clear CapEx flow: mandatory reimbursement & regulatory liability drive immediate spend on Identity/Anti-Fraud & PQC/HSM"
+    ]
+  },
+  "kpis": [
+    {
+      "id": "global_spend",
+      "value": "$300B+",
+      "labelZh": "全球网安年支出规模",
+      "labelEn": "Global Cyber Spend",
+      "noteZh": "年增约 12%，80%+ 金融机构上调安全预算",
+      "noteEn": "~12% YoY; 80%+ financial firms raising cyber budgets"
+    },
+    {
+      "id": "third_party_risk",
+      "value": "~30%",
+      "labelZh": "第三方供应链源头占比",
+      "labelEn": "3rd-Party Breach Share",
+      "noteZh": "欧盟 DORA 强监管直接穿透银行 ICT 供应商",
+      "noteEn": "EU DORA directly audits critical banking ICT vendors"
+    },
+    {
+      "id": "pqc_window",
+      "value": "2026–2030",
+      "labelZh": "后量子（PQC）换锁窗口",
+      "labelEn": "PQC Migration Window",
+      "noteZh": "先收集后解密（HNDL）逼迫核心密码硬件提前迭代",
+      "noteEn": "Harvest-Now-Decrypt-Later accelerates HSM & crypto upgrades"
+    },
+    {
+      "id": "ashare_rule",
+      "value": "4 滤网",
+      "labelZh": "A 股防脉冲收割铁律",
+      "labelEn": "A-Share Anti-Spike Filter",
+      "noteZh": "新闻脉冲日不追高，紧盯合同负债、毛利与大行集采",
+      "noteEn": "Never chase news spikes; track contract liabilities & bank tenders"
+    }
+  ],
+  "supplyChainLayers": [
+    {
+      "id": "upstream_crypto_hw",
+      "tierCode": "L1 · 最上游（真·数字原材料）",
+      "tierCodeEn": "L1 · Upstream (Crypto Silicon & HSM)",
+      "nameZh": "密码芯片、硬件安全模块（HSM）与抗量子硬件加速",
+      "nameEn": "Crypto Silicon, HSM & PQC Hardware Acceleration",
+      "windowZh": "2027–2030 换锁爆发期（当前试点定型）",
+      "windowEn": "2027–2030 Hardware Replacement Wave",
+      "priority": "中长期核心弹性",
+      "priorityEn": "Mid/Long-Term Core Alpha",
+      "thesisZh": "拒绝误买大宗原材料。后量子（格密码）公钥与签名体积膨胀数十倍，纯软件扛不住银行高并发交易，必须上专用密码芯片与高性能服务器密码机，具备牌照、算法与硬件高毛利壁垒。",
+      "thesisEn": "PQC lattice keys expand 10x–40x, exceeding software throughput for banking rails. Dedicated crypto chips, HSMs & confidential compute silicon capture the highest hardware margins.",
+      "globalBenchmarks": ["Thales / Utimaco (HSM)", "NVDA / AVGO (DPU & Confidential Compute)"],
+      "stocks": [
+        {
+          "code": "688489",
+          "qt": "sh688489",
+          "name": "三未信安",
+          "nameEn": "Sansec",
+          "roleZh": "国产密码芯片 / 高性能密码机（HSM）/ 抗量子密码卡",
+          "roleEn": "Crypto Silicon, HSM & PQC Accelerator Cards",
+          "finExposure": "高（金融+政务核心密改）",
+          "catalystZh": "金融密评深化与抗量子硬件加速卡试点",
+          "fallback": { "price": 46.8, "pct": 0.65, "turnover": 2.4, "amp": 3.1 }
+        },
+        {
+          "code": "002268",
+          "qt": "sz002268",
+          "name": "电科网安",
+          "nameEn": "CETC Cyberspace",
+          "roleZh": "商密国家队 / 金融安全加密底座与数据安全",
+          "roleEn": "State-Backed Commercial Crypto & Banking Security",
+          "finExposure": "高（央行/五大行长期供应商）",
+          "catalystZh": "金融基础设施国产商密全栈替代",
+          "fallback": { "price": 19.2, "pct": 0.42, "turnover": 1.6, "amp": 2.3 }
+        },
+        {
+          "code": "603232",
+          "qt": "sh603232",
+          "name": "格尔软件",
+          "nameEn": "Koal Software",
+          "roleZh": "PKI 身份密码体系 / 抗量子数字证书与签名",
+          "roleEn": "PKI Identity Infrastructure & PQC Certificates",
+          "finExposure": "中高（银行网银证书与身份认证）",
+          "catalystZh": "网银身份证书升级与抗量子混合签名试点",
+          "fallback": { "price": 14.5, "pct": 0.85, "turnover": 3.2, "amp": 3.8 }
+        },
+        {
+          "code": "688041",
+          "qt": "sh688041",
+          "name": "海光信息",
+          "nameEn": "Hygon Info",
+          "roleZh": "国产金融服务器 CPU / 硬件级机密计算（CSV）底座",
+          "roleEn": "Domestic Banking Server CPU & Confidential Compute",
+          "finExposure": "高（金融信创服务器主力芯片）",
+          "catalystZh": "银行核心与本地 AI 风控算力国产化采购",
+          "fallback": { "price": 142.0, "pct": 1.15, "turnover": 1.9, "amp": 3.0 }
+        }
+      ]
+    },
+    {
+      "id": "mid_upstream_identity_ai",
+      "tierCode": "L2 · 中上游（当下率先兑现）",
+      "tierCodeEn": "L2 · Mid-Upstream (Immediate CapEx)",
+      "nameZh": "AI 实时反欺诈、身份/API 零信任与 CBOM 密码盘查",
+      "nameEn": "AI Anti-Fraud, Identity/API Zero Trust & CBOM Discovery",
+      "windowZh": "2026–2027 订单率先落地",
+      "windowEn": "2026–2027 Immediate Order Conversion",
+      "priority": "当下景气最确定",
+      "priorityEn": "Highest Near-Term Visibility",
+      "thesisZh": "直击 Maybank“全绿灯欺诈”与账户接管痛点：银行每拦截一笔盗刷就少赔一笔真金白银，ROI 最直观；同时 PQC 迁移前必须先采购 CBOM 资产盘查与 API 防护工具。",
+      "thesisEn": "Directly addresses All-Green Fraud and account takeovers where bank reimbursement creates immediate ROI, alongside mandatory CBOM crypto-inventory audits before PQC cutover.",
+      "globalBenchmarks": ["CRWD (AI-SOC)", "PANW (Platform)", "ZS (Zero Trust)", "NET (API/WAAP)", "OKTA (Identity)"],
+      "stocks": [
+        {
+          "code": "688023",
+          "qt": "sh688023",
+          "name": "安恒信息",
+          "nameEn": "DBAPPSecurity",
+          "roleZh": "恒脑 AI 安全大模型 / 金融数据安全 / 抗量子试点",
+          "roleEn": "AI Security LLM, Data Protection & PQC Pilots",
+          "finExposure": "中高（金融数据安全与安全运营）",
+          "catalystZh": "AI 自动化安全运营（AI-SOC）与密评合规",
+          "fallback": { "price": 54.6, "pct": 0.92, "turnover": 2.9, "amp": 3.9 }
+        },
+        {
+          "code": "002439",
+          "qt": "sz002439",
+          "name": "启明星辰",
+          "nameEn": "Venustech",
+          "roleZh": "金融网安龙头 / 涉云与数据安全 / 商密运营",
+          "roleEn": "Banking Cybersecurity Leader & Managed SecOps",
+          "finExposure": "高（大行与股份行深厚存量份额）",
+          "catalystZh": "央国企与金融安全托管运营及密改协同",
+          "fallback": { "price": 17.8, "pct": 0.35, "turnover": 1.5, "amp": 2.4 }
+        },
+        {
+          "code": "300454",
+          "qt": "sz300454",
+          "name": "深信服",
+          "nameEn": "Sangfor",
+          "roleZh": "零信任访问（aTrust）/ XDR / 安全 GPT 运营",
+          "roleEn": "Zero Trust Access, XDR & SecGPT Operations",
+          "finExposure": "中（金融分支机构与桌面/边界安全）",
+          "catalystZh": "零信任替代传统 VPN 与 AI 威胁检测订阅化",
+          "fallback": { "price": 76.5, "pct": 0.78, "turnover": 2.2, "amp": 3.3 }
+        },
+        {
+          "code": "688561",
+          "qt": "sh688561",
+          "name": "奇安信",
+          "nameEn": "Qi-Anxin",
+          "roleZh": "大型金融机构全栈安全运营 / API 与终端检测",
+          "roleEn": "Enterprise Banking SecOps, API & Endpoint Defense",
+          "finExposure": "高（大型商业银行与保险核心客户）",
+          "catalystZh": "银行 API 网关安全治理与数据防泄漏（DLP）",
+          "fallback": { "price": 34.2, "pct": 0.55, "turnover": 2.1, "amp": 3.0 }
+        }
+      ]
+    },
+    {
+      "id": "midstream_fin_xinchuang",
+      "tierCode": "L3 · 中游（架构重构深水区）",
+      "tierCodeEn": "L3 · Midstream (Core Banking Refactor)",
+      "nameZh": "金融核心系统信创、分布式账务与国产数据库底座",
+      "nameEn": "Core Banking Xinchuang, Distributed Ledger & Domestic DB",
+      "windowZh": "2026–2028 核心系统替换深水区",
+      "windowEn": "2026–2028 Core System Cutover",
+      "priority": "高粘性架构升级",
+      "priorityEn": "High-Stickiness Architecture Upgrade",
+      "thesisZh": "银行老旧单体架构（20–30 年历史）是安全脆弱性的根源。本轮金融信创已从外围办公切入核心账务、清算与数据库，且国产银行核心方案正同步出海东南亚。",
+      "thesisEn": "20–30 year monolithic banking cores drive structural vulnerability. China Xinchuang is now replacing core accounting, clearing, and databases—while exporting modern cores to SE Asia.",
+      "globalBenchmarks": ["FIS / Fiserv (Core)", "Oracle / Snowflake (Data Cloud)"],
+      "stocks": [
+        {
+          "code": "300674",
+          "qt": "sz300674",
+          "name": "宇信科技",
+          "nameEn": "Yusys Tech",
+          "roleZh": "银行核心信创集成 / 数据风控 / 密码敏捷适配",
+          "roleEn": "Bank Core Xinchuang, Risk Engine & Crypto-Agility",
+          "finExposure": "极高（>90% 金融客户）",
+          "catalystZh": "大行与城农商行核心系统信创及海外银行业务",
+          "fallback": { "price": 23.4, "pct": 1.05, "turnover": 3.4, "amp": 4.1 }
+        },
+        {
+          "code": "300348",
+          "qt": "sz300348",
+          "name": "长亮科技",
+          "nameEn": "Sunline",
+          "roleZh": "分布式银行核心系统（国内信创 + 东南亚银行出海）",
+          "roleEn": "Distributed Core Banking (China + SE Asia Export)",
+          "finExposure": "极高（海内外银行核心系统）",
+          "catalystZh": "东南亚银行数字化安全升级与国内分布式核心替代",
+          "fallback": { "price": 15.6, "pct": 1.25, "turnover": 4.1, "amp": 4.6 }
+        },
+        {
+          "code": "600570",
+          "qt": "sh600570",
+          "name": "恒生电子",
+          "nameEn": "Hundsun Tech",
+          "roleZh": "证券/资管核心交易系统与金融数据合规底座",
+          "roleEn": "Capital Markets Core Trading & Compliance Systems",
+          "finExposure": "极高（券商/公私募高市占率）",
+          "catalystZh": "资管与交易系统全栈信创及 AI 合规风控升级",
+          "fallback": { "price": 31.8, "pct": 0.60, "turnover": 1.8, "amp": 2.7 }
+        },
+        {
+          "code": "688692",
+          "qt": "sh688692",
+          "name": "达梦数据",
+          "nameEn": "DM Database",
+          "roleZh": "金融核心国产数据库与底层数据加密容灾",
+          "roleEn": "Domestic Core Financial Database & Resilience",
+          "finExposure": "高（银行与能源核心库国产替代）",
+          "catalystZh": "核心账务去 O（Oracle）与高可用容灾集群建设",
+          "fallback": { "price": 285.0, "pct": 0.90, "turnover": 2.3, "amp": 3.5 }
+        }
+      ]
+    }
+  ],
+  "cnEtfs": [
+    {
+      "code": "159851",
+      "qt": "sz159851",
+      "name": "金融科技 ETF",
+      "nameEn": "FinTech ETF (159851)",
+      "roleZh": "A 股金融 IT 与银行核心系统升级主工具",
+      "roleEn": "Primary A-Share Banking IT & Core Upgrade ETF",
+      "fallback": { "price": 1.48, "pct": 0.72, "turnover": 4.2, "amp": 2.8 }
+    },
+    {
+      "code": "562570",
+      "qt": "sh562570",
+      "name": "信创 ETF",
+      "nameEn": "Xinchuang ETF (562570)",
+      "roleZh": "国产芯片 + 数据库 + 商密安全全栈工具",
+      "roleEn": "Full-Stack Domestic Silicon, DB & Security ETF",
+      "fallback": { "price": 1.16, "pct": 0.65, "turnover": 3.1, "amp": 2.5 }
+    },
+    {
+      "code": "515230",
+      "qt": "sh515230",
+      "name": "软件 ETF",
+      "nameEn": "Software ETF (515230)",
+      "roleZh": "网络安全 + AI 应用 + 基础软件高弹性篮子",
+      "roleEn": "Cybersecurity, AI & Base Software Basket",
+      "fallback": { "price": 0.89, "pct": 0.58, "turnover": 3.5, "amp": 2.6 }
+    },
+    {
+      "code": "512720",
+      "qt": "sh512720",
+      "name": "计算机 ETF",
+      "nameEn": "Computer ETF (512720)",
+      "roleZh": "大科技软件与金融网安均衡底仓工具",
+      "roleEn": "Balanced Domestic Tech & Cyber Core ETF",
+      "fallback": { "price": 1.12, "pct": 0.48, "turnover": 2.6, "amp": 2.2 }
+    }
+  ],
+  "globalBellwethers": [
+    {
+      "ticker": "CIBR",
+      "name": "纳斯达克网安 ETF",
+      "nameEn": "First Trust Cybersecurity ETF",
+      "type": "ETF",
+      "pillarZh": "全球网安综合风向标（龙头平台高权重）",
+      "pillarEn": "Global Cyber Bellwether ETF",
+      "fallback": { "price": 68.4, "pct": 0.85 }
+    },
+    {
+      "ticker": "HACK",
+      "name": "Amplify 网安 ETF",
+      "nameEn": "Amplify Cybersecurity ETF",
+      "type": "ETF",
+      "pillarZh": "覆盖硬件加密、身份与云安全全谱系",
+      "pillarEn": "Broad Cyber Hardware & Cloud ETF",
+      "fallback": { "price": 76.2, "pct": 0.72 }
+    },
+    {
+      "ticker": "BUG",
+      "name": "Global X 纯网安 ETF",
+      "nameEn": "Global X Cybersecurity ETF",
+      "type": "ETF",
+      "pillarZh": "高纯度网安软件与 SaaS 景气温度计",
+      "pillarEn": "Pure-Play Cyber SaaS Sentiment Gauge",
+      "fallback": { "price": 34.9, "pct": 0.94 }
+    },
+    {
+      "ticker": "PANW",
+      "name": "Palo Alto Networks",
+      "nameEn": "Palo Alto Networks",
+      "type": "Stock",
+      "pillarZh": "平台化整合龙头（紧盯 RPO 与 NGS ARR）",
+      "pillarEn": "Platformization Leader (Watch RPO & NGS ARR)",
+      "fallback": { "price": 196.5, "pct": 1.12 }
+    },
+    {
+      "ticker": "CRWD",
+      "name": "CrowdStrike",
+      "nameEn": "CrowdStrike",
+      "type": "Stock",
+      "pillarZh": "终端 + 身份 + AI-SOC 龙头（Charlotte AI）",
+      "pillarEn": "Endpoint, Identity & AI-SOC Leader",
+      "fallback": { "price": 368.0, "pct": 1.35 }
+    },
+    {
+      "ticker": "ZS",
+      "name": "Zscaler",
+      "nameEn": "Zscaler",
+      "type": "Stock",
+      "pillarZh": "云零信任边界标杆（替代传统银行 VPN）",
+      "pillarEn": "Zero Trust Exchange Leader",
+      "fallback": { "price": 204.2, "pct": 0.88 }
+    },
+    {
+      "ticker": "NET",
+      "name": "Cloudflare",
+      "nameEn": "Cloudflare",
+      "type": "Stock",
+      "pillarZh": "API/WAAP 防护 + 后量子 TLS 率先大规模部署",
+      "pillarEn": "API/WAAP Defense & Early PQC TLS Deployer",
+      "fallback": { "price": 118.6, "pct": 1.42 }
+    },
+    {
+      "ticker": "OKTA",
+      "name": "Okta",
+      "nameEn": "Okta",
+      "type": "Stock",
+      "pillarZh": "身份安全晴雨表（应对 AI 身份劫持与深伪）",
+      "pillarEn": "Identity Security Bellwether",
+      "fallback": { "price": 86.3, "pct": 0.64 }
+    }
+  ],
+  "policyTimeline": [
+    {
+      "period": "2025.01",
+      "region": "EU",
+      "regionLabelZh": "欧盟",
+      "status": "enforced",
+      "titleZh": "欧盟 DORA（数字运营韧性法案）正式生效",
+      "titleEn": "EU DORA Enters Full Enforcement",
+      "impactZh": "强制银行对关键云、软件与 KYC 等第三方 ICT 供应商建立台账并接受监管直查，安全支出从“买设备”转向“持续韧性”。",
+      "impactEn": "Mandates strict third-party ICT registers and resilience testing across European banks."
+    },
+    {
+      "period": "2026.Q1–Q4",
+      "region": "GLOBAL",
+      "regionLabelZh": "全球 / 香港",
+      "status": "active",
+      "titleZh": "NIST PQC 迁移路线与香港金管局“量子准备度”落地",
+      "titleEn": "NIST PQC & HKMA Quantum Readiness Rollout",
+      "impactZh": "香港金管局发布量子准备白皮书并成立专家小组；AWS、微软及国际大行将混合加密试点前置至 2027 年底。",
+      "impactEn": "HKMA launches Quantum Finance Expert Group; major clouds & global banks pull hybrid PQC pilots into 2026–2027."
+    },
+    {
+      "period": "2026.12",
+      "region": "SG",
+      "regionLabelZh": "新加坡",
+      "status": "catalyst",
+      "titleZh": "马来亚银行新加坡分行网银遭袭（138 人失窃约 116 万元）",
+      "titleEn": "Maybank Singapore Web Banking Attack",
+      "impactZh": "暴露 AI 时代网页端与实时支付通道（FAST/PayNow）的脆弱性，倒逼亚太银行加速部署行为生物识别与全链路风控。",
+      "impactEn": "Highlights web & instant-payment rail exposure, accelerating behavioral biometrics and AI anti-fraud budgets across APAC."
+    },
+    {
+      "period": "2026–2027",
+      "region": "CN",
+      "regionLabelZh": "中国",
+      "status": "active",
+      "titleZh": "金融信创核心系统深水区 + 新一代商用密码（NGCC）评估与密改",
+      "titleEn": "China Core Banking Xinchuang & NGCC PQC Pilots",
+      "impactZh": "从外围办公切入核心账务/支付清算全栈国产替代，叠加 CBOM 密码资产盘查与抗量子混合加密试点。",
+      "impactEn": "Core accounting/clearing cutovers converge with commercial crypto upgrades and CBOM inventory audits."
+    },
+    {
+      "period": "2028–2030",
+      "region": "GLOBAL",
+      "regionLabelZh": "全球 / 中国",
+      "status": "upcoming",
+      "titleZh": "全球高敏金融系统抗量子（PQC）硬件“全面换锁期”",
+      "titleEn": "Global PQC Hardware Replacement Wave (2030 Deadline)",
+      "impactZh": "随着 2030 年关键系统迁移大限临近，高性能 HSM、抗量子密码芯片与密码加速卡进入规模化批量招标。",
+      "impactEn": "High-throughput HSMs, PQC crypto chips, and hardware accelerators enter bulk institutional procurement."
+    }
+  ],
+  "fallbackOsint": [
+    {
+      "date": "2026-12-25",
+      "region": "Singapore",
+      "tag": "银行攻击",
+      "title": "马来亚银行新加坡分行暂停 Maybank2u SG 网页网银：138 名客户被转走 22.7 万新元，MAS 与 CSA 介入调查",
+      "source": "MAS / Straits Times / 36Kr",
+      "url": ""
+    },
+    {
+      "date": "2026-12-18",
+      "region": "Global",
+      "tag": "AI 反欺诈",
+      "title": "全球银行业 2026 安全调研：超 80% 金融机构上调网络韧性预算，AI 驱动的“全绿灯欺诈”成头号痛点",
+      "source": "BCG / Industry Survey",
+      "url": ""
+    },
+    {
+      "date": "2026-11-30",
+      "region": "Hong Kong / APAC",
+      "tag": "后量子 PQC",
+      "title": "香港金管局推进银行业量子准备度评估，推动核心金融机构提前盘点加密资产（CBOM）并测试混合算法",
+      "source": "HKMA Brief",
+      "url": ""
+    },
+    {
+      "date": "2026-10-22",
+      "region": "China",
+      "tag": "金融信创与密改",
+      "title": "国有大行及头部股份行加速核心业务系统全栈信创适配，国产密码机与机密计算算力招标频次提升",
+      "source": "Financial IT Watch",
+      "url": ""
+    }
+  ],
+  "screeningRules": [
+    {
+      "id": "fin_revenue",
+      "weight": 25,
+      "titleZh": "金融客户真占比 ≥ 25%",
+      "titleEn": "Banking/Finance Revenue Share ≥ 25%",
+      "descZh": "主营明确来自银行、证券、保险或清算机构，剔除仅靠公告蹭金融安全热点的泛概念股。",
+      "descEn": "Verifiable revenue from banks/brokers/clearing houses rather than hype PR."
+    },
+    {
+      "id": "product_moat",
+      "weight": 25,
+      "titleZh": "具备芯片/HSM/订阅等硬壁垒（毛利稳中有升）",
+      "titleEn": "Silicon / HSM / Subscription Moat (Stable Margin)",
+      "descZh": "区别于纯堆人头的低毛利集成外包，具备自研芯片、密码机牌照或高续费标准化产品。",
+      "descEn": "Owned silicon, certified HSM hardware, or recurring software instead of low-margin staffing."
+    },
+    {
+      "id": "leading_fin",
+      "weight": 25,
+      "titleZh": "合同负债（预收款）或中标订单连续改善",
+      "titleEn": "Rising Contract Liabilities / Bank Tender Wins",
+      "descZh": "合同负债环比回升、应收账款占比未恶化，证明大行预算真正转化为回款而非纸面合同。",
+      "descEn": "Improving contract liabilities and cash collection confirm real CapEx conversion."
+    },
+    {
+      "id": "timing_val",
+      "weight": 25,
+      "titleZh": "非事件脉冲追高点（处于回踩/低位潜伏区）",
+      "titleEn": "No News-Spike Chasing (Pullback / Base Entry)",
+      "descZh": "避开突发黑客新闻引发的 2–3 日放量脉冲，选择情绪冷却、回踩均线或季报验证期分批介入。",
+      "descEn": "Avoid 2–3 day headline spikes; accumulate during pullbacks or earnings confirmation."
+    }
+  ],
+  "allocationPlaybook": [
+    {
+      "bucketZh": "核心底仓（60%–70%）",
+      "bucketEn": "Core Anchor (60%–70%)",
+      "targetZh": "A 股金融科技/信创/软件 ETF +（若有海外渠道）美股 CIBR/HACK 网安 ETF",
+      "targetEn": "A-Share FinTech/Xinchuang ETFs + Global CIBR/HACK ETFs",
+      "disciplineZh": "分散单个网安公司自身宕机或暴雷风险；低温区定投，A 股情绪温度 ≥ 72 时分批兑现部分浮盈。",
+      "disciplineEn": "Eliminates single-vendor blowup risk; DCA in cool zones and trim into A-share headline spikes (≥72)."
+    },
+    {
+      "bucketZh": "弹性卫星仓（20%–30%）",
+      "bucketEn": "Alpha Satellite (20%–30%)",
+      "targetZh": "2026–2027 侧重 AI 反欺诈/身份与核心信创；2027–2030 侧重密码芯片/HSM 抗量子换锁",
+      "targetEn": "2026–2027 Identity/Anti-Fraud & Core Xinchuang; 2027–2030 PQC Silicon & HSM",
+      "disciplineZh": "严格通过右侧「4 条排雷打分器」（≥ 75 分）才纳入观察池，单票不超过总仓位 10%。",
+      "disciplineEn": "Only enter candidates scoring ≥75 on the 4-filter checklist; cap single stock at 10%."
+    },
+    {
+      "bucketZh": "个人资产防御（先守本金）",
+      "bucketEn": "Personal Cyber Hygiene",
+      "targetZh": "大额资金与高频消费账户隔离 · 调低网页转账限额 · 启用 Passkey/硬件密钥",
+      "targetEn": "Segregate savings from daily accounts, lower web transfer limits, enable Passkey/FIDO2",
+      "disciplineZh": "AI 深伪时代，所有涉及亲友或官方语音/视频的紧急转账请求一律独立渠道二次核验。",
+      "disciplineEn": "Verify every urgent voice/video transfer request out-of-band to defeat AI deepfake scams."
+    }
+  ]
+}

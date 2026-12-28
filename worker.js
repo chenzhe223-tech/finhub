@@ -10,6 +10,7 @@ import { handleQuantDefenseRequest } from './quant-defense-api.js';
 import { handleTravelAiRequest } from './travel-ai-api.js';
 import { handleTravelSaunaRequest } from './travel-sauna-api.js';
 import { handleSecurityRadarRequest, refreshSecurityRadarData } from './security-radar-api.js';
+import { handleFinSecRadarRequest } from './finsec-radar-api.js';
 const SYMBOLS = [
   // 贵金属
   { id: 'gold',      ticker: 'GC=F' },
@@ -3102,6 +3103,8 @@ export default {
     if (travelSaunaResp) return travelSaunaResp;
     const securityRadarResp = await handleSecurityRadarRequest(request, env, url);
     if (securityRadarResp) return securityRadarResp;
+    const finSecRadarResp = await handleFinSecRadarRequest(request, env, url);
+    if (finSecRadarResp) return finSecRadarResp;
     if (url.pathname === '/api/market') {
       const force = url.searchParams.get('force') === '1';
       let data = null;
