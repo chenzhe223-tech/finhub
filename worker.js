@@ -9,6 +9,7 @@ import { handleEduCompassRequest } from './edu-compass-api.js';
 import { handleQuantDefenseRequest } from './quant-defense-api.js';
 import { handleTravelAiRequest } from './travel-ai-api.js';
 import { handleTravelSaunaRequest } from './travel-sauna-api.js';
+import { handleSecurityRadarRequest, refreshSecurityRadarData } from './security-radar-api.js';
 const SYMBOLS = [
   // 贵金属
   { id: 'gold',      ticker: 'GC=F' },
@@ -3065,6 +3066,15 @@ export default {
         } catch (e) {
           console.error('Real estate cron check failed:', e.message);
         }
+        try {
+          const cachedSec = await env.MARKET_KV.get('latest_security_radar_v1', { type: 'json' });
+          const secAgeMs = cachedSec?.fetchedAtMs ? (Date.now() - cachedSec.fetchedAtMs) : Infinity;
+          if (secAgeMs > 30 * 60 * 1000) {
+            await refreshSecurityRadarData(env);
+          }
+        } catch (e) {
+          console.error('Security radar cron check failed:', e.message);
+        }
       }
     })());
   },
@@ -3090,6 +3100,8 @@ export default {
     if (travelAiResp) return travelAiResp;
     const travelSaunaResp = await handleTravelSaunaRequest(request, env, url);
     if (travelSaunaResp) return travelSaunaResp;
+    const securityRadarResp = await handleSecurityRadarRequest(request, env, url);
+    if (securityRadarResp) return securityRadarResp;
     if (url.pathname === '/api/market') {
       const force = url.searchParams.get('force') === '1';
       let data = null;
