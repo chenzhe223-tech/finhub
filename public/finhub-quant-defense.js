@@ -1401,9 +1401,17 @@
 
     ctx.fillStyle = th.muted;
     ctx.font = '500 17px -apple-system, "PingFang SC", sans-serif';
+    const live = d.live || d.fallbackLiveSnapshot || {};
+    const posterDateLabel = live.isLive && (live.fetchedAt || live.tradeDate)
+      ? `${live.fetchedAt || live.tradeDate} ${zh ? '实时' : 'Live'}`
+      : (state.top10?.isLive && state.top10?.fetchedAt
+        ? `${state.top10.fetchedAt} ${zh ? '实时' : 'Live'}`
+        : ((live.tradeDate || d.meta?.updatedAt)
+          ? `${live.tradeDate || d.meta?.updatedAt} ${zh ? '基准快照' : 'Baseline'}`
+          : ''));
     const subLine = pageSpec && pageSpec.totalPages > 1
-      ? `${d.meta?.updatedAt || '2026-12-21'}  ·  ${zh ? `分页交付包第 ${pageSpec.pageIndex + 1}/${pageSpec.totalPages} 张 · 本页 ${blocks.length} 模块` : `Pack Slide ${pageSpec.pageIndex + 1}/${pageSpec.totalPages}`}  ·  2× HD`
-      : `${d.meta?.updatedAt || '2026-12-21'}  ·  ${zh ? `已定制 ${blocks.length} 大高价值模块` : `${blocks.length} Custom Modules`}  ·  ${isAnimated ? (zh ? '动态情报模式' : 'Dynamic Motion Mode') : (zh ? '2× 高清研报模式' : '2× HD Editorial Mode')}`;
+      ? `${posterDateLabel ? `${posterDateLabel}  ·  ` : ''}${zh ? `分页交付包第 ${pageSpec.pageIndex + 1}/${pageSpec.totalPages} 张 · 本页 ${blocks.length} 模块` : `Pack Slide ${pageSpec.pageIndex + 1}/${pageSpec.totalPages}`}  ·  2× HD`
+      : `${posterDateLabel ? `${posterDateLabel}  ·  ` : ''}${zh ? `已定制 ${blocks.length} 大高价值模块` : `${blocks.length} Custom Modules`}  ·  ${isAnimated ? (zh ? '动态情报模式' : 'Dynamic Motion Mode') : (zh ? '2× 高清研报模式' : '2× HD Editorial Mode')}`;
     ctx.fillText(subLine, padX, 166);
 
     // Animated telemetry EKG ribbon in header
@@ -1427,8 +1435,7 @@
     }
 
     let y = headerH + topOffset;
-    const temp = d.temperature || computeLocalTemperature(d.live);
-    const live = d.live || d.fallbackLiveSnapshot || {};
+    const temp = d.temperature || computeLocalTemperature(live);
     const animGrow = isAnimated ? easeOutCubic(clamp(progress * 2.2, 0.15, 1)) : 1;
     const pulseAlpha = isAnimated ? (0.55 + 0.45 * Math.sin(progress * Math.PI * 8)) : 1;
 
@@ -1929,7 +1936,7 @@
       }
 
       if (blockId === 'top10_quant') {
-        const y0 = drawSectionHeader(ctx, th, numStr, zh ? 'A 股量化交易活跃度 Top 10 实时监测榜' : 'Live A-Share Quant Activity Top 10', zh ? '换手·振幅·成交密度模型' : 'Live Activity Model', padX, y, innerW);
+        const y0 = drawSectionHeader(ctx, th, numStr, zh ? 'A 股量化交易活跃度 Top 10 实时监测榜' : 'Live A-Share Quant Activity Top 10', state.top10?.fetchedAt || (zh ? '换手·振幅·成交密度模型' : 'Live Activity Model'), padX, y, innerW);
         const rows = (state.top10?.hotTop10 || []).slice(0, 10);
         const colW = (innerW - 18) / 2;
         const rowH = 62;
@@ -2042,9 +2049,15 @@
       ctx.drawImage(single, 0, srcY, single.width, srcH, dx, dy, dw, dh);
     });
 
+    const live169 = state.data?.live || state.data?.fallbackLiveSnapshot || {};
+    const slideDate = live169.isLive && (live169.fetchedAt || live169.tradeDate)
+      ? (live169.fetchedAt || live169.tradeDate)
+      : (state.top10?.isLive && state.top10?.fetchedAt
+        ? state.top10.fetchedAt
+        : (live169.tradeDate || state.data?.meta?.updatedAt || ''));
     ctx.fillStyle = th.accent;
     ctx.font = '700 14px monospace';
-    ctx.fillText(`FINHUB.DAVYLAB · 16:9 HD PRESENTATION PACK · ${pageIndex + 1}/${totalPages}`, 46, H - 28);
+    ctx.fillText(`FINHUB.DAVYLAB · 16:9 HD PRESENTATION PACK${slideDate ? ` · ${slideDate}` : ''} · ${pageIndex + 1}/${totalPages}`, 46, H - 28);
     return out;
   }
 
