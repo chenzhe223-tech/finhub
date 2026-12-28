@@ -12,6 +12,10 @@
     loading: false,
     aiLoading: false,
     theme: (typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_THEME_KEY)) || 'light',
+    mapViewMode: '3d', // '3d' (6-layer animated papercraft) | '2d' (clickable SVG)
+    stagePlaying: true,
+    stageDragPitch: 0,
+    stageDragYaw: 0,
     activeTab: 'theaters', // theaters | trade | capital | aviation | naval
     layers: {
       trade: true,
@@ -33,6 +37,89 @@
     customModel: '',
     composingMap: {}
   };
+
+  let stageRafId = null;
+  let stageStartMs = 0;
+
+  function stopStageLoop() {
+    if (stageRafId && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(stageRafId);
+    }
+    stageRafId = null;
+  }
+
+  function mount3DStageCanvas() {
+    stopStageLoop();
+    if (state.mapViewMode !== '3d' || typeof document === 'undefined') return;
+    const canvas = document.getElementById('fh-sec-3d-canvas');
+    const eng = window.FinHubSecurity3DDiorama;
+    if (!canvas || !eng || typeof eng.renderDioramaStage !== 'function') return;
+
+    const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+    const W = 960, H = 460;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+
+    let dragging = false, lastX = 0, lastY = 0;
+    canvas.onpointerdown = (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.style.cursor = 'grabbing';
+    };
+    const onMove = (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      state.stageDragYaw = clamp(state.stageDragYaw + dx * 0.14, -14, 14);
+      state.stageDragPitch = clamp(state.stageDragPitch - dy * 0.12, -10, 12);
+    };
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      canvas.style.cursor = 'grab';
+    };
+    if (typeof window.addEventListener === 'function') {
+      if (canvas._fhMove) window.removeEventListener('pointermove', canvas._fhMove);
+      if (canvas._fhUp) window.removeEventListener('pointerup', canvas._fhUp);
+      canvas._fhMove = onMove;
+      canvas._fhUp = onUp;
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    }
+
+    if (!stageStartMs) stageStartMs = Date.now();
+    const drawFrame = () => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const tSec = (Date.now() - stageStartMs) / 1000;
+      eng.renderDioramaStage(ctx, { x: 0, y: 0, w: W, h: H }, state.snapshot, {
+        material: state.theme === 'dark' ? 'obsidian_relief' : 'paper_white',
+        layers: state.layers,
+        timeSec: tSec,
+        dragPitch: state.stageDragPitch,
+        dragYaw: state.stageDragYaw,
+        radius: 10
+      });
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    };
+
+    drawFrame();
+    if (state.stagePlaying && typeof requestAnimationFrame === 'function') {
+      const tick = () => {
+        if (state.mapViewMode !== '3d' || !state.stagePlaying || document.getElementById('fh-sec-3d-canvas') !== canvas) {
+          stageRafId = null;
+          return;
+        }
+        drawFrame();
+        stageRafId = requestAnimationFrame(tick);
+      };
+      stageRafId = requestAnimationFrame(tick);
+    }
+  }
 
   // Simplified stylized world continent polygons (lon, lat) for crisp zero-dependency tactical SVG map
   const WORLD_CONTINENTS = [
@@ -870,6 +957,7 @@
             <button class="fh-sec-btn" ${state.loading ? 'disabled' : ''} onclick="window.FinHubGlobalSecurity.refreshLive()">
               ${state.loading ? '同步四流中...' : '↻ 强制刷新四流'}
             </button>
+            <button class="fh-sec-btn primary" onclick="window.FinHubGlobalSecurity.openPoster('diorama_3d')">🏔 3D纸雕动态海报</button>
           </div>
         </div>
 
@@ -917,7 +1005,13 @@
         <div class="fh-sec-map-layout">
           <div class="fh-sec-map-card">
             <div class="fh-sec-layer-bar">
-              <div class="fh-sec-card-title" style="font-size:13.5px">全球四流叠加态势图（可独立开关图层 · 点击节点透视）</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="fh-sec-card-title" style="font-size:13.5px">全球四流叠加态势图</div>
+                <div class="fh-sec-mode-pill">
+                  <button class="${state.mapViewMode === '3d' ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.setMapViewMode('3d')">✨ 3D 纸雕动态版</button>
+                  <button class="${state.mapViewMode === '2d' ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.setMapViewMode('2d')">🗺 平面点选图</button>
+                </div>
+              </div>
               <div class="fh-sec-layer-toggles">
                 <button class="fh-sec-layer-chip ${state.layers.trade ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.toggleLayer('trade')"><span class="fh-sec-dot" style="background:#EA580C"></span>贸易咽喉</button>
                 <button class="fh-sec-layer-chip ${state.layers.aviation ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.toggleLayer('aviation')"><span class="fh-sec-dot" style="background:#D97706"></span>航班空域</button>
@@ -926,22 +1020,34 @@
               </div>
             </div>
             <div class="fh-sec-svg-wrap">
-              ${renderWorldMapSvg(snap)}
+              ${state.mapViewMode === '3d'
+                ? `<canvas id="fh-sec-3d-canvas" width="960" height="460" style="width:100%;height:auto;display:block;cursor:grab;"></canvas>`
+                : renderWorldMapSvg(snap)}
             </div>
             <div class="fh-sec-map-note">
-              <span>● 圆点=6大贸易咽喉（数值为风险分） · 虚线框=民航敏感空域 · ◆ 菱形=美军航母/两栖群公开战区中心（非实时 GPS）</span>
-              <span>By DAVYLAB · FinHub</span>
+              <span>${state.mapViewMode === '3d'
+                ? '按住画面拖拽可 3D 视差欣赏 · 纸雕柱高=咽喉风险分 · 光粒=贸易干线 · 高空弧=避险资金 · ◆=美军战区 OSINT'
+                : '● 圆点=6大贸易咽喉（数值为风险分） · 虚线框=民航敏感空域 · ◆ 菱形=美军航母/两栖群公开战区中心（非实时 GPS）'}</span>
+              <span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                ${state.mapViewMode === '3d' ? `
+                  <button class="fh-sec-btn" style="padding:3px 8px;font-size:11px;" onclick="window.FinHubGlobalSecurity.toggleStagePlay()">${state.stagePlaying ? '⏸ 暂停运镜' : '▶ 继续运镜'}</button>
+                  <button class="fh-sec-btn" style="padding:3px 8px;font-size:11px;" onclick="window.FinHubGlobalSecurity.resetStageView()">↺ 重置视角</button>
+                ` : ''}
+                <button class="fh-sec-btn" style="padding:3px 9px;font-size:11px;" onclick="window.FinHubGlobalSecurity.copyShareText()">📋 分享文案</button>
+                <button class="fh-sec-btn primary" style="padding:3px 9px;font-size:11px;" onclick="window.FinHubGlobalSecurity.openPoster('${state.mapViewMode === '3d' ? 'diorama_3d' : 'radar_overview'}')">${state.mapViewMode === '3d' ? '🎬 导出3D视频/PNG' : '🖼 导出态势图'}</button>
+              </span>
             </div>
           </div>
           ${renderInspector(snap)}
         </div>
 
-        <div class="fh-sec-tabs">
+        <div class="fh-sec-tabs" style="align-items:center;">
           <button class="fh-sec-tab ${state.activeTab === 'theaters' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('theaters')">6 大热点战区 (${(gsri.theaters || []).length})</button>
           <button class="fh-sec-tab ${state.activeTab === 'trade' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('trade')">贸易流与咽喉</button>
           <button class="fh-sec-tab ${state.activeTab === 'capital' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('capital')">资金流与避险 (${flows.capital?.liveCount ?? 0}/${flows.capital?.totalCount ?? 12})</button>
           <button class="fh-sec-tab ${state.activeTab === 'aviation' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('aviation')">航班流与空域</button>
           <button class="fh-sec-tab ${state.activeTab === 'naval' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('naval')">美军舰队 OSINT (${(flows.naval?.vessels || []).length})</button>
+          <button class="fh-sec-btn primary" style="margin-left:auto;" onclick="window.FinHubGlobalSecurity.openActiveTabPoster()">🖼 导出当前模块海报</button>
         </div>
 
         <div class="fh-sec-tab-body">
@@ -965,6 +1071,8 @@
         }
       }
     }
+
+    mount3DStageCanvas();
   }
 
   function onImeStart(key) {
@@ -999,6 +1107,45 @@
     setTab,
     toggleLayer,
     selectEntity,
+    setMapViewMode: (m) => {
+      state.mapViewMode = m === '2d' ? '2d' : '3d';
+      if (state.mapViewMode === '3d') {
+        stageStartMs = Date.now();
+        state.stagePlaying = true;
+      }
+      render();
+    },
+    toggleStagePlay: () => {
+      state.stagePlaying = !state.stagePlaying;
+      if (state.stagePlaying) stageStartMs = Date.now() - 1600;
+      render();
+    },
+    resetStageView: () => {
+      state.stageDragPitch = 0;
+      state.stageDragYaw = 0;
+      stageStartMs = Date.now();
+      render();
+    },
+    copyShareText: () => {
+      if (window.FinHubSecurityPoster && typeof window.FinHubSecurityPoster.copyShareText === 'function') {
+        return window.FinHubSecurityPoster.copyShareText();
+      }
+      return '';
+    },
+    openPoster: (layoutId, formatId) => {
+      if (window.FinHubSecurityPoster) window.FinHubSecurityPoster.openPoster(layoutId || 'diorama_3d', formatId);
+    },
+    openActiveTabPoster: () => {
+      const map = {
+        theaters: 'theaters_6',
+        trade: 'trade_chokepoints',
+        capital: 'capital_safe_haven',
+        aviation: 'aviation_airspace',
+        naval: 'naval_osint'
+      };
+      const lay = map[state.activeTab] || 'radar_overview';
+      if (window.FinHubSecurityPoster) window.FinHubSecurityPoster.openPoster(lay);
+    },
     refreshLive: () => fetchLiveRadar(true),
     runAiBrief: (force) => fetchAiBrief(state.scenarioQuestion, Boolean(force)),
     askPreset: (q) => {

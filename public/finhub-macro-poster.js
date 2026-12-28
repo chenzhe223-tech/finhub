@@ -75,10 +75,10 @@
   }
 
   function resolvePalette(st) {
-    const id = (typeof window !== 'undefined' && window.state && window.state.posterStyle) || 'paper';
-    if (PALETTES[id]) return PALETTES[id];
+    const stId = (st && st.id) || (typeof window !== 'undefined' && window.state && window.state.posterStyle) || 'paper';
+    if (PALETTES[stId]) return PALETTES[stId];
     if (st && st.bg) {
-      const dark = /^#0|^#1|^#2/i.test(st.bg);
+      const dark = Boolean(st.isDark) || /^#0|^#1|^#2/i.test(st.bg);
       return Object.assign({}, dark ? PALETTES.ink : PALETTES.paper, {
         bg: st.bg, card: st.card || (dark ? '#1C222D' : '#FFFFFF'),
         ink: st.ink || (dark ? '#F3F5F8' : '#1E242B'),

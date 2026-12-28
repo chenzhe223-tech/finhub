@@ -199,7 +199,10 @@ const api = sandbox.window.FinHubGlobalSecurity;
 assert.ok(api, 'window.FinHubGlobalSecurity must be registered');
 await api.init();
 assert.ok(rootEl.innerHTML.includes('全球安全态势四流交叉监测台'), 'Main title must render');
-assert.ok(rootEl.innerHTML.includes('<svg viewBox="0 0 960 460"'), 'Four-flow SVG map must render');
+assert.ok(rootEl.innerHTML.includes('fh-sec-3d-canvas'), 'Default 3D papercraft stage canvas must render');
+api.setMapViewMode('2d');
+assert.ok(rootEl.innerHTML.includes('<svg viewBox="0 0 960 460"'), '2D clickable SVG map must render when toggled');
+api.setMapViewMode('3d');
 assert.ok(rootEl.innerHTML.includes('AI 四流交叉印证与情景推演舱'), 'AI cockpit must render');
 
 // Verify all 5 tabs & dual theme

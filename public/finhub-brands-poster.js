@@ -1250,9 +1250,15 @@
   }
 
   function redrawActiveCanvas() {
-    if (typeof window !== 'undefined' && window.state && window.state.posterMode === 'global_brands_full' && typeof window.drawPosterCanvas === 'function') {
+    if (typeof window === 'undefined') return;
+    const stObj = window.state || (window.__finhubBridge && typeof window.__finhubBridge.getState === 'function' ? window.__finhubBridge.getState() : null);
+    const mode = stObj && stObj.posterMode;
+    if (typeof window.drawPosterCanvas === 'function' && (!mode || mode === 'global_brands_full')) {
       window.drawPosterCanvas();
+      return;
     }
+    const c = typeof document !== 'undefined' ? document.getElementById('poster-canvas') : null;
+    if (c) drawPosterCanvas(c, null);
   }
 
   function exportStaticHighResPng() {
@@ -1466,6 +1472,15 @@
       }
       redrawActiveCanvas();
       if (!quietPanel) renderPosterControls();
+    },
+    syncFromGlobalStyle(st) {
+      if (!st) return;
+      const dark = Boolean(st.isDark) || /^#0|^#1|^#2/i.test(String(st.bg || ''));
+      if (state.style === 'book_3d') {
+        state.bookMaterial = dark ? 'obsidian_relief' : 'paper_white';
+      } else {
+        state.style = dark ? 'obsidian_dark' : 'gallery_white';
+      }
     },
     setOpenConfig(layoutId, styleId, brandId) {
       if (layoutId) state.layout = layoutId;
