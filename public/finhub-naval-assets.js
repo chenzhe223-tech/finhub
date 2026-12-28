@@ -294,6 +294,10 @@
       propulsionShort: '核动力 · EMALS弹射',
       airWing: '75+架 (F-35C/F/A-18E/F)',
       defaultFleetLabel: '第2/第6舰队',
+      defaultFleetCode: '2nd',
+      defaultStatusLevel: 'underway',
+      defaultStatus: '战备演训 / 机动待命',
+      defaultHomeport: '美国诺福克',
       defaultTheaterNote: '大西洋/东地中海常态化战备机动'
     },
     'CVN-73': {
@@ -314,6 +318,10 @@
       propulsionShort: '核动力 · 蒸汽弹射',
       airWing: '70+架 (F-35C/F/A-18E/F)',
       defaultFleetLabel: '第7舰队 · 日本横须贺',
+      defaultFleetCode: '7th',
+      defaultStatusLevel: 'deployed',
+      defaultStatus: '前沿战备巡航',
+      defaultHomeport: '日本横须贺',
       defaultTheaterNote: '西太平洋 / 东海-菲律宾海前沿巡航'
     },
     'CVN-75': {
@@ -334,6 +342,10 @@
       propulsionShort: '核动力 · 蒸汽弹射',
       airWing: '70+架 (F/A-18E/F 联队)',
       defaultFleetLabel: '第5/第6舰队',
+      defaultFleetCode: '6th',
+      defaultStatusLevel: 'deployed',
+      defaultStatus: '海外战区部署',
+      defaultHomeport: '美国诺福克',
       defaultTheaterNote: '东地中海 / 红海应急机动部署'
     },
     'CVN-72': {
@@ -354,6 +366,10 @@
       propulsionShort: '核动力 · 蒸汽弹射',
       airWing: '70+架 (F-35C/F/A-18E/F)',
       defaultFleetLabel: '第5/第7舰队',
+      defaultFleetCode: '5th',
+      defaultStatusLevel: 'deployed',
+      defaultStatus: '海外战区部署',
+      defaultHomeport: '美国圣迭戈',
       defaultTheaterNote: '阿拉伯海 / 印太前沿巡航与演训'
     },
     'CVN-70': {
@@ -374,6 +390,10 @@
       propulsionShort: '核动力 · 蒸汽弹射',
       airWing: '70+架 (F-35C/CMV-22B)',
       defaultFleetLabel: '第7舰队',
+      defaultFleetCode: '7th',
+      defaultStatusLevel: 'deployed',
+      defaultStatus: '印太前沿巡航',
+      defaultHomeport: '美国圣迭戈',
       defaultTheaterNote: '南海 / 菲律宾海印太巡航'
     },
     'CVN-71': {
@@ -394,6 +414,10 @@
       propulsionShort: '核动力 · 蒸汽弹射',
       airWing: '70+架',
       defaultFleetLabel: '第3舰队',
+      defaultFleetCode: '3rd',
+      defaultStatusLevel: 'underway',
+      defaultStatus: '轮换休整 / 战备训练',
+      defaultHomeport: '美国圣迭戈',
       defaultTheaterNote: '东太平洋 / 美西轮换战备训练'
     },
     'CVN-68': {
@@ -414,7 +438,11 @@
       propulsionShort: '核动力 · 蒸汽弹射',
       airWing: '70+架',
       defaultFleetLabel: '第3舰队',
-      defaultTheaterNote: '美西母港 / 太平洋机动战备'
+      defaultFleetCode: '3rd',
+      defaultStatusLevel: 'inport',
+      defaultStatus: '母港休整 / 延寿评估',
+      defaultHomeport: '美国布雷默顿',
+      defaultTheaterNote: '美西布雷默顿母港休整 / 延寿期评估'
     },
     'CVN-69': {
       hull: 'CVN-69',
@@ -434,7 +462,83 @@
       propulsionShort: '核动力 · 蒸汽弹射',
       airWing: '70+架',
       defaultFleetLabel: '第2舰队',
-      defaultTheaterNote: '美东诺福克母港整修 / 大西洋战备'
+      defaultFleetCode: '2nd',
+      defaultStatusLevel: 'maintenance',
+      defaultStatus: '船厂周期维护 (PIA)',
+      defaultHomeport: '美国诺福克',
+      defaultTheaterNote: '诺福克海军船厂周期性增量维护'
+    },
+    'CVN-74': {
+      hull: 'CVN-74',
+      faction: 'USN',
+      name: '约翰·斯坦尼斯号',
+      shortName: '斯坦尼斯号',
+      nameEn: 'USS John C. Stennis',
+      shipClass: '尼米兹级 · 核动力航母',
+      silhouette: 'nimitz-class',
+      displacement: '9.7万吨',
+      dimensions: '332.8m × 76.8m',
+      speed: '30+节',
+      commissioned: '1995年',
+      cost: '约 $45亿',
+      costShort: '约 $45亿',
+      propulsion: '2×A4W核反应堆 · 4×蒸汽弹射',
+      propulsionShort: '核动力 · 蒸汽弹射',
+      airWing: '70+架 (RCOH大修期未搭载)',
+      defaultFleetLabel: '第2舰队',
+      defaultFleetCode: '2nd',
+      defaultStatusLevel: 'maintenance',
+      defaultStatus: '中期换料大修 (RCOH)',
+      defaultHomeport: '美国纽波特纽斯船厂',
+      defaultTheaterNote: '弗吉尼亚纽波特纽斯船厂核燃料换料与全舰大修'
+    },
+    'CVN-76': {
+      hull: 'CVN-76',
+      faction: 'USN',
+      name: '罗纳德·里根号',
+      shortName: '里根号',
+      nameEn: 'USS Ronald Reagan',
+      shipClass: '尼米兹级 · 核动力航母',
+      silhouette: 'nimitz-class',
+      displacement: '9.7万吨',
+      dimensions: '332.8m × 76.8m',
+      speed: '30+节',
+      commissioned: '2003年',
+      cost: '约 $45亿',
+      costShort: '约 $45亿',
+      propulsion: '2×A4W核反应堆 · 4×蒸汽弹射',
+      propulsionShort: '核动力 · 蒸汽弹射',
+      airWing: '70+架 (船厂维护期)',
+      defaultFleetLabel: '第3舰队',
+      defaultFleetCode: '3rd',
+      defaultStatusLevel: 'maintenance',
+      defaultStatus: '船厂干坞维护 (DPIA)',
+      defaultHomeport: '美国布雷默顿',
+      defaultTheaterNote: '普吉特湾海军船厂干坞增量维护 (横须贺轮换返美)'
+    },
+    'CVN-77': {
+      hull: 'CVN-77',
+      faction: 'USN',
+      name: '乔治·H·W·布什号',
+      shortName: '布什号',
+      nameEn: 'USS George H.W. Bush',
+      shipClass: '尼米兹级末舰 · 核动力航母',
+      silhouette: 'nimitz-class',
+      displacement: '9.7万吨',
+      dimensions: '332.8m × 76.8m',
+      speed: '30+节',
+      commissioned: '2009年',
+      cost: '约 $62亿',
+      costShort: '约 $62亿',
+      propulsion: '2×A4W核反应堆 · 4×蒸汽弹射',
+      propulsionShort: '核动力 · 蒸汽弹射',
+      airWing: '70+架 (F/A-18E/F 联队)',
+      defaultFleetLabel: '第2舰队',
+      defaultFleetCode: '2nd',
+      defaultStatusLevel: 'inport',
+      defaultStatus: '母港休整 / 战备复训',
+      defaultHomeport: '美国诺福克',
+      defaultTheaterNote: '诺福克母港休整与大西洋近海复训'
     },
     'LHA-6': {
       hull: 'LHA-6',
@@ -454,6 +558,10 @@
       propulsionShort: '燃气轮机混动 · 航空甲板',
       airWing: 'F-35B / MV-22B 编队',
       defaultFleetLabel: '第7舰队 · 日本佐世保',
+      defaultFleetCode: '7th',
+      defaultStatusLevel: 'deployed',
+      defaultStatus: '前沿两栖巡航',
+      defaultHomeport: '日本佐世保',
       defaultTheaterNote: '东海 / 西太两栖戒备群 (ARG) 旗舰'
     },
     'LHD-1': {
@@ -473,8 +581,108 @@
       propulsion: '蒸汽轮机 · 坞舱+垂直起降甲板',
       propulsionShort: '蒸汽轮机 · 坞舱+VTOL',
       airWing: 'F-35B / 直升机 / LCAC',
-      defaultFleetLabel: '第2/第6舰队',
+      defaultFleetLabel: '第6舰队',
+      defaultFleetCode: '6th',
+      defaultStatusLevel: 'deployed',
+      defaultStatus: '前沿两栖战备',
+      defaultHomeport: '美国诺福克',
       defaultTheaterNote: '地中海 / 大西洋两栖战备巡逻'
+    },
+    'LHA-7': {
+      hull: 'LHA-7',
+      faction: 'USN',
+      name: '的黎波里号',
+      shortName: '的黎波里号',
+      nameEn: 'USS Tripoli',
+      shipClass: '美国级两栖攻击舰',
+      silhouette: 'lha-lhd-us',
+      displacement: '4.57万吨',
+      dimensions: '257m × 32m',
+      speed: '20+节',
+      commissioned: '2020年',
+      cost: '约 $36亿',
+      costShort: '约 $36亿',
+      propulsion: '燃气轮机混动 · 航空强化甲板',
+      propulsionShort: '燃气轮机混动 · 航空甲板',
+      airWing: 'F-35B 闪电航母构型 / MV-22B',
+      defaultFleetLabel: '第3舰队',
+      defaultFleetCode: '3rd',
+      defaultStatusLevel: 'underway',
+      defaultStatus: '战备演训 / 轮换待命',
+      defaultHomeport: '美国圣迭戈',
+      defaultTheaterNote: '东太平洋 / 加州外海两栖演训'
+    },
+    'LHD-7': {
+      hull: 'LHD-7',
+      faction: 'USN',
+      name: '硫磺岛号',
+      shortName: '硫磺岛号',
+      nameEn: 'USS Iwo Jima',
+      shipClass: '黄蜂级两栖攻击舰',
+      silhouette: 'lha-lhd-us',
+      displacement: '4.12万吨',
+      dimensions: '257m × 31.8m',
+      speed: '22节',
+      commissioned: '2001年',
+      cost: '约 $22亿',
+      costShort: '约 $22亿',
+      propulsion: '蒸汽轮机 · 坞舱+垂直起降甲板',
+      propulsionShort: '蒸汽轮机 · 坞舱+VTOL',
+      airWing: 'AV-8B/F-35B · MV-22B · LCAC',
+      defaultFleetLabel: '第4舰队',
+      defaultFleetCode: '4th',
+      defaultStatusLevel: 'underway',
+      defaultStatus: '战区联合演训机动',
+      defaultHomeport: '美国诺福克',
+      defaultTheaterNote: '加勒比海 / 西大西洋美南司令部联演机动'
+    },
+    'LHD-4': {
+      hull: 'LHD-4',
+      faction: 'USN',
+      name: '拳师号',
+      shortName: '拳师号',
+      nameEn: 'USS Boxer',
+      shipClass: '黄蜂级两栖攻击舰',
+      silhouette: 'lha-lhd-us',
+      displacement: '4.12万吨',
+      dimensions: '257m × 31.8m',
+      speed: '22节',
+      commissioned: '1995年',
+      cost: '约 $22亿',
+      costShort: '约 $22亿',
+      propulsion: '蒸汽轮机 · 坞舱+垂直起降甲板',
+      propulsionShort: '蒸汽轮机 · 坞舱+VTOL',
+      airWing: 'MV-22B / 直升机 / LCAC',
+      defaultFleetLabel: '第3舰队',
+      defaultFleetCode: '3rd',
+      defaultStatusLevel: 'inport',
+      defaultStatus: '母港休整 / 装备整备',
+      defaultHomeport: '美国圣迭戈',
+      defaultTheaterNote: '圣迭戈海军基地母港休整与装备维护'
+    },
+    'LHD-3': {
+      hull: 'LHD-3',
+      faction: 'USN',
+      name: '基萨奇山号',
+      shortName: '基萨奇山号',
+      nameEn: 'USS Kearsarge',
+      shipClass: '黄蜂级两栖攻击舰',
+      silhouette: 'lha-lhd-us',
+      displacement: '4.12万吨',
+      dimensions: '257m × 31.8m',
+      speed: '22节',
+      commissioned: '1993年',
+      cost: '约 $22亿',
+      costShort: '约 $22亿',
+      propulsion: '蒸汽轮机 · 坞舱+垂直起降甲板',
+      propulsionShort: '蒸汽轮机 · 坞舱+VTOL',
+      airWing: '维护期未搭载舰载联队',
+      defaultFleetLabel: '第2舰队',
+      defaultFleetCode: '2nd',
+      defaultStatusLevel: 'maintenance',
+      defaultStatus: '船厂维护升级 (SRA)',
+      defaultHomeport: '美国诺福克',
+      defaultTheaterNote: '诺福克船厂精选限制性维护升级 (SRA)'
     }
   };
 
@@ -679,25 +887,146 @@
   const USN_POSTER_HULLS = ['CVN-78', 'CVN-73', 'CVN-75', 'CVN-72', 'LHA-6', 'LHD-1'];
   const PLAN_POSTER_HULLS = ['CV-18', 'CV-17', 'CV-16', 'LHD-51'];
 
-  // Merge live OSINT theater status with authoritative static technical specs
+  // ==================== Authoritative US Navy 6 Numbered Operational Fleet Dossiers ====================
+  const USN_FLEET_DOSSIERS = [
+    {
+      code: '7th',
+      title: '美海军第 7 舰队',
+      shortTitle: '第 7 舰队 · 西太平洋 / 印太前沿',
+      nameEn: 'United States Seventh Fleet',
+      established: '1943年03月',
+      hq: '日本神奈川县横须贺海军基地 (Yokosuka)',
+      flagship: 'LCC-19 蓝岭号两栖指挥舰 (USS Blue Ridge)',
+      combatantCommand: '美国印太司令部 (USINDOPACOM) · 太平洋舰队',
+      aorArea: '约 1.24 亿平方公里，覆盖国际日期变更线以西至印巴边界、千岛群岛至南极的整个西太平洋与东印度洋',
+      zoneShort: '东海 · 台海 · 南海 · 菲律宾海 · 马六甲',
+      keyChokepoints: ['台湾海峡', '马六甲海峡', '宫古海峡', '巴士海峡', '巽他/龙目海峡'],
+      keyBases: ['日本横须贺 (航母前沿母港)', '日本佐世保 (两栖前沿母港)', '日本冲绳白滩', '关岛阿普拉港', '新加坡樟宜补给站', '韩国釜山/镇海'],
+      forceStructure: '美军规模最大的前沿部署编号舰队，常态保持约 50–70 艘水面舰艇与潜艇、约 150 架战机及 2.7 万余名官兵；核心为 1 支常驻前沿航母打击群 (CSG-5) + 1 支前沿两栖戒备群 + 轮换增援 CSG。',
+      coreMission: '维持西太与印太海上前沿威慑、盟国联演（美日韩/美菲/美澳）、关键海运咽喉自由航行与危机快速响应。',
+      colorLight: '#1D4ED8',
+      colorDark: '#38BDF8'
+    },
+    {
+      code: '5th',
+      title: '美海军第 5 舰队',
+      shortTitle: '第 5 舰队 · 中东 / 波斯湾 / 红海',
+      nameEn: 'United States Fifth Fleet',
+      established: '1944年04月 (1995年重建)',
+      hq: '巴林麦纳麦海军支援设施 (NSA Bahrain)',
+      flagship: '岸基联合海上指挥中心 (NAVCENT / CMF)',
+      combatantCommand: '美国中央司令部 (USCENTCOM)',
+      aorArea: '约 650 万平方公里，涵盖波斯湾、红海、阿曼湾、亚丁湾、阿拉伯海及部分印度洋海域',
+      zoneShort: '红海 · 曼德海峡 · 霍尔木兹 · 阿拉伯海',
+      keyChokepoints: ['霍尔木兹海峡', '曼德海峡', '苏伊士运河南口'],
+      keyBases: ['巴林麦纳麦 (舰队司令部)', '阿联酋杰贝阿里港', '阿曼杜库姆港', '吉布提莱蒙尼尔营外港', '卡塔尔乌代德协同设施'],
+      forceStructure: '由大西洋/太平洋舰队轮换派驻 1–2 支航母打击群或两栖戒备群，配属驱逐舰防空反导护航编队、扫雷舰、海岸警卫队巡逻艇及第 59 特遣队（无人水面艇/无人机集群）。',
+      coreMission: '维护全球核心能源咽喉（霍尔木兹与曼德海峡）通航安全、红海防空反导护航、打击海上非对称威胁及联合多国海上特遣队 (CMF) 行动。',
+      colorLight: '#D97706',
+      colorDark: '#F59E0B'
+    },
+    {
+      code: '6th',
+      title: '美海军第 6 舰队',
+      shortTitle: '第 6 舰队 · 地中海 / 欧非周边',
+      nameEn: 'United States Sixth Fleet',
+      established: '1950年02月',
+      hq: '意大利那不勒斯海军支援设施 (NSA Naples)',
+      flagship: 'LCC-20 惠特尼山号两栖指挥舰 (USS Mount Whitney · 驻加埃塔)',
+      combatantCommand: '美国欧洲司令部 (USEUCOM) & 非洲司令部 (USAFRICOM)',
+      aorArea: '覆盖东大西洋、整个地中海、黑海周边、波罗的海、北海及非洲东西两岸海域（跨欧洲与非洲两大司令部）',
+      zoneShort: '东地中海 · 黎凡特 · 黑海外围 · 东大西洋',
+      keyChokepoints: ['直布罗陀海峡', '博斯普鲁斯海峡外围', '苏伊士运河北口', '丹麦海峡'],
+      keyBases: ['意大利那不勒斯 & 加埃塔', '西班牙罗塔 (4–6艘宙斯盾驱逐舰常驻)', '希腊苏达湾 (克里特岛深水锚地)', '意大利西戈内拉 (反潜巡逻航空基地)'],
+      forceStructure: '常驻前沿指挥舰 + 西班牙罗塔前沿驱逐舰中队 (FDNF-E，承担欧洲弹道导弹防御 BMD) + 轮换航母/两栖打击群 + 核潜艇与 P-8A 反潜中队。',
+      coreMission: '支撑北约东翼与地中海集体防务、执行欧洲海基反导任务、对东地中海与黎凡特/红海北向方向提供快速海空机动支援。',
+      colorLight: '#EA580C',
+      colorDark: '#F97316'
+    },
+    {
+      code: '2nd',
+      title: '美海军第 2 舰队',
+      shortTitle: '第 2 舰队 · 北大西洋 / 美东与船厂',
+      nameEn: 'United States Second Fleet',
+      established: '1950年02月 (2018年重建)',
+      hq: '美国弗吉尼亚州诺福克海军基地 (NS Norfolk)',
+      flagship: '诺福克大西洋舰队指挥中心',
+      combatantCommand: '美国北方司令部 (USNORTHCOM) / 美国舰队司令部 (USFFC)',
+      aorArea: '覆盖美国东海岸、北大西洋至北极圈及巴伦支海方向航道，是美军大西洋方向战备生成与跨洋投送枢纽',
+      zoneShort: '北大西洋 · 美东 · 诺福克 & 纽波特纽斯船厂',
+      keyChokepoints: ['GIUK 缺口 (格陵兰-冰岛-英国)', '佛罗里达海峡', '圣劳伦斯入海口'],
+      keyBases: ['弗吉尼亚诺福克 (全球最大海军基地)', '纽波特纽斯造船厂 (全美唯一核航母建造/RCOH大修厂)', '诺福克海军船厂 (PIA维护)', '佐治亚金斯湾 (战略核潜艇基地)'],
+      forceStructure: '负责美东全部大西洋航母打击群、两栖群的维护（RCOH/PIA/SRA）、战备认证、训练与跨大西洋向第 6 / 第 5 舰队的兵力投送。',
+      coreMission: '捍卫北美东翼与北大西洋海上交通线 (SLOC)、监控 GIUK 缺口反潜态势，并承担美东核航母与两栖舰全生命周期大修与战备生成。',
+      colorLight: '#6D4AFF',
+      colorDark: '#A855F7'
+    },
+    {
+      code: '3rd',
+      title: '美海军第 3 舰队',
+      shortTitle: '第 3 舰队 · 东太平洋 / 美西与船厂',
+      nameEn: 'United States Third Fleet',
+      established: '1943年03月 (1973年重组)',
+      hq: '美国加州圣迭戈洛马角海军基地 (Point Loma, San Diego)',
+      flagship: '圣迭戈东太平洋指挥中心',
+      combatantCommand: '美国印太司令部 (USINDOPACOM) · 太平洋舰队',
+      aorArea: '约 1.29 亿平方公里，覆盖美国西海岸至国际日期变更线的整个东太平洋、夏威夷、阿拉斯加与白令海方向',
+      zoneShort: '东太平洋 · 圣迭戈 · 布雷默顿船厂 · 夏威夷',
+      keyChokepoints: ['白令海峡', '阿留申群岛水道', '夏威夷中太航道'],
+      keyBases: ['加州圣迭戈 (美西核心航母/两栖母港)', '华盛顿州布雷默顿 / 普吉特湾海军船厂 (DPIA干坞大修)', '华盛顿州埃弗雷特', '夏威夷珍珠港 (太平洋舰队总部)'],
+      forceStructure: '拥有美军最庞大的航母打击群与两栖戒备群本土兵力池，同时承担“环太平洋 (RIMPAC)”多国军演主办与向第 7 舰队的前推指挥协同。',
+      coreMission: '保障美西与中东太平洋海空安全、负责太平洋舰队主力舰艇干坞维护（DPIA）与战备训练，并在必要时越过日期变更线执行“第 3 舰队前沿行动”。',
+      colorLight: '#059669',
+      colorDark: '#34D399'
+    },
+    {
+      code: '4th',
+      title: '美海军第 4 舰队',
+      shortTitle: '第 4 舰队 · 加勒比海 / 中南美',
+      nameEn: 'United States Fourth Fleet',
+      established: '1943年03月 (2008年重建)',
+      hq: '美国佛罗里达州梅波特海军基地 (NS Mayport)',
+      flagship: '梅波特美军南方海军司令部 (USNAVSO)',
+      combatantCommand: '美国南方司令部 (USSOUTHCOM)',
+      aorArea: '覆盖加勒比海、中美洲与南美洲周边大西洋及东太平洋水域（不含墨西哥近海），紧邻巴拿马运河战略通道',
+      zoneShort: '加勒比海 · 巴拿马运河周边 · 南美海域',
+      keyChokepoints: ['巴拿马运河', '尤卡坦海峡', '向风海峡', '麦哲伦海峡'],
+      keyBases: ['佛罗里达梅波特 (舰队司令部与驱逐舰/濒海舰母港)', '古巴关塔那摩湾基地', '佛罗里达基韦斯特联合特遣基地', '波多黎各前沿补给点'],
+      forceStructure: '以濒海战斗舰 (LCS)、驱逐舰、远征快速运输船 (EPF)、医院船及轮换两栖戒备群为主，协同美国海岸警卫队与拉美多国海军开展联合行动。',
+      coreMission: '维护巴拿马运河与加勒比海上通道安全、海上禁毒与反跨国非法活动、人道主义救援以及“南方海域 (UNITAS)”拉美多国联合演训。',
+      colorLight: '#0284C7',
+      colorDark: '#22D3EE'
+    }
+  ];
+
+  // Merge live OSINT theater status with authoritative static technical specs (all 17 USN capital ships)
   function mergeUsnWithOsint(osintList) {
     const byHull = {};
     (osintList || []).forEach((s) => {
       if (s && s.hull) byHull[s.hull] = s;
     });
-    const order = ['CVN-78', 'CVN-73', 'CVN-75', 'CVN-72', 'CVN-70', 'CVN-71', 'CVN-68', 'CVN-69', 'LHA-6', 'LHD-1'];
+    const order = [
+      'CVN-78', 'CVN-73', 'CVN-75', 'CVN-72', 'CVN-70', 'CVN-71',
+      'CVN-68', 'CVN-69', 'CVN-74', 'CVN-76', 'CVN-77',
+      'LHA-6', 'LHD-1', 'LHA-7', 'LHD-7', 'LHD-4', 'LHD-3'
+    ];
     return order.map((hull) => {
       const spec = USN_SPECS[hull];
       const live = byHull[hull] || {};
-      const statusLevel = live.statusLevel || 'deployed';
-      const statusBadge = live.status || (statusLevel === 'deployed' ? '海外前沿部署' : statusLevel === 'underway' ? '战备演训待命' : '母港整修待命');
-      const fleetCode = live.fleet || '';
+      const statusLevel = live.statusLevel || spec.defaultStatusLevel || 'deployed';
+      const statusBadge = live.status || spec.defaultStatus || (
+        statusLevel === 'deployed' ? '海外前沿部署'
+          : statusLevel === 'underway' ? '战备演训机动'
+          : statusLevel === 'maintenance' ? '船厂维修大修'
+          : '母港休整待命'
+      );
+      const fleetCode = live.fleet || spec.defaultFleetCode || (spec.defaultFleetLabel && spec.defaultFleetLabel.includes('7') ? '7th' : spec.defaultFleetLabel && spec.defaultFleetLabel.includes('5') ? '5th' : spec.defaultFleetLabel && spec.defaultFleetLabel.includes('6') ? '6th' : spec.defaultFleetLabel && spec.defaultFleetLabel.includes('4') ? '4th' : spec.defaultFleetLabel && spec.defaultFleetLabel.includes('3') ? '3rd' : '2nd');
       const fleetLabel = fleetCode ? `美海军第${fleetCode.replace(/[^\d]/g, '') || fleetCode}舰队` : spec.defaultFleetLabel;
       return Object.assign({}, spec, {
         fleet: fleetCode,
         fleetLabel,
         region: live.region || spec.defaultTheaterNote,
-        homeport: live.homeport || '',
+        homeport: live.homeport || spec.defaultHomeport || '',
         status: statusBadge,
         statusBadge,
         statusLevel,
@@ -724,6 +1053,7 @@
   const api = {
     SILHOUETTES,
     USN_SPECS,
+    USN_FLEET_DOSSIERS,
     PLAN_FLEET,
     USN_POSTER_HULLS,
     PLAN_POSTER_HULLS,

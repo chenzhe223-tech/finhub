@@ -20,7 +20,7 @@ const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
 assert.equal(baseline.chokepoints.length, 6, 'Expected 6 maritime chokepoints');
 assert.equal(baseline.airspaceZones.length, 4, 'Expected 4 monitored airspace zones');
 assert.equal(baseline.capitalSignals.length, 12, 'Expected 12 capital flow signals');
-assert.equal(baseline.usNavalFleetCatalog.length, 10, 'Expected 10 US naval CSG/ARG baseline units');
+assert.equal(baseline.usNavalFleetCatalog.length, 17, 'Expected 17 US naval CSG/ARG baseline units (all 11 carriers + 6 amphibs incl. maintenance/inport)');
 assert.equal(baseline.hotspots.length, 6, 'Expected 6 global security theaters');
 const weightSum = Object.values(baseline.methodology.weights).reduce((a, b) => a + b, 0);
 assert.ok(Math.abs(weightSum - 1.0) < 1e-6, `Weights must sum to 1.0, got ${weightSum}`);
@@ -229,11 +229,24 @@ assert.ok(rootEl.innerHTML.includes('data-theme="dark"'), 'Theme A (dark) toggle
 api.setTheme('light');
 assert.ok(rootEl.innerHTML.includes('data-theme="light"'), 'Theme B (light) toggle failed');
 
-// Verify USN + PLAN dual sections, US Navy Global Deployment Distribution AOR panel, 6-cell specs & CJK IME guard
+// Verify USN + PLAN dual sections, ALL 6 US Navy fleets (incl. 4th fleet & maintenance/inport ships), and clickable Fleet Dossier Modal
 api.setTab('naval');
 assert.ok(rootEl.innerHTML.includes('美军舰队全球动向分布'), 'Restored US Navy Global Deployment Distribution AOR module must render');
-assert.ok(rootEl.innerHTML.includes('第 7 舰队') && rootEl.innerHTML.includes('第 5 舰队') && rootEl.innerHTML.includes('第 6 舰队'), 'All US Navy AOR fleets must render in distribution panel');
+for (const fleetName of ['第 7 舰队', '第 5 舰队', '第 6 舰队', '第 2 舰队', '第 3 舰队', '第 4 舰队']) {
+  assert.ok(rootEl.innerHTML.includes(fleetName), `Missing ${fleetName} in global distribution panel`);
+}
+assert.ok(rootEl.innerHTML.includes('CVN-74') && rootEl.innerHTML.includes('CVN-76') && rootEl.innerHTML.includes('CVN-77'), 'Maintenance/inport carriers (Stennis/Reagan/Bush) must be displayed');
+assert.ok(rootEl.innerHTML.includes('船厂维修/大修') && rootEl.innerHTML.includes('母港休整'), 'Maintenance and inport statuses must be explicitly shown');
 assert.ok(rootEl.innerHTML.includes('USN · 美军主力航母与两栖编队'), 'USN section banner must render');
+
+// Verify clicking any fleet opens its full Fleet Dossier Modal and switching/closing works
+api.openFleetDossier('2nd', 'CVN-74');
+assert.ok(rootEl.innerHTML.includes('fh-sec-modal-backdrop'), 'Clicking fleet card must open Fleet Dossier Modal');
+assert.ok(rootEl.innerHTML.includes('美海军第 2 舰队') && rootEl.innerHTML.includes('纽波特纽斯造船厂') && rootEl.innerHTML.includes('CVN-74'), '2nd Fleet dossier must render HQ, bases and maintenance ship CVN-74');
+api.openFleetDossier('4th');
+assert.ok(rootEl.innerHTML.includes('美海军第 4 舰队') && rootEl.innerHTML.includes('佛罗里达州梅波特'), 'Switching to 4th Fleet dossier inside modal must work');
+api.closeFleetDossier();
+assert.ok(!rootEl.innerHTML.includes('fh-sec-modal-backdrop'), 'Closing Fleet Dossier Modal must dismiss overlay');
 assert.ok(rootEl.innerHTML.includes('PLAN · 中国海军航母与大型两栖编队'), 'PLAN section banner must render');
 assert.ok(rootEl.innerHTML.includes('CV-18 福建舰') && rootEl.innerHTML.includes('LHD-51 四川舰') && rootEl.innerHTML.includes('LHD-31 海南舰'), 'PLAN capital fleet & Type 075 must render');
 assert.ok(rootEl.innerHTML.includes('fh-sec-spec-grid'), '6-cell technical spec grid must render');

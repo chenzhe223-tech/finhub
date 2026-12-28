@@ -29,7 +29,9 @@
     selectedEntity: null, // { kind: 'chokepoint'|'airspace'|'naval'|'theater', id: string }
     navalSearch: '',
     navalFactionFilter: 'all', // all | usn | plan
-    navalStatusFilter: 'all', // all | deployed | underway | inport
+    navalStatusFilter: 'all', // all | deployed | underway | inport | maintenance
+    activeFleetDossier: null, // null | '7th' | '5th' | '6th' | '2nd' | '3rd' | '4th'
+    dossierHighlightHull: null,
     scenarioQuestion: '',
     showKeyConfig: false,
     aiProvider: 'deepseek',
@@ -291,6 +293,16 @@
       return;
     }
     state.initialized = true;
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !window.__fhSecEscBound) {
+      window.__fhSecEscBound = true;
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.activeFleetDossier) {
+          state.activeFleetDossier = null;
+          state.dossierHighlightHull = null;
+          render();
+        }
+      });
+    }
     if (typeof window !== 'undefined' && window.FinHubWorldGeo) {
       window.FinHubWorldGeo.onLoaded(() => render());
       window.FinHubWorldGeo.ensureLoaded();
@@ -695,7 +707,10 @@
     }
 
     if (sel?.kind === 'naval') {
-      const v = (snap.flows?.naval?.vessels || []).find(n => n.hull === sel.id);
+      const liveList = snap.flows?.naval?.vessels || [];
+      const assets = typeof window !== 'undefined' ? window.FinHubNavalAssets : null;
+      const mergedList = assets ? assets.mergeUsnWithOsint(liveList) : liveList;
+      const v = mergedList.find(n => n.hull === sel.id) || liveList.find(n => n.hull === sel.id);
       if (v) {
         return `
           <div class="fh-sec-inspector">
@@ -907,24 +922,31 @@
     const filteredUsn = showUsn ? usnAll.filter(matchShip) : [];
     const filteredPlan = showPlan ? planAll.filter(matchShip) : [];
 
-    const fleetAors = [
-      { code: '7th', title: '第 7 舰队 · 西太平洋 / 印太前沿', zone: '东海 · 菲律宾海 · 南海', color: isDark ? '#38BDF8' : '#1D4ED8' },
-      { code: '5th', title: '第 5 舰队 · 中东 / 红海 / 波斯湾', zone: '阿拉伯海 · 霍尔木兹 · 曼德', color: isDark ? '#F59E0B' : '#D97706' },
-      { code: '6th', title: '第 6 舰队 · 地中海 / 欧非周边', zone: '东地中海 · 黑海外围', color: isDark ? '#F97316' : '#EA580C' },
-      { code: '2nd', title: '第 2 舰队 · 北大西洋 / 美东', zone: '大西洋机动 · 诺福克母港', color: isDark ? '#A855F7' : '#6D4AFF' },
-      { code: '3rd', title: '第 3 舰队 · 东太平洋 / 美西', zone: '圣迭戈 / 布雷默顿轮换演训', color: isDark ? '#34D399' : '#059669' }
-    ];
+    const fleetDossiers = (assets && assets.USN_FLEET_DOSSIERS) || [];
     const recentReports = nav.recentReports || [];
+
+    const statusMeta = (lvl) => {
+      if (lvl === 'deployed') return { tag: '前沿', label: '前沿部署', bgDark: 'rgba(16,185,129,0.20)', fgDark: '#6EE7B7', bgLight: '#15803D', fgLight: '#FFFFFF', dot: '#10B981' };
+      if (lvl === 'underway') return { tag: '演训', label: '战备演训', bgDark: 'rgba(56,189,248,0.20)', fgDark: '#7DD3FC', bgLight: '#1D4ED8', fgLight: '#FFFFFF', dot: '#38BDF8' };
+      if (lvl === 'maintenance') return { tag: '维修', label: '船厂维修/大修', bgDark: 'rgba(245,158,11,0.22)', fgDark: '#FDE68A', bgLight: '#B45309', fgLight: '#FFFFFF', dot: '#F59E0B' };
+      return { tag: '休整', label: '母港休整', bgDark: 'rgba(148,163,184,0.22)', fgDark: '#CBD5E1', bgLight: '#475569', fgLight: '#FFFFFF', dot: '#94A3B8' };
+    };
+
+    const cntDeployed = usnAll.filter(u => u.statusLevel === 'deployed').length;
+    const cntUnderway = usnAll.filter(u => u.statusLevel === 'underway').length;
+    const cntInport = usnAll.filter(u => u.statusLevel === 'inport').length;
+    const cntMaint = usnAll.filter(u => u.statusLevel === 'maintenance').length;
 
     const renderShipCard = (s, isPlan) => {
       const faction = isPlan ? 'PLAN' : 'USN';
       const silHtml = assets ? assets.renderSilhouetteSvg(s.silhouette, { isDark, faction, width: 126, height: 30 }) : '';
+      const sm = statusMeta(s.statusLevel);
       const badgeBg = isPlan
         ? (isDark ? 'rgba(249,115,22,0.20)' : '#B91C1C')
-        : (s.statusLevel === 'deployed'
-            ? (isDark ? 'rgba(16,185,129,0.20)' : '#15803D')
-            : (isDark ? 'rgba(56,189,248,0.20)' : '#1D4ED8'));
-      const badgeFg = isDark ? (isPlan ? '#FDBA74' : (s.statusLevel === 'deployed' ? '#6EE7B7' : '#7DD3FC')) : '#FFFFFF';
+        : (isDark ? sm.bgDark : sm.bgLight);
+      const badgeFg = isPlan
+        ? (isDark ? '#FDBA74' : '#FFFFFF')
+        : (isDark ? sm.fgDark : sm.fgLight);
       return `
         <div class="fh-sec-card fh-sec-ship-card ${isPlan ? 'plan' : 'usn'}" ${!isPlan ? `style="cursor:pointer" onclick="window.FinHubGlobalSecurity.selectEntity('naval','${esc(s.hull)}')"` : ''}>
           <div class="fh-sec-ship-head">
@@ -960,8 +982,8 @@
     return `
       <div class="fh-sec-naval-vs">
         <div class="fh-sec-vs-side usn">
-          <div class="fh-sec-vs-title">USN 美军主力编队</div>
-          <div class="fh-sec-vs-sub">${nav.deployedCarriersCount ?? 4} 前沿航母 · 2 两栖戒备群 · 覆盖印太 / 地中海 / 大西洋战区（共 ${usnAll.length} 艘主力舰）</div>
+          <div class="fh-sec-vs-title">USN 美军主力编队（全 11 核航母 + 6 主力两栖群）</div>
+          <div class="fh-sec-vs-sub">前沿部署 ${cntDeployed} · 战备演训 ${cntUnderway} · 母港休整 ${cntInport} · 船厂维修/大修 ${cntMaint}（共 ${usnAll.length} 艘）</div>
         </div>
         <div class="fh-sec-vs-badge">VS</div>
         <div class="fh-sec-vs-side plan">
@@ -973,24 +995,47 @@
       <div class="fh-sec-aor-panel" aria-label="美军舰队全球动向分布">
         <div class="fh-sec-aor-head">
           <div>
-            <div class="fh-sec-eyebrow">US NAVY GLOBAL DEPLOYMENT DISTRIBUTION</div>
-            <div class="fh-sec-card-title" style="font-size:14px;">美军舰队全球动向分布（按作战舰队战区 AOR 实时汇总 · 非实时 GPS）</div>
+            <div class="fh-sec-eyebrow">US NAVY GLOBAL DEPLOYMENT &amp; MAINTENANCE DISTRIBUTION</div>
+            <div class="fh-sec-card-title" style="font-size:14px;">美军舰队全球动向分布（全部 6 大现役舰队 · 含母港休整与船厂维修 · 点击任意舰队打开完整档案）</div>
           </div>
-          <span class="fh-sec-source-tag osint">${esc(nav.sourceLabel || 'USNI / GDELT 公开防务 OSINT')}</span>
+          <div class="fh-sec-aor-legend">
+            <span><i style="background:#10B981"></i>前沿部署 ${cntDeployed}</span>
+            <span><i style="background:#38BDF8"></i>战备演训 ${cntUnderway}</span>
+            <span><i style="background:#94A3B8"></i>母港休整 ${cntInport}</span>
+            <span><i style="background:#F59E0B"></i>船厂维修/大修 ${cntMaint}</span>
+          </div>
         </div>
         <div class="fh-sec-aor-grid">
-          ${fleetAors.map(aor => {
-            const ships = usnAll.filter(u => String(u.fleet || '').toLowerCase() === aor.code);
+          ${fleetDossiers.map(fl => {
+            const ships = usnAll.filter(u => String(u.fleet || '').toLowerCase() === fl.code);
             const depCnt = ships.filter(u => u.statusLevel === 'deployed').length;
+            const uwCnt = ships.filter(u => u.statusLevel === 'underway').length;
+            const restMaintCnt = ships.filter(u => u.statusLevel === 'inport' || u.statusLevel === 'maintenance').length;
+            const borderCol = isDark ? fl.colorDark : fl.colorLight;
             return `
-              <div class="fh-sec-aor-card" style="border-top:2.5px solid ${aor.color}">
-                <div class="fh-sec-aor-title">${esc(aor.title)}</div>
-                <div class="fh-sec-aor-zone">${esc(aor.zone)}</div>
-                <div class="fh-sec-aor-stat">在位编队 <strong>${ships.length}</strong> 支 · 前沿部署 <strong>${depCnt}</strong> 支</div>
+              <div class="fh-sec-aor-card" style="border-top:3px solid ${borderCol}" role="button" tabindex="0"
+                onclick="window.FinHubGlobalSecurity.openFleetDossier('${esc(fl.code)}')"
+                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.FinHubGlobalSecurity.openFleetDossier('${esc(fl.code)}');}">
+                <div class="fh-sec-aor-card-top">
+                  <div class="fh-sec-aor-title">${esc(fl.shortTitle)}</div>
+                  <span class="fh-sec-aor-open-cue">舰队档案 →</span>
+                </div>
+                <div class="fh-sec-aor-zone">${esc(fl.zoneShort)}</div>
+                <div class="fh-sec-aor-stat">
+                  在籍 <strong>${ships.length}</strong> 艘 · 前沿 <strong>${depCnt}</strong> · 演训 <strong>${uwCnt}</strong> · 休整/维修 <strong>${restMaintCnt}</strong>
+                </div>
                 <div class="fh-sec-aor-chips">
-                  ${ships.length ? ships.map(u => `
-                    <button type="button" class="fh-sec-aor-chip" onclick="window.FinHubGlobalSecurity.selectEntity('naval','${esc(u.hull)}')">${esc(u.hull)} ${esc(u.shortName || u.name)}</button>
-                  `).join('') : '<span class="fh-sec-card-sub">当前无公开航母/两栖主力编队</span>'}
+                  ${ships.length ? ships.map(u => {
+                    const sm = statusMeta(u.statusLevel);
+                    return `
+                      <button type="button" class="fh-sec-aor-chip status-${esc(u.statusLevel)}"
+                        onclick="event.stopPropagation();window.FinHubGlobalSecurity.openFleetDossier('${esc(fl.code)}','${esc(u.hull)}')">
+                        <i class="fh-sec-chip-dot" style="background:${sm.dot}"></i>
+                        <span>${esc(u.hull)} ${esc(u.shortName || u.name)}</span>
+                        <em class="fh-sec-chip-tag">${esc(sm.tag)}</em>
+                      </button>
+                    `;
+                  }).join('') : '<span class="fh-sec-card-sub">以巡逻/驱逐/两栖轮换编队为主，点击查看舰队档案</span>'}
                 </div>
               </div>
             `;
@@ -1014,7 +1059,7 @@
           class="fh-sec-input"
           type="text"
           value="${esc(state.navalSearch)}"
-          placeholder="搜索中美主力舰（如：福建舰、四川舰、075、福特、华盛顿、CVN-73、红海）..."
+          placeholder="搜索中美主力舰（如：福建舰、四川舰、斯坦尼斯、里根、布什、维修、休整、第4舰队）..."
           oncompositionstart="window.FinHubGlobalSecurity.onImeStart('naval')"
           oncompositionend="window.FinHubGlobalSecurity.onImeEnd('naval', this)"
           oninput="window.FinHubGlobalSecurity.onSearchInput('naval', this, event)"
@@ -1025,10 +1070,11 @@
           <option value="plan" ${state.navalFactionFilter === 'plan' ? 'selected' : ''}>PLAN 中国海军 (${planAll.length})</option>
         </select>
         <select class="fh-sec-select" onchange="window.FinHubGlobalSecurity.setNavalFilter(this.value)">
-          <option value="all" ${state.navalStatusFilter === 'all' ? 'selected' : ''}>全部战备状态</option>
+          <option value="all" ${state.navalStatusFilter === 'all' ? 'selected' : ''}>全部战备状态 (${usnAll.length + planAll.length})</option>
           <option value="deployed" ${state.navalStatusFilter === 'deployed' ? 'selected' : ''}>前沿/常态战备</option>
-          <option value="underway" ${state.navalStatusFilter === 'underway' ? 'selected' : ''}>演训/海试推进</option>
-          <option value="inport" ${state.navalStatusFilter === 'inport' ? 'selected' : ''}>母港维护休整</option>
+          <option value="underway" ${state.navalStatusFilter === 'underway' ? 'selected' : ''}>演训/海试机动</option>
+          <option value="inport" ${state.navalStatusFilter === 'inport' ? 'selected' : ''}>母港休整/待命</option>
+          <option value="maintenance" ${state.navalStatusFilter === 'maintenance' ? 'selected' : ''}>船厂大修/维护 (RCOH/DPIA/PIA)</option>
         </select>
         <button class="fh-sec-btn primary" onclick="window.FinHubGlobalSecurity.openPoster('naval_osint')">导出中美舰队档案（PNG）</button>
       </div>
@@ -1054,6 +1100,122 @@
       ` : ''}
 
       ${(!filteredUsn.length && !filteredPlan.length) ? `<div class="fh-sec-card"><div class="fh-sec-card-sub">未匹配到符合条件的中美主力舰记录。</div></div>` : ''}
+    `;
+  }
+
+  function renderFleetDossierModal(snap) {
+    if (!state.activeFleetDossier) return '';
+    const assets = typeof window !== 'undefined' ? window.FinHubNavalAssets : null;
+    const dossiers = (assets && assets.USN_FLEET_DOSSIERS) || [];
+    const fleet = dossiers.find(f => f.code === state.activeFleetDossier) || dossiers[0];
+    if (!fleet) return '';
+
+    const isDark = state.theme === 'dark';
+    const nav = snap?.flows?.naval || {};
+    const usnAll = assets ? assets.mergeUsnWithOsint(nav.vessels || []) : (nav.vessels || []);
+    const assigned = usnAll.filter(u => String(u.fleet || '').toLowerCase() === fleet.code);
+    const accent = isDark ? fleet.colorDark : fleet.colorLight;
+
+    const statusBadgeStyle = (lvl) => {
+      if (lvl === 'deployed') return isDark ? 'background:rgba(16,185,129,0.20);color:#6EE7B7;' : 'background:#15803D;color:#FFFFFF;';
+      if (lvl === 'underway') return isDark ? 'background:rgba(56,189,248,0.20);color:#7DD3FC;' : 'background:#1D4ED8;color:#FFFFFF;';
+      if (lvl === 'maintenance') return isDark ? 'background:rgba(245,158,11,0.22);color:#FDE68A;' : 'background:#B45309;color:#FFFFFF;';
+      return isDark ? 'background:rgba(148,163,184,0.22);color:#CBD5E1;' : 'background:#475569;color:#FFFFFF;';
+    };
+
+    return `
+      <div class="fh-sec-modal-backdrop" role="dialog" aria-modal="true" aria-label="${esc(fleet.title)}档案"
+        onclick="if(event.target===this){window.FinHubGlobalSecurity.closeFleetDossier();}">
+        <div class="fh-sec-modal-sheet">
+          <div class="fh-sec-modal-top" style="border-top:4px solid ${accent}">
+            <div class="fh-sec-modal-switcher">
+              ${dossiers.map(d => `
+                <button type="button" class="fh-sec-modal-pill ${d.code === fleet.code ? 'active' : ''}"
+                  onclick="window.FinHubGlobalSecurity.openFleetDossier('${esc(d.code)}')">
+                  ${esc(d.title.replace('美海军', ''))}
+                </button>
+              `).join('')}
+            </div>
+            <button type="button" class="fh-sec-modal-close" aria-label="关闭档案" onclick="window.FinHubGlobalSecurity.closeFleetDossier()">✕ 关闭</button>
+          </div>
+
+          <div class="fh-sec-modal-body">
+            <div class="fh-sec-modal-hero">
+              <div>
+                <div class="fh-sec-eyebrow" style="color:${accent}">US NAVY NUMBERED FLEET DOSSIER · ${esc(fleet.code.toUpperCase())} FLEET</div>
+                <h3 class="fh-sec-modal-title">${esc(fleet.title)} <span class="fh-sec-modal-en">${esc(fleet.nameEn)}</span></h3>
+              </div>
+              <span class="fh-sec-source-tag osint">成立：${esc(fleet.established)}</span>
+            </div>
+
+            <div class="fh-sec-dossier-meta">
+              <div><span>舰队司令部</span><strong>${esc(fleet.hq)}</strong></div>
+              <div><span>指挥旗舰 / 中心</span><strong>${esc(fleet.flagship)}</strong></div>
+              <div><span>上级作战司令部</span><strong>${esc(fleet.combatantCommand)}</strong></div>
+              <div><span>核心管辖海域</span><strong>${esc(fleet.zoneShort)}</strong></div>
+            </div>
+
+            <div class="fh-sec-dossier-cols">
+              <div class="fh-sec-dossier-box">
+                <div class="fh-sec-dossier-box-title">责任防区（AOR）与关键咽喉</div>
+                <p class="fh-sec-dossier-p">${esc(fleet.aorArea)}</p>
+                <div class="fh-sec-dossier-tags">
+                  ${(fleet.keyChokepoints || []).map(k => `<span class="fh-sec-tag">${esc(k)}</span>`).join('')}
+                </div>
+                <div class="fh-sec-dossier-box-title" style="margin-top:10px;">核心海军基地与保障网</div>
+                <ul class="fh-sec-dossier-list">
+                  ${(fleet.keyBases || []).map(b => `<li>${esc(b)}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="fh-sec-dossier-box">
+                <div class="fh-sec-dossier-box-title">常备兵力结构</div>
+                <p class="fh-sec-dossier-p">${esc(fleet.forceStructure)}</p>
+                <div class="fh-sec-dossier-box-title" style="margin-top:10px;">核心战略使命</div>
+                <p class="fh-sec-dossier-p">${esc(fleet.coreMission)}</p>
+              </div>
+            </div>
+
+            <div class="fh-sec-dossier-roster-head">
+              <strong>当前配属 / 在籍主力舰艇全景（共 ${assigned.length} 艘 · 含前沿部署、演训、母港休整与船厂大修）</strong>
+            </div>
+
+            <div class="fh-sec-grid-2">
+              ${assigned.length ? assigned.map(s => {
+                const silHtml = assets ? assets.renderSilhouetteSvg(s.silhouette, { isDark, faction: 'USN', width: 118, height: 28 }) : '';
+                const isHl = state.dossierHighlightHull === s.hull;
+                return `
+                  <div class="fh-sec-card fh-sec-ship-card usn ${isHl ? 'highlighted' : ''}">
+                    <div class="fh-sec-ship-head">
+                      <div class="fh-sec-ship-title-col">
+                        <div class="fh-sec-card-title">${esc(s.hull)} ${esc(s.name)} <span style="font-weight:500;font-size:11px;color:var(--sec-text-muted)">(${esc(s.nameEn || '')})</span></div>
+                        <div class="fh-sec-card-sub">${esc(s.shipClass || '')} · 母港：${esc(s.homeport || '—')}</div>
+                        <span class="fh-sec-ship-badge" style="${statusBadgeStyle(s.statusLevel)}">${esc(s.statusBadge || s.status)}</span>
+                      </div>
+                      <div class="fh-sec-ship-sil">${silHtml}</div>
+                    </div>
+                    <div class="fh-sec-spec-grid">
+                      <div><span>满排</span><strong>${esc(s.displacement || '—')}</strong></div>
+                      <div><span>舰长</span><strong>${esc(s.dimensions || '—')}</strong></div>
+                      <div><span>航速</span><strong>${esc(s.speed || '—')}</strong></div>
+                      <div><span>服役</span><strong>${esc(s.commissioned || '—')}</strong></div>
+                      <div><span>造价</span><strong>${esc(s.cost || '—')}</strong></div>
+                      <div><span>动力</span><strong>${esc(s.propulsionShort || s.propulsion || '—')}</strong></div>
+                    </div>
+                    <div class="fh-sec-ship-deploy">
+                      <div><strong>当前动态/船厂：</strong>${esc(s.region || '—')}</div>
+                      <div><strong>载机/编制：</strong>${esc(s.airWing || '—')}</div>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:2px;">
+                      <button type="button" class="fh-sec-btn" style="padding:3px 9px;font-size:11px;"
+                        onclick="window.FinHubGlobalSecurity.inspectFromDossier('${esc(s.hull)}')">地图定位透视 →</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `<div class="fh-sec-card"><div class="fh-sec-card-sub">该舰队当前未常驻核动力航母，日常由驱逐舰、濒海战斗舰及轮换两栖编队执行任务。</div></div>`}
+            </div>
+          </div>
+        </div>
+      </div>
     `;
   }
 
@@ -1291,7 +1453,7 @@
           <button class="fh-sec-tab ${state.activeTab === 'trade' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('trade')">贸易流与咽喉</button>
           <button class="fh-sec-tab ${state.activeTab === 'capital' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('capital')">资金流与避险 (${flows.capital?.liveCount ?? 0}/${flows.capital?.totalCount ?? 12})</button>
           <button class="fh-sec-tab ${state.activeTab === 'aviation' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('aviation')">航班流与空域</button>
-          <button class="fh-sec-tab ${state.activeTab === 'naval' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('naval')">中美海军主力舰队 (18)</button>
+          <button class="fh-sec-tab ${state.activeTab === 'naval' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('naval')">中美海军主力舰队 (${(flows.naval?.vessels?.length || 17) + 8})</button>
           <button class="fh-sec-btn primary" style="margin-left:auto;" onclick="window.FinHubGlobalSecurity.openActiveTabPoster()">导出当前模块海报</button>
         </div>
 
@@ -1304,6 +1466,7 @@
         <div class="fh-sec-disclaimer">
           <strong>口径与免责声明：</strong>${esc(snap.disclaimer || state.baseline?.methodology?.disclaimer || '')}
         </div>
+        ${renderFleetDossierModal(snap)}
       </div>
     `;
 
@@ -1419,6 +1582,22 @@
     },
     setNavalFilter: (val) => {
       state.navalStatusFilter = val;
+      render();
+    },
+    openFleetDossier: (fleetCode, highlightHull) => {
+      state.activeFleetDossier = fleetCode || '7th';
+      state.dossierHighlightHull = highlightHull || null;
+      render();
+    },
+    closeFleetDossier: () => {
+      state.activeFleetDossier = null;
+      state.dossierHighlightHull = null;
+      render();
+    },
+    inspectFromDossier: (hull) => {
+      state.activeFleetDossier = null;
+      state.dossierHighlightHull = null;
+      state.selectedEntity = { kind: 'naval', id: hull };
       render();
     },
     onImeStart,
