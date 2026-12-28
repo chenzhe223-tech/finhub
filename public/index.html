@@ -2657,11 +2657,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <script src="/finhub-brand-svg-registry.js"></script>
   <script src="/finhub-brands-poster.js"></script>
   <script src="/finhub-global-brands.js"></script>
+  <script src="/finhub-security-poster.js"></script>
   <script src="/finhub-global-security.js"></script>
   <script src="/finhub-global-cities.js"></script>
   <script src="/finhub-edu-compass.js"></script>
   <script src="/finhub-quant-defense.js"></script>
   <script src="/finhub-finsec-radar.js"></script>
+  <script src="/finhub-finsec-poster.js"></script>
   <script src="/finhub-world-travel.js"></script>
   <script src="/finhub-world-travel-sauna.js"></script>
   <script src="/finhub-world-travel-studio.js"></script>
@@ -4686,12 +4688,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     ];
 
     const POSTER_STYLES = [
-      { id: "paper",      zh: "财经特刊纸媒", en: "Editorial Paper", bg: "#F5F2EB", card: "#EAE5D9", ink: "#1A1918", sub: "#5C5852", accent: "#B8862D", border: "#23211E" },
-      { id: "obsidian",   zh: "暗夜黑金终端", en: "Obsidian Gold",   bg: "#101114", card: "#1A1C22", ink: "#F2EFE9", sub: "#9E9A90", accent: "#D4AF37", border: "#D4AF37" },
-      { id: "wallstreet", zh: "华尔街深蓝",   en: "Wall St. Navy",   bg: "#0D1624", card: "#16243A", ink: "#EBF1F8", sub: "#93A8C4", accent: "#5FA8F5", border: "#5FA8F5" },
-      { id: "swiss",      zh: "瑞士极简网格", en: "Swiss Grid",      bg: "#FFFFFF", card: "#F1F3F5", ink: "#111315", sub: "#495057", accent: "#C92A2A", border: "#111315" },
-      { id: "emerald",    zh: "翡翠私行典藏", en: "Emerald Private", bg: "#10241C", card: "#183328", ink: "#EDF5F1", sub: "#9AB5A8", accent: "#D4A243", border: "#48A882" },
-      { id: "crimson",    zh: "朱砂东方红韵", en: "Oriental Crimson",bg: "#261010", card: "#361818", ink: "#FAF0E6", sub: "#C9B2A6", accent: "#E6B85C", border: "#C84B4B" }
+      { id: "paper",      zh: "财经特刊纸媒", en: "Editorial Paper", bg: "#F5F2EB", card: "#EAE5D9", ink: "#1A1918", sub: "#5C5852", accent: "#B8862D", border: "#23211E", isDark: false, line: "rgba(26,25,24,0.14)" },
+      { id: "obsidian",   zh: "暗夜黑金终端", en: "Obsidian Gold",   bg: "#101114", card: "#1A1C22", ink: "#F2EFE9", sub: "#9E9A90", accent: "#D4AF37", border: "#D4AF37", isDark: true,  line: "rgba(255,255,255,0.14)" },
+      { id: "wallstreet", zh: "华尔街深蓝",   en: "Wall St. Navy",   bg: "#0D1624", card: "#16243A", ink: "#EBF1F8", sub: "#93A8C4", accent: "#5FA8F5", border: "#5FA8F5", isDark: true,  line: "rgba(147,168,196,0.22)" },
+      { id: "swiss",      zh: "瑞士极简网格", en: "Swiss Grid",      bg: "#FFFFFF", card: "#F1F3F5", ink: "#111315", sub: "#495057", accent: "#C92A2A", border: "#111315", isDark: false, line: "rgba(17,19,21,0.14)" },
+      { id: "emerald",    zh: "翡翠私行典藏", en: "Emerald Private", bg: "#10241C", card: "#183328", ink: "#EDF5F1", sub: "#9AB5A8", accent: "#D4A243", border: "#48A882", isDark: true,  line: "rgba(154,181,168,0.22)" },
+      { id: "crimson",    zh: "朱砂东方红韵", en: "Oriental Crimson",bg: "#261010", card: "#361818", ink: "#FAF0E6", sub: "#C9B2A6", accent: "#E6B85C", border: "#C84B4B", isDark: true,  line: "rgba(201,178,166,0.22)" }
     ];
 
     const DEFAULT_LAYOUT = [
@@ -5928,6 +5930,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       archives: JSON.parse(localStorage.getItem("gfi_archives") || "[]"),
       excerpts: JSON.parse(localStorage.getItem("gfi_excerpts") || "[]")
     };
+    window.state = state;
 
     let simTimer = null;
 
@@ -6438,7 +6441,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <span class="sec-sub mono mobile-hide">AI Anti-Fraud · PQC/HSM · Core Xinchuang · US Cyber Spread</span>
                 <button class="btn" onclick="if(window.FinHubFinSecRadar) FinHubFinSecRadar.refreshLive()">↻ ${isZh ? "刷新实时" : "Refresh Live"}</button>
-                <button class="btn primary" onclick="if(window.FinHubFinSecRadar) FinHubFinSecRadar.setTab('screener')">🔍 ${isZh ? "4 滤网排雷" : "4-Filter Screener"}</button>
+                <button class="btn" onclick="if(window.FinHubFinSecRadar) FinHubFinSecRadar.setTab('screener')">🔍 ${isZh ? "4 滤网排雷" : "4-Filter Screener"}</button>
+                <button class="btn" onclick="if(window.FinHubFinSecPoster) FinHubFinSecPoster.open('social_34')">🖼 ${isZh ? "四层供应链海报" : "Supply Chain Poster"}</button>
+                <button class="btn primary" onclick="if(window.FinHubFinSecPoster) FinHubFinSecPoster.openMotion()">⚡ ${isZh ? "动态海报" : "Motion Poster"}</button>
               </div>
             </div>
             <div class="card">
@@ -6543,6 +6548,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <span class="sec-sub mono mobile-hide">GSRI 0–100 · Yahoo / OpenSky / USNI / GDELT · AI Synthesis</span>
                 <button class="btn" onclick="if(window.FinHubGlobalSecurity) FinHubGlobalSecurity.setTab('naval')">⚓ ${isZh ? "美军舰队OSINT" : "US Naval OSINT"}</button>
                 <button class="btn" onclick="if(window.FinHubGlobalSecurity) FinHubGlobalSecurity.setTab('capital')">💹 ${isZh ? "避险资金流" : "Capital Flow"}</button>
+                <button class="btn" onclick="if(window.FinHubGlobalSecurity) FinHubGlobalSecurity.openPoster('radar_overview')">🖼 ${isZh ? "6版式安全海报" : "6-Layout Poster"}</button>
                 <button class="btn primary" onclick="if(window.FinHubGlobalSecurity) FinHubGlobalSecurity.runAiBrief(true)">✦ ${isZh ? "AI 交叉研判" : "Run AI Brief"}</button>
               </div>
             </div>
@@ -15421,12 +15427,26 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       `;
     }
 
+    function setPosterStyle(styleId) {
+      state.posterStyle = styleId;
+      const st = POSTER_STYLES.find(x => x.id === styleId) || POSTER_STYLES[0];
+      if (state.posterMode === "global_brands_full" && window.FinHubBrandsPoster && typeof window.FinHubBrandsPoster.syncFromGlobalStyle === "function") {
+        window.FinHubBrandsPoster.syncFromGlobalStyle(st);
+      }
+      if (state.posterMode === "global_security_full" && window.FinHubSecurityPoster && typeof window.FinHubSecurityPoster.syncFromGlobalStyle === "function") {
+        window.FinHubSecurityPoster.syncFromGlobalStyle(st);
+      }
+      renderPosterStudio();
+    }
+    window.setPosterStyle = setPosterStyle;
+
     function renderPosterStudio() {
       const isZh = state.lang === "zh";
       document.getElementById("poster-mode-tabs").innerHTML = [
         { id: "edu_compass_full",      zh: "🎓 学峰智脑升学海报 (2×)", en: "🎓 XueFeng AI Edu (2x)" },
         { id: "global_tax_full",       zh: "🌍 全球税负图文海报 (2×)", en: "🌍 Global Tax Rich Poster" },
         { id: "global_brands_full",    zh: "🏆 全球100品牌典藏海报 (2×)", en: "🏆 Global 100 Brands Poster" },
+        { id: "global_security_full",  zh: "🛡 全球安全四流海报 (6版式)", en: "🛡 Global Security Radar (6 Layouts)" },
         { id: "global_tax_anim",       zh: "🎬 全球税负10年动态 (MP4/GIF)", en: "🎬 Global Tax 10Y Anim" },
         { id: "global_cities_full",    zh: "🏙 全球50城与对标海报 (2×)", en: "🏙 Global 50 Cities (2x)" },
         { id: "realestate_full",       zh: "🏠 全球与中国房产海报 (2×)", en: "🏠 Real Estate Panorama (2x)" },
@@ -15450,7 +15470,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       ].map(m => `<button class="modal-tab-btn ${state.posterMode === m.id ? "active" : ""}" onclick="if(state.posterMode!== '${m.id}'){stopPosterAnimation();state.posterMode='${m.id}';renderPosterStudio();}">${isZh ? m.zh : m.en}</button>`).join("");
 
       document.getElementById("poster-style-tabs").innerHTML = POSTER_STYLES.map(st =>
-        `<button class="btn-mini" style="${state.posterStyle === st.id ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="state.posterStyle='${st.id}';drawPosterCanvas();renderPosterStudio()">${isZh ? st.zh : st.en}</button>`
+        `<button class="btn-mini" style="${state.posterStyle === st.id ? "background:var(--border-strong);color:var(--bg-card);font-weight:700;" : ""}" onclick="setPosterStyle('${st.id}')">${isZh ? st.zh : st.en}</button>`
       ).join("");
 
       const dialog = document.getElementById("poster-modal-dialog");
@@ -15512,6 +15532,16 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         if (btnCopy) btnCopy.style.display = "none";
         if (animBar) animBar.style.display = "none";
         if (window.FinHubGlobalBrands) window.FinHubGlobalBrands.renderPosterControls();
+      } else if (state.posterMode === "global_security_full") {
+        stopPosterAnimation();
+        if (dialog) dialog.style.maxWidth = "1220px";
+        if (body) body.classList.add("with-custom");
+        if (panel) panel.style.display = "block";
+        if (btnVid) btnVid.style.display = "none";
+        if (btnGif) btnGif.style.display = "none";
+        if (btnCopy) btnCopy.style.display = "none";
+        if (animBar) animBar.style.display = "none";
+        if (window.FinHubSecurityPoster) window.FinHubSecurityPoster.renderPosterControls();
       } else if (state.posterMode === "macro") {
         stopPosterAnimation();
         if (window.FinHubDevelopedEconomies) window.FinHubDevelopedEconomies.ensureLoaded();
@@ -22195,6 +22225,11 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         return;
       }
 
+      if (state.posterMode === "global_security_full") {
+        if (window.FinHubSecurityPoster) window.FinHubSecurityPoster.drawPosterCanvas(canvas, st);
+        return;
+      }
+
       if (state.posterMode === "macro" && window.FinHubMacroPoster) {
         window.__finhubMacroData = { GLOBAL_GDP_TOTAL, MACRO_GDP_10Y, MACRO_PPP_DATA, GLOBAL_CITIES };
         window.FinHubMacroPoster.drawPosterCanvas(canvas, st, window.__finhubMacroData);
@@ -22614,6 +22649,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         realestate_full: window.FinHubRealEstate ? window.FinHubRealEstate.getPosterFilenameSlug() : "REAL-ESTATE-PANORAMA",
         global_tax_full: window.FinHubGlobalTax ? window.FinHubGlobalTax.getPosterFilenameSlug() : "GLOBAL-TAX-COMPASS",
         global_brands_full: window.FinHubGlobalBrands ? window.FinHubGlobalBrands.getPosterFilenameSlug() : "GLOBAL-100-BRANDS",
+        global_security_full: window.FinHubSecurityPoster ? window.FinHubSecurityPoster.getPosterFilenameSlug() : "GLOBAL-SECURITY-RADAR",
         macro: window.FinHubMacroPoster ? window.FinHubMacroPoster.getPosterFilenameSlug() : "WORLD-MACRO",
         global_cities_full: window.FinHubGlobalCities ? window.FinHubGlobalCities.getPosterFilenameSlug() : "GLOBAL-50-CITIES",
         edu_compass_full: window.FinHubEduCompass ? window.FinHubEduCompass.getPosterFilenameSlug() : "XUEFENG-AI-COMPASS",
@@ -29364,7 +29400,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       { id: "trade",                kind: "static", badge: "自定义模块海报",   icon: "🚢", zh: "世界贸易往来专题海报",     desc: "WTO商品/服务贸易总盘、核心双边走廊、主要国家进出口结构与贸易指数", action: "launchHubSingle('trade')" },
       { id: "corp",                 kind: "static", badge: "年报研报海报",     icon: "📑", zh: "全球龙头企业年报研报海报", desc: "12家全球科技与金融龙头年报三年营收净利、核心KPI与AI研判摘录", action: "launchHubSingle('corp')" },
       { id: "macro",                kind: "static", badge: "6版式 · 5画幅 · 小绿书3:4", icon: "🌐", zh: "世界经济宏观专题海报 (2×)", desc: "支持宏观全景、人均GDP/PPP、核心城市Top20、发达体三大产业结构、全球品牌矩阵与爆款社媒封面，内置零溢出自检", action: "launchHubSingle('macro')" },
-      { id: "global_brands_full",   kind: "static", badge: "白/黑暗纹/3D书雕 · PNG+6s视频", icon: "🏆", zh: "全球100品牌高定与3D书雕海报", desc: "内置Top50零CORS矢量Logo注册表；支持画廊极简白、深邃金融黑·暗纹版、5层3D书雕动态海报与PNG/6秒视频双轨导出", action: "launchHubSingle('global_brands_full')" }
+      { id: "global_brands_full",   kind: "static", badge: "白/黑暗纹/3D书雕 · PNG+6s视频", icon: "🏆", zh: "全球100品牌高定与3D书雕海报", desc: "内置Top50零CORS矢量Logo注册表；支持画廊极简白、深邃金融黑·暗纹版、5层3D书雕动态海报与PNG/6秒视频双轨导出", action: "launchHubSingle('global_brands_full')" },
+      { id: "global_security_full", kind: "static", badge: "6版式 · 5画幅 · 零溢出自检", icon: "🛡", zh: "全球安全态势与四流AI监测海报", desc: "涵盖四流叠加态势图、6大热点战区、6大海运咽喉、12维避险资金流、4大敏感空域与美军舰队OSINT档案，支持小绿书3:4与4套战术主题", action: "launchHubSingle('global_security_full')" }
     ];
 
     function launchHubSingle(mode) {
@@ -29373,6 +29410,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       if (mode === "realestate_full") { if (window.FinHubRealEstate) window.FinHubRealEstate.openPoster("overview"); }
       else if (mode === "global_tax_full") { if (window.FinHubGlobalTax) window.FinHubGlobalTax.openPoster("tax_index_atlas"); }
       else if (mode === "global_brands_full") { if (window.FinHubGlobalBrands) window.FinHubGlobalBrands.openPoster("treemap"); }
+      else if (mode === "global_security_full") { if (window.FinHubSecurityPoster) window.FinHubSecurityPoster.openPoster("radar_overview"); }
       else if (mode === "global_tax_anim") { if (window.FinHubGlobalTax) window.FinHubGlobalTax.openAnimPoster(); }
       else if (mode === "global_cities_full") { if (window.FinHubGlobalCities) window.FinHubGlobalCities.openPoster("city_dossier"); }
       else if (mode === "edu_compass_full") { if (window.FinHubEduCompass) window.FinHubEduCompass.openPoster("personal_diag"); }

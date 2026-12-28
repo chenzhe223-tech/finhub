@@ -359,11 +359,17 @@
 
   function renderSupplyChain(d, isZh) {
     return `
-      <div class="fhfs-note-box">
-        <strong>${isZh ? '供应链认知纠偏：' : 'Supply Chain Correction: '}</strong>
-        ${isZh
-          ? '金融安全大升级不会拉动铜/硅料等大宗原材料价格，真正的“上游数字原材料”是 <strong>L1 密码芯片与抗量子硬件加速（HSM）</strong>、<strong>L2 AI 反欺诈与身份/CBOM 底座</strong> 及 <strong>L3 金融核心信创与国产数据库</strong>。点击任意标的右侧「送入排雷」可立即做 4 滤网体检。'
-          : 'Banking security upgrades do not lift bulk commodities. Real upstream bottlenecks sit in L1 Crypto Silicon/HSM, L2 AI Anti-Fraud/Identity & CBOM, and L3 Core Banking Xinchuang.'}
+      <div class="fhfs-supply-actionbar">
+        <div style="font-size:12.2px;line-height:1.5;max-width:680px;">
+          <strong>${isZh ? '供应链认知纠偏：' : 'Supply Chain Correction: '}</strong>
+          ${isZh
+            ? '金融安全大升级不会拉动铜/硅料等大宗原材料价格，真正的“上游数字原材料”是 <strong>L1 密码芯片与抗量子硬件加速（HSM）</strong>、<strong>L2 AI 反欺诈与身份/CBOM 底座</strong> 及 <strong>L3 金融核心信创与国产数据库</strong>。'
+            : 'Banking security upgrades do not lift bulk commodities. Real upstream bottlenecks sit in L1 Crypto Silicon/HSM, L2 AI Anti-Fraud/Identity & CBOM, and L3 Core Banking Xinchuang.'}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" data-fhfs-poster="social_34">🖼 ${isZh ? '3:4 四页小绿书套图' : '3:4 4-Slide Pack'}</button>
+          <button class="btn primary" data-fhfs-poster="single_long">📜 ${isZh ? '一图读懂四层供应链' : 'Single Long Poster'}</button>
+        </div>
       </div>
       ${(d.supplyChainLayers || []).map((layer) => `
         <div class="fhfs-layer-card">
@@ -606,6 +612,13 @@
       });
     });
 
+    root.querySelectorAll('[data-fhfs-poster]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const fmt = btn.getAttribute('data-fhfs-poster') || 'social_34';
+        if (window.FinHubFinSecPoster) window.FinHubFinSecPoster.open(fmt);
+      });
+    });
+
     const evalBtn = root.querySelector('#fhfs-run-eval');
     if (evalBtn) {
       evalBtn.addEventListener('click', () => {
@@ -689,6 +702,9 @@
     setTab(tab) {
       state.activeTab = tab;
       render();
+    },
+    getData() {
+      return state.data;
     }
   };
 })();

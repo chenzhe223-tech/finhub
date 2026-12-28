@@ -161,4 +161,24 @@ assert.ok(htmlSrc.includes('id="finsec-radar-root"'), 'index.html missing mount 
 assert.ok(htmlSrc.includes('window.FinHubFinSecRadar.render()'), 'index.html missing render hook');
 assert.ok(htmlSrc.includes('window.FinHubFinSecRadar.init()'), 'index.html missing init hook');
 console.log('PASS: Worker & index.html mount integrity verified');
+
+console.log('--- Suite 6: Poster Studio & Brand Compliance ---');
+const posterSrc = fs.readFileSync(path.resolve('public/finhub-finsec-poster.js'), 'utf8');
+const radarClientSrc = fs.readFileSync(path.resolve('public/finhub-finsec-radar.js'), 'utf8');
+assert.ok(htmlSrc.includes('/finhub-finsec-poster.js'), 'index.html missing poster script');
+assert.ok(htmlSrc.includes("FinHubFinSecPoster.open('social_34')"), 'index.html missing poster open button');
+assert.ok(htmlSrc.includes('FinHubFinSecPoster.openMotion()'), 'index.html missing motion poster button');
+assert.ok(radarClientSrc.includes('getData()'), 'finhub-finsec-radar.js missing getData() bridge');
+assert.ok(posterSrc.includes("'/assets/davylab-mp-qr.png'"), 'poster missing official QR path');
+assert.ok(fs.existsSync(path.resolve('public/assets/davylab-mp-qr.png')), 'official QR file missing in public/assets/');
+assert.ok(posterSrc.includes('收藏') && posterSrc.includes('转发') && posterSrc.includes('关注 DAVYLAB 公众号') && posterSrc.includes('By DAVYLAB'), 'poster missing 5-item compliance footer');
+assert.ok(!posterSrc.includes('AI生图') && !posterSrc.includes('AI示意图'), 'poster should not contain unnecessary AI generation labels');
+
+const titleMatches = [...posterSrc.matchAll(/zh:\s*'([^']+)'/g)].slice(0, 3);
+assert.equal(titleMatches.length, 3, 'Expected 3 headline presets');
+for (const [, title] of titleMatches) {
+  const len = Array.from(title).length;
+  assert.ok(len <= 20, `Cover title exceeds 20 chars: "${title}" (${len})`);
+}
+console.log(`PASS: Poster studio, QR asset & 3 cover headlines (<=20 chars) verified`);
 console.log('ALL FINSEC RADAR CHECKS PASSED!');
