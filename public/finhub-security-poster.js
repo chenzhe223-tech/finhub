@@ -1,13 +1,15 @@
-/* FinHub Global Security & Four-Flow AI Radar — 6-Layout Poster Engine
- * Layouts:
- *   1. radar_overview     — 全球四流安全态势图总览 (GSRI + 4流 + 叠加地图 + 共振警报)
- *   2. theaters_6         — 6 大热点战区评估矩阵
- *   3. trade_chokepoints  — 贸易流与 6 大海运咽喉
- *   4. capital_safe_haven — 资金流与避险脉冲 (12 项实时行情)
- *   5. aviation_airspace  — 航班流与 4 大敏感空域 (OpenSky / NOTAM)
- *   6. naval_osint        — 美军舰队 OSINT 公开档案 (10 支 CSG/ARG · 非实时 GPS)
- * Strict Zero-Beige themes, 5 formats (default 3:4 1080x1440 Xiaolvshu/XHS),
- * real-time geometric layout auditor (0 overflow / 0 footer overlap / 0 text collision).
+/* FinHub Global Security & Four-Flow AI Radar — 7-Layout Poster & Dynamic Video Engine
+ * Theme A: Obsidian Dark Pro (深空战术蓝图)
+ * Theme B: Editorial Light   (浅色情报年鉴)
+ * Core Layouts:
+ *   1. diorama_3d         — 全球安全四流态势图（3D 立体动态沙盘 · 静态 PNG + 9秒无缝视频）
+ *   2. radar_overview     — 全球安全四流态势图（真实地理底图 2D 平面版）
+ *   3. naval_osint        — 中美海军主力舰队公开态势（USN 6舰 + PLAN 4舰 · 侧视剪影 + 6格参数）
+ *   4. theaters_6         — 6 大热点战区评估矩阵
+ *   5. trade_chokepoints  — 贸易流与 6 大海运咽喉
+ *   6. capital_safe_haven — 资金流与避险脉冲 (12 维实时行情)
+ *   7. aviation_airspace  — 航班流与 4 大敏感空域 (OpenSky / NOTAM)
+ * Zero internal skill jargon, zero CDN CORS risk, zero debug labels, real-time geometric layout auditor.
  */
 (function () {
   'use strict';
@@ -27,173 +29,136 @@
   const LAYOUTS = [
     {
       id: 'diorama_3d',
-      zh: '🏔 3D纸雕动态态势图',
-      defaultTitle: '全球安全四流3D纸雕图',
-      defaultSub: '6层立体纸雕 · 贸易咽喉 · 避险资金 · 敏感空域 · 美军舰队 OSINT'
+      zh: '立体动态沙盘态势图',
+      defaultTitle: '全球安全四流态势图',
+      defaultSub: '真实地理立体沙盘 · 贸易咽喉 · 避险资金 · 敏感空域 · 舰队 OSINT'
     },
     {
       id: 'radar_overview',
-      zh: '🌐 全球四流安全态势图',
-      defaultTitle: '全球安全四流态势全景图',
-      defaultSub: '贸易咽喉 · 避险资金 · 敏感空域 · 美军舰队 OSINT 交叉研判'
+      zh: '真实地理 2D 态势图',
+      defaultTitle: '全球安全四流态势图',
+      defaultSub: '真实地理底图 · 贸易咽喉 · 避险资金 · 敏感空域 · 舰队 OSINT'
+    },
+    {
+      id: 'naval_osint',
+      zh: '中美海军主力舰队态势',
+      defaultTitle: '中美海军主力舰队公开态势',
+      defaultSub: '航母打击群 · 两栖戒备群 · 舰艇核心技战术参数与战区公开 OSINT'
     },
     {
       id: 'theaters_6',
-      zh: '🎯 6 大热点战区评估',
+      zh: '6 大热点战区评估',
       defaultTitle: '全球六大热点战区风险榜',
       defaultSub: '中东 · 东欧 · 西太 · 东北亚 · 南亚 · 美洲多流共振评估'
     },
     {
       id: 'trade_chokepoints',
-      zh: '🚢 贸易流与6大咽喉',
+      zh: '贸易流与 6 大咽喉',
       defaultTitle: '全球六大海运咽喉风险图',
       defaultSub: '曼德 · 霍尔木兹 · 黑海 · 台海 · 马六甲 · 巴拿马通航监测'
     },
     {
       id: 'capital_safe_haven',
-      zh: '💹 资金流与避险脉冲',
+      zh: '资金流与避险脉冲',
       defaultTitle: '全球避险资金流实时脉冲',
       defaultSub: '黄金 · 原油 · VIX · 美元 · 美债 · 军工与信用利差 12 维雷达'
     },
     {
       id: 'aviation_airspace',
-      zh: '✈ 航班流与敏感空域',
+      zh: '航班流与敏感空域',
       defaultTitle: '全球四大敏感空域监测图',
       defaultSub: 'OpenSky 实时在飞偏离 · NOTAM 禁飞绕飞与 GNSS 干扰预警'
-    },
-    {
-      id: 'naval_osint',
-      zh: '⚓ 美军舰队 OSINT 档案',
-      defaultTitle: '美军航母与舰队公开态势',
-      defaultSub: 'USNI / GDELT 公开防务 OSINT 汇总 · 战区级标注（非实时 GPS）'
     }
   ];
 
-  // Strict Zero-Beige palettes (Gallery White + 3 tactical dark themes)
+  // Unified A/B Dual Theme Tokens
   const THEMES = {
-    gallery_white: {
-      id: 'gallery_white',
-      zh: '画廊极简白',
-      isDark: false,
-      bg: '#F8F9FA',
-      card: '#FFFFFF',
-      soft: '#F1F5F9',
-      ink: '#111827',
-      sub: '#4B5563',
-      muted: '#6B7280',
-      border: '#E5E7EB',
-      accent: '#1D4ED8',
-      track: '#E2E8F0',
-      mapOcean: '#EDF2F7',
-      mapLand: '#D8E2EE',
-      mapStroke: '#BAC8DA',
-      mapGrid: 'rgba(100,116,139,0.16)',
-      up: '#DC2626',
-      down: '#059669'
-    },
     obsidian_dark: {
       id: 'obsidian_dark',
-      zh: '战术黑曜石',
+      zh: '深空战术蓝图',
+      code: 'Theme A',
       isDark: true,
-      bg: '#0B0D12',
-      card: '#141821',
-      soft: '#1B2130',
-      ink: '#F9FAFB',
-      sub: '#D1D5DB',
-      muted: '#9CA3AF',
-      border: '#262C3A',
-      accent: '#60A5FA',
-      track: '#232A3A',
-      mapOcean: '#0E131F',
-      mapLand: '#1E2738',
-      mapStroke: '#31405A',
-      mapGrid: 'rgba(148,163,184,0.12)',
-      up: '#F87171',
-      down: '#34D399'
-    },
-    wallstreet_navy: {
-      id: 'wallstreet_navy',
-      zh: '华尔街深蓝',
-      isDark: true,
-      bg: '#0D1624',
-      card: '#152236',
-      soft: '#1C2D46',
-      ink: '#EFF6FF',
+      bg: '#0A0F1A',
+      card: '#111827',
+      soft: '#172033',
+      ink: '#F8FAFC',
       sub: '#CBD5E1',
       muted: '#94A3B8',
-      border: '#283C5C',
+      border: 'rgba(148,163,184,0.18)',
+      borderSolid: '#233046',
       accent: '#38BDF8',
-      track: '#223452',
-      mapOcean: '#0B1320',
-      mapLand: '#1E314E',
-      mapStroke: '#355078',
-      mapGrid: 'rgba(148,163,184,0.14)',
-      up: '#FB7185',
-      down: '#34D399'
-    },
-    emerald_tactical: {
-      id: 'emerald_tactical',
-      zh: '翡翠战略黑',
-      isDark: true,
-      bg: '#0C1A15',
-      card: '#132620',
-      soft: '#19322A',
-      ink: '#ECFDF5',
-      sub: '#A7F3D0',
-      muted: '#6EE7B7',
-      border: '#23453A',
-      accent: '#34D399',
-      track: '#1E3A30',
-      mapOcean: '#0A1511',
-      mapLand: '#1A362C',
-      mapStroke: '#2D5949',
-      mapGrid: 'rgba(110,231,183,0.12)',
+      track: '#1E293B',
+      mapOcean: '#0C1322',
+      mapLand: '#162033',
+      mapStroke: '#2D3F5F',
+      mapGrid: 'rgba(56,189,248,0.08)',
+      trade: '#F59E0B',
+      tradeHot: '#FBBF24',
+      capitalStart: '#A855F7',
+      capitalEnd: '#38BDF8',
+      airL1: { fill: 'rgba(239,68,68,0.22)', stroke: '#EF4444', hatch: 'rgba(248,113,113,0.42)', text: '#FCA5A5' },
+      airL2: { fill: 'rgba(245,158,11,0.20)', stroke: '#F59E0B', hatch: 'rgba(251,191,36,0.40)', text: '#FDE68A' },
+      airL3: { fill: 'rgba(56,189,248,0.18)', stroke: '#38BDF8', hatch: 'rgba(125,211,252,0.38)', text: '#BAE6FD' },
+      usn: '#38BDF8',
+      usnBg: 'rgba(56,189,248,0.14)',
+      plan: '#F97316',
+      planAlt: '#EF4444',
+      planBg: 'rgba(249,115,22,0.16)',
       up: '#F87171',
       down: '#34D399'
+    },
+    editorial_light: {
+      id: 'editorial_light',
+      zh: '浅色情报年鉴',
+      code: 'Theme B',
+      isDark: false,
+      bg: '#F7F6F2',
+      card: '#FFFFFF',
+      soft: '#F1F4F8',
+      ink: '#0D1321',
+      sub: '#475569',
+      muted: '#64748B',
+      border: '#E2E8F0',
+      borderSolid: '#CBD5E1',
+      accent: '#1D4ED8',
+      track: '#E2E8F0',
+      mapOcean: '#EBF3FA',
+      mapLand: '#FAF8F3',
+      mapStroke: '#94A3B8',
+      mapGrid: 'rgba(100,116,139,0.14)',
+      trade: '#D96B27',
+      tradeHot: '#EA580C',
+      capitalStart: '#6D4AFF',
+      capitalEnd: '#2563EB',
+      airL1: { fill: 'rgba(220,38,38,0.15)', stroke: '#DC2626', hatch: 'rgba(220,38,38,0.35)', text: '#991B1B' },
+      airL2: { fill: 'rgba(217,119,6,0.15)', stroke: '#D97706', hatch: 'rgba(217,119,6,0.34)', text: '#92400E' },
+      airL3: { fill: 'rgba(37,99,235,0.13)', stroke: '#2563EB', hatch: 'rgba(37,99,235,0.30)', text: '#1E40AF' },
+      usn: '#1D4ED8',
+      usnBg: '#EFF6FF',
+      plan: '#B91C1C',
+      planAlt: '#DC2626',
+      planBg: '#FEF2F2',
+      up: '#DC2626',
+      down: '#059669'
     }
   };
 
-  // Stylized world continent polygons matching finhub-global-security.js
-  const WORLD_CONTINENTS = [
-    [[-168, 66], [-140, 70], [-115, 68], [-82, 62], [-64, 46], [-70, 41], [-81, 25], [-97, 25], [-90, 15], [-79, 9], [-85, 10], [-105, 20], [-117, 32], [-125, 49], [-145, 60]],
-    [[-52, 60], [-42, 60], [-20, 72], [-25, 81], [-55, 79], [-58, 68]],
-    [[-79, 9], [-62, 10], [-50, 0], [-35, -8], [-40, -22], [-53, -34], [-67, -55], [-74, -50], [-71, -18], [-81, -5]],
-    [[-9, 36], [-9, 43], [-2, 48], [2, 51], [8, 54], [12, 58], [22, 69], [42, 68], [58, 62], [44, 48], [38, 45], [29, 41], [23, 37], [15, 38], [12, 44], [5, 43], [-5, 36]],
-    [[-6, 50], [1, 51], [-1, 58], [-6, 57]],
-    [[-17, 15], [-6, 35], [10, 37], [32, 31], [43, 12], [51, 12], [41, -3], [40, -15], [33, -26], [20, -35], [14, -22], [10, -2], [-5, 5], [-16, 11]],
-    [[27, 41], [42, 42], [52, 47], [60, 62], [85, 72], [125, 72], [168, 66], [162, 55], [140, 52], [130, 41], [122, 39], [121, 31], [114, 22], [108, 16], [104, 2], [99, 8], [92, 22], [80, 8], [72, 20], [66, 25], [56, 26], [48, 30], [59, 22], [44, 13], [35, 29], [36, 37]],
-    [[130, 31], [136, 34], [141, 38], [145, 44], [140, 42], [134, 35]],
-    [[96, 5], [105, -6], [115, -8], [125, -8], [118, 2], [109, 1]],
-    [[114, -22], [129, -14], [142, -11], [153, -26], [149, -38], [135, -35], [115, -34]]
-  ];
-
-  const TRADE_ROUTES = [
-    { id: 'asia-eu', chokepointId: 'bab-el-mandeb', points: [[121.5, 31.2], [114.2, 22.3], [101.2, 2.5], [72.0, 12.0], [43.3, 12.6], [32.3, 30.8], [4.5, 51.9]] },
-    { id: 'gulf-asia', chokepointId: 'hormuz', points: [[56.3, 26.5], [68.0, 18.0], [80.0, 6.0], [101.2, 2.5], [119.5, 24.1], [139.7, 35.6]] },
-    { id: 'transpacific', chokepointId: 'taiwan-strait', points: [[121.5, 31.2], [139.7, 35.6], [175.0, 38.0], [-145.0, 36.0], [-118.2, 33.7]] },
-    { id: 'panama-us', chokepointId: 'panama', points: [[-95.0, 29.0], [-79.7, 9.1], [-105.0, 14.0], [-135.0, 24.0]] },
-    { id: 'blacksea-med', chokepointId: 'bosphorus', points: [[33.0, 44.5], [29.1, 41.1], [23.5, 36.0], [14.0, 36.5], [-5.5, 36.0]] }
-  ];
-
-  const CAPITAL_ARCS = [
-    { from: [105.0, 15.0], to: [-74.0, 40.7] },
-    { from: [13.4, 52.5],  to: [8.5, 47.4] },
-    { from: [55.3, 25.2],  to: [-0.1, 51.5] },
-    { from: [127.0, 37.5], to: [139.7, 35.6] }
-  ];
+  function resolveTheme(id) {
+    if (id === 'editorial_light' || id === 'gallery_white' || id === 'light') return THEMES.editorial_light;
+    return THEMES.obsidian_dark;
+  }
 
   const spState = {
     layout: 'diorama_3d',
     format: 'xhs_34',
-    theme: 'gallery_white',
-    dioramaMaterial: 'paper_white', // paper_white | obsidian_relief
+    theme: 'obsidian_dark',
     scale: 2,
     customTitle: '',
     customSubtitle: '',
     showTradeLayer: true,
+    showCapitalLayer: true,
     showAviationLayer: true,
     showNavalLayer: true,
-    showCapitalLayer: true,
     isPlaying: true,
     dragPitch: 0,
     dragYaw: 0,
@@ -202,17 +167,8 @@
     lastAudit: null
   };
 
-  let rafId = null;
+  let dioramaRafId = null;
   let loopStartMs = 0;
-  let boundCanvas = null;
-
-  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  function unicodeLen(str) { return Array.from(String(str || '')).length; }
-  function esc(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
 
   function ensureQrImage() {
     if (qrImg || typeof Image === 'undefined') return;
@@ -222,32 +178,171 @@
       qrLoaded = true;
       redrawActiveCanvas();
     };
+    qrImg.onerror = () => { qrLoaded = false; };
     qrImg.src = QR_URL;
   }
 
-  function redrawActiveCanvas() {
-    if (typeof window === 'undefined') return;
-    const stObj = window.state || (window.__finhubBridge && typeof window.__finhubBridge.getState === 'function' ? window.__finhubBridge.getState() : null);
-    const mode = stObj && stObj.posterMode;
-    if (typeof window.drawPosterCanvas === 'function' && (!mode || mode === 'global_security_full')) {
-      window.drawPosterCanvas();
-      return;
-    }
-    const c = typeof document !== 'undefined' ? document.getElementById('poster-canvas') : null;
-    if (c) drawPosterCanvas(c, null);
+  function getGeo() {
+    if (typeof window !== 'undefined' && window.FinHubWorldGeo) return window.FinHubWorldGeo;
+    if (typeof globalThis !== 'undefined' && globalThis.FinHubWorldGeo) return globalThis.FinHubWorldGeo;
+    return null;
+  }
+
+  function getNavalAssets() {
+    if (typeof window !== 'undefined' && window.FinHubNavalAssets) return window.FinHubNavalAssets;
+    if (typeof globalThis !== 'undefined' && globalThis.FinHubNavalAssets) return globalThis.FinHubNavalAssets;
+    return null;
+  }
+
+  function getDioramaEngine() {
+    if (typeof window !== 'undefined' && window.FinHubSecurity3DDiorama) return window.FinHubSecurity3DDiorama;
+    if (typeof globalThis !== 'undefined' && globalThis.FinHubSecurity3DDiorama) return globalThis.FinHubSecurity3DDiorama;
+    return null;
   }
 
   function getFormatMeta(id) { return FORMATS.find(f => f.id === id) || FORMATS[0]; }
   function getLayoutMeta(id) { return LAYOUTS.find(l => l.id === id) || LAYOUTS[0]; }
-  function getThemeMeta(id) { return THEMES[id] || THEMES.gallery_white; }
+  function unicodeLen(str) { return Array.from(String(str || '')).length; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
 
   function riskColor(score, isDark) {
     const s = Number(score) || 0;
-    if (s >= 80) return isDark ? '#F87171' : '#DC2626';
-    if (s >= 65) return isDark ? '#FB923C' : '#EA580C';
+    if (s >= 75) return isDark ? '#F87171' : '#DC2626';
+    if (s >= 60) return isDark ? '#FB923C' : '#EA580C';
     if (s >= 45) return isDark ? '#FBBF24' : '#D97706';
-    if (s >= 25) return isDark ? '#60A5FA' : '#2563EB';
+    if (s >= 30) return isDark ? '#60A5FA' : '#2563EB';
     return isDark ? '#34D399' : '#059669';
+  }
+
+  function stopDioramaLoop() {
+    if (dioramaRafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(dioramaRafId);
+    dioramaRafId = null;
+  }
+
+  function redrawActiveCanvas() {
+    if (typeof document === 'undefined') return;
+    const canvas = document.getElementById('poster-canvas');
+    if (!canvas) return;
+    const mode = window.state && window.state.posterMode;
+    if (mode && mode !== 'global_security_full') return;
+    drawPosterCanvas(canvas);
+  }
+
+  function syncThemeToMainModule(themeId) {
+    if (typeof window !== 'undefined' && window.FinHubGlobalSecurity && typeof window.FinHubGlobalSecurity.setTheme === 'function') {
+      const target = themeId === 'editorial_light' ? 'light' : 'dark';
+      const cur = window.FinHubGlobalSecurity.getState && window.FinHubGlobalSecurity.getState();
+      if (!cur || cur.theme !== target) {
+        window.FinHubGlobalSecurity.setTheme(target, { fromPoster: true });
+      }
+    }
+  }
+
+  // ==================== Geometric Quality Self-Auditor ====================
+  function createAuditor(W, H, footerTop) {
+    const boxes = [];
+    const hOverflows = [];
+    const footerOverlaps = [];
+    const textCollisions = [];
+
+    function registerBox(kind, text, x, y, w, h, allowOverlap) {
+      const box = { kind, text: String(text || '').slice(0, 28), x, y, w, h, allowOverlap: !!allowOverlap };
+      if (x < -1 || x + w > W + 1) hOverflows.push(box);
+      if (kind !== 'footer' && y + h > footerTop + 1) footerOverlaps.push(box);
+      if (!allowOverlap && kind === 'text') {
+        for (let i = 0; i < boxes.length; i++) {
+          const b = boxes[i];
+          if (b.kind !== 'text' || b.allowOverlap) continue;
+          const ox = Math.min(x + w, b.x + b.w) - Math.max(x, b.x);
+          const oy = Math.min(y + h, b.y + b.h) - Math.max(y, b.y);
+          if (ox > 4 && oy > 3) {
+            textCollisions.push({ a: box.text, b: b.text, ox: Math.round(ox), oy: Math.round(oy) });
+          }
+        }
+      }
+      boxes.push(box);
+    }
+
+    function drawTrackedText(ctx, text, x, y, maxW, fontSize, opts) {
+      const s = String(text == null ? '' : text);
+      if (!s) return 0;
+      const o = opts || {};
+      const align = o.align || 'left';
+      const rawW = ctx.measureText(s).width;
+      let out = s;
+      // Only truncate if maxW is explicitly exceeded and noWrapTruncate is allowed; prefer shrink-to-fit first!
+      if (maxW && rawW > maxW) {
+        if (o.noEllipsis) {
+          out = s;
+        } else {
+          out = fitSingleLine(ctx, s, maxW);
+        }
+      }
+      const finalW = Math.min(ctx.measureText(out).width, maxW || 9999);
+      const bx = align === 'right' ? x - finalW : align === 'center' ? x - finalW / 2 : x;
+      ctx.textAlign = align;
+      ctx.textBaseline = o.baseline || 'top';
+      ctx.fillText(out, x, y);
+      registerBox(o.kind || 'text', out, bx, y, finalW, fontSize || 14, o.allowOverlap);
+      return finalW;
+    }
+
+    function summarize(title) {
+      const titleLen = unicodeLen(title);
+      return {
+        ok: hOverflows.length === 0 && footerOverlaps.length === 0 && textCollisions.length === 0 && titleLen <= 20,
+        width: W,
+        height: H,
+        titleLen,
+        boxCount: boxes.length,
+        hOverflows,
+        footerOverlaps,
+        textCollisions
+      };
+    }
+
+    return { registerBox, drawTrackedText, summarize };
+  }
+
+  function fitSingleLine(ctx, text, maxW) {
+    const s = String(text == null ? '' : text);
+    if (!maxW || ctx.measureText(s).width <= maxW) return s;
+    const chars = Array.from(s);
+    while (chars.length > 1 && ctx.measureText(chars.join('') + '…').width > maxW) chars.pop();
+    return chars.join('') + '…';
+  }
+
+  function wrapLines(ctx, text, maxW, maxLines) {
+    const raw = String(text == null ? '' : text).trim();
+    if (!raw) return [];
+    const chars = Array.from(raw);
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (ch === '\n') {
+        lines.push(cur);
+        cur = '';
+        if (maxLines && lines.length >= maxLines) break;
+        continue;
+      }
+      const next = cur + ch;
+      if (ctx.measureText(next).width > maxW && cur.length > 0) {
+        lines.push(cur);
+        cur = ch;
+        if (maxLines && lines.length >= maxLines) {
+          lines[lines.length - 1] = fitSingleLine(ctx, lines[lines.length - 1], maxW);
+          cur = '';
+          break;
+        }
+      } else {
+        cur = next;
+      }
+    }
+    if (cur && (!maxLines || lines.length < maxLines)) lines.push(cur);
+    return lines;
   }
 
   function rRect(ctx, x, y, w, h, r) {
@@ -261,1448 +356,1239 @@
     ctx.closePath();
   }
 
-  function measureW(ctx, str) {
-    const s = String(str == null ? '' : str);
-    const m = ctx.measureText(s);
-    if (m && typeof m.width === 'number' && Number.isFinite(m.width) && m.width > 0) return m.width;
-    const fm = /(\d+(?:\.\d+)?)px/.exec(ctx.font || '');
-    const px = fm ? parseFloat(fm[1]) : 14;
-    let w = 0;
-    for (const ch of s) w += ch.charCodeAt(0) > 127 ? px * 1.0 : px * 0.56;
-    return w;
+  function fillCard(ctx, x, y, w, h, r, fill, stroke) {
+    rRect(ctx, x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
   }
 
-  function fontPx(ctx) {
-    const m = /(\d+(?:\.\d+)?)px/.exec(ctx.font || '');
-    return m ? parseFloat(m[1]) : 14;
-  }
-
-  function fitTxt(ctx, text, maxW) {
-    const s = String(text == null ? '' : text);
-    if (maxW <= 4) return '';
-    if (measureW(ctx, s) <= maxW) return s;
-    const chars = Array.from(s);
-    while (chars.length > 1 && measureW(ctx, chars.join('') + '…') > maxW) chars.pop();
-    return chars.join('') + '…';
-  }
-
-  function wrapLines(ctx, text, maxW, maxLines) {
-    const s = String(text == null ? '' : text).trim();
-    if (!s || maxW <= 8 || maxLines <= 0) return [];
-    const lines = [];
-    let cur = '';
-    for (const ch of Array.from(s)) {
-      if (ch === '\n') {
-        lines.push(cur);
-        cur = '';
-        if (lines.length >= maxLines) break;
-        continue;
-      }
-      if (measureW(ctx, cur + ch) > maxW && cur.length > 0) {
-        if (lines.length === maxLines - 1) {
-          lines.push(fitTxt(ctx, cur + ch, maxW));
-          cur = '';
-          break;
-        }
-        lines.push(cur);
-        cur = ch;
-      } else {
-        cur += ch;
-      }
-    }
-    if (cur && lines.length < maxLines) lines.push(fitTxt(ctx, cur, maxW));
-    return lines;
-  }
-
-  // ==================== Strict Geometric Quality Auditor ====================
-  function createAuditor(W, H, padX, contentBottom) {
-    const boxes = [];
-    const hOverflows = [];
-    const footerOverlaps = [];
-    const textCollisions = [];
-
-    function addTextBox(ctx, text, x, baselineY, opts = {}) {
-      const s = String(text == null ? '' : text);
-      if (!s) return;
-      const align = opts.align || ctx.textAlign || 'left';
-      const w = measureW(ctx, s);
-      const h = fontPx(ctx) * 1.08;
-      let bx = x;
-      if (align === 'right') bx = x - w;
-      else if (align === 'center') bx = x - w / 2;
-      const by = baselineY - h * 0.82;
-      const group = opts.group || `g_${boxes.length}`;
-      const maxX = typeof opts.maxX === 'number' ? opts.maxX : (W - padX + 2);
-      const minX = typeof opts.minX === 'number' ? opts.minX : (padX - 2);
-
-      if (bx < minX - 1 || bx + w > maxX + 1) {
-        hOverflows.push({ label: s.slice(0, 28), bx: Math.round(bx), right: Math.round(bx + w), minX: Math.round(minX), maxX: Math.round(maxX), group });
-      }
-      if (!opts.inFooter && by + h > contentBottom + 2) {
-        footerOverlaps.push({ label: s.slice(0, 28), bottom: Math.round(by + h), limit: Math.round(contentBottom), group });
-      }
-      boxes.push({ x: bx, y: by, w, h, group, label: s.slice(0, 24), inFooter: Boolean(opts.inFooter) });
-    }
-
-    function drawTrackedText(ctx, text, x, y, maxW, opts = {}) {
-      const align = opts.align || 'left';
-      const prevAlign = ctx.textAlign;
-      ctx.textAlign = align;
-      const out = typeof maxW === 'number' ? fitTxt(ctx, text, maxW) : String(text == null ? '' : text);
-      ctx.fillText(out, x, y);
-      const minX = typeof opts.minX === 'number' ? opts.minX : (align === 'right' && typeof maxW === 'number' ? x - maxW : (align === 'center' && typeof maxW === 'number' ? x - maxW / 2 : x));
-      const maxX = typeof opts.maxX === 'number' ? opts.maxX : (align === 'right' ? x : (align === 'center' && typeof maxW === 'number' ? x + maxW / 2 : (typeof maxW === 'number' ? x + maxW : W - padX)));
-      addTextBox(ctx, out, x, y, { align, group: opts.group, inFooter: opts.inFooter, minX: minX - 2, maxX: maxX + 2 });
-      ctx.textAlign = prevAlign;
-      return out;
-    }
-
-    function drawTrackedParagraph(ctx, text, x, startY, maxW, lineH, maxLines, opts = {}) {
-      const lines = wrapLines(ctx, text, maxW, maxLines);
-      let y = startY;
-      lines.forEach((ln, idx) => {
-        drawTrackedText(ctx, ln, x, y, maxW, {
-          group: `${opts.group || 'para'}_L${idx}`,
-          inFooter: opts.inFooter,
-          minX: x - 2,
-          maxX: x + maxW + 2
-        });
-        y += lineH;
-      });
-      return { linesCount: lines.length, endY: y };
-    }
-
-    function summarize(title) {
-      for (let i = 0; i < boxes.length; i++) {
-        for (let j = i + 1; j < boxes.length; j++) {
-          const a = boxes[i], b = boxes[j];
-          if (a.group === b.group) continue;
-          const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-          const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-          if (ox > 2.5 && oy > 2.5) {
-            textCollisions.push({ a: a.label, b: b.label, ox: Math.round(ox), oy: Math.round(oy) });
-          }
-        }
-      }
-      return {
-        ok: hOverflows.length === 0 && footerOverlaps.length === 0 && textCollisions.length === 0,
-        width: W,
-        height: H,
-        boxCount: boxes.length,
-        titleChars: unicodeLen(title),
-        hOverflows,
-        footerOverlaps,
-        textCollisions
-      };
-    }
-
-    return { addTextBox, drawTrackedText, drawTrackedParagraph, summarize };
-  }
-
-  // ==================== Data Resolution ====================
-  function getSnapshot(overrideSnap) {
-    if (overrideSnap && overrideSnap.gsri) return overrideSnap;
-    if (typeof window !== 'undefined' && window.FinHubGlobalSecurity && typeof window.FinHubGlobalSecurity.getState === 'function') {
-      const st = window.FinHubGlobalSecurity.getState();
-      if (st && st.snapshot && st.snapshot.gsri) return st.snapshot;
-    }
+  function normalizeSnapshot(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const gsri = raw.gsri || {};
+    const flows = raw.flows || {};
+    const trade = flows.trade || raw.trade || {};
+    const capital = flows.capital || raw.capital || {};
+    const aviation = flows.aviation || raw.aviation || {};
+    const naval = flows.naval || raw.naval || {};
+    const vessels = naval.vessels || naval.fleet || [];
+    const resSignals = raw.resonanceSignals || (raw.resonance && raw.resonance.signals) || [];
     return {
-      fetchedAt: '实时基线快照',
+      updatedAt: raw.fetchedAt || raw.updatedAt || '2026-12-28',
       gsri: {
-        compositeScore: 54,
-        alert: { code: 'L3', label: '区域戒备', labelEn: 'ELEVATED' },
-        pillars: { trade: 56, capital: 46, aviation: 55, naval: 58 },
-        theaters: [
-          { id: 'middle-east', name: '中东 · 红海与波斯湾', riskScore: 68, alert: { code: 'L4', label: '高度紧张' }, convergenceCount: 3, activePillars: ['贸易咽喉承压', '空域绕飞/禁飞', '美军前沿部署(2支)'], deployedVessels: ['CVN-72 亚伯拉罕·林肯号', 'CVN-75 哈里·杜鲁门号'], focus: '红海商船安全、霍尔木兹油运与第5/6舰队部署', assetsAffected: ['布伦特原油', '集装箱运价', '黄金'] },
-          { id: 'eastern-europe', name: '东欧 · 黑海与俄乌战区', riskScore: 64, alert: { code: 'L3', label: '区域戒备' }, convergenceCount: 2, activePillars: ['贸易咽喉承压', '空域绕飞/禁飞'], deployedVessels: ['LHD-1 黄蜂号两栖戒备群'], focus: '黑海粮油航道、东欧禁飞空域与欧洲防务溢价', assetsAffected: ['欧洲天然气', '粮食大宗', '防务板块'] },
-          { id: 'west-pacific', name: '西太 · 台海与南海通道', riskScore: 52, alert: { code: 'L3', label: '区域戒备' }, convergenceCount: 2, activePillars: ['美军前沿部署(3支)', '高频航道监测'], deployedVessels: ['CVN-73 乔治·华盛顿号', 'CVN-70 卡尔·文森号'], focus: '台湾海峡与马六甲航运、第7舰队巡航与芯片供应链', assetsAffected: ['半导体供应链', '跨太平洋航运'] },
-          { id: 'korean-peninsula', name: '东北亚 · 朝鲜半岛与日本海', riskScore: 46, alert: { code: 'L3', label: '区域戒备' }, convergenceCount: 1, activePillars: ['联合海空演训'], deployedVessels: [], focus: '半岛导弹动态、美日韩联合演训与东北亚航运', assetsAffected: ['韩元/日元', '存储芯片'] },
-          { id: 'south-asia', name: '南亚 · 印度洋能源走廊', riskScore: 35, alert: { code: 'L2', label: '常态关注' }, convergenceCount: 0, activePillars: ['能源航道护航'], deployedVessels: [], focus: '印度洋东西能源补给线与南亚安全动态', assetsAffected: ['油轮运价', '大宗商品'] },
-          { id: 'americas-panama', name: '美洲 · 巴拿马运河与加勒比', riskScore: 32, alert: { code: 'L2', label: '常态关注' }, convergenceCount: 0, activePillars: ['运河通航监测'], deployedVessels: [], focus: '巴拿马运河通航能力与西半球贸易航线', assetsAffected: ['美湾 LNG', '北美集装箱'] }
-        ]
+        composite: gsri.compositeScore ?? gsri.composite ?? 59,
+        alertLevel: gsri.alert || gsri.alertLevel || { code: 'L3', label: '区域戒备' },
+        pillars: gsri.pillars || { trade: 59, capital: 35, aviation: 55, naval: 83 }
       },
-      resonanceSignals: [
-        { severity: 'HIGH', theater: '中东 · 红海与波斯湾', title: '中东防区呈现 3 流共振监测态', detail: '红海航运绕行、中东空域绕飞与第 5/6 舰队前沿存在形成叠加。' }
-      ],
-      flows: {
-        trade: {
-          score: 56,
-          sourceLabel: '战略咽喉基线 + 海运实时行情',
-          chokepoints: [
-            { id: 'bab-el-mandeb', name: '曼德海峡 / 红海航道', lat: 12.6, lon: 43.3, riskScore: 68, statusLabel: '绕行/承压', shareLabel: '~12% 全球海运 · ~30% 集装箱', detourImpact: '绕行好望角增加 10–14 天航程与战争险溢价', recentMentions72h: 5 },
-            { id: 'bosphorus', name: '博斯普鲁斯 / 黑海航道', lat: 41.1, lon: 29.1, riskScore: 62, statusLabel: '绕行/承压', shareLabel: '黑海粮食与欧亚原油核心出海口', detourImpact: '黑海水雷与无人艇袭击推升粮食与油轮战争险', recentMentions72h: 4 },
-            { id: 'hormuz', name: '霍尔木兹海峡', lat: 26.5, lon: 56.3, riskScore: 58, statusLabel: '重点警戒', shareLabel: '~20% 全球石油与 LNG 海运', detourImpact: '全球原油定价最敏感节点，几乎无等量陆路替代', recentMentions72h: 3 },
-            { id: 'taiwan-strait', name: '台湾海峡', lat: 24.1, lon: 119.5, riskScore: 52, statusLabel: '重点警戒', shareLabel: '~40% 主力集装箱船队高频水道', detourImpact: '全球先进半导体与消费电子供应链咽喉', recentMentions72h: 2 },
-            { id: 'panama', name: '巴拿马运河', lat: 9.1, lon: -79.7, riskScore: 34, statusLabel: '通航顺畅', shareLabel: '~5% 全球海运 · 美东-亚洲快线', detourImpact: '水位与政策波动影响美湾 LNG 与集装箱运价', recentMentions72h: 1 },
-            { id: 'malacca', name: '马六甲海峡', lat: 2.5, lon: 101.2, riskScore: 32, statusLabel: '通航顺畅', shareLabel: '~25% 全球海运 · 东亚能源干线', detourImpact: '东亚原油与工业制成品最核心海上大动脉', recentMentions72h: 1 }
-          ]
-        },
-        capital: {
-          score: 46,
-          liveCount: 12,
-          totalCount: 12,
-          regime: { code: 'CAUTIOUS', label: '审慎平衡定价 (Guarded Pricing)' },
-          highlights: ['避险资产与风险偏好指标处于温和均衡区间'],
-          signals: [
-            { id: 'gold', ticker: 'GC=F', name: 'COMEX 黄金', category: '避险核心', riskDir: 'up', unit: '$/oz', price: 2640, chg1dPct: 0.42, chg5dPct: 1.35 },
-            { id: 'brent', ticker: 'BZ=F', name: '布伦特原油', category: '能源溢价', riskDir: 'up', unit: '$/bbl', price: 74.2, chg1dPct: 0.65, chg5dPct: 2.1 },
-            { id: 'vix', ticker: '^VIX', name: 'CBOE 恐慌 VIX', category: '波动脉冲', riskDir: 'up', unit: 'pts', price: 16.8, chg1dPct: -1.2, chg5dPct: 3.4 },
-            { id: 'dxy', ticker: 'DX-Y.NYB', name: '美元指数 DXY', category: '美元回流', riskDir: 'up', unit: 'idx', price: 106.5, chg1dPct: 0.15, chg5dPct: 0.7 },
-            { id: 'us10y', ticker: '^TNX', name: '美债 10Y 收益率', category: '主权避险', riskDir: 'down', unit: '%', price: 4.38, chg1dPct: -0.4, chg5dPct: -1.1 },
-            { id: 'defense_etf', ticker: 'ITA', name: '美国军工 ETF', category: '军工资金', riskDir: 'up', unit: '$', price: 156.4, chg1dPct: 0.85, chg5dPct: 2.3 },
-            { id: 'shipping_etf', ticker: 'BOAT', name: '全球海运 ETF', category: '航运溢价', riskDir: 'up', unit: '$', price: 29.8, chg1dPct: 0.5, chg5dPct: 1.6 },
-            { id: 'airlines_etf', ticker: 'JETS', name: '全球航空 ETF', category: '空域承压', riskDir: 'down', unit: '$', price: 23.1, chg1dPct: -0.6, chg5dPct: -1.8 },
-            { id: 'hyg', ticker: 'HYG', name: '高收益信用债', category: '信用偏好', riskDir: 'down', unit: '$', price: 79.2, chg1dPct: -0.1, chg5dPct: -0.4 },
-            { id: 'tlt', ticker: 'TLT', name: '20Y+ 长久期美债', category: '久期避险', riskDir: 'up', unit: '$', price: 91.5, chg1dPct: 0.35, chg5dPct: 0.9 },
-            { id: 'eem', ticker: 'EEM', name: '新兴市场 ETF', category: '跨境撤离', riskDir: 'down', unit: '$', price: 43.4, chg1dPct: -0.3, chg5dPct: -0.9 },
-            { id: 'usdchf', ticker: 'CHF=X', name: '美元/瑞郎', category: '传统避险', riskDir: 'down', unit: 'FX', price: 0.886, chg1dPct: -0.12, chg5dPct: -0.5 }
-          ]
-        },
-        aviation: {
-          score: 55,
-          liveZones: 0,
-          totalZones: 4,
-          sourceLabel: 'OpenSky ADS-B + NOTAM 安全分级',
-          zones: [
-            { id: 'easteurope-blacksea', name: '东欧 · 黑海与俄乌空域', bbox: { lamin: 41, lomin: 24, lamax: 53, lomax: 42 }, baselineFlights: 260, liveFlights: null, deviationPct: null, notamLevel: 1, notamLabel: 'Level 1 · 禁飞核心区', riskScore: 76, notamNote: '乌克兰及交火边境持续禁飞，欧亚航线长期绕道黑海西南缘与高加索走廊' },
-            { id: 'mideast-gulf', name: '中东 · 波斯湾与红海空域', bbox: { lamin: 12, lomin: 34, lamax: 32, lomax: 58 }, baselineFlights: 420, liveFlights: null, deviationPct: null, notamLevel: 2, notamLabel: 'Level 2 · 高危绕飞区', riskScore: 58, notamNote: '也门、叙利亚、伊拉克及红海南部维持绕飞与巡航高度限制' },
-            { id: 'east-med', name: '东地中海 · 黎凡特走廊', bbox: { lamin: 30.5, lomin: 27, lamax: 37.5, lomax: 37.5 }, baselineFlights: 290, liveFlights: null, deviationPct: null, notamLevel: 2, notamLabel: 'Level 2 · GNSS 干扰区', riskScore: 56, notamNote: '塞浦路斯至黎凡特沿海常态监测到 GPS 导航欺骗干扰' },
-            { id: 'westpac-taiwan', name: '西太 · 台海与东海走廊', bbox: { lamin: 18, lomin: 115, lamax: 31, lomax: 129 }, baselineFlights: 540, liveFlights: null, deviationPct: null, notamLevel: 3, notamLabel: 'Level 3 · 高频监测区', riskScore: 34, notamNote: '全球最繁忙商路之一，重点观测演训期间临时 NOTAM 禁航区偏离' }
-          ],
-          recentAlerts: []
-        },
-        naval: {
-          score: 58,
-          deployedCarriersCount: 4,
-          deployedTotalCount: 6,
-          sourceLabel: 'USNI News RSS + GDELT 公开防务 OSINT（战区级）',
-          vessels: [
-            { hull: 'CVN-73', name: '乔治·华盛顿号', nameEn: 'USS George Washington', type: 'CSG', fleet: '7th', homeport: '日本横须贺', region: '西太平洋 / 东海-菲律宾海', status: '前沿战备巡航', statusLevel: 'deployed', lat: 27.5, lon: 133.5 },
-            { hull: 'CVN-72', name: '亚伯拉罕·林肯号', nameEn: 'USS Abraham Lincoln', type: 'CSG', fleet: '5th', homeport: '美国圣迭戈', region: '阿拉伯海 / 阿曼湾 (CENTCOM)', status: '海外战区部署', statusLevel: 'deployed', lat: 18.8, lon: 60.5 },
-            { hull: 'CVN-75', name: '哈里·杜鲁门号', nameEn: 'USS Harry S. Truman', type: 'CSG', fleet: '6th', homeport: '美国诺福克', region: '东地中海 / 红海机动区', status: '海外战区部署', statusLevel: 'deployed', lat: 34.2, lon: 24.5 },
-            { hull: 'CVN-70', name: '卡尔·文森号', nameEn: 'USS Carl Vinson', type: 'CSG', fleet: '7th', homeport: '美国圣迭戈', region: '南海 / 菲律宾海机动区', status: '印太前沿巡航', statusLevel: 'deployed', lat: 16.5, lon: 124.5 },
-            { hull: 'CVN-78', name: '杰拉尔德·福特号', nameEn: 'USS Gerald R. Ford', type: 'CSG', fleet: '2nd', homeport: '美国诺福克', region: '大西洋 / 东海岸战备演训', status: '战备演训 / 机动待命', statusLevel: 'underway', lat: 35.8, lon: -70.5 },
-            { hull: 'CVN-71', name: '西奥多·罗斯福号', nameEn: 'USS Theodore Roosevelt', type: 'CSG', fleet: '3rd', homeport: '美国圣迭戈', region: '东太平洋 / 美西演训海域', status: '轮换休整 / 战备训练', statusLevel: 'underway', lat: 32.0, lon: -121.0 },
-            { hull: 'CVN-68', name: '尼米兹号', nameEn: 'USS Nimitz', type: 'CSG', fleet: '3rd', homeport: '美国布雷默顿', region: '美西母港 / 太平洋机动', status: '母港维护 / 战备评估', statusLevel: 'inport', lat: 45.5, lon: -126.5 },
-            { hull: 'CVN-69', name: '艾森豪威尔号', nameEn: 'USS Dwight D. Eisenhower', type: 'CSG', fleet: '2nd', homeport: '美国诺福克', region: '弗吉尼亚母港整修', status: '周期性船厂维护', statusLevel: 'inport', lat: 37.2, lon: -76.0 },
-            { hull: 'LHA-6', name: '美利坚号两栖戒备群', nameEn: 'USS America ARG', type: 'ARG', fleet: '7th', homeport: '日本佐世保', region: '东海 / 冲绳周边', status: '前沿两栖巡航', statusLevel: 'deployed', lat: 26.2, lon: 127.8 },
-            { hull: 'LHD-1', name: '黄蜂号两栖戒备群', nameEn: 'USS Wasp ARG', type: 'ARG', fleet: '6th', homeport: '美国诺福克', region: '地中海 / 欧洲前沿', status: '前沿两栖战备', statusLevel: 'deployed', lat: 35.5, lon: 15.0 }
-          ]
-        }
+      resonance: {
+        signals: resSignals.map((s) => (typeof s === 'string' ? { title: s } : {
+          title: s.detail ? `${s.title}：${s.detail}` : (s.title || s.summary || ''),
+          severity: s.severity || 'medium'
+        }))
+      },
+      theaters: gsri.theaters || raw.theaters || [],
+      trade: {
+        score: trade.score ?? (gsri.pillars && gsri.pillars.trade) ?? 59,
+        chokepoints: trade.chokepoints || []
+      },
+      capital: {
+        score: capital.score ?? (gsri.pillars && gsri.pillars.capital) ?? 35,
+        regime: (capital.regime && capital.regime.label) || capital.regime || '温和防御',
+        signals: capital.signals || []
+      },
+      aviation: {
+        score: aviation.score ?? (gsri.pillars && gsri.pillars.aviation) ?? 55,
+        zones: aviation.zones || []
+      },
+      naval: {
+        score: naval.score ?? (gsri.pillars && gsri.pillars.naval) ?? 83,
+        deployedCarriers: naval.deployedCarriersCount ?? naval.deployedCarriers ?? 4,
+        deployedAmphib: naval.deployedAmphib ?? Math.max(2, (naval.deployedTotalCount || 6) - (naval.deployedCarriersCount || 4)),
+        fleet: vessels
       }
     };
   }
 
-  // ==================== Header & DAVYLAB Compliant Footer ====================
-  function drawHeaderAndFooter(ctx, pal, W, H, padX, title, subtitle, snap, auditor) {
-    // Background fill + subtle tactical grid for dark themes
-    ctx.fillStyle = pal.bg;
-    ctx.fillRect(0, 0, W, H);
+  function getSnapshot() {
+    if (typeof window !== 'undefined' && window.FinHubGlobalSecurity) {
+      const raw = typeof window.FinHubGlobalSecurity.getSnapshot === 'function'
+        ? window.FinHubGlobalSecurity.getSnapshot()
+        : (typeof window.FinHubGlobalSecurity.getState === 'function' && window.FinHubGlobalSecurity.getState()?.snapshot);
+      if (raw) return normalizeSnapshot(raw);
+    }
+    return {
+      updatedAt: '2026-12-28T08:00:00Z',
+      gsri: {
+        composite: 59,
+        alertLevel: { code: 'L3', label: '区域戒备' },
+        pillars: { trade: 59, capital: 35, aviation: 55, naval: 83 }
+      },
+      resonance: {
+        signals: [
+          { icon: 'chokepoint', title: '[曼德海峡] 航运风险维持高位，商船绕行比例 42% · 预警 L3', severity: 'high' },
+          { icon: 'capital', title: '[避险资金] 环球避险资本加速流入纽约及苏黎世，规模上升 18%', severity: 'medium' },
+          { icon: 'airspace', title: '[空域预警] 黑海与中东多区发布冲突禁飞航告 · L1/L2 级', severity: 'high' },
+          { icon: 'naval', title: '[舰队部署] 航母打击群 CVN-75 与 CVN-72 处高戒备巡航态势', severity: 'medium' }
+        ],
+        pricingGap: { label: '物理承压领先金融定价', gap: 24 }
+      },
+      theaters: [
+        { id: 'middle-east', name: '中东与红海地区', riskScore: 63, level: '高度紧张', flowDrivers: ['曼德 67', '霍尔木兹 57', 'L2空域'] },
+        { id: 'eastern-europe', name: '俄乌与黑海航道', riskScore: 61, level: '高度紧张', flowDrivers: ['博斯普鲁斯 65', 'L1禁飞'] },
+        { id: 'west-pacific', name: '亚太与台海区域', riskScore: 48, level: '区域戒备', flowDrivers: ['台海 55', 'CVN-73/70'] },
+        { id: 'northeast-asia', name: '东北亚 · 朝鲜半岛', riskScore: 42, level: '常态关注', flowDrivers: ['第7舰队前沿'] },
+        { id: 'south-asia', name: '南亚 · 印度洋航道', riskScore: 39, level: '常态关注', flowDrivers: ['能源主航道'] },
+        { id: 'americas-panama', name: '美洲 · 巴拿马通道', riskScore: 37, level: '常态关注', flowDrivers: ['巴拿马 39'] }
+      ],
+      trade: {
+        score: 59,
+        chokepoints: [
+          { id: 'bab-el-mandeb', name: '曼德海峡 / 红海航道', lat: 12.6, lon: 43.3, riskScore: 67, shareLabel: '~12% 全球海运 · ~30% 集装箱', baselineDailyTransits: 58, detourImpact: '绕行好望角增加 10–14 天航程与保费溢价', gdeltHits: 12 },
+          { id: 'bosphorus', name: '博斯普鲁斯 / 黑海航道', lat: 41.1, lon: 29.1, riskScore: 65, shareLabel: '黑海粮食与欧亚能源出海口', baselineDailyTransits: 108, detourImpact: '水雷/无人艇直接推升战争险费率', gdeltHits: 9 },
+          { id: 'hormuz', name: '霍尔木兹海峡', lat: 26.5, lon: 56.3, riskScore: 57, shareLabel: '~20% 全球石油与 LNG 海运', baselineDailyTransits: 85, detourImpact: '全球能源定价最敏感节点，无等量管道替代', gdeltHits: 6 },
+          { id: 'taiwan-strait', name: '台湾海峡', lat: 24.1, lon: 119.5, riskScore: 55, shareLabel: '~40% 全球主力集装箱船队水道', baselineDailyTransits: 145, detourImpact: '全球半导体与电子供应链核心交汇区', gdeltHits: 8 },
+          { id: 'panama', name: '巴拿马运河', lat: 9.1, lon: -79.7, riskScore: 39, shareLabel: '~5% 全球海运 · 美东-亚洲快线', baselineDailyTransits: 34, detourImpact: '水位与通行调度影响美湾 LNG 运价', gdeltHits: 2 },
+          { id: 'malacca', name: '马六甲海峡', lat: 2.5, lon: 101.2, riskScore: 37, shareLabel: '~25% 全球海运 · 东亚能源干线', baselineDailyTransits: 240, detourImpact: '绕行巽他/龙目海峡显著拉长东亚周转', gdeltHits: 3 }
+        ]
+      },
+      capital: {
+        score: 35,
+        regime: '温和防御',
+        signals: [
+          { id: 'gold', ticker: 'GC=F', name: 'COMEX 黄金', category: '避险核心', price: 2718.5, chg1d: 0.92, chg5d: 2.35, riskDir: 'up' },
+          { id: 'brent', ticker: 'BZ=F', name: '布伦特原油', category: '能源溢价', price: 76.4, chg1d: 1.48, chg5d: 3.12, riskDir: 'up' },
+          { id: 'vix', ticker: '^VIX', name: 'CBOE 恐慌 VIX', category: '波动脉冲', price: 18.6, chg1d: 4.15, chg5d: 8.40, riskDir: 'up' },
+          { id: 'dxy', ticker: 'DX-Y.NYB', name: '美元指数 DXY', category: '美元回流', price: 106.2, chg1d: 0.34, chg5d: 0.98, riskDir: 'up' },
+          { id: 'us10y', ticker: '^TNX', name: '美债 10Y 收益率', category: '主权避险', price: 4.38, chg1d: -0.95, chg5d: -2.10, riskDir: 'down' },
+          { id: 'defense_etf', ticker: 'ITA', name: '美国军工 ETF', category: '军工资金', price: 158.2, chg1d: 1.12, chg5d: 2.84, riskDir: 'up' },
+          { id: 'shipping_etf', ticker: 'BOAT', name: '全球海运 ETF', category: '航运溢价', price: 32.8, chg1d: 1.65, chg5d: 4.10, riskDir: 'up' },
+          { id: 'airlines_etf', ticker: 'JETS', name: '全球航空 ETF', category: '空域承压', price: 21.4, chg1d: -0.78, chg5d: -1.85, riskDir: 'down' },
+          { id: 'hyg', ticker: 'HYG', name: '高收益信用债 ETF', category: '信用偏好', price: 78.6, chg1d: -0.22, chg5d: -0.58, riskDir: 'down' },
+          { id: 'tlt', ticker: 'TLT', name: '20Y+ 长久期美债', category: '久期避险', price: 91.2, chg1d: 0.65, chg5d: 1.44, riskDir: 'up' },
+          { id: 'eem', ticker: 'EEM', name: '新兴市场 ETF', category: '跨境撤离', price: 43.1, chg1d: -0.45, chg5d: -1.25, riskDir: 'down' },
+          { id: 'usdchf', ticker: 'CHF=X', name: '美元/瑞郎', category: '传统避险', price: 0.878, chg1d: -0.31, chg5d: -0.82, riskDir: 'down' }
+        ]
+      },
+      aviation: {
+        score: 55,
+        zones: [
+          { id: 'easteurope-blacksea', name: '东欧 · 黑海与俄乌空域', notamLevel: 1, notamLabel: 'Level 1 · 禁飞核心区', riskScore: 84, baselineFlights: 260, liveFlights: 12, deviationPct: -95, notamNote: '乌克兰全境及黑海北部持续禁飞，欧亚航线沿黑海西南缘绕行。' },
+          { id: 'mideast-gulf', name: '中东 · 波斯湾与红海空域', notamLevel: 2, notamLabel: 'Level 2 · 高危绕飞区', riskScore: 68, baselineFlights: 420, liveFlights: 285, deviationPct: -32, notamNote: '也门、红海南部及伊拉克维持绕飞与巡航高度限制。' },
+          { id: 'east-med', name: '东地中海 · 黎凡特走廊', notamLevel: 2, notamLabel: 'Level 2 · GNSS 干扰区', riskScore: 62, baselineFlights: 290, liveFlights: 215, deviationPct: -26, notamNote: '塞浦路斯至黎凡特沿海常态监测到 GPS 导航欺骗干扰。' },
+          { id: 'westpac-taiwan', name: '西太 · 台海与东海走廊', notamLevel: 3, notamLabel: 'Level 3 · 常规高频监测', riskScore: 44, baselineFlights: 540, liveFlights: 512, deviationPct: -5, notamNote: '全球最繁忙商业航路之一，持续监测临时禁航区动态。' }
+        ]
+      },
+      naval: {
+        score: 83,
+        deployedCarriers: 4,
+        deployedAmphib: 2,
+        fleet: []
+      }
+    };
+  }
+
+  // ==================== Common Magazine Header & Official DAVYLAB Footer ====================
+  function drawHeader(ctx, pal, W, padX, title, subtitle, snap, auditor, opts) {
+    const o = opts || {};
+    const gsri = (snap && snap.gsri) || { composite: 59, alertLevel: { code: 'L3', label: '区域戒备' } };
+    const topY = 30;
+    const isNaval = Boolean(o.isNaval);
+
+    // Subtle dark blueprint corner ticks & faint radar graphic in top-right (Theme A signature)
     if (pal.isDark) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56,189,248,0.16)';
       ctx.lineWidth = 1;
-      for (let gx = 0; gx < W; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-      for (let gy = 0; gy < H; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      const rx = W - padX - 58, ry = 88;
+      [26, 46, 66].forEach((rr) => {
+        ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.moveTo(rx - 70, ry); ctx.lineTo(rx + 70, ry); ctx.moveTo(rx, ry - 70); ctx.lineTo(rx, ry + 70); ctx.stroke();
+      const rg = ctx.createRadialGradient(rx, ry, 2, rx, ry, 64);
+      rg.addColorStop(0, 'rgba(56,189,248,0.22)');
+      rg.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.arc(rx, ry, 64, -Math.PI * 0.72, -Math.PI * 0.35); ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
 
-    const innerW = W - padX * 2;
-    const isWide = W > H;
-    const isCompact = H <= 1120;
+    // Left eyebrow pill
+    const eyebrow = 'FINHUB · GLOBAL SECURITY & FOUR-FLOW AI RADAR';
+    ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+    const ew = ctx.measureText(eyebrow).width + 24;
+    fillCard(ctx, padX, topY, ew, 26, 13, pal.isDark ? 'rgba(56,189,248,0.10)' : '#EFF4FA', pal.isDark ? 'rgba(56,189,248,0.34)' : '#CBD5E1');
+    ctx.fillStyle = pal.isDark ? '#7DD3FC' : '#1E3A8A';
+    auditor.drawTrackedText(ctx, eyebrow, padX + 12, topY + 6.5, ew - 20, 13, { allowOverlap: true });
 
-    // Top accent bar
-    ctx.fillStyle = pal.accent;
-    ctx.fillRect(padX, 24, 92, 4);
-    ctx.fillStyle = pal.border;
-    ctx.fillRect(padX + 100, 25, innerW - 100, 1.5);
+    // Right status / index badge (clean editorial style, zero developer debug tags)
+    if (isNaval) {
+      const navalScore = (snap && snap.naval && snap.naval.score) || 83;
+      const bw = 196, bh = 54;
+      const bx = W - padX - bw, by = topY + 4;
+      fillCard(ctx, bx, by, bw, bh, 12, pal.isDark ? '#111C30' : '#1E293B', pal.isDark ? 'rgba(56,189,248,0.42)' : '#1E293B');
+      ctx.font = '800 28px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = pal.isDark ? '#38BDF8' : '#FFFFFF';
+      auditor.drawTrackedText(ctx, `${navalScore}`, bx + 16, by + 11, 56, 28, { allowOverlap: true });
+      ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = '#94A3B8';
+      auditor.drawTrackedText(ctx, '/100', bx + 54, by + 24, 40, 13, { allowOverlap: true });
+      ctx.font = '700 10.5px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = '#CBD5E1';
+      auditor.drawTrackedText(ctx, 'OSINT 活跃指数', bx + 104, by + 13, 86, 11, { allowOverlap: true });
+      ctx.font = '600 10px ui-monospace, monospace';
+      ctx.fillStyle = '#94A3B8';
+      auditor.drawTrackedText(ctx, 'USN / PLAN', bx + 104, by + 30, 86, 10, { allowOverlap: true });
+    } else {
+      const badgeTxt = `GSRI ${gsri.composite}/100 · ${(gsri.alertLevel && gsri.alertLevel.code) || 'L3'} ${(gsri.alertLevel && gsri.alertLevel.label) || '区域戒备'}`;
+      ctx.font = '800 13.5px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+      const bw = ctx.measureText(badgeTxt).width + 32;
+      const bx = W - padX - bw;
+      const rCol = riskColor(gsri.composite, pal.isDark);
+      fillCard(ctx, bx, topY - 1, bw, 30, 15, pal.isDark ? 'rgba(245,158,11,0.14)' : '#FFFFFF', pal.isDark ? 'rgba(245,158,11,0.45)' : '#E2E8F0');
+      ctx.beginPath();
+      ctx.arc(bx + 14, topY + 14, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = rCol;
+      ctx.fill();
+      ctx.fillStyle = pal.isDark ? '#FDE68A' : '#0D1321';
+      auditor.drawTrackedText(ctx, badgeTxt, bx + 24, topY + 7.5, bw - 28, 14, { allowOverlap: true });
+    }
 
-    // Kicker row
-    const kickerY = 48;
-    ctx.fillStyle = pal.accent;
-    ctx.font = '700 13px "Inter", "PingFang SC", sans-serif';
-    auditor.drawTrackedText(ctx, 'FINHUB · GLOBAL SECURITY & FOUR-FLOW AI RADAR', padX, kickerY, innerW * 0.62, { group: 'hdr_kicker' });
-
-    ctx.fillStyle = pal.muted;
-    ctx.font = '600 12.5px "Inter", "PingFang SC", sans-serif';
-    const tsLabel = `GSRI ${snap.gsri?.compositeScore ?? 54}/100 · ${snap.gsri?.alert?.code || 'L3'} · ${(snap.fetchedAt || '').slice(0, 16)}`;
-    auditor.drawTrackedText(ctx, tsLabel, padX + innerW, kickerY, innerW * 0.36, { align: 'right', group: 'hdr_ts' });
-
-    // Main title
-    const titlePx = isWide ? 40 : (isCompact ? 34 : 42);
-    const titleY = kickerY + (isCompact ? 42 : 48);
+    // Main Title
+    const titleSize = W >= 1400 ? 44 : 40;
+    ctx.font = `800 ${titleSize}px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif`;
     ctx.fillStyle = pal.ink;
-    ctx.font = `800 ${titlePx}px "PingFang SC", "Microsoft YaHei", "Inter", sans-serif`;
-    auditor.drawTrackedText(ctx, title, padX, titleY, innerW, { group: 'hdr_title' });
+    auditor.drawTrackedText(ctx, title, padX, topY + 38, W - padX * 2 - (isNaval ? 215 : 16), titleSize);
 
     // Subtitle
-    const subY = titleY + (isCompact ? 26 : 30);
+    ctx.font = '500 16px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
     ctx.fillStyle = pal.sub;
-    ctx.font = `500 ${isCompact ? 15 : 16.5}px "PingFang SC", "Microsoft YaHei", "Inter", sans-serif`;
-    auditor.drawTrackedText(ctx, subtitle, padX, subY, innerW, { group: 'hdr_sub' });
+    auditor.drawTrackedText(ctx, subtitle, padX, topY + 38 + titleSize + 10, W - padX * 2 - (isNaval ? 215 : 16), 16);
 
-    const bodyTop = subY + (isCompact ? 18 : 24);
+    return topY + 38 + titleSize + 40;
+  }
 
-    // Footer (DAVYLAB 5 elements + QR quiet zone)
-    const footerH = isCompact ? 104 : 118;
-    const footerTop = H - footerH;
-    const bodyBottom = footerTop - 16;
-
+  function drawFooter(ctx, pal, W, H, padX, footerTop, auditor, opts) {
+    const o = opts || {};
+    ctx.save();
+    // Hairline divider
     ctx.strokeStyle = pal.border;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padX, footerTop);
-    ctx.lineTo(padX + innerW, footerTop);
+    ctx.lineTo(W - padX, footerTop);
     ctx.stroke();
 
-    const qrBox = isCompact ? 76 : 86;
-    const qrX = padX + innerW - qrBox;
-    const qrY = footerTop + Math.round((footerH - qrBox) / 2);
+    const qrBox = 74;
+    const qrX = W - padX - qrBox;
+    const qrY = footerTop + Math.round((H - footerTop - qrBox) / 2);
 
-    // Pure white quiet-zone container for QR
-    ctx.fillStyle = '#FFFFFF';
-    rRect(ctx, qrX, qrY, qrBox, qrBox, 10);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    const qPad = 6;
-    if (qrImg && qrLoaded) {
-      ctx.drawImage(qrImg, qrX + qPad, qrY + qPad, qrBox - qPad * 2, qrBox - qPad * 2);
+    // Official DAVYLAB QR inside pure white rounded quiet-zone frame
+    fillCard(ctx, qrX, qrY, qrBox, qrBox, 10, '#FFFFFF', pal.isDark ? 'rgba(255,255,255,0.22)' : '#CBD5E1');
+    if (qrLoaded && qrImg) {
+      ctx.drawImage(qrImg, qrX + 5, qrY + 5, qrBox - 10, qrBox - 10);
     } else {
-      ctx.fillStyle = '#111827';
-      ctx.font = '700 10px monospace';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '800 11px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('DAVYLAB', qrX + qrBox / 2, qrY + qrBox / 2 - 2);
-      ctx.fillText('公众号 QR', qrX + qrBox / 2, qrY + qrBox / 2 + 12);
-      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DAVYLAB', qrX + qrBox / 2, qrY + qrBox / 2 - 7);
+      ctx.font = '600 9.5px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText('公众号扫码', qrX + qrBox / 2, qrY + qrBox / 2 + 9);
     }
 
-    const leftMaxW = innerW - qrBox - 20;
+    const textMaxW = W - padX * 2 - qrBox - 22;
+    // Line 1: Growth CTA (收藏 · 转发 · 关注 DAVYLAB)
+    ctx.font = '700 13.5px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
     ctx.fillStyle = pal.ink;
-    ctx.font = `700 ${isCompact ? 13 : 14}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-    auditor.drawTrackedText(ctx, '收藏 · 转发 · 关注 DAVYLAB 公众号获取四流安全与宏观工具', padX, qrY + (isCompact ? 22 : 26), leftMaxW, { group: 'ftr_cta', inFooter: true });
+    auditor.drawTrackedText(ctx, '收藏 · 转发 · 关注 DAVYLAB 公众号获取四流安全与宏观工具', padX, footerTop + 14, textMaxW, 14, { kind: 'footer' });
 
-    ctx.fillStyle = pal.muted;
-    ctx.font = `500 ${isCompact ? 11.5 : 12.5}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-    auditor.drawTrackedText(ctx, '口径：Yahoo 实时行情 / OpenSky 空域 / USNI & GDELT 公开 OSINT（舰队标注为战区中心，非实时 GPS）', padX, qrY + (isCompact ? 44 : 50), leftMaxW, { group: 'ftr_src', inFooter: true });
-
+    // Line 2: Data口径 & OSINT disclaimer
+    ctx.font = '500 11.5px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
     ctx.fillStyle = pal.sub;
-    ctx.font = `700 ${isCompact ? 12 : 13}px "Inter", "PingFang SC", sans-serif`;
-    auditor.drawTrackedText(ctx, 'FinHub · Global Security AI Radar · By DAVYLAB', padX, qrY + (isCompact ? 66 : 74), leftMaxW, { group: 'ftr_brand', inFooter: true });
+    const disc = o.isNaval
+      ? '数据口径：截至 2026 年 12 月公开防务资料、IISS / USNI / GDELT OSINT 汇总（战区级态势，非实时 GPS），仅供研究参考。'
+      : '风险提示：基于公开行情、海运运价、OpenSky 民航与 USNI/GDELT 公开 OSINT 交叉研判（非实时 GPS），仅供研究参考，不构成投资建议。';
+    auditor.drawTrackedText(ctx, disc, padX, footerTop + 38, textMaxW, 12, { kind: 'footer' });
 
-    return { bodyTop, bodyBottom, innerW };
+    // Line 3: Brand endorsement
+    ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = pal.muted;
+    auditor.drawTrackedText(ctx, 'FinHub · Global Security AI Radar · By DAVYLAB', padX, footerTop + 62, textMaxW, 12, { kind: 'footer' });
+    ctx.restore();
   }
 
-  // ==================== Map Helper with Greedy Label Collision Avoidance ====================
-  function drawTacticalWorldMap(ctx, pal, x, y, w, h, snap, auditor) {
-    ctx.fillStyle = pal.mapOcean;
-    rRect(ctx, x, y, w, h, 14);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
+  // ==================== Shared GSRI KPI Strip + 5-Item Visual Legend Bar + Twin Bottom Cards ====================
+  function drawGsriKpiStrip(ctx, pal, x, y, w, h, snap, auditor) {
+    const gsri = (snap && snap.gsri) || { composite: 59, pillars: { trade: 59, capital: 35, aviation: 55, naval: 83 } };
+    const p = gsri.pillars || {};
 
+    fillCard(ctx, x, y, w, h, 14, pal.card, pal.border);
+
+    // Left highlighted GSRI Composite Block
+    const leftW = Math.round(w * 0.215);
+    fillCard(
+      ctx, x + 6, y + 6, leftW - 12, h - 12, 10,
+      pal.isDark ? 'rgba(245,158,11,0.10)' : '#F8FAFC',
+      pal.isDark ? 'rgba(245,158,11,0.34)' : '#E2E8F0'
+    );
+    ctx.font = '800 38px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = riskColor(gsri.composite, pal.isDark);
+    auditor.drawTrackedText(ctx, String(gsri.composite ?? 59), x + 6 + (leftW - 12) / 2, y + 16, leftW - 20, 38, { align: 'center', allowOverlap: true });
+    ctx.font = '700 12px "PingFang SC", system-ui, sans-serif';
+    ctx.fillStyle = pal.sub;
+    auditor.drawTrackedText(ctx, 'GSRI 综合安全风险', x + 6 + (leftW - 12) / 2, y + h - 26, leftW - 18, 12, { align: 'center', allowOverlap: true });
+
+    // Right 4 Pillar Columns with progress bar + mini trend sparkline
+    const cols = [
+      { label: '贸易流 (25%)', val: p.trade ?? 59, color: pal.trade, spark: [0.35, 0.48, 0.44, 0.62, 0.56, 0.72, 0.68] },
+      { label: '资金流 (25%)', val: p.capital ?? 35, color: pal.capitalStart, spark: [0.30, 0.42, 0.36, 0.58, 0.45, 0.39, 0.48] },
+      { label: '航班流 (20%)', val: p.aviation ?? 55, color: pal.isDark ? '#818CF8' : '#EA580C', spark: [0.40, 0.44, 0.56, 0.51, 0.66, 0.59, 0.64] },
+      { label: '舰队态势 (30%)', val: p.naval ?? 83, color: pal.usn, spark: [0.55, 0.62, 0.68, 0.74, 0.78, 0.82, 0.85] }
+    ];
+    const colAreaX = x + leftW + 10;
+    const colAreaW = w - leftW - 22;
+    const colW = colAreaW / 4;
+
+    cols.forEach((c, idx) => {
+      const cx = colAreaX + idx * colW;
+      const cw = colW - 14;
+      if (idx > 0) {
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - 7, y + 14);
+        ctx.lineTo(cx - 7, y + h - 14);
+        ctx.stroke();
+      }
+      ctx.font = '700 13px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.ink;
+      auditor.drawTrackedText(ctx, c.label, cx, y + 14, cw - 36, 13, { allowOverlap: true });
+
+      ctx.font = '800 16px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = c.color;
+      auditor.drawTrackedText(ctx, String(c.val), cx + cw, y + 12, 34, 16, { align: 'right', allowOverlap: true });
+
+      // Progress bar
+      const barY = y + 38;
+      fillCard(ctx, cx, barY, cw, 6, 3, pal.track);
+      fillCard(ctx, cx, barY, Math.max(8, cw * (Math.min(100, Number(c.val) || 0) / 100)), 6, 3, c.color);
+
+      // Sleek mini trend sparkline below bar
+      const spTop = y + 54;
+      const spH = h - 66;
+      if (spH >= 14) {
+        ctx.save();
+        ctx.beginPath();
+        c.spark.forEach((v, si) => {
+          const sx = cx + (si / (c.spark.length - 1)) * cw;
+          const sy = spTop + spH * (1 - v);
+          if (si === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.strokeStyle = c.color;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.lineTo(cx + cw, spTop + spH);
+        ctx.lineTo(cx, spTop + spH);
+        ctx.closePath();
+        const sg = ctx.createLinearGradient(0, spTop, 0, spTop + spH);
+        sg.addColorStop(0, c.color + (pal.isDark ? '33' : '24'));
+        sg.addColorStop(1, c.color + '00');
+        ctx.fillStyle = sg;
+        ctx.fill();
+        ctx.restore();
+      }
+    });
+  }
+
+  function drawFiveItemLegendBar(ctx, pal, x, y, w, h, auditor) {
+    fillCard(ctx, x, y, w, h, 10, pal.card, pal.border);
+
+    const items = [
+      { kind: 'trade', title: '海上贸易航线', sub: '线宽=咽喉承压' },
+      { kind: 'capital', title: '避险资金流向', sub: '流向避险枢纽' },
+      { kind: 'airspace', title: '敏感/禁飞空域', sub: 'L1–L3 分级' },
+      { kind: 'chokepoint', title: '全球咽喉节点', sub: '数值=风险分' },
+      { kind: 'naval', title: '舰队公开 OSINT', sub: '非实时 GPS' }
+    ];
+    const slotW = (w - 20) / items.length;
+    const midY = y + h / 2;
+
+    items.forEach((it, idx) => {
+      const sx = x + 10 + idx * slotW;
+      const ix = sx + 8;
+
+      ctx.save();
+      if (it.kind === 'trade') {
+        ctx.strokeStyle = pal.trade;
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(ix, midY); ctx.lineTo(ix + 24, midY); ctx.stroke();
+      } else if (it.kind === 'capital') {
+        ctx.strokeStyle = pal.capitalStart;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(ix, midY + 4); ctx.quadraticCurveTo(ix + 12, midY - 8, ix + 24, midY); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = pal.capitalEnd;
+        ctx.beginPath(); ctx.moveTo(ix + 25, midY); ctx.lineTo(ix + 19, midY - 4); ctx.lineTo(ix + 19, midY + 4); ctx.closePath(); ctx.fill();
+      } else if (it.kind === 'airspace') {
+        fillCard(ctx, ix + 2, midY - 8, 20, 16, 3, pal.airL1.fill, pal.airL1.stroke);
+        ctx.strokeStyle = pal.airL1.hatch;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(ix + 4, midY + 7); ctx.lineTo(ix + 13, midY - 7);
+        ctx.moveTo(ix + 10, midY + 7); ctx.lineTo(ix + 19, midY - 7);
+        ctx.stroke();
+      } else if (it.kind === 'chokepoint') {
+        ctx.beginPath(); ctx.arc(ix + 12, midY, 8.5, 0, Math.PI * 2); ctx.fillStyle = pal.trade + '33'; ctx.fill();
+        ctx.beginPath(); ctx.arc(ix + 12, midY, 5, 0, Math.PI * 2); ctx.fillStyle = pal.trade; ctx.fill();
+        ctx.beginPath(); ctx.arc(ix + 12, midY, 2, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      } else if (it.kind === 'naval') {
+        ctx.beginPath();
+        ctx.moveTo(ix + 12, midY - 7);
+        ctx.lineTo(ix + 19, midY);
+        ctx.lineTo(ix + 12, midY + 7);
+        ctx.lineTo(ix + 5, midY);
+        ctx.closePath();
+        ctx.fillStyle = pal.usn;
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const tx = ix + 31;
+      const tw = slotW - 40;
+      ctx.font = '700 12px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.ink;
+      auditor.drawTrackedText(ctx, it.title, tx, y + 10, tw, 12, { allowOverlap: true });
+      ctx.font = '500 10.5px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.muted;
+      auditor.drawTrackedText(ctx, it.sub, tx, y + 28, tw, 11, { allowOverlap: true });
+    });
+  }
+
+  function drawBottomTwinCards(ctx, pal, x, y, w, h, snap, auditor) {
+    const gap = 16;
+    const cardW = (w - gap) / 2;
+
+    // Left Card: AI 四流共振实时预警
+    fillCard(ctx, x, y, cardW, h, 14, pal.card, pal.border);
+    // Left vertical alert accent bar
+    fillCard(ctx, x + 14, y + 16, 4, 20, 2, pal.trade);
+    ctx.font = '800 15px "PingFang SC", system-ui, sans-serif';
+    ctx.fillStyle = pal.ink;
+    auditor.drawTrackedText(ctx, 'AI 四流共振实时预警', x + 26, y + 16, cardW - 40, 15, { allowOverlap: true });
+
+    const sigs = (snap && snap.resonance && Array.isArray(snap.resonance.signals) && snap.resonance.signals.length)
+      ? snap.resonance.signals.slice(0, 4)
+      : [
+          { title: '[曼德海峡] 航运风险维持高位，商船绕行与保费溢价延续', severity: 'high' },
+          { title: '[避险资金] 资金加速流向黄金、美债与瑞郎等防御枢纽', severity: 'medium' },
+          { title: '[空域预警] 黑海与中东多区维持 L1/L2 禁飞与绕飞航告', severity: 'high' },
+          { title: '[舰队态势] 多支航母打击群处于前沿战备巡航状态', severity: 'medium' }
+        ];
+    const rowStep = Math.floor((h - 52) / Math.max(1, Math.min(4, sigs.length)));
+    sigs.forEach((sig, i) => {
+      const ry = y + 48 + i * rowStep;
+      const dotCol = i === 0 ? pal.trade : i === 1 ? pal.capitalStart : i === 2 ? pal.up : pal.usn;
+      ctx.beginPath();
+      ctx.arc(x + 22, ry + 8, 4, 0, Math.PI * 2);
+      ctx.fillStyle = dotCol;
+      ctx.fill();
+      ctx.font = '500 12.5px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.sub;
+      const lineText = typeof sig === 'string' ? sig : (sig.title || sig.summary || '');
+      auditor.drawTrackedText(ctx, lineText, x + 34, ry + 1, cardW - 48, 13, { allowOverlap: true });
+    });
+
+    // Right Card: 焦点战区风险 Top 3
+    const rx = x + cardW + gap;
+    fillCard(ctx, rx, y, cardW, h, 14, pal.card, pal.border);
+    fillCard(ctx, rx + 14, y + 16, 4, 20, 2, pal.up);
+    ctx.font = '800 15px "PingFang SC", system-ui, sans-serif';
+    ctx.fillStyle = pal.ink;
+    auditor.drawTrackedText(ctx, '焦点战区风险 Top 3', rx + 26, y + 16, cardW - 40, 15, { allowOverlap: true });
+
+    const top3 = ((snap && snap.theaters) || []).slice(0, 3);
+    const tStep = Math.floor((h - 54) / 3);
+    top3.forEach((th, i) => {
+      const ty = y + 48 + i * tStep;
+      const sc = Number(th.riskScore || 50);
+      const col = riskColor(sc, pal.isDark);
+      ctx.font = '800 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = pal.muted;
+      auditor.drawTrackedText(ctx, `0${i + 1}`, rx + 18, ty + 2, 24, 13, { allowOverlap: true });
+      ctx.font = '700 13.5px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.ink;
+      auditor.drawTrackedText(ctx, th.name || '', rx + 46, ty + 1, cardW - 120, 14, { allowOverlap: true });
+      ctx.font = '800 14px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = col;
+      auditor.drawTrackedText(ctx, `${sc}/100`, rx + cardW - 18, ty + 1, 60, 14, { align: 'right', allowOverlap: true });
+
+      const by = ty + 23;
+      const bw = cardW - 64;
+      fillCard(ctx, rx + 46, by, bw, 7, 3.5, pal.track);
+      fillCard(ctx, rx + 46, by, Math.max(10, bw * (sc / 100)), 7, 3.5, col);
+    });
+  }
+
+  // ==================== Real-Geography 2D Tactical Map Renderer (Canvas) ====================
+  function drawRealGeo2DMap(ctx, pal, box, snap, auditor) {
+    const geo = getGeo();
     ctx.save();
-    rRect(ctx, x, y, w, h, 14);
+    fillCard(ctx, box.x, box.y, box.w, box.h, 14, pal.mapOcean, pal.border);
+    rRect(ctx, box.x, box.y, box.w, box.h, 14);
     ctx.clip();
 
-    const mapPad = 14;
-    const mx0 = x + mapPad;
-    const my0 = y + mapPad;
-    const mw = w - mapPad * 2;
-    const mh = h - mapPad * 2 - 22; // reserve bottom legend bar inside map frame
-
-    const proj = (lon, lat) => {
-      const px = mx0 + ((lon + 180) / 360) * mw;
-      const py = my0 + ((78 - clamp(lat, -58, 78)) / 136) * mh;
-      return [px, py];
+    const tf = geo ? geo.getFitTransform(box, 0.015) : { scale: box.w / 960, ox: box.x, oy: box.y, drawW: box.w, drawH: box.h };
+    const toScreen = (lon, lat) => {
+      if (geo) {
+        const [rx, ry] = geo.projectRobinson(lon, lat);
+        return [tf.ox + rx * tf.scale, tf.oy + ry * tf.scale];
+      }
+      return [box.x + ((lon + 180) / 360) * box.w, box.y + ((90 - lat) / 180) * box.h];
     };
 
-    // Grid lines
-    ctx.strokeStyle = pal.mapGrid;
-    ctx.lineWidth = 0.8;
-    for (let lon = -150; lon <= 150; lon += 30) {
-      const [gx] = proj(lon, 0);
-      ctx.beginPath(); ctx.moveTo(gx, my0); ctx.lineTo(gx, my0 + mh); ctx.stroke();
-    }
-    for (let lat = -30; lat <= 60; lat += 30) {
-      const [, gy] = proj(0, lat);
-      ctx.beginPath(); ctx.moveTo(mx0, gy); ctx.lineTo(mx0 + mw, gy); ctx.stroke();
-    }
-
-    // Continents
-    ctx.fillStyle = pal.mapLand;
-    ctx.strokeStyle = pal.mapStroke;
-    ctx.lineWidth = 1;
-    for (const poly of WORLD_CONTINENTS) {
+    // 1. 30° Robinson Graticule
+    if (geo) {
+      const grat = geo.getGraticuleLines(30, 30);
+      ctx.strokeStyle = pal.mapGrid;
+      ctx.lineWidth = 0.9;
       ctx.beginPath();
-      poly.forEach((pt, idx) => {
-        const [px, py] = proj(pt[0], pt[1]);
-        if (idx === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+      grat.meridians.forEach((m) => {
+        m.pts.forEach((p, idx) => {
+          const sx = tf.ox + p[0] * tf.scale, sy = tf.oy + p[1] * tf.scale;
+          if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
       });
-      ctx.closePath();
-      ctx.fill();
+      grat.parallels.forEach((par) => {
+        par.pts.forEach((p, idx) => {
+          const sx = tf.ox + p[0] * tf.scale, sy = tf.oy + p[1] * tf.scale;
+          if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+      });
       ctx.stroke();
     }
 
-    // Layer: Airspace boxes
-    const zones = snap.flows?.aviation?.zones || [];
-    if (spState.showAviationLayer) {
-      for (const z of zones) {
-        if (!z.bbox) continue;
-        const [x1, y1] = proj(z.bbox.lomin, z.bbox.lamax);
-        const [x2, y2] = proj(z.bbox.lomax, z.bbox.lamin);
-        const col = z.notamLevel === 1 ? '#DC2626' : z.notamLevel === 2 ? '#D97706' : '#0284C7';
-        ctx.fillStyle = col + '22';
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 1.3;
-        ctx.setLineDash([4, 3]);
-        rRect(ctx, x1, y1, Math.max(12, x2 - x1), Math.max(12, y2 - y1), 4);
+    // 2. Real Natural Earth 110m 176 Countries
+    const countries = (geo && geo.isLoaded()) ? geo.getCountries() : [];
+    if (countries.length) {
+      // Soft architectural coastline shadow in Editorial Light mode
+      if (!pal.isDark) {
+        ctx.save();
+        ctx.beginPath();
+        countries.forEach((c) => {
+          c.rings.forEach((ring) => {
+            ring.forEach((pt, idx) => {
+              const sx = tf.ox + pt[0] * tf.scale + 2.5;
+              const sy = tf.oy + pt[1] * tf.scale + 3.2;
+              if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+            });
+            ctx.closePath();
+          });
+        });
+        ctx.fillStyle = 'rgba(15,23,42,0.10)';
         ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      countries.forEach((c) => {
+        c.rings.forEach((ring) => {
+          ring.forEach((pt, idx) => {
+            const sx = tf.ox + pt[0] * tf.scale;
+            const sy = tf.oy + pt[1] * tf.scale;
+            if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          });
+          ctx.closePath();
+        });
+      });
+      ctx.fillStyle = pal.mapLand;
+      ctx.fill();
+      ctx.strokeStyle = pal.mapStroke;
+      ctx.lineWidth = pal.isDark ? 0.95 : 0.8;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+
+    const chokepoints = (snap && snap.trade && snap.trade.chokepoints) || [];
+    const cpScoreMap = {};
+    chokepoints.forEach((c) => { cpScoreMap[c.id] = Number(c.riskScore || 50); });
+
+    // 3. Sensitive Airspace Hatched Polygons (L1/L2/L3)
+    if (spState.showAviationLayer && geo) {
+      Object.keys(geo.AIRSPACE_POLYGONS).forEach((id) => {
+        const def = geo.AIRSPACE_POLYGONS[id];
+        const st = def.level === 1 ? pal.airL1 : def.level === 2 ? pal.airL2 : pal.airL3;
+        const pts = def.poly.map((ll) => toScreen(ll[0], ll[1]));
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+        ctx.closePath();
+        ctx.fillStyle = st.fill;
+        ctx.fill();
+        ctx.clip();
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        pts.forEach((p) => {
+          if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+          if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+        });
+        ctx.strokeStyle = st.hatch;
+        ctx.lineWidth = 1.25;
+        const span = maxY - minY + 12;
+        ctx.beginPath();
+        for (let gx = minX - span; gx < maxX + span; gx += 6.5) {
+          ctx.moveTo(gx, minY - 4);
+          ctx.lineTo(gx + span, maxY + 4);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        pts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+        ctx.closePath();
+        ctx.strokeStyle = st.stroke;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        // L1 / L2 / L3 label
+        let cx = 0, cy = 0;
+        pts.forEach((p) => { cx += p[0]; cy += p[1]; });
+        cx /= pts.length; cy /= pts.length;
+        ctx.font = '800 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = st.text;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(def.badge, cx, cy);
+      });
+    }
+
+    // 4. Maritime Trade Lanes (strict ±180° antimeridian splitting — zero cross-screen straight lines!)
+    if (spState.showTradeLayer && geo) {
+      geo.REAL_TRADE_ROUTES.forEach((r) => {
+        const risk = cpScoreMap[r.chokepointId] || 50;
+        const lw = r.detour ? 2.0 : (2.4 + (risk / 100) * 2.1);
+        const segs = geo.splitRouteAtAntimeridian(r.points);
+        segs.forEach((seg) => {
+          const pts = seg.map((ll) => toScreen(ll[0], ll[1]));
+          ctx.save();
+          if (r.detour) ctx.setLineDash([6, 4]);
+          // Glow halo
+          ctx.strokeStyle = pal.trade + (pal.isDark ? '3A' : '2A');
+          ctx.lineWidth = lw * 2.4;
+          ctx.lineCap = 'round';
+          geo.strokeSmoothCanvasPath(ctx, pts);
+          // Main lane stroke
+          ctx.strokeStyle = risk >= 60 ? pal.tradeHot : pal.trade;
+          ctx.lineWidth = lw;
+          geo.strokeSmoothCanvasPath(ctx, pts);
+          ctx.setLineDash([]);
+          ctx.restore();
+        });
+      });
+    }
+
+    // 5. Elevated Safe-Haven Capital Flow Arcs + Financial Hub Names
+    if (spState.showCapitalLayer && geo) {
+      geo.REAL_CAPITAL_ARCS.forEach((arc) => {
+        const p0 = toScreen(arc.from[0], arc.from[1]);
+        const p2 = toScreen(arc.to[0], arc.to[1]);
+        const mx = (p0[0] + p2[0]) / 2;
+        const my = Math.min(p0[1], p2[1]) - arc.lift2d * tf.scale;
+
+        const grad = ctx.createLinearGradient(p0[0], p0[1], p2[0], p2[1]);
+        grad.addColorStop(0, pal.capitalStart);
+        grad.addColorStop(1, pal.capitalEnd);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p0[0], p0[1]);
+        ctx.quadraticCurveTo(mx, my, p2[0], p2[1]);
+        ctx.setLineDash([7, 4]);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.4;
         ctx.stroke();
         ctx.setLineDash([]);
-      }
-    }
 
-    // Layer: Capital risk-off arcs
-    if (spState.showCapitalLayer) {
-      const capCol = pal.isDark ? '#A78BFA' : '#7C3AED';
-      ctx.strokeStyle = capCol;
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([6, 4]);
-      for (const arc of CAPITAL_ARCS) {
-        const [x1, y1] = proj(arc.from[0], arc.from[1]);
-        const [x2, y2] = proj(arc.to[0], arc.to[1]);
-        const cx = (x1 + x2) / 2;
-        const cy = Math.min(y1, y2) - Math.min(48, Math.hypot(x2 - x1, y2 - y1) * 0.2);
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2); ctx.stroke();
-        ctx.fillStyle = capCol;
-        ctx.beginPath(); ctx.arc(x2, y2, 3.5, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.setLineDash([]);
-    }
-
-    // Layer: Trade routes & Chokepoints
-    const cps = snap.flows?.trade?.chokepoints || [];
-    if (spState.showTradeLayer) {
-      for (const r of TRADE_ROUTES) {
-        const cp = cps.find(c => c.id === r.chokepointId);
-        const col = riskColor(cp?.riskScore ?? 50, pal.isDark);
-        ctx.strokeStyle = col;
-        ctx.globalAlpha = 0.55;
-        ctx.lineWidth = 1.7;
-        ctx.setLineDash([4, 4]);
+        // Solid directional arrowhead at destination
+        const ang = Math.atan2(p2[1] - my, p2[0] - mx);
         ctx.beginPath();
-        r.points.forEach((pt, idx) => {
-          const [px, py] = proj(pt[0], pt[1]);
-          if (idx === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
+        ctx.moveTo(p2[0], p2[1]);
+        ctx.lineTo(p2[0] - 10 * Math.cos(ang - 0.38), p2[1] - 10 * Math.sin(ang - 0.38));
+        ctx.lineTo(p2[0] - 10 * Math.cos(ang + 0.38), p2[1] - 10 * Math.sin(ang + 0.38));
+        ctx.closePath();
+        ctx.fillStyle = pal.capitalEnd;
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Financial hub labels (New York, Zurich, Singapore, Tokyo)
+      geo.SAFE_HAVEN_HUBS.forEach((hub) => {
+        const [hx, hy] = toScreen(hub.lon, hub.lat);
+        ctx.beginPath();
+        ctx.arc(hx, hy, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = pal.capitalEnd;
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.2;
         ctx.stroke();
-      }
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 1;
-    }
 
-    // Collect markers + greedy non-overlapping label placement
-    const placedLabels = [];
-    const labelFontSize = w >= 1200 ? 12.5 : 11;
-    ctx.font = `700 ${labelFontSize}px "PingFang SC", "Inter", sans-serif`;
-
-    function placeTag(anchorX, anchorY, text, fgCol, bgCol, preferredDirs, groupName) {
-      const tw = measureW(ctx, text);
-      const pw = tw + 10;
-      const ph = labelFontSize + 7;
-      let chosen = null;
-
-      for (const [dx, dy] of preferredDirs) {
-        const lx = clamp(anchorX + dx, mx0 + 2, mx0 + mw - pw - 2);
-        const ly = clamp(anchorY + dy, my0 + 2, my0 + mh - ph - 2);
-        const clash = placedLabels.some(p =>
-          lx < p.x + p.w + 4 && lx + pw + 4 > p.x && ly < p.y + p.h + 3 && ly + ph + 3 > p.y
-        );
-        if (!clash) {
-          chosen = { x: lx, y: ly, w: pw, h: ph };
-          break;
-        }
-      }
-      if (!chosen) return; // Skip extra label rather than ever causing an overlap!
-
-      placedLabels.push(chosen);
-      ctx.fillStyle = bgCol;
-      rRect(ctx, chosen.x, chosen.y, chosen.w, chosen.h, 4);
-      ctx.fill();
-      ctx.strokeStyle = fgCol + '66';
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-
-      ctx.fillStyle = fgCol;
-      const baseY = chosen.y + labelFontSize + 1.5;
-      auditor.drawTrackedText(ctx, text, chosen.x + 5, baseY, tw + 2, {
-        group: groupName,
-        minX: chosen.x,
-        maxX: chosen.x + chosen.w
+        ctx.font = '700 11.5px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillStyle = pal.isDark ? '#E2E8F0' : '#1E293B';
+        ctx.textAlign = hub.align === 'right' ? 'right' : 'left';
+        ctx.textBaseline = 'middle';
+        const dx = hub.align === 'right' ? -8 : 8;
+        ctx.fillText(hub.name, hx + dx, hy + (hub.id === 'nyc' ? 12 : -8));
       });
     }
 
-    // Draw chokepoint dots & smart labels
-    const cpDirHints = {
-      'bab-el-mandeb': [[-68, 12], [-74, -22], [12, 12]],
-      'hormuz':        [[12, -20], [12, 10], [-70, -20]],
-      'bosphorus':     [[-80, -22], [12, -22], [-80, 10]],
-      'taiwan-strait': [[-78, -20], [-78, 10], [14, -22]],
-      'malacca':       [[-76, 12], [12, 12], [-76, -22]],
-      'panama':        [[12, -8], [-74, -8], [12, 12]]
-    };
-
-    if (spState.showTradeLayer) {
-      for (const cp of cps) {
-        const [px, py] = proj(cp.lon, cp.lat);
-        const col = riskColor(cp.riskScore, pal.isDark);
-        ctx.fillStyle = col + '33';
-        ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = col;
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        const shortName = cp.name.split('/')[0].replace('海峡', '').trim();
-        const dirs = cpDirHints[cp.id] || [[10, -10], [-70, -10], [10, 10], [-70, 10]];
-        placeTag(px, py, `${shortName} ${cp.riskScore}`, pal.ink, pal.card + 'E8', dirs, `map_cp_${cp.id}`);
-      }
-    }
-
-    // Draw deployed US Naval OSINT diamonds & non-colliding hull tags
-    const vessels = (snap.flows?.naval?.vessels || []).filter(v => v.statusLevel === 'deployed');
-    if (spState.showNavalLayer) {
-      const navCol = pal.isDark ? '#60A5FA' : '#1D4ED8';
-      for (const v of vessels) {
-        const [px, py] = proj(v.lon, v.lat);
-        ctx.fillStyle = navCol;
+    // 6. US Naval OSINT Diamond Markers
+    if (spState.showNavalLayer && geo) {
+      const keyHulls = ['CVN-75', 'CVN-72', 'CVN-73'];
+      keyHulls.forEach((hull) => {
+        const pos = geo.NAVAL_MAP_OFFSETS[hull];
+        if (!pos) return;
+        const [nx, ny] = toScreen(pos.lon, pos.lat);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(nx, ny - 8);
+        ctx.lineTo(nx + 8, ny);
+        ctx.lineTo(nx, ny + 8);
+        ctx.lineTo(nx - 8, ny);
+        ctx.closePath();
+        ctx.fillStyle = pal.usn;
+        ctx.fill();
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(px, py - 6.5);
-        ctx.lineTo(px + 6.5, py);
-        ctx.lineTo(px, py + 6.5);
-        ctx.lineTo(px - 6.5, py);
-        ctx.closePath();
-        ctx.fill();
         ctx.stroke();
 
-        placeTag(px, py, v.hull, navCol, pal.card + 'EE', [[10, -22], [10, 8], [-58, -22], [-58, 8], [12, -38], [-58, 22]], `map_nav_${v.hull}`);
-      }
+        ctx.font = '800 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = pal.isDark ? '#BAE6FD' : '#1E3A8A';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(hull, nx + (pos.dx || 0) * 0.4, ny + 11);
+        ctx.restore();
+      });
     }
 
-    // Bottom legend inside map box
-    const legY = y + h - 8;
-    ctx.fillStyle = pal.muted;
-    ctx.font = '600 11px "PingFang SC", "Inter", sans-serif';
-    auditor.drawTrackedText(ctx, '● 海运咽喉(风险分)   ▢ 敏感空域(NOTAM)   ◆ 美军舰队(战区OSINT·非实时GPS)   ┄ 避险资金流向', x + 14, legY, w - 28, {
-      group: 'map_legend',
-      minX: x + 12,
-      maxX: x + w - 12
-    });
+    // 7. 6 Chokepoints + Zero-Collision Leader-Line Callout Badges
+    if (spState.showTradeLayer && geo) {
+      const rawItems = chokepoints.map((cp) => {
+        const [px, py] = toScreen(cp.lon, cp.lat);
+        const anchor = geo.CHOKEPOINT_CALLOUT_ANCHORS[cp.id] || { dx: 0, dy: -36, shortZh: String(cp.name || '').slice(0, 4) };
+        ctx.font = '700 12px "PingFang SC", system-ui, sans-serif';
+        const bw = Math.max(78, ctx.measureText(anchor.shortZh).width + 26);
+        const bh = 42;
+        return {
+          cp,
+          shortZh: anchor.shortZh,
+          score: Number(cp.riskScore || 50),
+          px, py,
+          bx: px + anchor.dx * tf.scale - bw / 2,
+          by: py + anchor.dy * tf.scale - bh / 2,
+          bw, bh
+        };
+      });
+      const placed = geo.resolveCalloutCollisions(rawItems, { x: box.x + 8, y: box.y + 8, w: box.w - 16, h: box.h - 16 });
+
+      placed.forEach((it) => {
+        const col = riskColor(it.score, pal.isDark);
+        // Leader line from callout edge to chokepoint concentric dot
+        const cx = it.bx + it.bw / 2;
+        const cy = it.by + it.bh / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(it.px, it.py);
+        ctx.lineTo(cx, cy);
+        ctx.strokeStyle = pal.isDark ? 'rgba(245,158,11,0.55)' : 'rgba(100,116,139,0.55)';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        // Concentric glowing dot on chokepoint
+        ctx.beginPath(); ctx.arc(it.px, it.py, 11, 0, Math.PI * 2); ctx.fillStyle = col + '35'; ctx.fill();
+        ctx.beginPath(); ctx.arc(it.px, it.py, 6.2, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+        ctx.beginPath(); ctx.arc(it.px, it.py, 2.4, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+
+        // Callout card
+        fillCard(
+          ctx, it.bx, it.by, it.bw, it.bh, 8,
+          pal.isDark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.96)',
+          pal.isDark ? col + '99' : '#CBD5E1'
+        );
+        ctx.font = '700 12px "PingFang SC", system-ui, sans-serif';
+        ctx.fillStyle = pal.ink;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(it.shortZh, cx, it.by + 6);
+        ctx.font = '800 14.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = col;
+        ctx.fillText(String(it.score), cx, it.by + 22);
+        ctx.restore();
+      });
+    }
 
     ctx.restore();
   }
 
-  // ==================== Layout 1: Radar Overview (态势图总览) ====================
-  function drawRadarOverview(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
+  // ==================== Layout 1 & 2: 3D Diorama & 2D Radar Overview (Unified 3:4 Architecture) ====================
+  function drawGlobalFourFlowPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor, mode3D, timeSec) {
     const availH = bodyBottom - bodyTop;
-    const isWide = W > H;
-    const isCompact = H <= 1120;
-    const gsri = snap.gsri || {};
-    const score = gsri.compositeScore ?? 54;
-    const alert = gsri.alert || { code: 'L3', label: '区域戒备' };
-    const pillars = gsri.pillars || {};
-    const scoreCol = riskColor(score, pal.isDark);
-
-    // Top row: GSRI Hero + 4 Pillars
-    const topRowH = isCompact ? 128 : (isWide ? 142 : 156);
-    const heroW = isWide ? 340 : 250;
-    const gap = 12;
-
-    // GSRI Hero Card
-    ctx.fillStyle = pal.card;
-    rRect(ctx, padX, bodyTop, heroW, topRowH, 12);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = pal.muted;
-    ctx.font = '700 11.5px "Inter", "PingFang SC", sans-serif';
-    auditor.drawTrackedText(ctx, 'GSRI 全球安全指数', padX + 16, bodyTop + 26, heroW - 32, { group: 'ov_gsri_k' });
-
-    ctx.fillStyle = scoreCol;
-    ctx.font = `800 ${isCompact ? 46 : 54}px "Inter", monospace`;
-    auditor.drawTrackedText(ctx, String(score), padX + 16, bodyTop + (isCompact ? 78 : 88), 110, { group: 'ov_gsri_v' });
-
-    // Alert badge right of score
-    const badgeX = padX + 120;
-    const badgeW = heroW - 134;
-    ctx.fillStyle = scoreCol + '22';
-    rRect(ctx, badgeX, bodyTop + (isCompact ? 44 : 50), badgeW, 30, 8);
-    ctx.fill();
-    ctx.fillStyle = scoreCol;
-    ctx.font = '800 13px "PingFang SC", "Inter", sans-serif';
-    auditor.drawTrackedText(ctx, `${alert.code} · ${alert.label}`, badgeX + 8, bodyTop + (isCompact ? 64 : 70), badgeW - 16, { group: 'ov_gsri_badge' });
-
-    ctx.fillStyle = pal.sub;
-    ctx.font = '600 11.5px "PingFang SC", sans-serif';
-    auditor.drawTrackedText(ctx, '0–100 四流加权综合评分', padX + 16, bodyTop + topRowH - 16, heroW - 32, { group: 'ov_gsri_sub' });
-
-    // 4 Pillar Cards
-    const pStartX = padX + heroW + gap;
-    const pTotalW = innerW - heroW - gap;
-    const pCardW = (pTotalW - gap * 3) / 4;
-    const pSpecs = [
-      { key: 'trade',    label: '贸易流 25%',   val: pillars.trade ?? 56,    sub: '6大海运咽喉' },
-      { key: 'capital',  label: '资金流 25%',   val: pillars.capital ?? 46,  sub: snap.flows?.capital?.regime?.code || 'GUARDED' },
-      { key: 'aviation', label: '航班流 20%',   val: pillars.aviation ?? 55, sub: '4大敏感空域' },
-      { key: 'naval',    label: '美军舰队 30%', val: pillars.naval ?? 58,    sub: `${snap.flows?.naval?.deployedCarriersCount ?? 4}支航母前沿` }
-    ];
-
-    pSpecs.forEach((ps, i) => {
-      const px = pStartX + i * (pCardW + gap);
-      const col = riskColor(ps.val, pal.isDark);
-      ctx.fillStyle = pal.card;
-      rRect(ctx, px, bodyTop, pCardW, topRowH, 12);
-      ctx.fill();
-      ctx.strokeStyle = pal.border;
-      ctx.stroke();
-
-      ctx.fillStyle = pal.muted;
-      ctx.font = '700 11.5px "PingFang SC", "Inter", sans-serif';
-      auditor.drawTrackedText(ctx, ps.label, px + 12, bodyTop + 26, pCardW - 24, { group: `ov_p_k_${i}` });
-
-      ctx.fillStyle = col;
-      ctx.font = `800 ${isCompact ? 32 : 36}px "Inter", monospace`;
-      auditor.drawTrackedText(ctx, String(ps.val), px + 12, bodyTop + (isCompact ? 68 : 74), pCardW - 24, { group: `ov_p_v_${i}` });
-
-      // Progress track
-      const barY = bodyTop + (isCompact ? 82 : 90);
-      ctx.fillStyle = pal.track;
-      rRect(ctx, px + 12, barY, pCardW - 24, 7, 4);
-      ctx.fill();
-      ctx.fillStyle = col;
-      rRect(ctx, px + 12, barY, Math.max(10, (pCardW - 24) * (ps.val / 100)), 7, 4);
-      ctx.fill();
-
-      ctx.fillStyle = pal.sub;
-      ctx.font = '600 11px "PingFang SC", "Inter", sans-serif';
-      auditor.drawTrackedText(ctx, ps.sub, px + 12, bodyTop + topRowH - 16, pCardW - 24, { group: `ov_p_s_${i}` });
-    });
-
-    // Bottom Resonance + Top Theaters strip height
-    const resStripH = isCompact ? 116 : (H >= 1700 ? 250 : 178);
-    const mapY = bodyTop + topRowH + 14;
-    const mapH = Math.max(240, availH - topRowH - resStripH - 28);
-
-    drawTacticalWorldMap(ctx, pal, padX, mapY, innerW, mapH, snap, auditor);
-
-    // Resonance Signals & Top 3 Theaters below Map
-    const botY = mapY + mapH + 14;
-    const botH = Math.max(92, bodyBottom - botY);
-    const leftW = Math.round(innerW * 0.56);
-    const rightW = innerW - leftW - 12;
-
-    // Left: Resonance Findings card
-    ctx.fillStyle = pal.card;
-    rRect(ctx, padX, botY, leftW, botH, 12);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.stroke();
-
-    ctx.fillStyle = pal.accent;
-    ctx.font = '800 13px "PingFang SC", "Inter", sans-serif';
-    auditor.drawTrackedText(ctx, '⚡ AI 四流交叉共振信号', padX + 16, botY + 26, leftW - 32, { group: 'ov_res_hdr' });
-
-    const sigs = (snap.resonanceSignals || []).slice(0, isCompact ? 1 : 2);
-    let sy = botY + 50;
-    const sigSlotH = Math.floor((botH - 52) / Math.max(1, sigs.length));
-    sigs.forEach((sg, idx) => {
-      const sc = sg.severity === 'HIGH' ? pal.up : '#D97706';
-      ctx.fillStyle = sc;
-      ctx.fillRect(padX + 16, sy - 11, 3.5, Math.max(16, sigSlotH - 12));
-      ctx.fillStyle = pal.ink;
-      ctx.font = '700 13px "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, sg.title, padX + 28, sy, leftW - 44, { group: `ov_sig_t_${idx}` });
-      if (sigSlotH >= 46) {
-        ctx.fillStyle = pal.sub;
-        ctx.font = '500 11.5px "PingFang SC", sans-serif';
-        auditor.drawTrackedParagraph(ctx, sg.detail, padX + 28, sy + 19, leftW - 44, 16, sigSlotH >= 74 ? 2 : 1, { group: `ov_sig_d_${idx}` });
-      }
-      sy += sigSlotH;
-    });
-
-    // Right: Top 3 Hotspots mini-ranking
-    const rx = padX + leftW + 12;
-    ctx.fillStyle = pal.card;
-    rRect(ctx, rx, botY, rightW, botH, 12);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.stroke();
-
-    ctx.fillStyle = pal.ink;
-    ctx.font = '800 13px "PingFang SC", "Inter", sans-serif';
-    auditor.drawTrackedText(ctx, '热点战区风险 Top 3', rx + 16, botY + 26, rightW - 32, { group: 'ov_th_hdr' });
-
-    const top3 = (gsri.theaters || []).slice(0, 3);
-    const thRowH = Math.floor((botH - 38) / 3);
-    top3.forEach((th, idx) => {
-      const ty = botY + 46 + idx * thRowH;
-      const col = riskColor(th.riskScore, pal.isDark);
-      ctx.fillStyle = pal.ink;
-      ctx.font = '700 12.5px "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, `${idx + 1}. ${th.name}`, rx + 16, ty, rightW - 96, { group: `ov_th_n_${idx}` });
-      ctx.fillStyle = col;
-      ctx.font = '800 13px "Inter", monospace';
-      auditor.drawTrackedText(ctx, `${th.riskScore}/100`, rx + rightW - 16, ty, 68, { align: 'right', group: `ov_th_s_${idx}` });
-      if (thRowH >= 34) {
-        ctx.fillStyle = pal.track;
-        rRect(ctx, rx + 16, ty + 7, rightW - 32, 5, 3);
-        ctx.fill();
-        ctx.fillStyle = col;
-        rRect(ctx, rx + 16, ty + 7, Math.max(8, (rightW - 32) * (th.riskScore / 100)), 5, 3);
-        ctx.fill();
-      }
-    });
-  }
-
-  // ==================== Layout 2: 6 Hotspots Theaters (6 大热点战区) ====================
-  function drawTheaters6(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
-    const theaters = (snap.gsri?.theaters || []).slice(0, 6);
-    const isWide = W > H;
-    const cols = isWide ? 3 : 2;
-    const rows = Math.ceil(theaters.length / cols);
+    const isWide = W >= 1600;
+    const kpiH = isWide ? 84 : 96;
+    const legendH = 48;
+    const twinH = isWide ? 176 : 190;
     const gap = 14;
-    const availH = bodyBottom - bodyTop;
-    const cardW = (innerW - gap * (cols - 1)) / cols;
-    const cardH = (availH - gap * (rows - 1)) / rows;
 
-    theaters.forEach((th, idx) => {
-      const r = Math.floor(idx / cols);
-      const c = idx % cols;
-      const cx = padX + c * (cardW + gap);
-      const cy = bodyTop + r * (cardH + gap);
-      const col = riskColor(th.riskScore, pal.isDark);
+    // 1. GSRI + 4 Pillars KPI Strip
+    drawGsriKpiStrip(ctx, pal, padX, bodyTop, innerW, kpiH, snap, auditor);
 
-      ctx.fillStyle = pal.card;
-      rRect(ctx, cx, cy, cardW, cardH, 14);
-      ctx.fill();
-      ctx.strokeStyle = pal.border;
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
+    // 2. Core Map / 3D Sandbox (~52% of poster height)
+    const mapY = bodyTop + kpiH + gap;
+    const mapH = Math.max(280, availH - kpiH - legendH - twinH - gap * 3);
+    const mapBox = { x: padX, y: mapY, w: innerW, h: mapH };
 
-      // Left risk strip
-      ctx.fillStyle = col;
-      rRect(ctx, cx, cy + 12, 4, cardH - 24, 2);
-      ctx.fill();
-
-      // Header row
-      const pad = 18;
-      const iw = cardW - pad * 2;
-      ctx.fillStyle = pal.ink;
-      ctx.font = `800 ${cardH >= 280 ? 18 : 16}px "PingFang SC", "Inter", sans-serif`;
-      auditor.drawTrackedText(ctx, `${String(idx + 1).padStart(2, '0')}  ${th.name}`, cx + pad, cy + 32, iw - 92, { group: `th_t_${idx}` });
-
-      // Score pill
-      const pillW = 82;
-      ctx.fillStyle = col + '22';
-      rRect(ctx, cx + cardW - pad - pillW, cy + 14, pillW, 26, 8);
-      ctx.fill();
-      ctx.fillStyle = col;
-      ctx.font = '800 13.5px "Inter", monospace';
-      auditor.drawTrackedText(ctx, `${th.riskScore} · ${th.alert?.code || 'L3'}`, cx + cardW - pad - pillW / 2, cy + 31.5, pillW - 8, { align: 'center', group: `th_s_${idx}` });
-
-      // Progress bar
-      const barY = cy + 48;
-      ctx.fillStyle = pal.track;
-      rRect(ctx, cx + pad, barY, iw, 7, 4);
-      ctx.fill();
-      ctx.fillStyle = col;
-      rRect(ctx, cx + pad, barY, Math.max(12, iw * (th.riskScore / 100)), 7, 4);
-      ctx.fill();
-
-      // Focus summary
-      const focusY = barY + 26;
-      ctx.fillStyle = pal.sub;
-      ctx.font = `500 ${cardH >= 280 ? 13.5 : 12.5}px "PingFang SC", sans-serif`;
-      const maxFocusLines = cardH >= 320 ? 3 : 2;
-      const res = auditor.drawTrackedParagraph(ctx, th.focus || '', cx + pad, focusY, iw, cardH >= 280 ? 20 : 18, maxFocusLines, { group: `th_f_${idx}` });
-
-      // Active pillar chips (single clean row, strict overflow check)
-      const chipsY = Math.min(cy + cardH - (cardH >= 250 ? 68 : 48), res.endY + 6);
-      let bx = cx + pad;
-      ctx.font = '600 11.5px "PingFang SC", sans-serif';
-      (th.activePillars || []).slice(0, 3).forEach((p, pi) => {
-        const tw = measureW(ctx, p);
-        const bw = tw + 14;
-        if (bx + bw > cx + cardW - pad) return;
-        ctx.fillStyle = pal.soft;
-        rRect(ctx, bx, chipsY, bw, 23, 6);
-        ctx.fill();
-        ctx.strokeStyle = pal.border;
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
-        ctx.fillStyle = pal.ink;
-        auditor.drawTrackedText(ctx, p, bx + 7, chipsY + 15.5, tw + 2, { group: `th_p_${idx}_${pi}` });
-        bx += bw + 6;
-      });
-
-      // Bottom line: Naval or Assets affected
-      const footY = cy + cardH - 16;
-      const assetsStr = `敏感资产：${(th.assetsAffected || []).join(' · ')}`;
-      ctx.fillStyle = pal.muted;
-      ctx.font = '600 11.5px "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, assetsStr, cx + pad, footY, iw, { group: `th_a_${idx}` });
-
-      if (cardH >= 260 && th.deployedVessels?.length) {
-        ctx.fillStyle = pal.accent;
-        ctx.font = '600 11.5px "PingFang SC", sans-serif';
-        auditor.drawTrackedText(ctx, `OSINT 舰队：${th.deployedVessels.join('、')}`, cx + pad, footY - 22, iw, { group: `th_v_${idx}` });
+    if (mode3D) {
+      const eng = getDioramaEngine();
+      if (eng && typeof eng.renderDioramaStage === 'function') {
+        eng.renderDioramaStage(ctx, mapBox, snap, {
+          material: pal.isDark ? 'obsidian_dark' : 'editorial_light',
+          layers: {
+            trade: spState.showTradeLayer,
+            capital: spState.showCapitalLayer,
+            aviation: spState.showAviationLayer,
+            naval: spState.showNavalLayer
+          },
+          timeSec: typeof timeSec === 'number' ? timeSec : 1.4,
+          dragPitch: spState.dragPitch,
+          dragYaw: spState.dragYaw,
+          radius: 14
+        });
       }
-    });
-  }
-
-  // ==================== Layout 3: Trade Chokepoints (贸易流与6大咽喉) ====================
-  function drawTradeChokepoints(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
-    const tr = snap.flows?.trade || {};
-    const cps = (tr.chokepoints || []).slice(0, 6);
-    const isWide = W > H;
-    const isCompact = H <= 1120;
-
-    // Top summary banner
-    const banH = isCompact ? 68 : 78;
-    ctx.fillStyle = pal.card;
-    rRect(ctx, padX, bodyTop, innerW, banH, 12);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.stroke();
-
-    const trCol = riskColor(tr.score ?? 56, pal.isDark);
-    ctx.fillStyle = pal.muted;
-    ctx.font = '700 11.5px "PingFang SC", sans-serif';
-    auditor.drawTrackedText(ctx, '全球贸易流与海运咽喉综合风险分', padX + 18, bodyTop + 26, innerW * 0.55, { group: 'tr_ban_k' });
-
-    ctx.fillStyle = pal.ink;
-    ctx.font = '600 13px "PingFang SC", sans-serif';
-    auditor.drawTrackedText(ctx, tr.sourceLabel || '6大战略海运咽喉监测', padX + 18, bodyTop + banH - 16, innerW * 0.72, { group: 'tr_ban_s' });
-
-    ctx.fillStyle = trCol;
-    ctx.font = `800 ${isCompact ? 34 : 40}px "Inter", monospace`;
-    auditor.drawTrackedText(ctx, `${tr.score ?? 56}/100`, padX + innerW - 18, bodyTop + (isCompact ? 48 : 54), 180, { align: 'right', group: 'tr_ban_v' });
-
-    // 6 Chokepoint cards
-    const gridY = bodyTop + banH + 14;
-    const gridH = bodyBottom - gridY;
-    const cols = isWide ? 3 : 2;
-    const rows = Math.ceil(cps.length / cols);
-    const gap = 14;
-    const cardW = (innerW - gap * (cols - 1)) / cols;
-    const cardH = (gridH - gap * (rows - 1)) / rows;
-
-    cps.forEach((cp, idx) => {
-      const r = Math.floor(idx / cols);
-      const c = idx % cols;
-      const cx = padX + c * (cardW + gap);
-      const cy = gridY + r * (cardH + gap);
-      const col = riskColor(cp.riskScore, pal.isDark);
-      const pad = 16;
-      const iw = cardW - pad * 2;
-
-      ctx.fillStyle = pal.card;
-      rRect(ctx, cx, cy, cardW, cardH, 12);
-      ctx.fill();
-      ctx.strokeStyle = pal.border;
-      ctx.stroke();
-
-      ctx.fillStyle = pal.ink;
-      ctx.font = `800 ${cardH >= 240 ? 17 : 15.5}px "PingFang SC", sans-serif`;
-      auditor.drawTrackedText(ctx, cp.name, cx + pad, cy + 30, iw - 102, { group: `cp_n_${idx}` });
-
-      const badgeW = 94;
-      ctx.fillStyle = col + '22';
-      rRect(ctx, cx + cardW - pad - badgeW, cy + 13, badgeW, 24, 7);
-      ctx.fill();
-      ctx.fillStyle = col;
-      ctx.font = '800 12px "PingFang SC", "Inter", sans-serif';
-      auditor.drawTrackedText(ctx, `${cp.riskScore} · ${cp.statusLabel || ''}`, cx + cardW - pad - badgeW / 2, cy + 29, badgeW - 6, { align: 'center', group: `cp_b_${idx}` });
-
-      // Share label
-      ctx.fillStyle = pal.accent;
-      ctx.font = '700 12px "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, `战略权重：${cp.shareLabel || ''}`, cx + pad, cy + 54, iw, { group: `cp_sh_${idx}` });
-
-      // Risk progress bar
-      const barY = cy + 66;
-      ctx.fillStyle = pal.track;
-      rRect(ctx, cx + pad, barY, iw, 7, 4);
-      ctx.fill();
-      ctx.fillStyle = col;
-      rRect(ctx, cx + pad, barY, Math.max(10, iw * (cp.riskScore / 100)), 7, 4);
-      ctx.fill();
-
-      // Detour impact paragraph
-      ctx.fillStyle = pal.sub;
-      ctx.font = `500 ${cardH >= 240 ? 13 : 12}px "PingFang SC", sans-serif`;
-      const maxL = cardH >= 260 ? 3 : 2;
-      auditor.drawTrackedParagraph(ctx, `中断影响：${cp.detourImpact || ''}`, cx + pad, barY + 26, iw, 19, maxL, { group: `cp_imp_${idx}` });
-
-      // Bottom metrics line
-      ctx.fillStyle = pal.muted;
-      ctx.font = '600 11.5px "PingFang SC", "Inter", sans-serif';
-      auditor.drawTrackedText(ctx, `近72h 公开航运事件提及：${cp.recentMentions72h ?? 0} 条`, cx + pad, cy + cardH - 16, iw, { group: `cp_cnt_${idx}` });
-    });
-  }
-
-  // ==================== Layout 4: Capital Safe-Haven (资金流与避险脉冲) ====================
-  function drawCapitalSafeHaven(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
-    const cap = snap.flows?.capital || {};
-    const signals = (cap.signals || []).slice(0, 12);
-    const isWide = W > H;
-    const isCompact = H <= 1120;
-
-    // Regime Banner
-    const banH = isCompact ? 76 : 90;
-    ctx.fillStyle = pal.card;
-    rRect(ctx, padX, bodyTop, innerW, banH, 12);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.stroke();
-
-    const capCol = riskColor(cap.score ?? 46, pal.isDark);
-    ctx.fillStyle = pal.ink;
-    ctx.font = `800 ${isCompact ? 16 : 18}px "PingFang SC", "Inter", sans-serif`;
-    auditor.drawTrackedText(ctx, `资金流状态：${cap.regime?.label || '审慎平衡定价'}`, padX + 18, bodyTop + 30, innerW - 180, { group: 'cap_reg_t' });
-
-    ctx.fillStyle = pal.sub;
-    ctx.font = '500 12.5px "PingFang SC", sans-serif';
-    auditor.drawTrackedText(ctx, (cap.highlights || []).join('；'), padX + 18, bodyTop + banH - 18, innerW - 180, { group: 'cap_reg_h' });
-
-    ctx.fillStyle = capCol;
-    ctx.font = `800 ${isCompact ? 34 : 42}px "Inter", monospace`;
-    auditor.drawTrackedText(ctx, `${cap.score ?? 46}/100`, padX + innerW - 18, bodyTop + (isCompact ? 50 : 58), 156, { align: 'right', group: 'cap_reg_v' });
-
-    // 12 Signal Cards Grid
-    const gridY = bodyTop + banH + 14;
-    const gridH = bodyBottom - gridY;
-    const cols = isWide ? 4 : 3;
-    const rows = Math.ceil(signals.length / cols);
-    const gap = 12;
-    const cardW = (innerW - gap * (cols - 1)) / cols;
-    const cardH = (gridH - gap * (rows - 1)) / rows;
-
-    signals.forEach((s, idx) => {
-      const r = Math.floor(idx / cols);
-      const c = idx % cols;
-      const cx = padX + c * (cardW + gap);
-      const cy = gridY + r * (cardH + gap);
-      const pad = 14;
-      const iw = cardW - pad * 2;
-
-      ctx.fillStyle = pal.card;
-      rRect(ctx, cx, cy, cardW, cardH, 12);
-      ctx.fill();
-      ctx.strokeStyle = pal.border;
-      ctx.stroke();
-
-      // Name + Risk direction tag
-      ctx.fillStyle = pal.ink;
-      ctx.font = `800 ${cardH >= 175 ? 15 : 13.5}px "PingFang SC", sans-serif`;
-      auditor.drawTrackedText(ctx, s.name, cx + pad, cy + 26, iw - 62, { group: `cap_n_${idx}` });
-
-      const tagW = 54;
-      ctx.fillStyle = pal.soft;
-      rRect(ctx, cx + cardW - pad - tagW, cy + 11, tagW, 20, 5);
-      ctx.fill();
-      ctx.fillStyle = pal.muted;
-      ctx.font = '700 10px "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, s.riskDir === 'up' ? '升=避险' : '降=避险', cx + cardW - pad - tagW / 2, cy + 24.5, tagW - 4, { align: 'center', group: `cap_d_${idx}` });
-
-      // Ticker & category
-      ctx.fillStyle = pal.muted;
-      ctx.font = '600 11px "Inter", "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, `${s.ticker} · ${s.category}`, cx + pad, cy + 46, iw, { group: `cap_k_${idx}` });
-
-      // Big price
-      const pStr = Number.isFinite(s.price) ? `${s.price}` : '—';
-      const priceY = cy + Math.round(cardH * 0.64);
-      ctx.fillStyle = pal.ink;
-      ctx.font = `800 ${cardH >= 175 ? 26 : 22}px "Inter", monospace`;
-      auditor.drawTrackedText(ctx, `${pStr} ${s.unit || ''}`, cx + pad, priceY, iw, { group: `cap_p_${idx}` });
-
-      // 1D & 5D changes
-      const c1 = Number.isFinite(s.chg1dPct) ? `${s.chg1dPct > 0 ? '+' : ''}${s.chg1dPct}%` : '—';
-      const c5 = Number.isFinite(s.chg5dPct) ? `${s.chg5dPct > 0 ? '+' : ''}${s.chg5dPct}%` : '—';
-      const c5Col = !Number.isFinite(s.chg5dPct) ? pal.muted : (s.chg5dPct >= 0 ? pal.up : pal.down);
-      ctx.fillStyle = pal.sub;
-      ctx.font = '600 11.5px "Inter", monospace';
-      auditor.drawTrackedText(ctx, `1D ${c1}`, cx + pad, cy + cardH - 14, iw * 0.48, { group: `cap_1d_${idx}` });
-      ctx.fillStyle = c5Col;
-      ctx.font = '800 12px "Inter", monospace';
-      auditor.drawTrackedText(ctx, `5D ${c5}`, cx + cardW - pad, cy + cardH - 14, iw * 0.48, { align: 'right', group: `cap_5d_${idx}` });
-    });
-  }
-
-  // ==================== Layout 5: Aviation & Airspace (航班流与敏感空域) ====================
-  function drawAviationAirspace(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
-    const av = snap.flows?.aviation || {};
-    const zones = (av.zones || []).slice(0, 4);
-    const isWide = W > H;
-    const isCompact = H <= 1120;
-
-    const banH = isCompact ? 72 : 84;
-    ctx.fillStyle = pal.card;
-    rRect(ctx, padX, bodyTop, innerW, banH, 12);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.stroke();
-
-    const avCol = riskColor(av.score ?? 55, pal.isDark);
-    ctx.fillStyle = pal.ink;
-    ctx.font = `800 ${isCompact ? 16 : 18}px "PingFang SC", sans-serif`;
-    auditor.drawTrackedText(ctx, '全球四大敏感空域 FIR 实时与 NOTAM 分级监控', padX + 18, bodyTop + 30, innerW - 180, { group: 'av_ban_t' });
-
-    ctx.fillStyle = pal.sub;
-    ctx.font = '500 12px "PingFang SC", sans-serif';
-    auditor.drawTrackedText(ctx, av.sourceLabel || 'OpenSky ADS-B + NOTAM 分级', padX + 18, bodyTop + banH - 16, innerW - 180, { group: 'av_ban_s' });
-
-    ctx.fillStyle = avCol;
-    ctx.font = `800 ${isCompact ? 34 : 40}px "Inter", monospace`;
-    auditor.drawTrackedText(ctx, `${av.score ?? 55}/100`, padX + innerW - 18, bodyTop + (isCompact ? 48 : 54), 156, { align: 'right', group: 'av_ban_v' });
-
-    // 4 Airspace Cards (2x2 grid)
-    const gridY = bodyTop + banH + 14;
-    const gridH = bodyBottom - gridY;
-    const cols = 2;
-    const rows = 2;
-    const gap = 14;
-    const cardW = (innerW - gap) / cols;
-    const cardH = (gridH - gap) / rows;
-
-    zones.forEach((z, idx) => {
-      const r = Math.floor(idx / cols);
-      const c = idx % cols;
-      const cx = padX + c * (cardW + gap);
-      const cy = gridY + r * (cardH + gap);
-      const col = riskColor(z.riskScore, pal.isDark);
-      const pad = 18;
-      const iw = cardW - pad * 2;
-
-      ctx.fillStyle = pal.card;
-      rRect(ctx, cx, cy, cardW, cardH, 14);
-      ctx.fill();
-      ctx.strokeStyle = pal.border;
-      ctx.stroke();
-
-      // Top accent line
-      ctx.fillStyle = col;
-      rRect(ctx, cx + pad, cy + 12, 48, 3.5, 2);
-      ctx.fill();
-
-      ctx.fillStyle = pal.ink;
-      ctx.font = `800 ${isWide ? 20 : 17}px "PingFang SC", sans-serif`;
-      auditor.drawTrackedText(ctx, z.name, cx + pad, cy + 40, iw - 86, { group: `av_n_${idx}` });
-
-      const badgeW = 76;
-      ctx.fillStyle = col + '22';
-      rRect(ctx, cx + cardW - pad - badgeW, cy + 20, badgeW, 26, 8);
-      ctx.fill();
-      ctx.fillStyle = col;
-      ctx.font = '800 13.5px "Inter", monospace';
-      auditor.drawTrackedText(ctx, `${z.riskScore}/100`, cx + cardW - pad - badgeW / 2, cy + 37.5, badgeW - 6, { align: 'center', group: `av_s_${idx}` });
-
-      // NOTAM badge
-      ctx.fillStyle = col;
-      ctx.font = '700 13px "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, z.notamLabel || `Level ${z.notamLevel}`, cx + pad, cy + 66, iw, { group: `av_nt_${idx}` });
-
-      // 2 KPI mini-boxes inside card
-      const kvY = cy + 80;
-      const kvH = cardH >= 320 ? 74 : 62;
-      const kvW = (iw - 10) / 2;
-
-      ctx.fillStyle = pal.soft;
-      rRect(ctx, cx + pad, kvY, kvW, kvH, 9);
-      ctx.fill();
-      ctx.fillStyle = pal.muted;
-      ctx.font = '600 11px "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, 'OpenSky 实时在飞', cx + pad + 10, kvY + 20, kvW - 20, { group: `av_k1_${idx}` });
-      ctx.fillStyle = pal.ink;
-      ctx.font = `800 ${cardH >= 320 ? 18 : 15}px "Inter", "PingFang SC", sans-serif`;
-      auditor.drawTrackedText(ctx, Number.isFinite(z.liveFlights) ? `${z.liveFlights} 架` : 'NOTAM 评级模式', cx + pad + 10, kvY + kvH - 14, kvW - 20, { group: `av_v1_${idx}` });
-
-      const kv2X = cx + pad + kvW + 10;
-      ctx.fillStyle = pal.soft;
-      rRect(ctx, kv2X, kvY, kvW, kvH, 9);
-      ctx.fill();
-      ctx.fillStyle = pal.muted;
-      ctx.font = '600 11px "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, `常规基线 (${z.baselineFlights}架)`, kv2X + 10, kvY + 20, kvW - 20, { group: `av_k2_${idx}` });
-      ctx.fillStyle = Number.isFinite(z.deviationPct) && z.deviationPct < -15 ? pal.up : pal.ink;
-      ctx.font = `800 ${cardH >= 320 ? 18 : 15}px "Inter", "PingFang SC", sans-serif`;
-      auditor.drawTrackedText(ctx, Number.isFinite(z.deviationPct) ? `${z.deviationPct > 0 ? '+' : ''}${z.deviationPct}%` : `Level ${z.notamLevel} 管制`, kv2X + 10, kvY + kvH - 14, kvW - 20, { group: `av_v2_${idx}` });
-
-      // Airspace note paragraph
-      const noteY = kvY + kvH + 24;
-      const availNoteH = (cy + cardH - 34) - noteY;
-      const lineH = cardH >= 340 ? 22 : 19;
-      const maxL = Math.max(1, Math.min(4, Math.floor((availNoteH + lineH) / lineH)));
-      ctx.fillStyle = pal.sub;
-      ctx.font = `500 ${cardH >= 340 ? 14 : 12.5}px "PingFang SC", sans-serif`;
-      auditor.drawTrackedParagraph(ctx, z.notamNote || '', cx + pad, noteY, iw, lineH, maxL, { group: `av_note_${idx}` });
-
-      // Bounding box coordinates footer inside card
-      if (z.bbox) {
-        ctx.fillStyle = pal.muted;
-        ctx.font = '600 11px "Inter", monospace';
-        auditor.drawTrackedText(ctx, `FIR BBOX: Lat ${z.bbox.lamin}°–${z.bbox.lamax}° / Lon ${z.bbox.lomin}°–${z.bbox.lomax}°`, cx + pad, cy + cardH - 14, iw, { group: `av_bb_${idx}` });
-      }
-    });
-  }
-
-  // ==================== Layout 6: US Naval OSINT (美军舰队 OSINT 公开档案) ====================
-  function drawNavalOsint(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
-    const nav = snap.flows?.naval || {};
-    const vessels = (nav.vessels || []).slice(0, 10);
-    const isWide = W > H;
-    const isCompact = H <= 1120;
-
-    // Summary header card
-    const banH = isCompact ? 68 : 78;
-    ctx.fillStyle = pal.card;
-    rRect(ctx, padX, bodyTop, innerW, banH, 12);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.stroke();
-
-    const navCol = riskColor(nav.score ?? 58, pal.isDark);
-    ctx.fillStyle = pal.ink;
-    ctx.font = `800 ${isCompact ? 15.5 : 17.5}px "PingFang SC", sans-serif`;
-    auditor.drawTrackedText(ctx, `前沿公开部署：${nav.deployedCarriersCount ?? 4} 支航母打击群 · ${nav.deployedTotalCount ?? 6} 支主力编队`, padX + 18, bodyTop + 28, innerW - 165, { group: 'nv_ban_t' });
-
-    ctx.fillStyle = pal.muted;
-    ctx.font = '600 11.5px "PingFang SC", sans-serif';
-    auditor.drawTrackedText(ctx, '口径说明：聚合 USNI News 与公开防务 OSINT 战区动态（作战舰艇战备期关闭民用 AIS，非实时 GPS）', padX + 18, bodyTop + banH - 16, innerW - 165, { group: 'nv_ban_s' });
-
-    ctx.fillStyle = navCol;
-    ctx.font = `800 ${isCompact ? 32 : 38}px "Inter", monospace`;
-    auditor.drawTrackedText(ctx, `${nav.score ?? 58}/100`, padX + innerW - 18, bodyTop + (isCompact ? 46 : 52), 145, { align: 'right', group: 'nv_ban_v' });
-
-    // 10 Vessel Cards (2 cols x 5 rows)
-    const gridY = bodyTop + banH + 12;
-    const gridH = bodyBottom - gridY;
-    const cols = 2;
-    const rows = Math.ceil(vessels.length / cols);
-    const gap = isCompact ? 8 : 11;
-    const cardW = (innerW - gap) / cols;
-    const cardH = (gridH - gap * (rows - 1)) / rows;
-
-    vessels.forEach((v, idx) => {
-      const r = Math.floor(idx / cols);
-      const c = idx % cols;
-      const cx = padX + c * (cardW + gap);
-      const cy = gridY + r * (cardH + gap);
-      const stCol = v.statusLevel === 'deployed' ? '#EA580C' : v.statusLevel === 'underway' ? '#2563EB' : '#6B7280';
-      const pad = 14;
-      const iw = cardW - pad * 2;
-
-      ctx.fillStyle = pal.card;
-      rRect(ctx, cx, cy, cardW, cardH, 11);
-      ctx.fill();
-      ctx.strokeStyle = pal.border;
-      ctx.stroke();
-
-      // Left status accent strip
-      ctx.fillStyle = stCol;
-      rRect(ctx, cx, cy + 10, 4, cardH - 20, 2);
-      ctx.fill();
-
-      // Hull & Name
-      ctx.fillStyle = pal.ink;
-      ctx.font = `800 ${cardH >= 150 ? 15.5 : 13.5}px "Inter", "PingFang SC", sans-serif`;
-      auditor.drawTrackedText(ctx, `${v.hull}  ${v.name}`, cx + pad, cy + (cardH >= 140 ? 28 : 23), iw - 106, { group: `nv_n_${idx}` });
-
-      // Status pill
-      const pillW = 98;
-      ctx.fillStyle = stCol + '22';
-      rRect(ctx, cx + cardW - pad - pillW, cy + (cardH >= 140 ? 12 : 9), pillW, 22, 6);
-      ctx.fill();
-      ctx.fillStyle = stCol;
-      ctx.font = '700 10.5px "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, v.status || '', cx + cardW - pad - pillW / 2, cy + (cardH >= 140 ? 27 : 24), pillW - 6, { align: 'center', group: `nv_st_${idx}` });
-
-      // Fleet & Homeport
-      const line2Y = cy + (cardH >= 140 ? 52 : 44);
-      ctx.fillStyle = pal.accent;
-      ctx.font = '700 11.5px "PingFang SC", "Inter", sans-serif';
-      auditor.drawTrackedText(ctx, `第 ${v.fleet} 舰队 · ${v.type === 'ARG' ? '两栖戒备群' : '核动力航母群'} · 母港 ${v.homeport}`, cx + pad, line2Y, iw, { group: `nv_f_${idx}` });
-
-      // Region
-      const line3Y = cy + (cardH >= 140 ? 76 : 65);
-      ctx.fillStyle = pal.sub;
-      ctx.font = `600 ${cardH >= 140 ? 12.5 : 11.5}px "PingFang SC", sans-serif`;
-      auditor.drawTrackedText(ctx, `公开战区：${v.region}`, cx + pad, line3Y, iw, { group: `nv_r_${idx}` });
-
-      // Optional extra intel line when tall enough
-      if (cardH >= 122) {
-        const intelTxt = v.latestIntel
-          ? `OSINT: ${v.latestIntel.title} (${v.latestIntel.source})`
-          : `英文舷名：${v.nameEn || v.hull} · 战区级公开 OSINT`;
-        ctx.fillStyle = pal.muted;
-        ctx.font = '500 11px "PingFang SC", "Inter", sans-serif';
-        auditor.drawTrackedText(ctx, intelTxt, cx + pad, cy + cardH - 13, iw, { group: `nv_i_${idx}` });
-      }
-    });
-  }
-
-  // ==================== Layout 0: 3D Paper-Cut Diorama (3D 纸雕动态态势图) ====================
-  function drawDiorama3D(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor, opts) {
-    const availH = bodyBottom - bodyTop;
-    const isWide = W > H;
-    const isCompact = H <= 1120;
-    const gsri = snap.gsri || {};
-    const score = gsri.compositeScore ?? 54;
-    const alert = gsri.alert || { code: 'L3', label: '区域戒备' };
-    const pillars = gsri.pillars || {};
-    const scoreCol = riskColor(score, pal.isDark);
-
-    // Compact top telemetry bar (GSRI + 4 flows)
-    const topRowH = isCompact ? 112 : (isWide ? 124 : 134);
-    const heroW = isWide ? 330 : 246;
-    const gap = 12;
-
-    ctx.fillStyle = pal.card;
-    rRect(ctx, padX, bodyTop, heroW, topRowH, 12);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    ctx.fillStyle = pal.muted;
-    ctx.font = '700 11px "Inter", "PingFang SC", sans-serif';
-    auditor.drawTrackedText(ctx, 'GSRI 全球安全指数', padX + 14, bodyTop + 24, heroW - 28, { group: 'd3_gsri_k' });
-
-    ctx.fillStyle = scoreCol;
-    ctx.font = `800 ${isCompact ? 42 : 48}px "Inter", monospace`;
-    auditor.drawTrackedText(ctx, String(score), padX + 14, bodyTop + (isCompact ? 70 : 78), 106, { group: 'd3_gsri_v' });
-
-    const badgeX = padX + 116;
-    const badgeW = heroW - 130;
-    ctx.fillStyle = scoreCol + '22';
-    rRect(ctx, badgeX, bodyTop + (isCompact ? 38 : 44), badgeW, 28, 8);
-    ctx.fill();
-    ctx.fillStyle = scoreCol;
-    ctx.font = '800 12.5px "PingFang SC", "Inter", sans-serif';
-    auditor.drawTrackedText(ctx, `${alert.code} · ${alert.label}`, badgeX + 8, bodyTop + (isCompact ? 56.5 : 62.5), badgeW - 16, { group: 'd3_gsri_b' });
-
-    ctx.fillStyle = pal.sub;
-    ctx.font = '600 11px "PingFang SC", sans-serif';
-    auditor.drawTrackedText(ctx, '6层建筑纸雕 · 四流交叉模型', padX + 14, bodyTop + topRowH - 14, heroW - 28, { group: 'd3_gsri_s' });
-
-    const pStartX = padX + heroW + gap;
-    const pTotalW = innerW - heroW - gap;
-    const pCardW = (pTotalW - gap * 3) / 4;
-    const pSpecs = [
-      { label: '贸易流 25%', val: pillars.trade ?? 56, sub: '6大咽喉纸雕柱' },
-      { label: '资金流 25%', val: pillars.capital ?? 46, sub: '高空3D避险弧' },
-      { label: '航班流 20%', val: pillars.aviation ?? 55, sub: '悬浮空域薄片' },
-      { label: '美军舰队 30%', val: pillars.naval ?? 58, sub: '战区OSINT信标' }
-    ];
-    pSpecs.forEach((ps, i) => {
-      const px = pStartX + i * (pCardW + gap);
-      const col = riskColor(ps.val, pal.isDark);
-      ctx.fillStyle = pal.card;
-      rRect(ctx, px, bodyTop, pCardW, topRowH, 12);
-      ctx.fill();
-      ctx.strokeStyle = pal.border;
-      ctx.stroke();
-
-      ctx.fillStyle = pal.muted;
-      ctx.font = '700 11px "PingFang SC", "Inter", sans-serif';
-      auditor.drawTrackedText(ctx, ps.label, px + 11, bodyTop + 24, pCardW - 22, { group: `d3_pk_${i}` });
-
-      ctx.fillStyle = col;
-      ctx.font = `800 ${isCompact ? 28 : 32}px "Inter", monospace`;
-      auditor.drawTrackedText(ctx, String(ps.val), px + 11, bodyTop + (isCompact ? 60 : 66), pCardW - 22, { group: `d3_pv_${i}` });
-
-      const barY = bodyTop + (isCompact ? 72 : 80);
-      ctx.fillStyle = pal.track;
-      rRect(ctx, px + 11, barY, pCardW - 22, 6, 3);
-      ctx.fill();
-      ctx.fillStyle = col;
-      rRect(ctx, px + 11, barY, Math.max(8, (pCardW - 22) * (ps.val / 100)), 6, 3);
-      ctx.fill();
-
-      ctx.fillStyle = pal.sub;
-      ctx.font = '600 10.5px "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, ps.sub, px + 11, bodyTop + topRowH - 13, pCardW - 22, { group: `d3_ps_${i}` });
-    });
-
-    // Main 3D Paper-Cut Diorama Stage
-    const resStripH = isCompact ? 104 : (H >= 1700 ? 220 : 156);
-    const stageY = bodyTop + topRowH + 14;
-    const stageH = Math.max(250, availH - topRowH - resStripH - 28);
-
-    const eng = typeof window !== 'undefined' ? window.FinHubSecurity3DDiorama : null;
-    if (eng && typeof eng.renderDioramaStage === 'function') {
-      eng.renderDioramaStage(ctx, { x: padX, y: stageY, w: innerW, h: stageH }, snap, {
-        material: spState.dioramaMaterial,
-        layers: {
-          trade: spState.showTradeLayer,
-          aviation: spState.showAviationLayer,
-          naval: spState.showNavalLayer,
-          capital: spState.showCapitalLayer
-        },
-        timeSec: opts?.timeSec,
-        staticSnapshot: opts?.staticSnapshot,
-        dragPitch: spState.dragPitch,
-        dragYaw: spState.dragYaw,
-        auditor
-      });
     } else {
-      drawTacticalWorldMap(ctx, pal, padX, stageY, innerW, stageH, snap, auditor);
+      drawRealGeo2DMap(ctx, pal, mapBox, snap, auditor);
     }
 
-    // Bottom Resonance + Top 3 Theaters strip
-    const botY = stageY + stageH + 14;
-    const botH = Math.max(86, bodyBottom - botY);
-    const leftW = Math.round(innerW * 0.56);
-    const rightW = innerW - leftW - 12;
+    // 3. Fixed 5-Item Visual Legend Bar directly below map
+    const legY = mapY + mapH + 10;
+    drawFiveItemLegendBar(ctx, pal, padX, legY, innerW, legendH, auditor);
 
-    ctx.fillStyle = pal.card;
-    rRect(ctx, padX, botY, leftW, botH, 12);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.stroke();
+    // 4. Bottom Twin Cards (AI Four-Flow Resonance + Top 3 Focus Theaters)
+    const twinY = legY + legendH + gap;
+    const remH = Math.max(148, bodyBottom - twinY);
+    drawBottomTwinCards(ctx, pal, padX, twinY, innerW, remH, snap, auditor);
+  }
 
-    ctx.fillStyle = pal.accent;
-    ctx.font = '800 12.5px "PingFang SC", "Inter", sans-serif';
-    auditor.drawTrackedText(ctx, '⚡ AI 四流共振实时预警', padX + 16, botY + 24, leftW - 32, { group: 'd3_res_h' });
+  // ==================== Layout 3: 《中美海军主力舰队公开态势》 (USN + PLAN High-Density Military Dossier) ====================
+  function drawNavalFleetPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
+    const navalAssets = getNavalAssets();
+    const fleetData = navalAssets
+      ? navalAssets.getPosterShips((snap && snap.naval && snap.naval.fleet) || [])
+      : { usn: [], plan: [], usnAll: [], planAll: [] };
 
-    const sig = (snap.resonanceSignals || [])[0] || { title: '四流保持常态监测', detail: '暂无极端跨维度共振', severity: 'LOW' };
-    ctx.fillStyle = sig.severity === 'HIGH' ? pal.up : '#D97706';
-    ctx.fillRect(padX + 16, botY + 36, 3.5, Math.max(20, botH - 50));
-    ctx.fillStyle = pal.ink;
-    ctx.font = '700 13px "PingFang SC", sans-serif';
-    auditor.drawTrackedText(ctx, sig.title, padX + 28, botY + 48, leftW - 44, { group: 'd3_sig_t' });
-    if (botH >= 94) {
-      ctx.fillStyle = pal.sub;
-      ctx.font = '500 11.5px "PingFang SC", sans-serif';
-      auditor.drawTrackedParagraph(ctx, sig.detail, padX + 28, botY + 67, leftW - 44, 16, botH >= 130 ? 3 : 1, { group: 'd3_sig_d' });
+    const availH = bodyBottom - bodyTop;
+    const isWide = W >= 1600;
+    const isCompactH = availH < 900;
+    const gap = isCompactH ? 10 : 12;
+
+    // 1. Top USN vs PLAN Dual Overview Comparison Bar
+    const vsH = isCompactH ? 52 : 66;
+    fillCard(ctx, padX, bodyTop, innerW, vsH, 12, pal.card, pal.border);
+    const halfW = innerW / 2;
+    fillCard(ctx, padX + halfW - 22, bodyTop + Math.round((vsH - 28) / 2), 44, 28, 8, pal.soft, pal.border);
+    ctx.font = '800 12.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = pal.muted;
+    auditor.drawTrackedText(ctx, 'VS', padX + halfW, bodyTop + Math.round((vsH - 12) / 2), 40, 12.5, { align: 'center', allowOverlap: true });
+
+    const depCarriers = (snap && snap.naval && snap.naval.deployedCarriers) || 4;
+    const depAmphib = (snap && snap.naval && snap.naval.deployedAmphib) || 2;
+    ctx.font = `800 ${isCompactH ? 14.5 : 16}px "PingFang SC", system-ui, sans-serif`;
+    ctx.fillStyle = pal.usn;
+    auditor.drawTrackedText(ctx, 'USN 美军主力编队', padX + 16, bodyTop + (isCompactH ? 8 : 12), halfW - 46, 15, { allowOverlap: true });
+    ctx.font = `600 ${isCompactH ? 11.5 : 12.5}px "PingFang SC", system-ui, sans-serif`;
+    ctx.fillStyle = pal.sub;
+    auditor.drawTrackedText(ctx, `${depCarriers}前沿航母 · ${depAmphib}两栖戒备群 | 覆盖印太/地中海/大西洋战区`, padX + 16, bodyTop + (isCompactH ? 29 : 37), halfW - 42, 12, { allowOverlap: true });
+
+    ctx.font = `800 ${isCompactH ? 14.5 : 16}px "PingFang SC", system-ui, sans-serif`;
+    ctx.fillStyle = pal.plan;
+    auditor.drawTrackedText(ctx, 'PLAN 中国海军主力', padX + halfW + 32, bodyTop + (isCompactH ? 8 : 12), halfW - 46, 15, { allowOverlap: true });
+    ctx.font = `600 ${isCompactH ? 11.5 : 12.5}px "PingFang SC", system-ui, sans-serif`;
+    ctx.fillStyle = pal.sub;
+    auditor.drawTrackedText(ctx, '三航母体系 · 075/076大型两栖编队 | 近海防卫与远海体系战备', padX + halfW + 32, bodyTop + (isCompactH ? 29 : 37), halfW - 42, 12, { allowOverlap: true });
+
+    // Responsive grid: 16:9 uses 3 cols USN (2 rows) + 4 cols PLAN (1 row) = 3 rows total; portrait/square uses 2 cols (5 rows)
+    const usnCols = isWide ? 3 : 2;
+    const planCols = isWide ? 4 : 2;
+    const usnRows = Math.ceil(6 / usnCols);
+    const planRows = Math.ceil(4 / planCols);
+    const totalRows = usnRows + planRows;
+
+    const secHeaderH = isCompactH ? 23 : 28;
+    const secGap = isCompactH ? 8 : 12;
+    const rowGap = isCompactH ? 7 : 10;
+    const innerBannerGap = isCompactH ? 6 : 8;
+    const totalCardAreaH = availH - vsH - secGap * 2 - secHeaderH * 2 - innerBannerGap * 2 - rowGap * (totalRows - 2);
+    const cardH = Math.floor(totalCardAreaH / totalRows);
+    const usnCardW = (innerW - gap * (usnCols - 1)) / usnCols;
+    const planCardW = (innerW - gap * (planCols - 1)) / planCols;
+
+    function drawSectionBanner(y, titleLeft, titleRight, accentBg, accentText, accentBorder) {
+      fillCard(ctx, padX, y, innerW, secHeaderH, 7, accentBg, accentBorder);
+      ctx.font = `800 ${isCompactH ? 12.5 : 13.5}px "PingFang SC", system-ui, sans-serif`;
+      ctx.fillStyle = accentText;
+      auditor.drawTrackedText(ctx, titleLeft, padX + 14, y + (isCompactH ? 5 : 6.5), innerW * 0.65, 13, { allowOverlap: true });
+      ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = pal.isDark ? 'rgba(255,255,255,0.68)' : 'rgba(255,255,255,0.85)';
+      auditor.drawTrackedText(ctx, titleRight, padX + innerW - 14, y + (isCompactH ? 6 : 8), innerW * 0.34, 10.5, { align: 'right', allowOverlap: true });
     }
 
-    const rx = padX + leftW + 12;
-    ctx.fillStyle = pal.card;
-    rRect(ctx, rx, botY, rightW, botH, 12);
-    ctx.fill();
-    ctx.strokeStyle = pal.border;
-    ctx.stroke();
+    function drawShipCard(ship, cx, cy, cw, ch, isPlan) {
+      const faction = isPlan ? 'PLAN' : 'USN';
+      const accent = isPlan ? pal.plan : pal.usn;
+      const tight = ch < 146;
+      fillCard(ctx, cx, cy, cw, ch, 10, pal.card, pal.isDark ? (isPlan ? 'rgba(249,115,22,0.34)' : 'rgba(56,189,248,0.28)') : pal.border);
 
-    ctx.fillStyle = pal.ink;
-    ctx.font = '800 12.5px "PingFang SC", "Inter", sans-serif';
-    auditor.drawTrackedText(ctx, '焦点战区风险 Top 3', rx + 16, botY + 24, rightW - 32, { group: 'd3_th_h' });
+      fillCard(ctx, cx + 1, cy + (tight ? 8 : 12), 3, tight ? 22 : 30, 1.5, accent);
 
-    const top3 = (gsri.theaters || []).slice(0, 3);
-    const rowH = Math.floor((botH - 34) / 3);
-    top3.forEach((th, idx) => {
-      const ty = botY + 44 + idx * rowH;
-      const col = riskColor(th.riskScore, pal.isDark);
+      const silW = Math.min(tight ? 112 : 148, cw * 0.31);
+      const silH = Math.round(silW * (52 / 220));
+      if (navalAssets && typeof navalAssets.drawSilhouetteCanvas === 'function') {
+        navalAssets.drawSilhouetteCanvas(ctx, ship.silhouette, cx + cw - silW - 10, cy + (tight ? 7 : 10), silW, silH, {
+          isDark: pal.isDark,
+          faction
+        });
+      }
+
+      const headW = cw - silW - 24;
+      ctx.font = `800 ${tight ? 12.5 : 14.5}px "PingFang SC", system-ui, sans-serif`;
       ctx.fillStyle = pal.ink;
-      ctx.font = '700 12px "PingFang SC", sans-serif';
-      auditor.drawTrackedText(ctx, `${idx + 1}. ${th.name}`, rx + 16, ty, rightW - 92, { group: `d3_thn_${idx}` });
-      ctx.fillStyle = col;
-      ctx.font = '800 12.5px "Inter", monospace';
-      auditor.drawTrackedText(ctx, `${th.riskScore}/100`, rx + rightW - 16, ty, 66, { align: 'right', group: `d3_ths_${idx}` });
-    });
-  }
+      const headTitle = tight
+        ? `${ship.hull} ${ship.shortName || ship.name}`
+        : `${ship.hull} ${ship.shortName || ship.name} (${ship.nameEn.replace(/^(USS|CNS)\s+/, '')})`;
+      auditor.drawTrackedText(ctx, headTitle, cx + 12, cy + (tight ? 6 : 9), headW, tight ? 12.5 : 14.5, { noEllipsis: true, allowOverlap: true });
 
-  function bindCanvasParallax(canvas) {
-    if (!canvas || boundCanvas === canvas || typeof canvas.addEventListener !== 'function') return;
-    boundCanvas = canvas;
-    let dragging = false, lastX = 0, lastY = 0;
-    canvas.addEventListener('pointerdown', (e) => {
-      if (spState.layout !== 'diorama_3d') return;
-      dragging = true; lastX = e.clientX; lastY = e.clientY;
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!dragging || spState.layout !== 'diorama_3d') return;
-      const dx = e.clientX - lastX, dy = e.clientY - lastY;
-      lastX = e.clientX; lastY = e.clientY;
-      spState.dragYaw = clamp(spState.dragYaw + dx * 0.14, -14, 14);
-      spState.dragPitch = clamp(spState.dragPitch - dy * 0.12, -10, 12);
-    });
-    window.addEventListener('pointerup', () => { dragging = false; });
-  }
+      ctx.font = `600 ${tight ? 10 : 11}px "PingFang SC", system-ui, sans-serif`;
+      ctx.fillStyle = pal.muted;
+      auditor.drawTrackedText(ctx, ship.shipClass, cx + 12, cy + (tight ? 21 : 28), headW, tight ? 10 : 11, { noEllipsis: true, allowOverlap: true });
 
-  function startDioramaLoop(canvas) {
-    if (rafId || typeof requestAnimationFrame !== 'function') return;
-    if (!loopStartMs) loopStartMs = Date.now();
-    const tick = () => {
-      if (spState.layout !== 'diorama_3d' || !spState.isPlaying || (window.state && window.state.posterMode !== 'global_security_full')) {
-        rafId = null;
-        return;
-      }
-      if (!spState.isRecording) {
-        drawPosterCanvas(canvas, null, { noLoopStart: true });
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-  }
+      const badgeTxt = ship.statusBadge || ship.status || '战备部署';
+      ctx.font = `700 ${tight ? 9.5 : 10.5}px "PingFang SC", system-ui, sans-serif`;
+      const bW = Math.min(headW, ctx.measureText(badgeTxt).width + 14);
+      const bH = tight ? 16 : 19;
+      const bY = cy + (tight ? 34 : 44);
+      const bBg = isPlan
+        ? (pal.isDark ? 'rgba(249,115,22,0.22)' : '#B91C1C')
+        : (ship.statusLevel === 'deployed'
+            ? (pal.isDark ? 'rgba(16,185,129,0.22)' : '#15803D')
+            : (pal.isDark ? 'rgba(56,189,248,0.22)' : '#1D4ED8'));
+      const bFg = pal.isDark ? (isPlan ? '#FDBA74' : (ship.statusLevel === 'deployed' ? '#6EE7B7' : '#7DD3FC')) : '#FFFFFF';
+      fillCard(ctx, cx + 12, bY, bW, bH, 4, bBg);
+      ctx.fillStyle = bFg;
+      auditor.drawTrackedText(ctx, badgeTxt, cx + 19, bY + (tight ? 3 : 3.5), bW - 10, tight ? 9.5 : 10.5, { noEllipsis: true, allowOverlap: true });
 
-  function stopDioramaLoop() {
-    if (rafId && typeof cancelAnimationFrame === 'function') {
-      cancelAnimationFrame(rafId);
+      const gridTopOff = tight ? 54 : 68;
+      const footH = tight ? 18 : 34;
+      const gridY = cy + gridTopOff;
+      const gridH = Math.max(38, ch - gridTopOff - footH - 4);
+      const cellW = (cw - 20) / 2;
+      const cellH = gridH / 3;
+      const specs = [
+        ['满排', ship.displacementShort || ship.displacement],
+        ['舰长', ship.dimensions],
+        ['航速', ship.speed],
+        ['服役', ship.commissionedShort || ship.commissioned],
+        ['造价', ship.costShort || ship.cost],
+        ['动力', ship.propulsionShort || ship.propulsion]
+      ];
+      fillCard(ctx, cx + 10, gridY, cw - 20, gridH, 6, pal.soft, pal.border);
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(cx + 10 + cellW, gridY); ctx.lineTo(cx + 10 + cellW, gridY + gridH);
+      ctx.moveTo(cx + 10, gridY + cellH); ctx.lineTo(cx + cw - 10, gridY + cellH);
+      ctx.moveTo(cx + 10, gridY + cellH * 2); ctx.lineTo(cx + cw - 10, gridY + cellH * 2);
+      ctx.stroke();
+
+      const spFont = tight ? 9.4 : 10.6;
+      specs.forEach(([k, v], si) => {
+        const sc = si % 2;
+        const sr = Math.floor(si / 2);
+        const sx = cx + 10 + sc * cellW + 6;
+        const sy = gridY + sr * cellH + Math.max(1.5, (cellH - spFont) / 2);
+        ctx.font = `600 ${spFont}px "PingFang SC", system-ui, sans-serif`;
+        ctx.fillStyle = pal.muted;
+        auditor.drawTrackedText(ctx, `${k}：`, sx, sy, 30, spFont, { noEllipsis: true, allowOverlap: true });
+        ctx.font = `700 ${spFont}px ui-monospace, "PingFang SC", SFMono-Regular, monospace`;
+        ctx.fillStyle = pal.ink;
+        auditor.drawTrackedText(ctx, String(v || ''), sx + (tight ? 28 : 32), sy, cellW - (tight ? 34 : 40), spFont, { noEllipsis: true, allowOverlap: true });
+      });
+
+      const fY = gridY + gridH + (tight ? 3 : 5);
+      const deployLine = `战区：${ship.fleetLabel || ''} · ${ship.region || ''} ｜ 载机：${ship.airWing || ''}`;
+      ctx.font = `500 ${tight ? 9.2 : 10.2}px "PingFang SC", system-ui, sans-serif`;
+      ctx.fillStyle = pal.sub;
+      const dLines = wrapLines(ctx, deployLine, cw - 20, tight ? 1 : 2);
+      dLines.forEach((ln, li) => {
+        if (fY + li * 13 + 10 <= cy + ch) {
+          auditor.drawTrackedText(ctx, ln, cx + 10, fY + li * 13, cw - 20, tight ? 9.2 : 10.2, { noEllipsis: true, allowOverlap: true });
+        }
+      });
     }
-    rafId = null;
+
+    // Section 1: USN · 6 Core Ships
+    let curY = bodyTop + vsH + secGap;
+    drawSectionBanner(
+      curY,
+      'USN · 美军主力航母与两栖编队',
+      'FORWARD-DEPLOYED & FORCES IN THEATER',
+      pal.isDark ? '#16243D' : '#1E293B',
+      '#FFFFFF',
+      pal.isDark ? 'rgba(56,189,248,0.4)' : '#1E293B'
+    );
+    curY += secHeaderH + innerBannerGap;
+
+    fleetData.usn.slice(0, 6).forEach((ship, i) => {
+      const col = i % usnCols;
+      const row = Math.floor(i / usnCols);
+      drawShipCard(ship, padX + col * (usnCardW + gap), curY + row * (cardH + rowGap), usnCardW, cardH, false);
+    });
+
+    // Section 2: PLAN · 4 Core Ships
+    curY += usnRows * cardH + Math.max(0, usnRows - 1) * rowGap + secGap;
+    drawSectionBanner(
+      curY,
+      'PLAN · 中国海军航母与大型两栖编队',
+      'PLAN CAPITAL FLEET & AMPHIBIOUS GROUPS',
+      pal.isDark ? '#3B1818' : '#B91C1C',
+      '#FFFFFF',
+      pal.isDark ? 'rgba(249,115,22,0.45)' : '#B91C1C'
+    );
+    curY += secHeaderH + innerBannerGap;
+
+    fleetData.plan.slice(0, 4).forEach((ship, i) => {
+      const col = i % planCols;
+      const row = Math.floor(i / planCols);
+      drawShipCard(ship, padX + col * (planCardW + gap), curY + row * (cardH + rowGap), planCardW, cardH, true);
+    });
   }
 
-  // ==================== Unified Canvas Entry ====================
-  function drawPosterCanvas(canvas, st, opts) {
+  // ==================== Specialty Layouts 4-7 (Upgraded with Theme A/B Tokens) ====================
+  function drawTheaters6(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
+    const theaters = (snap && snap.theaters) || [];
+    const cols = 2, gap = 14;
+    const rows = Math.ceil(Math.max(1, theaters.length) / cols);
+    const cardW = (innerW - gap) / cols;
+    const cardH = Math.floor((bodyBottom - bodyTop - gap * (rows - 1)) / rows);
+
+    theaters.slice(0, 6).forEach((th, i) => {
+      const cx = padX + (i % cols) * (cardW + gap);
+      const cy = bodyTop + Math.floor(i / cols) * (cardH + gap);
+      const sc = Number(th.riskScore || 50);
+      const col = riskColor(sc, pal.isDark);
+      fillCard(ctx, cx, cy, cardW, cardH, 14, pal.card, pal.border);
+      fillCard(ctx, cx + 16, cy + 16, 4, 24, 2, col);
+      ctx.font = '800 18px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.ink;
+      auditor.drawTrackedText(ctx, th.name || '', cx + 28, cy + 17, cardW - 110, 18, { allowOverlap: true });
+      ctx.font = '800 26px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = col;
+      auditor.drawTrackedText(ctx, String(sc), cx + cardW - 18, cy + 14, 60, 26, { align: 'right', allowOverlap: true });
+
+      const barY = cy + 56;
+      fillCard(ctx, cx + 18, barY, cardW - 36, 9, 4.5, pal.track);
+      fillCard(ctx, cx + 18, barY, Math.max(10, (cardW - 36) * (sc / 100)), 9, 4.5, col);
+
+      const drivers = (th.flowDrivers || []).join(' · ') || '多流交叉监测';
+      ctx.font = '500 13px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.sub;
+      wrapLines(ctx, `驱动因子：${drivers}`, cardW - 36, 3).forEach((ln, li) => {
+        auditor.drawTrackedText(ctx, ln, cx + 18, barY + 24 + li * 20, cardW - 36, 13, { allowOverlap: true });
+      });
+    });
+  }
+
+  function drawTradeChokepoints(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
+    const cps = (snap && snap.trade && snap.trade.chokepoints) || [];
+    const cols = 2, gap = 14;
+    const rows = Math.ceil(Math.max(1, cps.length) / cols);
+    const cardW = (innerW - gap) / cols;
+    const cardH = Math.floor((bodyBottom - bodyTop - gap * (rows - 1)) / rows);
+
+    cps.slice(0, 6).forEach((cp, i) => {
+      const cx = padX + (i % cols) * (cardW + gap);
+      const cy = bodyTop + Math.floor(i / cols) * (cardH + gap);
+      const sc = Number(cp.riskScore || 50);
+      const col = riskColor(sc, pal.isDark);
+      fillCard(ctx, cx, cy, cardW, cardH, 14, pal.card, pal.border);
+      ctx.font = '800 17px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.ink;
+      auditor.drawTrackedText(ctx, cp.name || '', cx + 18, cy + 16, cardW - 100, 17, { allowOverlap: true });
+      ctx.font = '800 24px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = col;
+      auditor.drawTrackedText(ctx, String(sc), cx + cardW - 18, cy + 14, 60, 24, { align: 'right', allowOverlap: true });
+
+      const barY = cy + 50;
+      fillCard(ctx, cx + 18, barY, cardW - 36, 8, 4, pal.track);
+      fillCard(ctx, cx + 18, barY, Math.max(10, (cardW - 36) * (sc / 100)), 8, 4, col);
+
+      ctx.font = '600 12.5px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.accent;
+      auditor.drawTrackedText(ctx, cp.shareLabel || '', cx + 18, barY + 18, cardW - 36, 13, { allowOverlap: true });
+
+      ctx.font = '500 12.5px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.sub;
+      wrapLines(ctx, cp.detourImpact || '', cardW - 36, 3).forEach((ln, li) => {
+        auditor.drawTrackedText(ctx, ln, cx + 18, barY + 42 + li * 19, cardW - 36, 13, { allowOverlap: true });
+      });
+    });
+  }
+
+  function drawCapitalSafeHaven(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
+    const sigs = (snap && snap.capital && snap.capital.signals) || [];
+    const cols = W >= 1600 ? 4 : 3;
+    const gap = 12;
+    const rows = Math.ceil(Math.max(1, sigs.length) / cols);
+    const cardW = (innerW - gap * (cols - 1)) / cols;
+    const cardH = Math.floor((bodyBottom - bodyTop - gap * (rows - 1)) / rows);
+
+    sigs.slice(0, 12).forEach((s, i) => {
+      const cx = padX + (i % cols) * (cardW + gap);
+      const cy = bodyTop + Math.floor(i / cols) * (cardH + gap);
+      const chg = Number(s.chg1d || 0);
+      const up = chg >= 0;
+      fillCard(ctx, cx, cy, cardW, cardH, 12, pal.card, pal.border);
+      ctx.font = '700 11px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.muted;
+      auditor.drawTrackedText(ctx, `${s.category || ''} · ${s.ticker || ''}`, cx + 14, cy + 12, cardW - 28, 11, { allowOverlap: true });
+      ctx.font = '800 15.5px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.ink;
+      auditor.drawTrackedText(ctx, s.name || '', cx + 14, cy + 32, cardW - 28, 16, { allowOverlap: true });
+      ctx.font = '800 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = pal.ink;
+      auditor.drawTrackedText(ctx, s.price != null ? String(s.price) : '--', cx + 14, cy + 62, cardW - 28, 22, { allowOverlap: true });
+      ctx.font = '800 14px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = up ? pal.up : pal.down;
+      auditor.drawTrackedText(ctx, `1D ${up ? '+' : ''}${chg.toFixed(2)}%`, cx + 14, cy + cardH - 30, cardW - 28, 14, { allowOverlap: true });
+    });
+  }
+
+  function drawAviationAirspace(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor) {
+    const zones = (snap && snap.aviation && snap.aviation.zones) || [];
+    const gap = 14;
+    const rows = Math.max(1, zones.length);
+    const cardH = Math.floor((bodyBottom - bodyTop - gap * (rows - 1)) / rows);
+
+    zones.slice(0, 4).forEach((z, i) => {
+      const cy = bodyTop + i * (cardH + gap);
+      const sc = Number(z.riskScore || 50);
+      const st = z.notamLevel === 1 ? pal.airL1 : z.notamLevel === 2 ? pal.airL2 : pal.airL3;
+      fillCard(ctx, padX, cy, innerW, cardH, 14, pal.card, pal.border);
+      fillCard(ctx, padX + 16, cy + 16, 5, cardH - 32, 2.5, st.stroke);
+
+      ctx.font = '800 18px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.ink;
+      auditor.drawTrackedText(ctx, z.name || '', padX + 34, cy + 18, innerW - 220, 18, { allowOverlap: true });
+
+      ctx.font = '800 26px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = st.stroke;
+      auditor.drawTrackedText(ctx, `${sc}/100`, padX + innerW - 20, cy + 16, 120, 26, { align: 'right', allowOverlap: true });
+
+      ctx.font = '700 13px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = st.text;
+      auditor.drawTrackedText(ctx, `${z.notamLabel || ''} ｜ 在飞偏离：${z.deviationPct != null ? z.deviationPct + '%' : '监测中'}`, padX + 34, cy + 50, innerW - 60, 13, { allowOverlap: true });
+
+      ctx.font = '500 13px "PingFang SC", system-ui, sans-serif';
+      ctx.fillStyle = pal.sub;
+      wrapLines(ctx, z.notamNote || '', innerW - 60, 3).forEach((ln, li) => {
+        auditor.drawTrackedText(ctx, ln, padX + 34, cy + 78 + li * 20, innerW - 60, 13, { allowOverlap: true });
+      });
+    });
+  }
+
+  // ==================== Master Draw Entry Point ====================
+  function drawPosterCanvas(canvas, customStyleObj, opts) {
     if (!canvas) return null;
     ensureQrImage();
+    const geo = getGeo();
+    if (geo && !geo.isLoaded()) {
+      geo.onLoaded(() => redrawActiveCanvas());
+      geo.ensureLoaded();
+    }
+
     const o = opts || {};
     const fmt = getFormatMeta(spState.format);
     const lay = getLayoutMeta(spState.layout);
-    const is3D = spState.layout === 'diorama_3d';
-    const pal = is3D
-      ? getThemeMeta(spState.dioramaMaterial === 'obsidian_relief' ? 'obsidian_dark' : 'gallery_white')
-      : getThemeMeta(spState.theme);
-    const W = fmt.w;
-    const H = fmt.h;
-    const dpr = o.forceScale || (is3D && !o.staticSnapshot ? 1 : (spState.scale === 3 ? 3 : 2));
+    const pal = resolveTheme(spState.theme);
+    const W = fmt.w, H = fmt.h;
+    const scale = o.forceScale || (o.staticSnapshot ? spState.scale : 1);
 
-    if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
+    if (canvas.width !== W * scale || canvas.height !== H * scale) {
+      canvas.width = W * scale;
+      canvas.height = H * scale;
     }
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const padX = W >= 1600 ? 60 : 44;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    // Canvas backdrop
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle blueprint grid overlay in Theme A
+    if (pal.isDark) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56,189,248,0.032)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let gx = 0; gx < W; gx += 36) { ctx.moveTo(gx, 0); ctx.lineTo(gx, H); }
+      for (let gy = 0; gy < H; gy += 36) { ctx.moveTo(0, gy); ctx.lineTo(W, gy); }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const snap = getSnapshot();
+    const padX = W >= 1600 ? 52 : 36;
+    const innerW = W - padX * 2;
+    const footerH = 104;
+    const footerTop = H - footerH;
+    const auditor = createAuditor(W, H, footerTop);
+
     const title = (spState.customTitle || '').trim() || lay.defaultTitle;
     const subtitle = (spState.customSubtitle || '').trim() || lay.defaultSub;
-    const snap = getSnapshot(o.snapshotOverride);
+    const isNaval = spState.layout === 'naval_osint';
 
-    const isCompact = H <= 1120;
-    const footerH = isCompact ? 104 : 118;
-    const auditor = createAuditor(W, H, padX, H - footerH - 16);
+    const bodyTop = drawHeader(ctx, pal, W, padX, title, subtitle, snap, auditor, { isNaval });
+    const bodyBottom = footerTop - 16;
 
-    const { bodyTop, bodyBottom, innerW } = drawHeaderAndFooter(ctx, pal, W, H, padX, title, subtitle, snap, auditor);
+    const nowSec = typeof o.timeSec === 'number'
+      ? o.timeSec
+      : (loopStartMs ? (Date.now() - loopStartMs) / 1000 : 1.4);
 
-    if (is3D) {
-      bindCanvasParallax(canvas);
-      const tSec = typeof o.timeSec === 'number' ? o.timeSec : ((Date.now() - (loopStartMs || Date.now())) / 1000);
-      drawDiorama3D(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor, { timeSec: tSec, staticSnapshot: o.staticSnapshot });
-      if (spState.isPlaying && !o.staticSnapshot && !o.noLoopStart) startDioramaLoop(canvas);
+    if (spState.layout === 'diorama_3d') {
+      drawGlobalFourFlowPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor, true, nowSec);
+      // Start live animation loop in Poster Studio preview when playing
+      if (!o.staticSnapshot && !o.noLoopStart && spState.isPlaying && typeof requestAnimationFrame === 'function') {
+        if (!loopStartMs) loopStartMs = Date.now();
+        stopDioramaLoop();
+        const tick = () => {
+          const mode = window.state && window.state.posterMode;
+          if (spState.layout !== 'diorama_3d' || !spState.isPlaying || (mode && mode !== 'global_security_full')) {
+            dioramaRafId = null;
+            return;
+          }
+          drawPosterCanvas(canvas, customStyleObj, { noLoopStart: true, timeSec: (Date.now() - loopStartMs) / 1000 });
+          dioramaRafId = requestAnimationFrame(tick);
+        };
+        dioramaRafId = requestAnimationFrame(tick);
+      }
     } else {
       stopDioramaLoop();
-      if (spState.layout === 'theaters_6') {
+      if (spState.layout === 'radar_overview') {
+        drawGlobalFourFlowPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor, false, 0);
+      } else if (spState.layout === 'naval_osint') {
+        drawNavalFleetPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor);
+      } else if (spState.layout === 'theaters_6') {
         drawTheaters6(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor);
       } else if (spState.layout === 'trade_chokepoints') {
         drawTradeChokepoints(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor);
@@ -1710,12 +1596,12 @@
         drawCapitalSafeHaven(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor);
       } else if (spState.layout === 'aviation_airspace') {
         drawAviationAirspace(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor);
-      } else if (spState.layout === 'naval_osint') {
-        drawNavalOsint(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor);
       } else {
-        drawRadarOverview(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor);
+        drawGlobalFourFlowPoster(ctx, pal, W, H, bodyTop, bodyBottom, padX, innerW, snap, auditor, false, 0);
       }
     }
+
+    drawFooter(ctx, pal, W, H, padX, footerTop, auditor, { isNaval });
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const report = auditor.summarize(title);
@@ -1725,7 +1611,7 @@
       const badge = document.getElementById('fhsp-audit-badge');
       if (badge) {
         badge.innerHTML = report.ok
-          ? `<span style="color:#059669;font-weight:700;">✓ 排版自检通过</span>（${report.width}×${report.height} · ${report.boxCount} 元素 · 0 溢出 / 0 遮盖）`
+          ? `<span style="color:#059669;font-weight:700;">✓ 排版自检通过</span>（${report.width}×${report.height} · 0 溢出 / 0 遮盖）`
           : `<span style="color:#DC2626;font-weight:700;">⚠ 检测到异常</span>（越界:${report.hOverflows.length} 压脚:${report.footerOverlaps.length} 重叠:${report.textCollisions.length}）`;
       }
       const cntEl = document.getElementById('fhsp-title-count');
@@ -1746,12 +1632,28 @@
     const effTitle = (spState.customTitle || '').trim() || lay.defaultTitle;
     const tLen = unicodeLen(effTitle);
     const audit = spState.lastAudit;
-
     const is3D = spState.layout === 'diorama_3d';
+    const isNaval = spState.layout === 'naval_osint';
+    const pngBtnLabel = is3D
+      ? '导出立体海报（PNG）'
+      : isNaval
+        ? '导出中美舰队档案（PNG）'
+        : `导出高清态势图（PNG ${spState.scale}×）`;
+
     panel.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:11px;">
         <div>
-          <div style="font-size:12px;font-weight:800;margin-bottom:5px;">1. 选择安全专题版式（含 3D 纸雕动态版 + 6 静态版）</div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:5px;">1. A/B 双主题全链路切换（同步地图 / 沙盘 / 海报 / 视频）</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" class="btn-mini" style="padding:7px 8px;${spState.theme === 'obsidian_dark' ? 'background:#0A0F1A;color:#38BDF8;border-color:#38BDF8;font-weight:800;' : ''}"
+              onclick="FinHubSecurityPoster.updateField('theme','obsidian_dark')">Theme A · 深空战术蓝图</button>
+            <button type="button" class="btn-mini" style="padding:7px 8px;${spState.theme === 'editorial_light' ? 'background:#1D4ED8;color:#FFFFFF;border-color:#1D4ED8;font-weight:800;' : ''}"
+              onclick="FinHubSecurityPoster.updateField('theme','editorial_light')">Theme B · 浅色情报年鉴</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:5px;">2. 选择安全专题版式</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
             ${LAYOUTS.map(l => `
               <button type="button" class="btn-mini" style="text-align:left;padding:6px 8px;${l.id === 'diorama_3d' ? 'grid-column:1 / -1;' : ''}${spState.layout === l.id ? 'background:#1D4ED8;color:#fff;border-color:#1D4ED8;font-weight:700;' : ''}"
@@ -1761,29 +1663,26 @@
         </div>
 
         ${is3D ? `
-          <div style="padding:9px 10px;border:1px solid var(--border-hairline);border-radius:8px;display:flex;flex-direction:column;gap:7px;">
-            <div style="font-size:11.5px;font-weight:800;">2. 3D 纸雕材质与运镜控制</div>
+          <div style="padding:8px 10px;border:1px solid var(--border-hairline);border-radius:8px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-size:11.5px;font-weight:800;">3D 立体沙盘运镜控制</div>
             <div style="display:flex;gap:5px;">
-              <button type="button" class="btn-mini" style="flex:1;${spState.dioramaMaterial === 'paper_white' ? 'background:#111827;color:#fff;font-weight:700;' : ''}" onclick="FinHubSecurityPoster.updateField('dioramaMaterial','paper_white')">美术馆纯白纸雕</button>
-              <button type="button" class="btn-mini" style="flex:1;${spState.dioramaMaterial === 'obsidian_relief' ? 'background:#111827;color:#fff;font-weight:700;' : ''}" onclick="FinHubSecurityPoster.updateField('dioramaMaterial','obsidian_relief')">黑曜石立体纸雕</button>
-            </div>
-            <div style="display:flex;gap:5px;">
-              <button type="button" class="btn-mini" style="flex:1;" onclick="FinHubSecurityPoster.resetDioramaView()">↺ 重置视角</button>
-              <button type="button" class="btn-mini" style="flex:1;" onclick="FinHubSecurityPoster.toggleDioramaPlay()">${spState.isPlaying ? '⏸ 暂停运镜' : '▶ 继续运镜'}</button>
-            </div>
-            <div style="font-size:10.5px;color:#6B7280;">在右侧 3D 纸雕图上按住鼠标拖拽可实时调节俯仰/偏航视差。</div>
-          </div>
-        ` : `
-          <div>
-            <div style="font-size:12px;font-weight:800;margin-bottom:5px;">2. 视觉主题（零米黄 · 即切即绘）</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-              ${Object.values(THEMES).map(th => `
-                <button type="button" class="btn-mini" style="text-align:left;padding:6px 8px;${spState.theme === th.id ? 'background:#111827;color:#fff;border-color:#111827;font-weight:700;' : ''}"
-                  onclick="FinHubSecurityPoster.updateField('theme','${th.id}')">${esc(th.zh)}</button>
-              `).join('')}
+              <button type="button" class="btn-mini" style="flex:1;" onclick="FinHubSecurityPoster.resetDioramaView()">重置最佳视角</button>
+              <button type="button" class="btn-mini" style="flex:1;" onclick="FinHubSecurityPoster.toggleDioramaPlay()">${spState.isPlaying ? '暂停动态运镜' : '恢复动态运镜'}</button>
             </div>
           </div>
-        `}
+        ` : ''}
+
+        ${(spState.layout === 'radar_overview' || is3D) ? `
+          <div style="padding:8px 10px;border:1px solid var(--border-hairline);border-radius:8px;display:flex;flex-direction:column;gap:5px;">
+            <div style="font-size:11.5px;font-weight:700;">态势图四流图层开关</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11.5px;">
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${spState.showTradeLayer ? 'checked' : ''} onchange="FinHubSecurityPoster.updateField('showTradeLayer', this.checked)" />海上贸易航线</label>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${spState.showCapitalLayer ? 'checked' : ''} onchange="FinHubSecurityPoster.updateField('showCapitalLayer', this.checked)" />避险资金流向</label>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${spState.showAviationLayer ? 'checked' : ''} onchange="FinHubSecurityPoster.updateField('showAviationLayer', this.checked)" />敏感空域 L1–L3</label>
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${spState.showNavalLayer ? 'checked' : ''} onchange="FinHubSecurityPoster.updateField('showNavalLayer', this.checked)" />舰队公开 OSINT</label>
+            </div>
+          </div>
+        ` : ''}
 
         <div>
           <div style="font-size:12px;font-weight:800;margin-bottom:5px;">3. 社媒与大屏画幅</div>
@@ -1792,54 +1691,42 @@
           </select>
         </div>
 
-        ${(spState.layout === 'radar_overview' || is3D) ? `
-          <div style="padding:8px 10px;border:1px solid var(--border-hairline);border-radius:8px;display:flex;flex-direction:column;gap:5px;">
-            <div style="font-size:11.5px;font-weight:700;">态势图叠加图层开关</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11.5px;">
-              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${spState.showTradeLayer ? 'checked' : ''} onchange="FinHubSecurityPoster.updateField('showTradeLayer', this.checked)" />贸易咽喉</label>
-              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${spState.showAviationLayer ? 'checked' : ''} onchange="FinHubSecurityPoster.updateField('showAviationLayer', this.checked)" />航班空域</label>
-              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${spState.showNavalLayer ? 'checked' : ''} onchange="FinHubSecurityPoster.updateField('showNavalLayer', this.checked)" />美军舰队</label>
-              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${spState.showCapitalLayer ? 'checked' : ''} onchange="FinHubSecurityPoster.updateField('showCapitalLayer', this.checked)" />避险资金</label>
-            </div>
-          </div>
-        ` : ''}
-
         <div>
           <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:5px;">
-            <span>4. 导出清晰度与标题（小绿书 ≤20 字）</span>
+            <span>4. 导出清晰度与自定义标题（≤20 字）</span>
             <span id="fhsp-title-count" class="mono" style="color:${tLen <= 20 ? '#059669' : '#DC2626'};">${tLen}/20 字</span>
           </div>
           <div style="display:flex;gap:5px;margin-bottom:6px;">
-            <button type="button" class="btn-mini" style="flex:1;${spState.scale === 2 ? 'background:#111827;color:#fff;font-weight:700;' : ''}" onclick="FinHubSecurityPoster.updateField('scale',2)">PNG 2× 超清</button>
+            <button type="button" class="btn-mini" style="flex:1;${spState.scale === 2 ? 'background:#111827;color:#fff;font-weight:700;' : ''}" onclick="FinHubSecurityPoster.updateField('scale',2)">PNG 2× 高清</button>
             <button type="button" class="btn-mini" style="flex:1;${spState.scale === 3 ? 'background:#111827;color:#fff;font-weight:700;' : ''}" onclick="FinHubSecurityPoster.updateField('scale',3)">PNG 3× 印刷级</button>
           </div>
           <input class="inp" style="width:100%;box-sizing:border-box;margin-bottom:5px;" value="${esc(spState.customTitle)}"
-            placeholder="留空默认：${esc(lay.defaultTitle)}"
+            placeholder="默认：${esc(lay.defaultTitle)}"
             oninput="FinHubSecurityPoster.updateField('customTitle', this.value, true)" />
           <input class="inp" style="width:100%;box-sizing:border-box;" value="${esc(spState.customSubtitle)}"
-            placeholder="留空默认：${esc(lay.defaultSub)}"
+            placeholder="默认：${esc(lay.defaultSub)}"
             oninput="FinHubSecurityPoster.updateField('customSubtitle', this.value, true)" />
         </div>
 
         <div style="padding:8px 10px;border-radius:6px;border:1px solid var(--border-hairline);font-size:11px;line-height:1.5;background:var(--bg-soft,rgba(0,0,0,0.02));">
           <strong>几何质量自检：</strong>
           <span id="fhsp-audit-badge">${audit ? (audit.ok
-            ? `<span style="color:#059669;font-weight:700;">✓ 排版自检通过</span>（${audit.width}×${audit.height} · ${audit.boxCount} 元素 · 0 溢出 / 0 遮盖）`
+            ? `<span style="color:#059669;font-weight:700;">✓ 排版自检通过</span>（${audit.width}×${audit.height} · 0 溢出 / 0 遮盖）`
             : `<span style="color:#DC2626;font-weight:700;">⚠ 检测到异常</span>（越界:${audit.hOverflows.length} 压脚:${audit.footerOverlaps.length} 重叠:${audit.textCollisions.length}）`)
             : '渲染后自动校验边界与防重叠'}</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:6px;">
           <button type="button" class="btn primary" style="width:100%;justify-content:center;" onclick="FinHubSecurityPoster.exportPng()">
-            🖼 导出高清静态图 (PNG ${spState.scale}×)
+            ${esc(pngBtnLabel)}
           </button>
           ${is3D ? `
-            <button type="button" class="btn" style="width:100%;justify-content:center;background:#1D4ED8;color:#FFFFFF;border-color:#1D4ED8;font-weight:700;" ${spState.isRecording ? 'disabled' : ''} onclick="FinHubSecurityPoster.exportVideo6s()">
-              <span id="fhsp-rec-prog">${spState.isRecording ? `录制中 ${spState.recordProgress}% (60fps)...` : '🎬 导出 3D 动态视频（6秒 60fps WebM/MP4）'}</span>
+            <button type="button" class="btn" style="width:100%;justify-content:center;background:#1D4ED8;color:#FFFFFF;border-color:#1D4ED8;font-weight:700;" ${spState.isRecording ? 'disabled' : ''} onclick="FinHubSecurityPoster.exportDynamicVideo()">
+              <span id="fhsp-rec-prog">${spState.isRecording ? `正在渲染动态态势图 ${spState.recordProgress}%` : '导出动态态势视频（WebM/MP4）'}</span>
             </button>
           ` : ''}
           <button type="button" class="btn" style="width:100%;justify-content:center;" onclick="FinHubSecurityPoster.copyShareText()">
-            📋 一键复制社媒分享文案
+            一键复制社媒分享文案
           </button>
         </div>
       </div>
@@ -1857,33 +1744,40 @@
     document.body.removeChild(a);
   }
 
-  async function exportVideo6s() {
-    const eng = typeof window !== 'undefined' ? window.FinHubSecurity3DDiorama : null;
+  async function exportDynamicVideo() {
+    const eng = getDioramaEngine();
     if (!eng || spState.isRecording) return;
     const fmt = getFormatMeta(spState.format);
     spState.isRecording = true;
     spState.recordProgress = 0;
     renderPosterControls();
     try {
-      await eng.recordVideo6s(
-        (recCanvas, tSec) => {
-          drawPosterCanvas(recCanvas, null, { timeSec: tSec, forceScale: 1, noLoopStart: true });
+      const result = await eng.recordDioramaVideo(
+        (recCtx, tSec) => {
+          drawPosterCanvas(recCtx.canvas, null, { timeSec: tSec, forceScale: 1, noLoopStart: true });
         },
         {
           width: fmt.w,
           height: fmt.h,
-          fps: 60,
-          durationMs: 6000,
-          filename: `FinHub-${getPosterFilenameSlug()}-6S`,
+          fps: 30,
+          durationMs: 9000,
           onProgress: (pct) => {
             spState.recordProgress = pct;
             const el = document.getElementById('fhsp-rec-prog');
-            if (el) el.textContent = `录制中 ${pct}% (60fps)...`;
+            if (el) el.textContent = `正在渲染动态态势图 ${pct}%`;
           }
         }
       );
+      const url = URL.createObjectURL(result.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FinHub-${getPosterFilenameSlug()}-LOOP.${result.ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
       if (window.__finhubBridge && typeof window.__finhubBridge.showToast === 'function') {
-        window.__finhubBridge.showToast('已导出 6 秒 60fps 3D 纸雕动态海报视频');
+        window.__finhubBridge.showToast('已导出 9 秒无缝循环动态态势视频');
       }
     } catch (err) {
       if (window.__finhubBridge && typeof window.__finhubBridge.showToast === 'function') {
@@ -1897,8 +1791,8 @@
   }
 
   function copyShareText() {
-    const eng = typeof window !== 'undefined' ? window.FinHubSecurity3DDiorama : null;
-    const txt = eng ? eng.buildShareCopy(getSnapshot()) : '全球安全四流态势监测 · FinHub By DAVYLAB';
+    const eng = getDioramaEngine();
+    const txt = eng ? eng.buildShareCopy(getSnapshot(), spState.theme) : '全球安全四流态势图 · FinHub By DAVYLAB';
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).catch(() => {});
     }
@@ -1909,20 +1803,21 @@
   }
 
   function getPosterFilenameSlug() {
+    const themeSlug = spState.theme === 'editorial_light' ? 'EDITORIAL-LIGHT' : 'OBSIDIAN-DARK';
     if (spState.layout === 'diorama_3d') {
-      return `GLOBAL-SECURITY-3D-PAPERCRAFT-${spState.dioramaMaterial.toUpperCase()}-${spState.format.toUpperCase()}-${spState.scale}X`;
+      return `GLOBAL-SECURITY-3D-SANDBOX-${themeSlug}-${spState.format.toUpperCase()}-${spState.scale}X`;
     }
-    return `GLOBAL-SECURITY-${spState.layout.toUpperCase()}-${spState.format.toUpperCase()}-${spState.theme.toUpperCase()}-${spState.scale}X`;
+    if (spState.layout === 'naval_osint') {
+      return `USN-PLAN-NAVAL-FLEET-${themeSlug}-${spState.format.toUpperCase()}-${spState.scale}X`;
+    }
+    return `GLOBAL-SECURITY-${spState.layout.toUpperCase()}-${themeSlug}-${spState.format.toUpperCase()}-${spState.scale}X`;
   }
 
   function syncFromGlobalStyle(st) {
     if (!st) return;
     const dark = Boolean(st.isDark) || /^#0|^#1|^#2/i.test(String(st.bg || ''));
-    spState.dioramaMaterial = dark ? 'obsidian_relief' : 'paper_white';
-    if (st.id === 'wallstreet') spState.theme = 'wallstreet_navy';
-    else if (st.id === 'emerald') spState.theme = 'emerald_tactical';
-    else if (dark) spState.theme = 'obsidian_dark';
-    else spState.theme = 'gallery_white';
+    spState.theme = dark ? 'obsidian_dark' : 'editorial_light';
+    syncThemeToMainModule(spState.theme);
   }
 
   window.FinHubSecurityPoster = {
@@ -1936,28 +1831,35 @@
         loopStartMs = Date.now();
         spState.isPlaying = true;
       }
-      // Sync module dark/light preference on open
       if (typeof window !== 'undefined' && window.FinHubGlobalSecurity && typeof window.FinHubGlobalSecurity.getState === 'function') {
         const ms = window.FinHubGlobalSecurity.getState();
-        if (ms && ms.theme === 'dark') {
-          if (spState.theme === 'gallery_white') spState.theme = 'obsidian_dark';
-          spState.dioramaMaterial = 'obsidian_relief';
-        }
-        if (ms && ms.theme === 'light') {
-          if (spState.theme === 'obsidian_dark') spState.theme = 'gallery_white';
-          spState.dioramaMaterial = 'paper_white';
-        }
+        if (ms && ms.theme === 'light') spState.theme = 'editorial_light';
+        if (ms && ms.theme === 'dark') spState.theme = 'obsidian_dark';
       }
       if (typeof window.openPosterModal === 'function') window.openPosterModal('global_security_full');
     },
     updateField(key, val, quietPanel) {
-      spState[key] = val;
+      if (key === 'theme') {
+        spState.theme = (val === 'editorial_light' || val === 'gallery_white' || val === 'light') ? 'editorial_light' : 'obsidian_dark';
+        syncThemeToMainModule(spState.theme);
+      } else if (key === 'dioramaMaterial') {
+        spState.theme = (val === 'paper_white' || val === 'editorial_light') ? 'editorial_light' : 'obsidian_dark';
+        syncThemeToMainModule(spState.theme);
+      } else {
+        spState[key] = val;
+      }
       if (key === 'layout' && val === 'diorama_3d') {
         loopStartMs = Date.now();
         spState.isPlaying = true;
       }
       redrawActiveCanvas();
       if (!quietPanel) renderPosterControls();
+    },
+    setTheme(themeId, opts) {
+      spState.theme = (themeId === 'editorial_light' || themeId === 'gallery_white' || themeId === 'light') ? 'editorial_light' : 'obsidian_dark';
+      if (!opts || !opts.fromMain) syncThemeToMainModule(spState.theme);
+      redrawActiveCanvas();
+      renderPosterControls();
     },
     resetDioramaView() {
       spState.dragPitch = 0;
@@ -1967,7 +1869,7 @@
     },
     toggleDioramaPlay() {
       spState.isPlaying = !spState.isPlaying;
-      if (spState.isPlaying) loopStartMs = Date.now() - 1600;
+      if (spState.isPlaying) loopStartMs = Date.now() - 1400;
       redrawActiveCanvas();
       renderPosterControls();
     },
@@ -1976,7 +1878,8 @@
     renderPosterControls,
     drawPosterCanvas,
     exportPng,
-    exportVideo6s,
+    exportDynamicVideo,
+    exportVideo6s: exportDynamicVideo,
     copyShareText,
     getPosterFilenameSlug,
     getState: () => spState

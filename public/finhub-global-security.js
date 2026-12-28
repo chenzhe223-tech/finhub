@@ -11,8 +11,8 @@
     initialized: false,
     loading: false,
     aiLoading: false,
-    theme: (typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_THEME_KEY)) || 'light',
-    mapViewMode: '3d', // '3d' (6-layer animated papercraft) | '2d' (clickable SVG)
+    theme: (typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_THEME_KEY)) || 'dark',
+    mapViewMode: '3d', // '3d' (6-layer animated relief sandbox) | '2d' (clickable real-geo SVG)
     stagePlaying: true,
     stageDragPitch: 0,
     stageDragYaw: 0,
@@ -28,6 +28,7 @@
     aiBrief: null,
     selectedEntity: null, // { kind: 'chokepoint'|'airspace'|'naval'|'theater', id: string }
     navalSearch: '',
+    navalFactionFilter: 'all', // all | usn | plan
     navalStatusFilter: 'all', // all | deployed | underway | inport
     scenarioQuestion: '',
     showKeyConfig: false,
@@ -97,7 +98,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const tSec = (Date.now() - stageStartMs) / 1000;
       eng.renderDioramaStage(ctx, { x: 0, y: 0, w: W, h: H }, state.snapshot, {
-        material: state.theme === 'dark' ? 'obsidian_relief' : 'paper_white',
+        material: state.theme === 'dark' ? 'obsidian_dark' : 'editorial_light',
         layers: state.layers,
         timeSec: tSec,
         dragPitch: state.stageDragPitch,
@@ -290,6 +291,10 @@
       return;
     }
     state.initialized = true;
+    if (typeof window !== 'undefined' && window.FinHubWorldGeo) {
+      window.FinHubWorldGeo.onLoaded(() => render());
+      window.FinHubWorldGeo.ensureLoaded();
+    }
     try {
       const res = await fetch('/data/global-security-baseline.json');
       if (res.ok) {
@@ -360,9 +365,12 @@
     }
   }
 
-  function setTheme(next) {
+  function setTheme(next, opts) {
     state.theme = next === 'dark' ? 'dark' : 'light';
     try { localStorage.setItem(STORAGE_THEME_KEY, state.theme); } catch (_) {}
+    if ((!opts || !opts.fromPoster) && typeof window !== 'undefined' && window.FinHubSecurityPoster && typeof window.FinHubSecurityPoster.setTheme === 'function') {
+      window.FinHubSecurityPoster.setTheme(state.theme === 'dark' ? 'obsidian_dark' : 'editorial_light', { fromMain: true });
+    }
     render();
   }
 
@@ -398,112 +406,232 @@
   }
 
   function renderWorldMapSvg(snap) {
-    const routes = state.baseline?.tradeRoutes || [];
-    const capArcs = state.baseline?.capitalFlowArcs || [];
+    const geo = typeof window !== 'undefined' ? window.FinHubWorldGeo : null;
+    const isDark = state.theme === 'dark';
     const cps = snap?.flows?.trade?.chokepoints || [];
     const zones = snap?.flows?.aviation?.zones || [];
     const vessels = snap?.flows?.naval?.vessels || [];
     const sel = state.selectedEntity;
 
-    // Latitude/Longitude grid lines
-    const gridLines = [];
-    for (let lon = -150; lon <= 150; lon += 30) {
-      const [x] = proj(lon, 0);
-      gridLines.push(`<line x1="${x}" y1="0" x2="${x}" y2="460" stroke="var(--sec-map-grid)" stroke-width="0.7" />`);
-    }
-    for (let lat = -30; lat <= 60; lat += 30) {
-      const [, y] = proj(0, lat);
-      gridLines.push(`<line x1="0" y1="${y}" x2="960" y2="${y}" stroke="var(--sec-map-grid)" stroke-width="0.7" />`);
+    const toXY = (lon, lat) => (geo && typeof geo.projectRobinson === 'function' ? geo.projectRobinson(lon, lat) : proj(lon, lat));
+
+    // SVG defs: diagonal hatch patterns for L1/L2/L3 + directional arrowhead marker + soft light-mode coastline shadow
+    const capStart = isDark ? '#A855F7' : '#6D4AFF';
+    const capEnd = isDark ? '#38BDF8' : '#2563EB';
+    const tradeCol = isDark ? '#F59E0B' : '#D96B27';
+    const tradeHot = isDark ? '#FBBF24' : '#EA580C';
+    const usnCol = isDark ? '#38BDF8' : '#1D4ED8';
+
+    const defsSvg = `
+      <defs>
+        <pattern id="fh-hatch-l1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="${isDark ? 'rgba(248,113,113,0.48)' : 'rgba(220,38,38,0.38)'}" stroke-width="1.6" />
+        </pattern>
+        <pattern id="fh-hatch-l2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="${isDark ? 'rgba(251,191,36,0.45)' : 'rgba(217,119,6,0.36)'}" stroke-width="1.5" />
+        </pattern>
+        <pattern id="fh-hatch-l3" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="${isDark ? 'rgba(125,211,252,0.42)' : 'rgba(37,99,235,0.32)'}" stroke-width="1.5" />
+        </pattern>
+        <marker id="fh-cap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="${capEnd}" />
+        </marker>
+        <linearGradient id="fh-cap-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="${capStart}" />
+          <stop offset="100%" stop-color="${capEnd}" />
+        </linearGradient>
+        <filter id="fh-land-shadow" x="-2%" y="-2%" width="104%" height="106%">
+          <feDropShadow dx="1.5" dy="2.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="${isDark ? '0.45' : '0.12'}" />
+        </filter>
+      </defs>
+    `;
+
+    // Real Robinson 30° Graticule
+    let gridSvg = '';
+    if (geo && typeof geo.getGraticuleLines === 'function') {
+      const grat = geo.getGraticuleLines(30, 30);
+      const mPaths = grat.meridians.map(m =>
+        `<path d="${m.pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}" fill="none" stroke="var(--sec-map-grid)" stroke-width="0.75" />`
+      ).join('');
+      const pPaths = grat.parallels.map(p =>
+        `<path d="${p.pts.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' ')}" fill="none" stroke="var(--sec-map-grid)" stroke-width="0.75" />`
+      ).join('');
+      gridSvg = `<g data-layer="graticule">${mPaths}${pPaths}</g>`;
     }
 
-    const landSvg = WORLD_CONTINENTS.map(pts =>
-      `<path d="${polyPath(pts)}" fill="var(--sec-map-land)" stroke="var(--sec-map-land-stroke)" stroke-width="0.9" stroke-linejoin="round" />`
-    ).join('');
+    // Real Natural Earth 110m 176 Countries
+    const countries = (geo && geo.isLoaded()) ? geo.getCountries() : [];
+    const landSvg = countries.length
+      ? `<g data-layer="land" filter="url(#fh-land-shadow)">${countries.map(c =>
+          `<path d="${c.d}" fill="var(--sec-map-land)" stroke="var(--sec-map-land-stroke)" stroke-width="0.75" stroke-linejoin="round" />`
+        ).join('')}</g>`
+      : WORLD_CONTINENTS.map(pts =>
+          `<path d="${polyPath(pts)}" fill="var(--sec-map-land)" stroke="var(--sec-map-land-stroke)" stroke-width="0.9" stroke-linejoin="round" />`
+        ).join('');
 
-    // Layer 1: Trade routes & Chokepoints
+    // Layer 2: Sensitive Airspace Hatched Polygons (L1 / L2 / L3)
+    let aviationSvg = '';
+    if (state.layers.aviation && geo) {
+      const airDefs = geo.AIRSPACE_POLYGONS || {};
+      aviationSvg = `<g data-layer="aviation">` + zones.map(z => {
+        const def = airDefs[z.id];
+        if (!def) return '';
+        const pts = def.poly.map(ll => toXY(ll[0], ll[1]));
+        const polyStr = pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+        const col = def.level === 1 ? (isDark ? '#EF4444' : '#DC2626') : def.level === 2 ? (isDark ? '#F59E0B' : '#D97706') : (isDark ? '#38BDF8' : '#2563EB');
+        const fillBase = def.level === 1 ? (isDark ? 'rgba(239,68,68,0.22)' : 'rgba(220,38,38,0.14)') : def.level === 2 ? (isDark ? 'rgba(245,158,11,0.20)' : 'rgba(217,119,6,0.14)') : (isDark ? 'rgba(56,189,248,0.18)' : 'rgba(37,99,235,0.12)');
+        const patId = def.level === 1 ? 'fh-hatch-l1' : def.level === 2 ? 'fh-hatch-l2' : 'fh-hatch-l3';
+        const isSel = sel?.kind === 'airspace' && sel.id === z.id;
+        let cx = 0, cy = 0;
+        pts.forEach(p => { cx += p[0]; cy += p[1]; });
+        cx /= pts.length; cy /= pts.length;
+        return `
+          <g style="cursor:pointer" onclick="window.FinHubGlobalSecurity.selectEntity('airspace','${esc(z.id)}')">
+            <polygon points="${polyStr}" fill="${fillBase}" stroke="${col}" stroke-width="${isSel ? 2.1 : 1.25}" />
+            <polygon points="${polyStr}" fill="url(#${patId})" />
+            <text x="${cx.toFixed(1)}" y="${(cy + 3).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="${col}">${esc(def.badge)}</text>
+          </g>
+        `;
+      }).join('') + `</g>`;
+    }
+
+    // Layer 1: Maritime Trade Lanes (strict ±180° antimeridian splitting — zero cross-screen straight lines)
     let tradeSvg = '';
-    if (state.layers.trade) {
-      const routePaths = routes.map(r => {
-        const cp = cps.find(c => c.id === r.chokepointId);
-        const col = cp ? riskColor(cp.riskScore) : '#0284C7';
-        return `<path d="${linePath(r.points)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-opacity="0.55" stroke-dasharray="4 4" />`;
+    if (state.layers.trade && geo) {
+      const cpScoreMap = {};
+      cps.forEach(c => { cpScoreMap[c.id] = Number(c.riskScore || 50); });
+      const routePaths = (geo.REAL_TRADE_ROUTES || []).map(r => {
+        const risk = cpScoreMap[r.chokepointId] || 50;
+        const lw = r.detour ? 1.8 : (2.3 + (risk / 100) * 1.9);
+        const col = risk >= 60 ? tradeHot : tradeCol;
+        const segs = geo.splitRouteAtAntimeridian(r.points);
+        return segs.map(seg => {
+          const pts = seg.map(ll => toXY(ll[0], ll[1]));
+          const d = geo.pointsToSmoothSvgPath(pts);
+          const dash = r.detour ? 'stroke-dasharray="5 4"' : '';
+          return `
+            <path d="${d}" fill="none" stroke="${col}" stroke-opacity="0.22" stroke-width="${(lw * 2.2).toFixed(1)}" stroke-linecap="round" ${dash} />
+            <path d="${d}" fill="none" stroke="${col}" stroke-opacity="0.92" stroke-width="${lw.toFixed(1)}" stroke-linecap="round" ${dash} />
+          `;
+        }).join('');
       }).join('');
-      const cpNodes = cps.map(cp => {
-        const [x, y] = proj(cp.lon, cp.lat);
+
+      // Collision-free leader-line callout pills for all 6 chokepoints
+      const rawCallouts = cps.map(cp => {
+        const [px, py] = toXY(cp.lon, cp.lat);
+        const anchor = geo.CHOKEPOINT_CALLOUT_ANCHORS[cp.id] || { dx: 0, dy: -34, shortZh: cp.name.split('/')[0].trim() };
+        const bw = Math.max(66, anchor.shortZh.length * 10.5 + 22);
+        const bh = 34;
+        return { cp, shortZh: anchor.shortZh, px, py, bx: px + anchor.dx - bw / 2, by: py + anchor.dy - bh / 2, bw, bh };
+      });
+      const placed = geo.resolveCalloutCollisions(rawCallouts, { x: 8, y: 8, w: 944, h: 454 });
+
+      const cpNodes = placed.map(it => {
+        const cp = it.cp;
         const col = riskColor(cp.riskScore);
         const isSel = sel?.kind === 'chokepoint' && sel.id === cp.id;
+        const cx = it.bx + it.bw / 2;
+        const cy = it.by + it.bh / 2;
         return `
           <g style="cursor:pointer" onclick="window.FinHubGlobalSecurity.selectEntity('chokepoint','${esc(cp.id)}')">
-            <circle cx="${x}" cy="${y}" r="${isSel ? 13 : 10}" fill="${col}" fill-opacity="0.22" />
-            <circle cx="${x}" cy="${y}" r="${isSel ? 6.5 : 5}" fill="${col}" stroke="#FFFFFF" stroke-width="1.5" />
-            <text x="${x + 9}" y="${y + 3}" font-size="9.5" font-weight="700" fill="var(--sec-text)">${esc(cp.name.split('/')[0].trim())} ${cp.riskScore}</text>
+            <line x1="${it.px.toFixed(1)}" y1="${it.py.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="${isDark ? 'rgba(245,158,11,0.55)' : 'rgba(100,116,139,0.55)'}" stroke-width="1.15" />
+            <circle cx="${it.px.toFixed(1)}" cy="${it.py.toFixed(1)}" r="${isSel ? 12 : 9.5}" fill="${col}" fill-opacity="0.26" />
+            <circle cx="${it.px.toFixed(1)}" cy="${it.py.toFixed(1)}" r="${isSel ? 6 : 5}" fill="${col}" stroke="#FFFFFF" stroke-width="1.4" />
+            <rect x="${it.bx.toFixed(1)}" y="${it.by.toFixed(1)}" width="${it.bw.toFixed(1)}" height="${it.bh}" rx="6"
+              fill="${isDark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.96)'}"
+              stroke="${isSel ? col : (isDark ? 'rgba(148,163,184,0.34)' : '#CBD5E1')}" stroke-width="${isSel ? 1.6 : 1}" />
+            <text x="${cx.toFixed(1)}" y="${(it.by + 13).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--sec-text)">${esc(it.shortZh)}</text>
+            <text x="${cx.toFixed(1)}" y="${(it.by + 27).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${col}">${cp.riskScore}</text>
           </g>
         `;
       }).join('');
       tradeSvg = `<g data-layer="trade">${routePaths}${cpNodes}</g>`;
     }
 
-    // Layer 2: Aviation FIR Bounding Boxes
-    let aviationSvg = '';
-    if (state.layers.aviation) {
-      aviationSvg = `<g data-layer="aviation">` + zones.map(z => {
-        const [x1, y1] = proj(z.bbox.lomin, z.bbox.lamax);
-        const [x2, y2] = proj(z.bbox.lomax, z.bbox.lamin);
-        const w = Math.max(12, x2 - x1);
-        const h = Math.max(12, y2 - y1);
-        const col = z.notamLevel === 1 ? '#DC2626' : z.notamLevel === 2 ? '#D97706' : '#0284C7';
-        const isSel = sel?.kind === 'airspace' && sel.id === z.id;
-        const countTxt = Number.isFinite(z.liveFlights) ? `${z.liveFlights}架` : `L${z.notamLevel}`;
-        return `
-          <g style="cursor:pointer" onclick="window.FinHubGlobalSecurity.selectEntity('airspace','${esc(z.id)}')">
-            <rect x="${x1}" y="${y1}" width="${w}" height="${h}" rx="4" fill="${col}" fill-opacity="${isSel ? 0.22 : 0.11}" stroke="${col}" stroke-width="${isSel ? 1.8 : 1.1}" stroke-dasharray="3 2" />
-            <text x="${x1 + 4}" y="${y1 + 11}" font-size="8.5" font-weight="700" fill="${col}">✈ ${esc(countTxt)}</text>
-          </g>
-        `;
-      }).join('') + `</g>`;
-    }
-
-    // Layer 3: Capital Flow Risk-Off Arcs
+    // Layer 3: Elevated Safe-Haven Capital Flow Arcs + Financial Hubs
     let capitalSvg = '';
-    if (state.layers.capital) {
-      const capColor = state.theme === 'dark' ? '#A78BFA' : '#7C3AED';
-      capitalSvg = `<g data-layer="capital">` + capArcs.map(a => {
-        const d = curvedArcPath(a.from, a.to);
-        const [tx, ty] = proj(a.to[0], a.to[1]);
+    if (state.layers.capital && geo) {
+      const arcs = (geo.REAL_CAPITAL_ARCS || []).map(a => {
+        const [x1, y1] = toXY(a.from[0], a.from[1]);
+        const [x2, y2] = toXY(a.to[0], a.to[1]);
+        const mx = (x1 + x2) / 2;
+        const my = Math.min(y1, y2) - (a.lift2d || 44);
+        return `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="url(#fh-cap-grad)" stroke-width="2" stroke-opacity="0.88" stroke-dasharray="6 4" marker-end="url(#fh-cap-arrow)" />`;
+      }).join('');
+      const hubs = (geo.SAFE_HAVEN_HUBS || []).map(h => {
+        const [hx, hy] = toXY(h.lon, h.lat);
+        const dx = h.align === 'right' ? -7 : 7;
+        const anchor = h.align === 'right' ? 'end' : 'start';
         return `
-          <path d="${d}" fill="none" stroke="${capColor}" stroke-width="1.5" stroke-opacity="0.65" stroke-dasharray="6 3" />
-          <circle cx="${tx}" cy="${ty}" r="3.5" fill="${capColor}" />
+          <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="3.2" fill="${capEnd}" stroke="#FFFFFF" stroke-width="1" />
+          <text x="${(hx + dx).toFixed(1)}" y="${(hy + (h.id === 'nyc' ? 11 : -6)).toFixed(1)}" text-anchor="${anchor}" font-size="9.5" font-weight="700" fill="${isDark ? '#E2E8F0' : '#1E293B'}">${esc(h.name)}</text>
         `;
-      }).join('') + `</g>`;
+      }).join('');
+      capitalSvg = `<g data-layer="capital">${arcs}${hubs}</g>`;
     }
 
-    // Layer 4: US Naval Fleet OSINT (AOR Centroids)
+    // Layer 4: US Naval Fleet OSINT Diamond Beacons
     let navalSvg = '';
     if (state.layers.naval) {
-      navalSvg = `<g data-layer="naval">` + vessels.filter(v => v.statusLevel !== 'inport').map(v => {
-        const [x, y] = proj(v.lon, v.lat);
+      const offsets = (geo && geo.NAVAL_MAP_OFFSETS) || {};
+      const shown = vessels.filter(v => v.statusLevel !== 'inport');
+      navalSvg = `<g data-layer="naval">` + shown.map(v => {
+        const pos = offsets[v.hull] || { lon: v.lon, lat: v.lat, dx: 0, dy: 14 };
+        const [x, y] = toXY(pos.lon, pos.lat);
         const isSel = sel?.kind === 'naval' && sel.id === v.hull;
-        const fill = v.statusLevel === 'deployed' ? '#1D4ED8' : '#64748B';
-        const pts = `${x},${y - 6.5} ${x + 6.5},${y} ${x},${y + 6.5} ${x - 6.5},${y}`;
+        const pts = `${x.toFixed(1)},${(y - 6.5).toFixed(1)} ${(x + 6.5).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y + 6.5).toFixed(1)} ${(x - 6.5).toFixed(1)},${y.toFixed(1)}`;
         return `
           <g style="cursor:pointer" onclick="window.FinHubGlobalSecurity.selectEntity('naval','${esc(v.hull)}')">
-            ${isSel ? `<circle cx="${x}" cy="${y}" r="11" fill="#3B82F6" fill-opacity="0.25" />` : ''}
-            <polygon points="${pts}" fill="${fill}" stroke="#FFFFFF" stroke-width="1.3" />
-            <text x="${x - 16}" y="${y - 9}" font-size="8.5" font-weight="800" fill="${state.theme === 'dark' ? '#93C5FD' : '#1E3A8A'}">${esc(v.hull)}</text>
+            ${isSel ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="${usnCol}" fill-opacity="0.28" />` : ''}
+            <polygon points="${pts}" fill="${usnCol}" stroke="#FFFFFF" stroke-width="1.3" />
+            <text x="${(x + (pos.dx || 0) * 0.35).toFixed(1)}" y="${(y + 15).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="${isDark ? '#BAE6FD' : '#1E3A8A'}">${esc(v.hull)}</text>
           </g>
         `;
       }).join('') + `</g>`;
     }
 
     return `
-      <svg viewBox="0 0 960 460" role="img" aria-label="全球四流安全态势图">
-        ${gridLines.join('')}
+      <svg viewBox="0 0 960 470" role="img" aria-label="全球安全四流态势图">
+        ${defsSvg}
+        ${gridSvg}
         ${landSvg}
         ${aviationSvg}
-        ${capitalSvg}
         ${tradeSvg}
+        ${capitalSvg}
         ${navalSvg}
       </svg>
+    `;
+  }
+
+  function renderFiveItemLegendHtml() {
+    const isDark = state.theme === 'dark';
+    const tradeCol = isDark ? '#F59E0B' : '#D96B27';
+    const capCol = isDark ? '#A855F7' : '#6D4AFF';
+    const airCol = isDark ? '#EF4444' : '#DC2626';
+    const usnCol = isDark ? '#38BDF8' : '#1D4ED8';
+    return `
+      <div class="fh-sec-legend-bar" aria-label="全球安全四流图例">
+        <div class="fh-sec-legend-item">
+          <svg width="24" height="14" viewBox="0 0 24 14"><line x1="1" y1="7" x2="23" y2="7" stroke="${tradeCol}" stroke-width="3.2" stroke-linecap="round" /></svg>
+          <span><strong>海上贸易航线</strong><em>线宽=咽喉承压</em></span>
+        </div>
+        <div class="fh-sec-legend-item">
+          <svg width="26" height="14" viewBox="0 0 26 14"><path d="M1 11 Q13 0 22 7" fill="none" stroke="${capCol}" stroke-width="2" stroke-dasharray="3.5 2.5" /><polygon points="25,8 19,4 20,10" fill="${usnCol}" /></svg>
+          <span><strong>避险资金流向</strong><em>流向避险枢纽</em></span>
+        </div>
+        <div class="fh-sec-legend-item">
+          <svg width="20" height="14" viewBox="0 0 20 14"><rect x="1" y="1" width="18" height="12" rx="2.5" fill="${airCol}26" stroke="${airCol}" stroke-width="1.2" /><line x1="3" y1="13" x2="11" y2="1" stroke="${airCol}" stroke-width="1.1" /><line x1="9" y1="13" x2="17" y2="1" stroke="${airCol}" stroke-width="1.1" /></svg>
+          <span><strong>敏感/禁飞空域</strong><em>L1–L3 分级</em></span>
+        </div>
+        <div class="fh-sec-legend-item">
+          <svg width="18" height="14" viewBox="0 0 18 14"><circle cx="9" cy="7" r="6" fill="${tradeCol}33" /><circle cx="9" cy="7" r="3.6" fill="${tradeCol}" /><circle cx="9" cy="7" r="1.4" fill="#FFF" /></svg>
+          <span><strong>全球贸易咽喉节点</strong><em>数值=风险分</em></span>
+        </div>
+        <div class="fh-sec-legend-item">
+          <svg width="16" height="14" viewBox="0 0 16 14"><polygon points="8,1 14,7 8,13 2,7" fill="${usnCol}" stroke="#FFF" stroke-width="1" /></svg>
+          <span><strong>舰队公开战区 OSINT</strong><em>非实时 GPS</em></span>
+        </div>
+      </div>
     `;
   }
 
@@ -759,58 +887,119 @@
       `;
     }
 
-    // Tab 5: US Naval Fleet OSINT (IME-safe search + status filter)
+    // Tab 5: USN & PLAN Capital Fleet Public Dossier (IME-safe search + 6-cell specs + blueprint silhouettes)
     const nav = snap.flows?.naval || {};
+    const assets = typeof window !== 'undefined' ? window.FinHubNavalAssets : null;
+    const isDark = state.theme === 'dark';
+    const usnAll = assets ? assets.mergeUsnWithOsint(nav.vessels || []) : (nav.vessels || []);
+    const planAll = assets ? assets.PLAN_FLEET : [];
+
     const q = state.navalSearch.trim().toLowerCase();
-    const filtered = (nav.vessels || []).filter(v => {
-      if (state.navalStatusFilter !== 'all' && v.statusLevel !== state.navalStatusFilter) return false;
+    const matchShip = (s) => {
+      if (state.navalStatusFilter !== 'all' && s.statusLevel !== state.navalStatusFilter) return false;
       if (!q) return true;
-      return `${v.hull} ${v.name} ${v.nameEn} ${v.fleet} ${v.region} ${v.homeport} ${v.status}`.toLowerCase().includes(q);
-    });
+      return `${s.hull} ${s.name} ${s.nameEn || ''} ${s.shipClass || ''} ${s.fleetLabel || ''} ${s.region || ''} ${s.status || ''} ${s.airWing || ''}`.toLowerCase().includes(q);
+    };
+
+    const showUsn = state.navalFactionFilter === 'all' || state.navalFactionFilter === 'usn';
+    const showPlan = state.navalFactionFilter === 'all' || state.navalFactionFilter === 'plan';
+    const filteredUsn = showUsn ? usnAll.filter(matchShip) : [];
+    const filteredPlan = showPlan ? planAll.filter(matchShip) : [];
+
+    const renderShipCard = (s, isPlan) => {
+      const faction = isPlan ? 'PLAN' : 'USN';
+      const silHtml = assets ? assets.renderSilhouetteSvg(s.silhouette, { isDark, faction, width: 126, height: 30 }) : '';
+      const badgeBg = isPlan
+        ? (isDark ? 'rgba(249,115,22,0.20)' : '#B91C1C')
+        : (s.statusLevel === 'deployed'
+            ? (isDark ? 'rgba(16,185,129,0.20)' : '#15803D')
+            : (isDark ? 'rgba(56,189,248,0.20)' : '#1D4ED8'));
+      const badgeFg = isDark ? (isPlan ? '#FDBA74' : (s.statusLevel === 'deployed' ? '#6EE7B7' : '#7DD3FC')) : '#FFFFFF';
+      return `
+        <div class="fh-sec-card fh-sec-ship-card ${isPlan ? 'plan' : 'usn'}" ${!isPlan ? `style="cursor:pointer" onclick="window.FinHubGlobalSecurity.selectEntity('naval','${esc(s.hull)}')"` : ''}>
+          <div class="fh-sec-ship-head">
+            <div class="fh-sec-ship-title-col">
+              <div class="fh-sec-card-title">${esc(s.hull)} ${esc(s.name)} <span style="font-weight:500;font-size:11.5px;color:var(--sec-text-muted)">(${esc(s.nameEn || '')})</span></div>
+              <div class="fh-sec-card-sub">${esc(s.shipClass || '')}</div>
+              <span class="fh-sec-ship-badge" style="background:${badgeBg};color:${badgeFg}">${esc(s.statusBadge || s.status || '战备部署')}</span>
+            </div>
+            <div class="fh-sec-ship-sil">${silHtml}</div>
+          </div>
+          <div class="fh-sec-spec-grid">
+            <div><span>满载排水量</span><strong>${esc(s.displacement || '—')}</strong></div>
+            <div><span>舰长 × 舰宽</span><strong>${esc(s.dimensions || '—')}</strong></div>
+            <div><span>最高航速</span><strong>${esc(s.speed || '—')}</strong></div>
+            <div><span>服役年份</span><strong>${esc(s.commissioned || '—')}</strong></div>
+            <div><span>单舰造价</span><strong>${esc(s.cost || '—')}</strong></div>
+            <div><span>动力与起飞/弹射</span><strong>${esc(s.propulsion || '—')}</strong></div>
+          </div>
+          <div class="fh-sec-ship-deploy">
+            <div><strong>所属战区/舰队：</strong>${esc(s.fleetLabel || '')} · ${esc(s.region || '')}</div>
+            <div><strong>核心载机/两栖编制：</strong>${esc(s.airWing || '')}</div>
+          </div>
+        </div>
+      `;
+    };
 
     return `
+      <div class="fh-sec-naval-vs">
+        <div class="fh-sec-vs-side usn">
+          <div class="fh-sec-vs-title">USN 美军主力编队</div>
+          <div class="fh-sec-vs-sub">${nav.deployedCarriersCount ?? 4} 前沿航母 · 2 两栖戒备群 · 覆盖印太 / 地中海 / 大西洋战区（共 ${usnAll.length} 艘主力舰）</div>
+        </div>
+        <div class="fh-sec-vs-badge">VS</div>
+        <div class="fh-sec-vs-side plan">
+          <div class="fh-sec-vs-title">PLAN 中国海军主力</div>
+          <div class="fh-sec-vs-sub">三航母体系（福建/山东/辽宁）· 076 四川舰 + 075 型四舰（共 ${planAll.length} 艘主力舰）</div>
+        </div>
+      </div>
+
       <div class="fh-sec-toolbar">
         <input
           id="fh-sec-naval-search"
           class="fh-sec-input"
           type="text"
           value="${esc(state.navalSearch)}"
-          placeholder="搜索美军航母/舰队（如：华盛顿、林肯、第7舰队、红海、CVN-73）..."
+          placeholder="搜索中美主力舰（如：福建舰、四川舰、075、福特、华盛顿、CVN-73、红海）..."
           oncompositionstart="window.FinHubGlobalSecurity.onImeStart('naval')"
           oncompositionend="window.FinHubGlobalSecurity.onImeEnd('naval', this)"
           oninput="window.FinHubGlobalSecurity.onSearchInput('naval', this, event)"
         />
-        <select class="fh-sec-select" onchange="window.FinHubGlobalSecurity.setNavalFilter(this.value)">
-          <option value="all" ${state.navalStatusFilter === 'all' ? 'selected' : ''}>全部状态 (${(nav.vessels || []).length})</option>
-          <option value="deployed" ${state.navalStatusFilter === 'deployed' ? 'selected' : ''}>海外战区部署</option>
-          <option value="underway" ${state.navalStatusFilter === 'underway' ? 'selected' : ''}>演训机动</option>
-          <option value="inport" ${state.navalStatusFilter === 'inport' ? 'selected' : ''}>母港维护/休整</option>
+        <select class="fh-sec-select" onchange="window.FinHubGlobalSecurity.setNavalFaction(this.value)">
+          <option value="all" ${state.navalFactionFilter === 'all' ? 'selected' : ''}>全部舰队 (${usnAll.length + planAll.length})</option>
+          <option value="usn" ${state.navalFactionFilter === 'usn' ? 'selected' : ''}>USN 美军主力 (${usnAll.length})</option>
+          <option value="plan" ${state.navalFactionFilter === 'plan' ? 'selected' : ''}>PLAN 中国海军 (${planAll.length})</option>
         </select>
-        <span class="fh-sec-source-tag osint">${esc(nav.sourceLabel || 'USNI/GDELT 战区 OSINT')}</span>
+        <select class="fh-sec-select" onchange="window.FinHubGlobalSecurity.setNavalFilter(this.value)">
+          <option value="all" ${state.navalStatusFilter === 'all' ? 'selected' : ''}>全部战备状态</option>
+          <option value="deployed" ${state.navalStatusFilter === 'deployed' ? 'selected' : ''}>前沿/常态战备</option>
+          <option value="underway" ${state.navalStatusFilter === 'underway' ? 'selected' : ''}>演训/海试推进</option>
+          <option value="inport" ${state.navalStatusFilter === 'inport' ? 'selected' : ''}>母港维护休整</option>
+        </select>
+        <button class="fh-sec-btn primary" onclick="window.FinHubGlobalSecurity.openPoster('naval_osint')">导出中美舰队档案（PNG）</button>
       </div>
-      <div class="fh-sec-grid-2">
-        ${filtered.map(v => {
-          const stColor = v.statusLevel === 'deployed' ? '#EA580C' : v.statusLevel === 'underway' ? '#2563EB' : '#6B7280';
-          return `
-            <div class="fh-sec-card" style="cursor:pointer" onclick="window.FinHubGlobalSecurity.selectEntity('naval','${esc(v.hull)}')">
-              <div class="fh-sec-card-head">
-                <div>
-                  <div class="fh-sec-card-title">${esc(v.hull)} · ${esc(v.name)} <span style="font-weight:500;font-size:11.5px;color:var(--sec-text-muted)">${esc(v.nameEn)}</span></div>
-                  <div class="fh-sec-card-sub">第 ${esc(v.fleet)} 舰队 · 母港：${esc(v.homeport)} · ${v.type === 'ARG' ? '两栖戒备群' : '核动力航母打击群'}</div>
-                </div>
-                <span class="fh-sec-badge" style="background:${stColor}22;color:${stColor}">${esc(v.status)}</span>
-              </div>
-              <div class="fh-sec-card-sub"><strong>公开海域（战区级）：</strong>${esc(v.region)}</div>
-              ${v.latestIntel ? `
-                <a class="fh-sec-alert-link" href="${esc(safeHref(v.latestIntel.url))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
-                  <span>${esc(v.latestIntel.title.slice(0, 92))}</span>
-                  <span style="white-space:nowrap;opacity:0.75">${esc(v.latestIntel.source)} · ${esc(v.latestIntel.date)}</span>
-                </a>
-              ` : `<div class="fh-sec-card-sub">来源：USNI 公开舰队基线档案（非实时 GPS）</div>`}
-            </div>
-          `;
-        }).join('') || `<div class="fh-sec-card"><div class="fh-sec-card-sub">未匹配到符合条件的美军舰队记录。</div></div>`}
-      </div>
+
+      ${filteredUsn.length ? `
+        <div class="fh-sec-faction-banner usn">
+          <span>USN · 美军主力航母与两栖编队 (${filteredUsn.length})</span>
+          <span class="mono" style="font-size:11px;opacity:0.8;">FORWARD-DEPLOYED & FORCES IN THEATER</span>
+        </div>
+        <div class="fh-sec-grid-2" style="margin-bottom:14px;">
+          ${filteredUsn.map(s => renderShipCard(s, false)).join('')}
+        </div>
+      ` : ''}
+
+      ${filteredPlan.length ? `
+        <div class="fh-sec-faction-banner plan">
+          <span>PLAN · 中国海军航母与大型两栖编队 (${filteredPlan.length})</span>
+          <span class="mono" style="font-size:11px;opacity:0.85;">PLAN CAPITAL FLEET & AMPHIBIOUS GROUPS</span>
+        </div>
+        <div class="fh-sec-grid-2">
+          ${filteredPlan.map(s => renderShipCard(s, true)).join('')}
+        </div>
+      ` : ''}
+
+      ${(!filteredUsn.length && !filteredPlan.length) ? `<div class="fh-sec-card"><div class="fh-sec-card-sub">未匹配到符合条件的中美主力舰记录。</div></div>` : ''}
     `;
   }
 
@@ -952,12 +1141,13 @@
             <div class="fh-sec-sub">最近同步：${esc(snap.fetchedAt || '—')}${snap.cached ? ' · KV 缓存命中' : ' · 实时拉取'} · 事实遥测与 AI 研判严格分区</div>
           </div>
           <div class="fh-sec-controls">
-            <button class="fh-sec-btn ${state.theme === 'light' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTheme('light')">画廊白</button>
-            <button class="fh-sec-btn ${state.theme === 'dark' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTheme('dark')">战术黑</button>
+            <button class="fh-sec-btn ${state.theme === 'dark' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTheme('dark')">Theme A · 深空战术蓝图</button>
+            <button class="fh-sec-btn ${state.theme === 'light' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTheme('light')">Theme B · 浅色情报年鉴</button>
             <button class="fh-sec-btn" ${state.loading ? 'disabled' : ''} onclick="window.FinHubGlobalSecurity.refreshLive()">
-              ${state.loading ? '同步四流中...' : '↻ 强制刷新四流'}
+              ${state.loading ? '同步四流中...' : '↻ 刷新四流数据'}
             </button>
-            <button class="fh-sec-btn primary" onclick="window.FinHubGlobalSecurity.openPoster('diorama_3d')">🏔 3D纸雕动态海报</button>
+            <button class="fh-sec-btn primary" onclick="window.FinHubGlobalSecurity.openPoster('diorama_3d')">导出立体海报（PNG）</button>
+            <button class="fh-sec-btn" onclick="window.FinHubGlobalSecurity.openPoster('naval_osint')">导出中美舰队档案（PNG）</button>
           </div>
         </div>
 
@@ -1006,17 +1196,17 @@
           <div class="fh-sec-map-card">
             <div class="fh-sec-layer-bar">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <div class="fh-sec-card-title" style="font-size:13.5px">全球四流叠加态势图</div>
+                <div class="fh-sec-card-title" style="font-size:13.5px">全球安全四流态势图</div>
                 <div class="fh-sec-mode-pill">
-                  <button class="${state.mapViewMode === '3d' ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.setMapViewMode('3d')">✨ 3D 纸雕动态版</button>
-                  <button class="${state.mapViewMode === '2d' ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.setMapViewMode('2d')">🗺 平面点选图</button>
+                  <button class="${state.mapViewMode === '3d' ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.setMapViewMode('3d')">3D 立体动态沙盘</button>
+                  <button class="${state.mapViewMode === '2d' ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.setMapViewMode('2d')">真实地理 2D 图</button>
                 </div>
               </div>
               <div class="fh-sec-layer-toggles">
-                <button class="fh-sec-layer-chip ${state.layers.trade ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.toggleLayer('trade')"><span class="fh-sec-dot" style="background:#EA580C"></span>贸易咽喉</button>
-                <button class="fh-sec-layer-chip ${state.layers.aviation ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.toggleLayer('aviation')"><span class="fh-sec-dot" style="background:#D97706"></span>航班空域</button>
-                <button class="fh-sec-layer-chip ${state.layers.naval ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.toggleLayer('naval')"><span class="fh-sec-dot" style="background:#1D4ED8"></span>美军舰队 OSINT</button>
-                <button class="fh-sec-layer-chip ${state.layers.capital ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.toggleLayer('capital')"><span class="fh-sec-dot" style="background:#7C3AED"></span>避险资金流</button>
+                <button class="fh-sec-layer-chip ${state.layers.trade ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.toggleLayer('trade')"><span class="fh-sec-dot" style="background:#D96B27"></span>贸易咽喉</button>
+                <button class="fh-sec-layer-chip ${state.layers.aviation ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.toggleLayer('aviation')"><span class="fh-sec-dot" style="background:#DC2626"></span>敏感空域</button>
+                <button class="fh-sec-layer-chip ${state.layers.naval ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.toggleLayer('naval')"><span class="fh-sec-dot" style="background:#1D4ED8"></span>舰队 OSINT</button>
+                <button class="fh-sec-layer-chip ${state.layers.capital ? 'on' : ''}" onclick="window.FinHubGlobalSecurity.toggleLayer('capital')"><span class="fh-sec-dot" style="background:#6D4AFF"></span>避险资金流</button>
               </div>
             </div>
             <div class="fh-sec-svg-wrap">
@@ -1024,17 +1214,18 @@
                 ? `<canvas id="fh-sec-3d-canvas" width="960" height="460" style="width:100%;height:auto;display:block;cursor:grab;"></canvas>`
                 : renderWorldMapSvg(snap)}
             </div>
+            ${renderFiveItemLegendHtml()}
             <div class="fh-sec-map-note">
               <span>${state.mapViewMode === '3d'
-                ? '按住画面拖拽可 3D 视差欣赏 · 纸雕柱高=咽喉风险分 · 光粒=贸易干线 · 高空弧=避险资金 · ◆=美军战区 OSINT'
-                : '● 圆点=6大贸易咽喉（数值为风险分） · 虚线框=民航敏感空域 · ◆ 菱形=美军航母/两栖群公开战区中心（非实时 GPS）'}</span>
+                ? '真实地理立体沙盘 · 按住拖拽微调视角 · 贸易咽喉 · 避险资金 · 敏感空域 · 舰队 OSINT'
+                : '真实地理底图（Natural Earth Robinson）· 点击海峡圆点、斜纹空域或舰队菱形信标查看透视'}</span>
               <span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;">
                 ${state.mapViewMode === '3d' ? `
-                  <button class="fh-sec-btn" style="padding:3px 8px;font-size:11px;" onclick="window.FinHubGlobalSecurity.toggleStagePlay()">${state.stagePlaying ? '⏸ 暂停运镜' : '▶ 继续运镜'}</button>
-                  <button class="fh-sec-btn" style="padding:3px 8px;font-size:11px;" onclick="window.FinHubGlobalSecurity.resetStageView()">↺ 重置视角</button>
+                  <button class="fh-sec-btn" style="padding:3px 8px;font-size:11px;" onclick="window.FinHubGlobalSecurity.toggleStagePlay()">${state.stagePlaying ? '暂停运镜' : '继续运镜'}</button>
+                  <button class="fh-sec-btn" style="padding:3px 8px;font-size:11px;" onclick="window.FinHubGlobalSecurity.resetStageView()">重置视角</button>
                 ` : ''}
-                <button class="fh-sec-btn" style="padding:3px 9px;font-size:11px;" onclick="window.FinHubGlobalSecurity.copyShareText()">📋 分享文案</button>
-                <button class="fh-sec-btn primary" style="padding:3px 9px;font-size:11px;" onclick="window.FinHubGlobalSecurity.openPoster('${state.mapViewMode === '3d' ? 'diorama_3d' : 'radar_overview'}')">${state.mapViewMode === '3d' ? '🎬 导出3D视频/PNG' : '🖼 导出态势图'}</button>
+                <button class="fh-sec-btn" style="padding:3px 9px;font-size:11px;" onclick="window.FinHubGlobalSecurity.copyShareText()">复制分享文案</button>
+                <button class="fh-sec-btn primary" style="padding:3px 9px;font-size:11px;" onclick="window.FinHubGlobalSecurity.openPoster('${state.mapViewMode === '3d' ? 'diorama_3d' : 'radar_overview'}')">${state.mapViewMode === '3d' ? '导出动态态势视频（WebM/MP4）' : '导出立体海报（PNG）'}</button>
               </span>
             </div>
           </div>
@@ -1046,8 +1237,8 @@
           <button class="fh-sec-tab ${state.activeTab === 'trade' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('trade')">贸易流与咽喉</button>
           <button class="fh-sec-tab ${state.activeTab === 'capital' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('capital')">资金流与避险 (${flows.capital?.liveCount ?? 0}/${flows.capital?.totalCount ?? 12})</button>
           <button class="fh-sec-tab ${state.activeTab === 'aviation' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('aviation')">航班流与空域</button>
-          <button class="fh-sec-tab ${state.activeTab === 'naval' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('naval')">美军舰队 OSINT (${(flows.naval?.vessels || []).length})</button>
-          <button class="fh-sec-btn primary" style="margin-left:auto;" onclick="window.FinHubGlobalSecurity.openActiveTabPoster()">🖼 导出当前模块海报</button>
+          <button class="fh-sec-tab ${state.activeTab === 'naval' ? 'active' : ''}" onclick="window.FinHubGlobalSecurity.setTab('naval')">中美海军主力舰队 (18)</button>
+          <button class="fh-sec-btn primary" style="margin-left:auto;" onclick="window.FinHubGlobalSecurity.openActiveTabPoster()">导出当前模块海报</button>
         </div>
 
         <div class="fh-sec-tab-body">
@@ -1103,6 +1294,7 @@
     init,
     render,
     getState: () => state,
+    getSnapshot: () => state.snapshot,
     setTheme,
     setTab,
     toggleLayer,
@@ -1166,6 +1358,10 @@
         state[field] = val;
         if (field === 'aiProvider') render();
       }
+    },
+    setNavalFaction: (val) => {
+      state.navalFactionFilter = val;
+      render();
     },
     setNavalFilter: (val) => {
       state.navalStatusFilter = val;

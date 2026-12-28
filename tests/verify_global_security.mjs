@@ -162,16 +162,22 @@ assert.equal(postJson.ok, true);
 assert.equal(postJson.needsApiKey, true);
 assert.ok(postJson.brief.scenarioAnswer.includes('西太'));
 
-// 5. Strict Zero-Beige CSS & JS audit
+// 5. Strict Zero-Beige & Zero-Internal-Jargon CSS & JS audit
 const cssSrc = fs.readFileSync(path.join(ROOT, 'public/finhub-global-security.css'), 'utf8');
 const jsSrc = fs.readFileSync(path.join(ROOT, 'public/finhub-global-security.js'), 'utf8');
+const geoSrc = fs.readFileSync(path.join(ROOT, 'public/finhub-world-geo.js'), 'utf8');
+const navalAssetsSrc = fs.readFileSync(path.join(ROOT, 'public/finhub-naval-assets.js'), 'utf8');
+const worldMapJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/world-map.json'), 'utf8'));
 const forbiddenBeige = ['#F7F4EC', '#EFEAE0', '#FDF6E3', '#DDD5C5', '#B8862D'];
 for (const hex of forbiddenBeige) {
   assert.ok(!cssSrc.toUpperCase().includes(hex), `Beige token ${hex} found in CSS`);
   assert.ok(!jsSrc.toUpperCase().includes(hex), `Beige token ${hex} found in JS`);
 }
+for (const badTerm of ['3D纸雕', '6层立体纸雕', '纸雕柱', '纸雕']) {
+  assert.ok(!jsSrc.includes(badTerm), `Forbidden internal term "${badTerm}" found in finhub-global-security.js`);
+}
 
-// 6. Frontend DOM & IME sandbox simulation
+// 6. Frontend DOM, Real-Geo 2D Map, USN+PLAN Dossier & IME sandbox simulation
 const rootEl = { id: 'global-security-module-root', innerHTML: '' };
 const sandbox = {
   window: {},
@@ -185,6 +191,7 @@ const sandbox = {
     setItem(k, v) { this._m[k] = String(v); }
   },
   fetch: async (url) => {
+    if (String(url).includes('world-map.json')) return { ok: true, json: async () => worldMapJson };
     if (String(url).includes('global-security-baseline.json')) return { ok: true, json: async () => baseline };
     if (String(url).includes('/api/security-radar/ai-brief')) return { ok: true, json: async () => ({ ok: true, needsApiKey: true, brief: detBrief }) };
     if (String(url).includes('/api/security-radar')) return { ok: true, json: async () => mockSnapshot };
@@ -193,28 +200,42 @@ const sandbox = {
   console
 };
 sandbox.window = sandbox;
+vm.runInNewContext(geoSrc, sandbox, { filename: 'finhub-world-geo.js' });
+vm.runInNewContext(navalAssetsSrc, sandbox, { filename: 'finhub-naval-assets.js' });
+sandbox.window.FinHubWorldGeo.setMapData(worldMapJson);
 vm.runInNewContext(jsSrc, sandbox, { filename: 'finhub-global-security.js' });
 
 const api = sandbox.window.FinHubGlobalSecurity;
 assert.ok(api, 'window.FinHubGlobalSecurity must be registered');
 await api.init();
 assert.ok(rootEl.innerHTML.includes('全球安全态势四流交叉监测台'), 'Main title must render');
-assert.ok(rootEl.innerHTML.includes('fh-sec-3d-canvas'), 'Default 3D papercraft stage canvas must render');
+assert.ok(rootEl.innerHTML.includes('fh-sec-3d-canvas'), 'Default 3D tactical sandbox canvas must render');
+assert.ok(rootEl.innerHTML.includes('fh-sec-legend-bar'), 'Fixed 5-item visual legend bar must render');
+assert.ok(!rootEl.innerHTML.includes('纸雕'), 'Rendered UI must contain zero internal papercraft wording');
+
 api.setMapViewMode('2d');
-assert.ok(rootEl.innerHTML.includes('<svg viewBox="0 0 960 460"'), '2D clickable SVG map must render when toggled');
+assert.ok(rootEl.innerHTML.includes('<svg viewBox="0 0 960 470"'), 'Real-geography 2D Robinson SVG map must render when toggled');
+assert.ok(rootEl.innerHTML.includes('data-layer="land"') && rootEl.innerHTML.includes('fh-hatch-l1'), '2D map must use Natural Earth 110m countries & hatched airspaces');
 api.setMapViewMode('3d');
 assert.ok(rootEl.innerHTML.includes('AI 四流交叉印证与情景推演舱'), 'AI cockpit must render');
 
-// Verify all 5 tabs & dual theme
+// Verify all 5 tabs & A/B dual theme
 for (const t of ['theaters', 'trade', 'capital', 'aviation', 'naval']) {
   api.setTab(t);
   assert.ok(rootEl.innerHTML.length > 1000, `Tab ${t} rendered empty`);
 }
 api.setTheme('dark');
-assert.ok(rootEl.innerHTML.includes('data-theme="dark"'), 'Dark theme toggle failed');
+assert.ok(rootEl.innerHTML.includes('data-theme="dark"'), 'Theme A (dark) toggle failed');
+api.setTheme('light');
+assert.ok(rootEl.innerHTML.includes('data-theme="light"'), 'Theme B (light) toggle failed');
 
-// Verify CJK IME guard on naval search
+// Verify USN + PLAN dual sections, 6-cell specs, blueprint silhouettes & CJK IME guard on naval search
 api.setTab('naval');
+assert.ok(rootEl.innerHTML.includes('USN · 美军主力航母与两栖编队'), 'USN section banner must render');
+assert.ok(rootEl.innerHTML.includes('PLAN · 中国海军航母与大型两栖编队'), 'PLAN section banner must render');
+assert.ok(rootEl.innerHTML.includes('CV-18 福建舰') && rootEl.innerHTML.includes('LHD-51 四川舰') && rootEl.innerHTML.includes('LHD-31 海南舰'), 'PLAN capital fleet & Type 075 must render');
+assert.ok(rootEl.innerHTML.includes('fh-sec-spec-grid'), '6-cell technical spec grid must render');
+
 const beforeHtml = rootEl.innerHTML;
 api.onImeStart('naval');
 api.onSearchInput('naval', { value: 'huasheng' }, { isComposing: true });
@@ -223,9 +244,14 @@ api.onImeEnd('naval', { value: '华盛顿' });
 const tabBodyHtml = rootEl.innerHTML.split('fh-sec-tab-body')[1] || '';
 assert.ok(tabBodyHtml.includes('CVN-73'), 'IME commit should filter to USS George Washington (CVN-73)');
 assert.ok(!tabBodyHtml.includes('CVN-78'), 'IME commit should exclude non-matching carriers from naval list');
+api.onImeEnd('naval', { value: '福建' });
+const planBodyHtml = rootEl.innerHTML.split('fh-sec-tab-body')[1] || '';
+assert.ok(planBodyHtml.includes('CV-18'), 'IME search for 福建 should match CNS Fujian (CV-18)');
 
 // 7. Integration anchors check in index.html & worker.js
 const indexHtml = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+assert.ok(indexHtml.includes('/finhub-world-geo.js'), 'Missing finhub-world-geo.js script in index.html');
+assert.ok(indexHtml.includes('/finhub-naval-assets.js'), 'Missing finhub-naval-assets.js script in index.html');
 assert.ok(indexHtml.includes('/finhub-global-security.css'), 'Missing CSS link in index.html');
 assert.ok(indexHtml.includes('/finhub-global-security.js'), 'Missing JS script in index.html');
 assert.ok(indexHtml.includes('sec-macro-global-security'), 'Missing section ID in index.html');

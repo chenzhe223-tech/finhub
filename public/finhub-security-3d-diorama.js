@@ -1,117 +1,116 @@
-/* FinHub Global Security — 6-Layer Architectural 3D Paper-Cut Diorama Engine
- * Pure Canvas 2D zero-CORS 60fps 3D relief engine powering:
- *   1. Main page interactive 3D papercraft stage (drag parallax + live loop)
- *   2. Poster Studio 3D Diorama mode (2x/3x HD static PNG + 6s 60fps WebM/MP4 video)
- * Strict Zero-Beige materials: Museum Gallery Paper-Cut (#F4F6F9) & Obsidian Relief (#0B0E15)
+/* FinHub Global Security — 6-Layer Real-Geography 3D Relief Diorama Engine
+ * Pure Canvas 2D zero-CORS 60fps 3D architectural relief engine powering:
+ *   1. Main page interactive 3D tactical sandbox stage (drag parallax + smooth loop)
+ *   2. Poster Studio 3D tactical diorama mode (2x HD static PNG + 9s seamless loop WebM/MP4 video)
+ * Uses local Natural Earth 110m Robinson coastlines via FinHubWorldGeo (176 countries, zero CDN).
+ * Strict Theme A (Obsidian Dark Pro) & Theme B (Editorial Light) alignment; zero internal skill jargon.
  */
-(function () {
+(function (root) {
   'use strict';
 
+  const LOOP_DURATION_SEC = 9.0; // Seamless loop period for live stage & 8-10s video export
+
   const MATERIALS = {
-    paper_white: {
-      id: 'paper_white',
-      zh: '美术馆纯白纸雕',
-      isDark: false,
-      bgCenter: '#F7F9FC',
-      bgEdge: '#E6ECF3',
-      frameOuter: '#FFFFFF',
-      frameMid: '#EEF2F7',
-      frameEdge: 'rgba(255,255,255,0.92)',
-      frameStroke: '#D5DEE9',
-      oceanTop: '#DFE8F2',
-      oceanBot: '#CEDCEB',
-      gridCol: 'rgba(100,116,139,0.16)',
-      landShadow: 'rgba(15,23,42,0.16)',
-      landSide: '#C7D3E1',
-      landMid: '#E3EAF2',
-      landTop: '#FFFFFF',
-      landCutEdge: 'rgba(255,255,255,0.95)',
-      landOutline: '#B9C7D8',
-      ink: '#111827',
-      sub: '#4B5563',
-      muted: '#64748B',
-      chipBg: 'rgba(255,255,255,0.94)',
-      chipBorder: 'rgba(15,23,42,0.14)',
-      navalFill: '#1D4ED8',
-      navalTop: '#3B82F6',
-      navalSide: '#1E3A8A',
-      capitalArc: '#7C3AED',
-      sweepColor: 'rgba(255,255,255,0.34)',
-      grainCol: 'rgba(15,23,42,0.032)'
-    },
-    obsidian_relief: {
-      id: 'obsidian_relief',
-      zh: '黑曜石立体纸雕',
+    obsidian_dark: {
+      id: 'obsidian_dark',
+      zh: '深空战术蓝图',
       isDark: true,
-      bgCenter: '#121723',
-      bgEdge: '#07090F',
-      frameOuter: '#171E2E',
-      frameMid: '#111622',
-      frameEdge: 'rgba(226,232,240,0.22)',
-      frameStroke: '#28344B',
-      oceanTop: '#0D1422',
-      oceanBot: '#090E18',
-      gridCol: 'rgba(148,163,184,0.13)',
-      landShadow: 'rgba(0,0,0,0.52)',
-      landSide: '#131C2D',
-      landMid: '#1C283E',
-      landTop: '#26344E',
-      landCutEdge: 'rgba(203,213,225,0.26)',
-      landOutline: '#334566',
+      bgCenter: '#0D1526',
+      bgEdge: '#070B14',
+      trayOuter: '#172133',
+      trayInner: '#0E1626',
+      trayRimTop: 'rgba(148,163,184,0.28)',
+      trayRimStroke: '#26354F',
+      trayShadow: 'rgba(0,0,0,0.62)',
+      oceanTop: '#0C1628',
+      oceanMid: '#0A1220',
+      oceanBot: '#070D18',
+      bathymetry: 'rgba(56,189,248,0.08)',
+      gridCol: 'rgba(56,189,248,0.09)',
+      landShadow: 'rgba(0,0,0,0.58)',
+      strata: ['#0E1626', '#121C2F', '#162238', '#1B2942', '#21314E', '#263856'],
+      coastRim: 'rgba(245,158,11,0.42)',
+      coastRimSub: 'rgba(56,189,248,0.22)',
+      tradeBase: 'rgba(245,158,11,0.30)',
+      tradeCore: '#F59E0B',
+      tradeHot: '#FBBF24',
+      tradeDetour: 'rgba(245,158,11,0.45)',
+      capitalStart: '#A855F7',
+      capitalEnd: '#38BDF8',
+      airspaceL1: { fill: 'rgba(239,68,68,0.24)', stroke: '#EF4444', hatch: 'rgba(248,113,113,0.44)', text: '#FCA5A5' },
+      airspaceL2: { fill: 'rgba(245,158,11,0.22)', stroke: '#F59E0B', hatch: 'rgba(251,191,36,0.42)', text: '#FDE68A' },
+      airspaceL3: { fill: 'rgba(56,189,248,0.20)', stroke: '#38BDF8', hatch: 'rgba(125,211,252,0.40)', text: '#BAE6FD' },
+      navalTop: '#7DD3FC',
+      navalLeft: '#38BDF8',
+      navalRight: '#0284C7',
+      navalRipple: 'rgba(56,189,248,0.52)',
       ink: '#F8FAFC',
       sub: '#CBD5E1',
       muted: '#94A3B8',
-      chipBg: 'rgba(15,20,32,0.92)',
-      chipBorder: 'rgba(148,163,184,0.26)',
-      navalFill: '#3B82F6',
+      chipBg: 'rgba(15,23,42,0.92)',
+      chipBorder: 'rgba(148,163,184,0.34)',
+      leaderCol: 'rgba(148,163,184,0.58)',
+      sweepColor: 'rgba(148,197,255,0.10)'
+    },
+    editorial_light: {
+      id: 'editorial_light',
+      zh: '浅色情报年鉴',
+      isDark: false,
+      bgCenter: '#F7F6F2',
+      bgEdge: '#ECEAE3',
+      trayOuter: '#F4F1EA',
+      trayInner: '#E5E0D6',
+      trayRimTop: 'rgba(255,255,255,0.96)',
+      trayRimStroke: '#CBD5E1',
+      trayShadow: 'rgba(15,23,42,0.18)',
+      oceanTop: '#EBF3FA',
+      oceanMid: '#DFECF7',
+      oceanBot: '#D1E2F1',
+      bathymetry: 'rgba(148,163,184,0.22)',
+      gridCol: 'rgba(100,116,139,0.14)',
+      landShadow: 'rgba(15,23,42,0.15)',
+      strata: ['#CBD5E1', '#D8E0EA', '#E4E9EF', '#EEF1F4', '#F6F5F0', '#FAF8F3'],
+      coastRim: '#94A3B8',
+      coastRimSub: 'rgba(255,255,255,0.88)',
+      tradeBase: 'rgba(217,107,39,0.28)',
+      tradeCore: '#D96B27',
+      tradeHot: '#EA580C',
+      tradeDetour: 'rgba(217,107,39,0.46)',
+      capitalStart: '#6D4AFF',
+      capitalEnd: '#2563EB',
+      airspaceL1: { fill: 'rgba(220,38,38,0.16)', stroke: '#DC2626', hatch: 'rgba(220,38,38,0.38)', text: '#991B1B' },
+      airspaceL2: { fill: 'rgba(217,119,6,0.16)', stroke: '#D97706', hatch: 'rgba(217,119,6,0.36)', text: '#92400E' },
+      airspaceL3: { fill: 'rgba(37,99,235,0.14)', stroke: '#2563EB', hatch: 'rgba(37,99,235,0.32)', text: '#1E40AF' },
       navalTop: '#60A5FA',
-      navalSide: '#1D4ED8',
-      capitalArc: '#A78BFA',
-      sweepColor: 'rgba(148,197,255,0.14)',
-      grainCol: 'rgba(255,255,255,0.025)'
+      navalLeft: '#1D4ED8',
+      navalRight: '#1E3A8A',
+      navalRipple: 'rgba(29,78,216,0.42)',
+      ink: '#0D1321',
+      sub: '#475569',
+      muted: '#64748B',
+      chipBg: 'rgba(255,255,255,0.95)',
+      chipBorder: 'rgba(15,23,42,0.16)',
+      leaderCol: 'rgba(71,85,105,0.55)',
+      sweepColor: 'rgba(255,255,255,0.30)'
     }
   };
 
-  // Architectural Morandi / refined tactile palette for 3D chokepoint paper pillars
-  function pillarPalette(score, isDark) {
-    const s = Number(score) || 0;
-    if (s >= 75) return { top: '#C84B4B', left: '#9E3131', right: '#742020', glow: '#EF4444' };
-    if (s >= 60) return { top: '#DF6D4F', left: '#C2563A', right: '#963E28', glow: '#F97316' };
-    if (s >= 45) return { top: '#E59B56', left: '#C97E3B', right: '#9D5E26', glow: '#F59E0B' };
-    if (s >= 30) return { top: isDark ? '#5A9BD4' : '#4E82B4', left: '#396895', right: '#284C6F', glow: '#38BDF8' };
-    return { top: '#3B948D', left: '#2A7570', right: '#1D5652', glow: '#10B981' };
+  // Backwards-compatible aliases for callers using old material ids
+  function resolveMaterial(id) {
+    if (id === 'obsidian_dark' || id === 'obsidian_relief' || id === 'dark') return MATERIALS.obsidian_dark;
+    if (id === 'editorial_light' || id === 'paper_white' || id === 'gallery_white' || id === 'light') return MATERIALS.editorial_light;
+    return MATERIALS.obsidian_dark;
   }
 
-  const WORLD_CONTINENTS = [
-    [[-168, 66], [-140, 70], [-115, 68], [-82, 62], [-64, 46], [-70, 41], [-81, 25], [-97, 25], [-90, 15], [-79, 9], [-85, 10], [-105, 20], [-117, 32], [-125, 49], [-145, 60]],
-    [[-52, 60], [-42, 60], [-20, 72], [-25, 81], [-55, 79], [-58, 68]],
-    [[-79, 9], [-62, 10], [-50, 0], [-35, -8], [-40, -22], [-53, -34], [-67, -55], [-74, -50], [-71, -18], [-81, -5]],
-    [[-9, 36], [-9, 43], [-2, 48], [2, 51], [8, 54], [12, 58], [22, 69], [42, 68], [58, 62], [44, 48], [38, 45], [29, 41], [23, 37], [15, 38], [12, 44], [5, 43], [-5, 36]],
-    [[-6, 50], [1, 51], [-1, 58], [-6, 57]],
-    [[-17, 15], [-6, 35], [10, 37], [32, 31], [43, 12], [51, 12], [41, -3], [40, -15], [33, -26], [20, -35], [14, -22], [10, -2], [-5, 5], [-16, 11]],
-    [[27, 41], [42, 42], [52, 47], [60, 62], [85, 72], [125, 72], [168, 66], [162, 55], [140, 52], [130, 41], [122, 39], [121, 31], [114, 22], [108, 16], [104, 2], [99, 8], [92, 22], [80, 8], [72, 20], [66, 25], [56, 26], [48, 30], [59, 22], [44, 13], [35, 29], [36, 37]],
-    [[130, 31], [136, 34], [141, 38], [145, 44], [140, 42], [134, 35]],
-    [[96, 5], [105, -6], [115, -8], [125, -8], [118, 2], [109, 1]],
-    [[114, -22], [129, -14], [142, -11], [153, -26], [149, -38], [135, -35], [115, -34]]
-  ];
-
-  const TRADE_ROUTES = [
-    { id: 'asia-eu', chokepointId: 'bab-el-mandeb', speed: 0.24, points: [[121.5, 31.2], [114.2, 22.3], [101.2, 2.5], [72.0, 12.0], [43.3, 12.6], [32.3, 30.8], [4.5, 51.9]] },
-    { id: 'gulf-asia', chokepointId: 'hormuz', speed: 0.28, points: [[56.3, 26.5], [68.0, 18.0], [80.0, 6.0], [101.2, 2.5], [119.5, 24.1], [139.7, 35.6]] },
-    { id: 'transpacific', chokepointId: 'taiwan-strait', speed: 0.21, points: [[121.5, 31.2], [139.7, 35.6], [175.0, 38.0], [-145.0, 36.0], [-118.2, 33.7]] },
-    { id: 'panama-us', chokepointId: 'panama', speed: 0.30, points: [[-95.0, 29.0], [-79.7, 9.1], [-105.0, 14.0], [-135.0, 24.0]] },
-    { id: 'blacksea-med', chokepointId: 'bosphorus', speed: 0.34, points: [[33.0, 44.5], [29.1, 41.1], [23.5, 36.0], [14.0, 36.5], [-5.5, 36.0]] }
-  ];
-
-  const CAPITAL_ARCS = [
-    { from: [105.0, 15.0], to: [-74.0, 40.7], peakZ: 74, phase: 0.0 },
-    { from: [13.4, 52.5],  to: [8.5, 47.4],   peakZ: 48, phase: 0.28 },
-    { from: [55.3, 25.2],  to: [-0.1, 51.5],  peakZ: 64, phase: 0.55 },
-    { from: [127.0, 37.5], to: [139.7, 35.6], peakZ: 44, phase: 0.78 }
-  ];
+  function pillarPalette(score, isDark) {
+    const s = Number(score) || 0;
+    if (s >= 65) return { top: '#FBBF24', left: '#EA580C', right: '#B91C1C', glow: '#EF4444', badge: isDark ? '#F87171' : '#DC2626' };
+    if (s >= 50) return { top: '#FDE68A', left: '#F59E0B', right: '#C25624', glow: '#F59E0B', badge: isDark ? '#FBBF24' : '#D97706' };
+    if (s >= 38) return { top: '#BAE6FD', left: '#38BDF8', right: '#1D4ED8', glow: '#38BDF8', badge: isDark ? '#60A5FA' : '#2563EB' };
+    return { top: '#99F6E4', left: '#2DD4BF', right: '#0F766E', glow: '#14B8A6', badge: isDark ? '#34D399' : '#059669' };
+  }
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  function easeOutCubic(x) { const c = clamp(x, 0, 1); return 1 - Math.pow(1 - c, 3); }
 
   function rRect(ctx, x, y, w, h, r) {
     const rr = Math.min(r || 0, Math.max(0, w / 2), Math.max(0, h / 2));
@@ -124,628 +123,908 @@
     ctx.closePath();
   }
 
-  function measureW(ctx, str) {
-    const s = String(str == null ? '' : str);
-    const m = ctx.measureText(s);
-    if (m && typeof m.width === 'number' && Number.isFinite(m.width) && m.width > 0) return m.width;
-    const fm = /(\d+(?:\.\d+)?)px/.exec(ctx.font || '');
-    const px = fm ? parseFloat(fm[1]) : 12;
-    let w = 0;
-    for (const ch of s) w += ch.charCodeAt(0) > 127 ? px * 1.0 : px * 0.56;
-    return w;
+  function getGeo() {
+    if (typeof window !== 'undefined' && window.FinHubWorldGeo) return window.FinHubWorldGeo;
+    if (typeof globalThis !== 'undefined' && globalThis.FinHubWorldGeo) return globalThis.FinHubWorldGeo;
+    return null;
   }
 
-  function samplePolyline(pts, t01) {
-    if (!pts || pts.length < 2) return pts?.[0] || [0, 0];
-    const segs = [];
-    let total = 0;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const len = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
-      segs.push(len);
-      total += len;
+  // Fallback minimal continent polygons used only during initial ms before world-map.json resolves
+  const FALLBACK_POLYS = [
+    [[140, 62], [295, 58], [320, 145], [272, 232], [238, 200], [185, 130]],
+    [[285, 240], [385, 275], [340, 425], [305, 420], [278, 285]],
+    [[462, 85], [560, 75], [568, 138], [462, 145]],
+    [[445, 152], [568, 165], [595, 230], [545, 365], [500, 315], [440, 225]],
+    [[565, 78], [840, 75], [820, 178], [745, 248], [678, 238], [625, 182], [575, 150]],
+    [[758, 305], [858, 308], [845, 395], [762, 378]]
+  ];
+
+  // Camera projector mapping normalized board space u in [-1..1], v in [-1..1], elevation z (px)
+  // to screen coordinates with realistic 30°-34° architectural perspective tilt
+  function makeCamera(box, tSec, dragPitch, dragYaw) {
+    const phase = ((tSec || 0) % LOOP_DURATION_SEC) / LOOP_DURATION_SEC * Math.PI * 2;
+    const basePitchDeg = 32.5;
+    const pitchDeg = clamp(basePitchDeg + Math.sin(phase) * 2.8 + (dragPitch || 0), 22, 44);
+    const yawDeg = clamp(Math.sin(phase) * 4.5 + (dragYaw || 0), -14, 14);
+
+    const pitch = pitchDeg * Math.PI / 180;
+    const yaw = yawDeg * Math.PI / 180;
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+    const halfW = box.w * 0.455;
+    const halfH = box.h * 0.365;
+    const cx = box.x + box.w * 0.50;
+    const cy = box.y + box.h * 0.555;
+    const focal = Math.max(box.w, box.h) * 2.35;
+
+    function projectUVZ(u, v, z) {
+      const wx = u * halfW;
+      const wy = v * halfH;
+      const wz = z || 0;
+      // Rotate around Z (yaw)
+      const rx = wx * cosY - wy * sinY;
+      const ry = wx * sinY + wy * cosY;
+      // Tilt around X (pitch): looking down from front-top
+      const ty = ry * cosP - wz * sinP;
+      const tz = ry * sinP + wz * cosP;
+      const persp = focal / (focal + tz * 0.62);
+      return {
+        x: cx + rx * persp,
+        y: cy + ty * persp,
+        s: persp,
+        depth: tz
+      };
     }
-    if (total <= 0) return pts[0];
-    let target = clamp(t01, 0, 1) * total;
-    for (let i = 0; i < segs.length; i++) {
-      if (target <= segs[i] || i === segs.length - 1) {
-        const f = segs[i] > 0 ? target / segs[i] : 0;
-        return [
-          pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f,
-          pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f
-        ];
+
+    function projectRob(rx, ry, z) {
+      const u = (rx / 960) * 2 - 1;
+      const v = (ry / 470) * 2 - 1;
+      return projectUVZ(u, v, z);
+    }
+
+    function projectLonLat(lon, lat, z) {
+      const geo = getGeo();
+      let rx, ry;
+      if (geo && typeof geo.projectRobinson === 'function') {
+        [rx, ry] = geo.projectRobinson(lon, lat);
+      } else {
+        rx = ((lon + 180) / 360) * 960;
+        ry = ((90 - lat) / 180) * 470;
       }
-      target -= segs[i];
+      return projectRob(rx, ry, z);
     }
-    return pts[pts.length - 1];
+
+    return { projectUVZ, projectRob, projectLonLat, pitchDeg, yawDeg, cx, cy, halfW, halfH };
   }
 
-  // Subtle deterministic paper fiber grain (no external image, zero CORS)
-  function drawPaperGrain(ctx, x, y, w, h, color) {
-    ctx.fillStyle = color;
-    let seed = 1337;
-    const dots = Math.min(260, Math.floor((w * h) / 2400));
-    for (let i = 0; i < dots; i++) {
-      seed = (seed * 16807) % 2147483647;
-      const rx = (seed % 1000) / 1000;
-      seed = (seed * 16807) % 2147483647;
-      const ry = (seed % 1000) / 1000;
-      ctx.fillRect(x + rx * w, y + ry * h, 1.4, 1.4);
-    }
+  function fillQuad(ctx, pts, fill, stroke, lineWidth) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth || 1; ctx.stroke(); }
   }
 
-  // ==================== Core 6-Layer 3D Paper-Cut Renderer ====================
-  function renderDioramaStage(ctx, box, snap, opts = {}) {
-    const { x, y, w, h } = box;
-    const mat = MATERIALS[opts.material] || MATERIALS.paper_white;
-    const layers = Object.assign({ trade: true, aviation: true, naval: true, capital: true }, opts.layers || {});
-    const tRaw = typeof opts.timeSec === 'number' ? opts.timeSec : 2.6;
-    const cycleT = ((tRaw % 6.0) + 6.0) % 6.0;
-    const isStatic = Boolean(opts.staticSnapshot);
-
-    // Entrance growth (0..1.35s) + calm museum hover sway (1.35..6.0s)
-    const grow = isStatic ? 1 : easeOutCubic(Math.min(1, cycleT / 1.35));
-    const orbitPhase = isStatic ? 0.35 : (cycleT / 6.0) * Math.PI * 2;
-    const pitchDeg = clamp(15 + Math.sin(orbitPhase) * 2.6 + (opts.dragPitch || 0), 4, 28);
-    const yawDeg = clamp(Math.cos(orbitPhase) * 4.2 + (opts.dragYaw || 0), -14, 14);
-    const pitchRad = (pitchDeg * Math.PI) / 180;
-    const yawRad = (yawDeg * Math.PI) / 180;
-
+  // Draw hatched polygon clipped to projected airspace slab
+  function drawHatchedSlab(ctx, screenPts, style) {
+    if (screenPts.length < 3) return;
     ctx.save();
-    rRect(ctx, x, y, w, h, opts.radius != null ? opts.radius : 14);
+    ctx.beginPath();
+    ctx.moveTo(screenPts[0].x, screenPts[0].y);
+    for (let i = 1; i < screenPts.length; i++) ctx.lineTo(screenPts[i].x, screenPts[i].y);
+    ctx.closePath();
+    ctx.fillStyle = style.fill;
+    ctx.fill();
     ctx.clip();
 
-    // L0: Gallery paper backdrop with radial glow + fine grain
-    const bgGrad = ctx.createRadialGradient(x + w * 0.42, y + h * 0.35, 20, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.85);
+    // Bounding box for diagonal hatch strokes
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < screenPts.length; i++) {
+      if (screenPts[i].x < minX) minX = screenPts[i].x;
+      if (screenPts[i].x > maxX) maxX = screenPts[i].x;
+      if (screenPts[i].y < minY) minY = screenPts[i].y;
+      if (screenPts[i].y > maxY) maxY = screenPts[i].y;
+    }
+    ctx.strokeStyle = style.hatch;
+    ctx.lineWidth = 1.25;
+    const step = 7;
+    const span = (maxY - minY) + 10;
+    ctx.beginPath();
+    for (let x = minX - span; x < maxX + span; x += step) {
+      ctx.moveTo(x, minY - 4);
+      ctx.lineTo(x + span, maxY + 4);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Crisp outer border
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(screenPts[0].x, screenPts[0].y);
+    for (let i = 1; i < screenPts.length; i++) ctx.lineTo(screenPts[i].x, screenPts[i].y);
+    ctx.closePath();
+    ctx.strokeStyle = style.stroke;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Draw a slender 3D vertical translucent gradient risk pillar
+  function drawChokepointPillar(ctx, cam, lon, lat, heightZ, score, isDark, pulse) {
+    const pal = pillarPalette(score, isDark);
+    const half = 4.2;
+    const base = cam.projectLonLat(lon, lat, 10);
+    const top = cam.projectLonLat(lon, lat, 10 + heightZ);
+    const r = half * base.s;
+
+    // Base radar glow halo
+    ctx.save();
+    const glowR = (13 + pulse * 5) * base.s;
+    const rg = ctx.createRadialGradient(base.x, base.y, 1, base.x, base.y, glowR);
+    rg.addColorStop(0, pal.glow + 'AA');
+    rg.addColorStop(1, pal.glow + '00');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.ellipse(base.x, base.y, glowR, glowR * 0.56, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft cast shadow toward bottom-right
+    ctx.beginPath();
+    ctx.moveTo(base.x, base.y);
+    ctx.lineTo(base.x + heightZ * 0.48 * base.s, base.y + heightZ * 0.24 * base.s);
+    ctx.strokeStyle = isDark ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.16)';
+    ctx.lineWidth = Math.max(3, r * 1.4);
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Left illuminated face
+    const gradL = ctx.createLinearGradient(top.x, top.y, base.x, base.y);
+    gradL.addColorStop(0, pal.top + 'EE');
+    gradL.addColorStop(0.55, pal.left + 'D8');
+    gradL.addColorStop(1, pal.left + '88');
+    ctx.beginPath();
+    ctx.moveTo(base.x - r, base.y);
+    ctx.lineTo(base.x, base.y + r * 0.52);
+    ctx.lineTo(top.x, top.y + r * 0.45);
+    ctx.lineTo(top.x - r * 0.92, top.y);
+    ctx.closePath();
+    ctx.fillStyle = gradL;
+    ctx.fill();
+
+    // Right shaded face
+    const gradR = ctx.createLinearGradient(top.x, top.y, base.x, base.y);
+    gradR.addColorStop(0, pal.left + 'E4');
+    gradR.addColorStop(1, pal.right + '99');
+    ctx.beginPath();
+    ctx.moveTo(base.x, base.y + r * 0.52);
+    ctx.lineTo(base.x + r, base.y);
+    ctx.lineTo(top.x + r * 0.92, top.y);
+    ctx.lineTo(top.x, top.y + r * 0.45);
+    ctx.closePath();
+    ctx.fillStyle = gradR;
+    ctx.fill();
+
+    // Top bright cap diamond
+    ctx.beginPath();
+    ctx.moveTo(top.x, top.y - r * 0.45);
+    ctx.lineTo(top.x + r * 0.92, top.y);
+    ctx.lineTo(top.x, top.y + r * 0.45);
+    ctx.lineTo(top.x - r * 0.92, top.y);
+    ctx.closePath();
+    ctx.fillStyle = pal.top;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+
+    // Center specular vertical edge
+    ctx.beginPath();
+    ctx.moveTo(top.x, top.y + r * 0.45);
+    ctx.lineTo(base.x, base.y + r * 0.52);
+    ctx.strokeStyle = 'rgba(255,255,255,0.52)';
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+    ctx.restore();
+
+    return { base, top, pal };
+  }
+
+  // Draw rotating hovering 3D diamond naval beacon + sea radar ripple
+  function drawNavalBeacon(ctx, cam, lon, lat, hull, mat, tSec, phaseOffset) {
+    const bob = Math.sin(tSec * 2.1 + phaseOffset) * 2.6;
+    const spin = Math.cos(tSec * 1.4 + phaseOffset);
+    const sea = cam.projectLonLat(lon, lat, 9);
+    const mid = cam.projectLonLat(lon, lat, 26 + bob);
+    const sz = 7.8 * mid.s;
+
+    ctx.save();
+    // Radar ripple rings on sea surface
+    const rPhase = ((tSec * 0.55 + phaseOffset * 0.25) % 1);
+    const ripR = (7 + rPhase * 15) * sea.s;
+    ctx.beginPath();
+    ctx.ellipse(sea.x, sea.y, ripR, ripR * 0.52, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = mat.navalRipple;
+    ctx.globalAlpha = 1 - rPhase;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Subtle vertical tether from sea to beacon
+    ctx.beginPath();
+    ctx.moveTo(sea.x, sea.y);
+    ctx.lineTo(mid.x, mid.y + sz * 1.05);
+    ctx.strokeStyle = mat.navalLeft;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // 3D Octahedron facets (width breathes subtly with spin)
+    const splitX = mid.x + spin * sz * 0.22;
+    // Upper-left facet
+    ctx.beginPath();
+    ctx.moveTo(mid.x, mid.y - sz * 1.15);
+    ctx.lineTo(mid.x - sz * 0.82, mid.y);
+    ctx.lineTo(splitX, mid.y + sz * 0.16);
+    ctx.closePath();
+    ctx.fillStyle = mat.navalTop;
+    ctx.fill();
+
+    // Upper-right facet
+    ctx.beginPath();
+    ctx.moveTo(mid.x, mid.y - sz * 1.15);
+    ctx.lineTo(mid.x + sz * 0.82, mid.y);
+    ctx.lineTo(splitX, mid.y + sz * 0.16);
+    ctx.closePath();
+    ctx.fillStyle = mat.navalLeft;
+    ctx.fill();
+
+    // Lower-left & lower-right facets
+    ctx.beginPath();
+    ctx.moveTo(mid.x - sz * 0.82, mid.y);
+    ctx.lineTo(splitX, mid.y + sz * 0.16);
+    ctx.lineTo(mid.x, mid.y + sz * 1.05);
+    ctx.closePath();
+    ctx.fillStyle = mat.navalLeft;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(mid.x + sz * 0.82, mid.y);
+    ctx.lineTo(splitX, mid.y + sz * 0.16);
+    ctx.lineTo(mid.x, mid.y + sz * 1.05);
+    ctx.closePath();
+    ctx.fillStyle = mat.navalRight;
+    ctx.fill();
+
+    // Facet specular outline
+    ctx.beginPath();
+    ctx.moveTo(mid.x, mid.y - sz * 1.15);
+    ctx.lineTo(mid.x + sz * 0.82, mid.y);
+    ctx.lineTo(mid.x, mid.y + sz * 1.05);
+    ctx.lineTo(mid.x - sz * 0.82, mid.y);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.78)';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+
+    // Crisp hull pill badge below beacon
+    ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    const tw = ctx.measureText(hull).width;
+    const pw = tw + 12, ph = 18;
+    const px = mid.x - pw / 2;
+    const py = sea.y + 8;
+    rRect(ctx, px, py, pw, ph, 5);
+    ctx.fillStyle = mat.chipBg;
+    ctx.fill();
+    ctx.strokeStyle = mat.navalLeft;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = mat.isDark ? '#BAE6FD' : '#1E3A8A';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(hull, px + pw / 2, py + ph / 2 + 0.5);
+    ctx.restore();
+  }
+
+  // ==================== Main 3D Architectural Relief Stage Renderer ====================
+  function renderDioramaStage(ctx, box, snapshot, opts) {
+    const o = opts || {};
+    const mat = resolveMaterial(o.material);
+    const layers = Object.assign({ trade: true, capital: true, aviation: true, naval: true }, o.layers || {});
+    const tSec = Number(o.timeSec || 0);
+    const radius = typeof o.radius === 'number' ? o.radius : 12;
+    const geo = getGeo();
+
+    ctx.save();
+    rRect(ctx, box.x, box.y, box.w, box.h, radius);
+    ctx.clip();
+
+    // Background gallery / tactical gradient
+    const bgGrad = ctx.createRadialGradient(
+      box.x + box.w * 0.5, box.y + box.h * 0.46, box.w * 0.08,
+      box.x + box.w * 0.5, box.y + box.h * 0.5, box.w * 0.78
+    );
     bgGrad.addColorStop(0, mat.bgCenter);
     bgGrad.addColorStop(1, mat.bgEdge);
     ctx.fillStyle = bgGrad;
-    ctx.fillRect(x, y, w, h);
-    drawPaperGrain(ctx, x, y, w, h, mat.grainCol);
+    ctx.fillRect(box.x, box.y, box.w, box.h);
 
-    // L1–L2: 2-tier stepped recessed cut-paper architectural mat frames
-    const pad1 = Math.max(10, Math.round(Math.min(w, h) * 0.028));
-    const pad2 = pad1 + Math.max(8, Math.round(Math.min(w, h) * 0.022));
-    const legendReserve = 24;
+    // Subtle background tactical grid lines (Dark Pro aesthetic)
+    if (mat.isDark) {
+      ctx.strokeStyle = 'rgba(56,189,248,0.045)';
+      ctx.lineWidth = 1;
+      const step = 34;
+      ctx.beginPath();
+      for (let gx = box.x; gx < box.x + box.w; gx += step) { ctx.moveTo(gx, box.y); ctx.lineTo(gx, box.y + box.h); }
+      for (let gy = box.y; gy < box.y + box.h; gy += step) { ctx.moveTo(box.x, gy); ctx.lineTo(box.x + box.w, gy); }
+      ctx.stroke();
+    }
 
-    // Frame Layer 1 shadow + card
+    const cam = makeCamera(box, tSec, o.dragPitch || 0, o.dragYaw || 0);
+
+    // ===== LAYER 0: Architectural Tray Baseplate + Soft Cast Shadow =====
+    const shCorners = [
+      cam.projectUVZ(-1.05, -1.04, -22),
+      cam.projectUVZ(1.05, -1.04, -22),
+      cam.projectUVZ(1.07, 1.07, -22),
+      cam.projectUVZ(-1.03, 1.07, -22)
+    ];
+    ctx.save();
+    ctx.filter = 'blur(12px)';
+    fillQuad(ctx, shCorners, mat.trayShadow);
+    ctx.restore();
+
+    // Outer architectural tray walls (thickness z = -14 -> 0)
+    const botB = [
+      cam.projectUVZ(-1.035, -1.035, -14),
+      cam.projectUVZ(1.035, -1.035, -14),
+      cam.projectUVZ(1.035, 1.035, -14),
+      cam.projectUVZ(-1.035, 1.035, -14)
+    ];
+    const topB = [
+      cam.projectUVZ(-1.035, -1.035, 0),
+      cam.projectUVZ(1.035, -1.035, 0),
+      cam.projectUVZ(1.035, 1.035, 0),
+      cam.projectUVZ(-1.035, 1.035, 0)
+    ];
+    // Front & side tray walls
+    fillQuad(ctx, [topB[3], topB[2], botB[2], botB[3]], mat.trayInner, mat.trayRimStroke, 1);
+    fillQuad(ctx, [topB[2], topB[1], botB[1], botB[2]], mat.trayOuter, mat.trayRimStroke, 0.8);
+    fillQuad(ctx, [topB[0], topB[3], botB[3], botB[0]], mat.trayOuter, mat.trayRimStroke, 0.8);
+    // Tray top bevel frame
+    fillQuad(ctx, topB, mat.trayOuter, mat.trayRimTop, 1.2);
+
+    // ===== LAYER 1: Stepped Bathymetry Ocean Floor (z = +2 -> +4) =====
+    const seaOuter = [
+      cam.projectUVZ(-0.985, -0.98, 2),
+      cam.projectUVZ(0.985, -0.98, 2),
+      cam.projectUVZ(0.985, 0.98, 2),
+      cam.projectUVZ(-0.985, 0.98, 2)
+    ];
+    const seaGrad = ctx.createLinearGradient(seaOuter[0].x, seaOuter[0].y, seaOuter[2].x, seaOuter[2].y);
+    seaGrad.addColorStop(0, mat.oceanTop);
+    seaGrad.addColorStop(0.55, mat.oceanMid);
+    seaGrad.addColorStop(1, mat.oceanBot);
+    fillQuad(ctx, seaOuter, seaGrad, mat.trayRimStroke, 1);
+
+    // Subtle bathymetry stepped inner sea shelf
+    const seaInner = [
+      cam.projectUVZ(-0.94, -0.92, 3.5),
+      cam.projectUVZ(0.94, -0.92, 3.5),
+      cam.projectUVZ(0.94, 0.92, 3.5),
+      cam.projectUVZ(-0.94, 0.92, 3.5)
+    ];
+    fillQuad(ctx, seaInner, null, mat.bathymetry, 1);
+
+    // 30° Robinson Graticule curves projected onto ocean plane (z = +4)
+    ctx.save();
+    ctx.strokeStyle = mat.gridCol;
+    ctx.lineWidth = 0.85;
+    if (geo && typeof geo.getGraticuleLines === 'function') {
+      const grat = geo.getGraticuleLines(30, 30);
+      ctx.beginPath();
+      for (let i = 0; i < grat.meridians.length; i++) {
+        const pts = grat.meridians[i].pts;
+        for (let k = 0; k < pts.length; k++) {
+          const p = cam.projectRob(pts[k][0], pts[k][1], 4);
+          if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+      }
+      for (let i = 0; i < grat.parallels.length; i++) {
+        const pts = grat.parallels[i].pts;
+        for (let k = 0; k < pts.length; k++) {
+          const p = cam.projectRob(pts[k][0], pts[k][1], 4);
+          if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // ===== LAYER 2: Real Natural Earth 110m 6-Layer Stepped Relief Continents =====
+    const countries = (geo && geo.isLoaded()) ? geo.getCountries() : null;
+    const allRings = [];
+    if (countries && countries.length) {
+      for (let c = 0; c < countries.length; c++) {
+        const rs = countries[c].rings;
+        for (let r = 0; r < rs.length; r++) {
+          if (rs[r].length >= 3) allRings.push(rs[r]);
+        }
+      }
+    } else {
+      for (let f = 0; f < FALLBACK_POLYS.length; f++) allRings.push(FALLBACK_POLYS[f]);
+    }
+
+    // Cast terrain ambient occlusion shadow onto ocean surface
+    ctx.save();
+    ctx.beginPath();
+    for (let r = 0; r < allRings.length; r++) {
+      const ring = allRings[r];
+      for (let k = 0; k < ring.length; k++) {
+        const p = cam.projectRob(ring[k][0] + 4.5, ring[k][1] + 5.5, 4);
+        if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath();
+    }
     ctx.fillStyle = mat.landShadow;
-    rRect(ctx, x + pad1 + 5, y + pad1 + 7, w - pad1 * 2, h - pad1 * 2 - legendReserve, 12);
     ctx.fill();
-    ctx.fillStyle = mat.frameOuter;
-    rRect(ctx, x + pad1, y + pad1, w - pad1 * 2, h - pad1 * 2 - legendReserve, 12);
-    ctx.fill();
-    ctx.strokeStyle = mat.frameStroke;
+    ctx.restore();
+
+    // 6 stepped extrusion strata (z = 5.0 -> 10.0) batched into 1 path per layer for 60fps speed
+    const strataCount = mat.strata.length;
+    for (let s = 0; s < strataCount; s++) {
+      const z = 5.0 + s * 1.05;
+      ctx.beginPath();
+      for (let r = 0; r < allRings.length; r++) {
+        const ring = allRings[r];
+        for (let k = 0; k < ring.length; k++) {
+          const p = cam.projectRob(ring[k][0], ring[k][1], z);
+          if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.closePath();
+      }
+      ctx.fillStyle = mat.strata[s];
+      ctx.fill();
+      if (s === strataCount - 1) {
+        // Fine coastline rim highlight (gold/cyan on dark, crisp slate on light)
+        ctx.strokeStyle = mat.coastRim;
+        ctx.lineWidth = mat.isDark ? 0.95 : 0.85;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      } else if (s === 0 && !mat.isDark) {
+        ctx.strokeStyle = 'rgba(15,23,42,0.12)';
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+    }
+
+    const chokepoints = (snapshot && snapshot.flows && snapshot.flows.trade && snapshot.flows.trade.chokepoints)
+      || (snapshot && snapshot.trade && snapshot.trade.chokepoints) || [];
+    const cpScoreMap = {};
+    chokepoints.forEach((c) => { cpScoreMap[c.id] = Number(c.riskScore || 50); });
+
+    // ===== LAYER 3: Maritime Trade Particle Streams (180°-clipped true ocean lanes) =====
+    if (layers.trade && geo) {
+      const routes = geo.REAL_TRADE_ROUTES || [];
+      for (let i = 0; i < routes.length; i++) {
+        const route = routes[i];
+        const risk = cpScoreMap[route.chokepointId] || 50;
+        const segments = geo.splitRouteAtAntimeridian(route.points);
+        const lw = route.detour ? 1.8 : (2.1 + (risk / 100) * 1.8);
+
+        for (let sg = 0; sg < segments.length; sg++) {
+          const seg = segments[sg];
+          const proj = seg.map((pt) => cam.projectLonLat(pt[0], pt[1], 11.5));
+          if (proj.length < 2) continue;
+
+          // Outer glow ribbon
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(proj[0].x, proj[0].y);
+          for (let k = 1; k < proj.length - 1; k++) {
+            const mx = (proj[k].x + proj[k + 1].x) / 2;
+            const my = (proj[k].y + proj[k + 1].y) / 2;
+            ctx.quadraticCurveTo(proj[k].x, proj[k].y, mx, my);
+          }
+          ctx.lineTo(proj[proj.length - 1].x, proj[proj.length - 1].y);
+
+          if (route.detour) ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = mat.tradeBase;
+          ctx.lineWidth = lw * 2.4;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.strokeStyle = risk >= 60 ? mat.tradeHot : (route.detour ? mat.tradeDetour : mat.tradeCore);
+          ctx.lineWidth = lw;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Flowing light particles & comet tails along each ocean segment
+          const speedMult = 1 + (risk / 120);
+          const count = route.detour ? 2 : 3;
+          for (let pIdx = 0; pIdx < count; pIdx++) {
+            const frac = ((tSec * (route.speed || 0.22) * speedMult) / 2.2 + pIdx / count + i * 0.17) % 1;
+            const fIdx = frac * (proj.length - 1);
+            const idx0 = Math.min(proj.length - 2, Math.floor(fIdx));
+            const subT = fIdx - idx0;
+            const px = proj[idx0].x + (proj[idx0 + 1].x - proj[idx0].x) * subT;
+            const py = proj[idx0].y + (proj[idx0 + 1].y - proj[idx0].y) * subT;
+
+            // Comet tail
+            const prevIdx = Math.max(0, fIdx - 0.35);
+            const pi0 = Math.min(proj.length - 2, Math.floor(prevIdx));
+            const pt0 = prevIdx - pi0;
+            const tx = proj[pi0].x + (proj[pi0 + 1].x - proj[pi0].x) * pt0;
+            const ty = proj[pi0].y + (proj[pi0 + 1].y - proj[pi0].y) * pt0;
+
+            const tg = ctx.createLinearGradient(tx, ty, px, py);
+            tg.addColorStop(0, 'rgba(255,255,255,0)');
+            tg.addColorStop(1, mat.isDark ? '#FEF3C7' : '#FFFFFF');
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(px, py);
+            ctx.strokeStyle = tg;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = mat.isDark ? '#FFFBEB' : '#EA580C';
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    // ===== LAYER 4: Hovering Sensitive Airspace Slabs (L1/L2/L3 Hatched Polygons) =====
+    if (layers.aviation && geo) {
+      const airDefs = geo.AIRSPACE_POLYGONS || {};
+      const pulse = 0.5 + 0.5 * Math.sin(tSec * 2.6);
+      Object.keys(airDefs).forEach((zId) => {
+        const def = airDefs[zId];
+        const elev = def.level === 1 ? 22 : def.level === 2 ? 19 : 17;
+        const pts = def.poly.map((ll) => cam.projectLonLat(ll[0], ll[1], elev));
+        const style = def.level === 1 ? mat.airspaceL1 : def.level === 2 ? mat.airspaceL2 : mat.airspaceL3;
+        drawHatchedSlab(ctx, pts, style);
+
+        // Breathing glow pulse ring
+        ctx.save();
+        ctx.globalAlpha = 0.25 + pulse * 0.35;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+        ctx.closePath();
+        ctx.strokeStyle = style.stroke;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Crisp L1 / L2 / L3 badge at polygon centroid
+        let cx = 0, cy = 0;
+        for (let k = 0; k < pts.length; k++) { cx += pts[k].x; cy += pts[k].y; }
+        cx /= pts.length; cy /= pts.length;
+        ctx.save();
+        rRect(ctx, cx - 14, cy - 9, 28, 18, 4);
+        ctx.fillStyle = mat.isDark ? 'rgba(10,15,26,0.90)' : 'rgba(255,255,255,0.92)';
+        ctx.fill();
+        ctx.strokeStyle = style.stroke;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.font = '800 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = style.text;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(def.badge, cx, cy + 0.5);
+        ctx.restore();
+      });
+    }
+
+    // ===== LAYER 5: Elevated 3D Safe-Haven Capital Arcs =====
+    if (layers.capital && geo) {
+      const arcs = geo.REAL_CAPITAL_ARCS || [];
+      for (let i = 0; i < arcs.length; i++) {
+        const arc = arcs[i];
+        const steps = 26;
+        const pts = [];
+        for (let s = 0; s <= steps; s++) {
+          const u = s / steps;
+          const lon = arc.from[0] + (arc.to[0] - arc.from[0]) * u;
+          const lat = arc.from[1] + (arc.to[1] - arc.from[1]) * u;
+          const z = 12 + Math.sin(u * Math.PI) * arc.peakZ;
+          pts.push(cam.projectLonLat(lon, lat, z));
+        }
+
+        const grad = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[steps].x, pts[steps].y);
+        grad.addColorStop(0, mat.capitalStart);
+        grad.addColorStop(1, mat.capitalEnd);
+
+        ctx.save();
+        // Luminous halo
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+        ctx.strokeStyle = mat.capitalStart;
+        ctx.globalAlpha = mat.isDark ? 0.24 : 0.16;
+        ctx.lineWidth = 6.0;
+        ctx.stroke();
+
+        // Main dashed high-altitude arc
+        ctx.globalAlpha = 0.92;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Directional arrowhead at destination
+        const end = pts[steps];
+        const prev = pts[steps - 2];
+        const ang = Math.atan2(end.y - prev.y, end.x - prev.x);
+        ctx.beginPath();
+        ctx.moveTo(end.x, end.y);
+        ctx.lineTo(end.x - 9 * Math.cos(ang - 0.42), end.y - 9 * Math.sin(ang - 0.42));
+        ctx.lineTo(end.x - 9 * Math.cos(ang + 0.42), end.y - 9 * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fillStyle = mat.capitalEnd;
+        ctx.fill();
+
+        // Animated light pulse comet traveling along the 3D arc
+        const pFrac = ((tSec * 0.22 + arc.phase) % 1);
+        const pIdx = Math.min(steps - 1, Math.floor(pFrac * steps));
+        const comet = pts[pIdx];
+        ctx.beginPath();
+        ctx.arc(comet.x, comet.y, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(comet.x, comet.y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = mat.capitalEnd + '55';
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // ===== LAYER 6: Chokepoint 3D Risk Pillars + Naval OSINT Beacons + Zero-Collision Leader Callouts =====
+    const pillarAnchors = [];
+    if (layers.trade) {
+      const pulse = 0.5 + 0.5 * Math.sin(tSec * 2.4);
+      const list = chokepoints.length ? chokepoints : [
+        { id: 'panama', name: '巴拿马', lon: -79.7, lat: 9.1, riskScore: 39 },
+        { id: 'bosphorus', name: '博斯普鲁斯', lon: 29.1, lat: 41.1, riskScore: 65 },
+        { id: 'bab-el-mandeb', name: '曼德海峡', lon: 43.3, lat: 12.6, riskScore: 67 },
+        { id: 'hormuz', name: '霍尔木兹', lon: 56.3, lat: 26.5, riskScore: 57 },
+        { id: 'malacca', name: '马六甲', lon: 101.2, lat: 2.5, riskScore: 37 },
+        { id: 'taiwan-strait', name: '台湾海峡', lon: 119.5, lat: 24.1, riskScore: 55 }
+      ];
+      // Painter's algorithm: sort back-to-front by screen Y
+      const sorted = list.slice().sort((a, b) => {
+        const pa = cam.projectLonLat(a.lon, a.lat, 10);
+        const pb = cam.projectLonLat(b.lon, b.lat, 10);
+        return pa.y - pb.y;
+      });
+      sorted.forEach((cp) => {
+        const sc = Number(cp.riskScore || 50);
+        const hZ = 18 + (sc / 100) * 44;
+        const res = drawChokepointPillar(ctx, cam, cp.lon, cp.lat, hZ, sc, mat.isDark, pulse);
+        const shortZh = (geo && geo.CHOKEPOINT_CALLOUT_ANCHORS[cp.id] && geo.CHOKEPOINT_CALLOUT_ANCHORS[cp.id].shortZh)
+          || String(cp.name || '').split('/')[0].trim().slice(0, 5);
+        pillarAnchors.push({ id: cp.id, shortZh, score: sc, top: res.top, pal: res.pal });
+      });
+    }
+
+    if (layers.naval) {
+      const fleet = (snapshot && snapshot.flows && snapshot.flows.naval && snapshot.flows.naval.vessels)
+        || (snapshot && snapshot.naval && snapshot.naval.fleet) || [];
+      const keyHulls = ['CVN-75', 'CVN-72', 'CVN-73'];
+      const offsets = (geo && geo.NAVAL_MAP_OFFSETS) || {};
+      keyHulls.forEach((hull, idx) => {
+        const f = fleet.find((x) => x.hull === hull);
+        const pos = offsets[hull] || { lon: (f && f.lon) || 0, lat: (f && f.lat) || 0 };
+        drawNavalBeacon(ctx, cam, pos.lon, pos.lat, hull, mat, tSec, idx * 1.9);
+      });
+    }
+
+    // Vertical leader-line top-tier callout badges (reference ref_3d_diorama_light.jpg / dark.jpg style)
+    // Guarantees 0 overlaps across Panama, Bosphorus, Bab el-Mandeb, Hormuz, Malacca, Taiwan Strait
+    if (pillarAnchors.length) {
+      const orderIds = ['panama', 'bosphorus', 'bab-el-mandeb', 'hormuz', 'malacca', 'taiwan-strait'];
+      const ordered = orderIds
+        .map((id) => pillarAnchors.find((p) => p.id === id))
+        .filter(Boolean);
+
+      ctx.save();
+      ctx.font = '700 11.5px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+      const topRowY = box.y + 18;
+      const secondRowY = box.y + 46;
+      const slotCount = ordered.length;
+      const slotSpan = (box.w - 44) / Math.max(1, slotCount);
+
+      ordered.forEach((item, idx) => {
+        const label = `${item.shortZh} ${item.score}`;
+        const tw = ctx.measureText(label).width;
+        const bw = Math.max(76, tw + 20);
+        const bh = 23;
+        // Stagger the middle dense pair (Bab el-Mandeb / Hormuz) slightly higher for crisp architectural elegance
+        const isHighTier = (item.id === 'bab-el-mandeb' || item.id === 'hormuz');
+        const by = isHighTier ? topRowY : secondRowY;
+        const targetCx = clamp(
+          box.x + 22 + slotSpan * (idx + 0.5),
+          box.x + 12 + bw / 2,
+          box.x + box.w - 12 - bw / 2
+        );
+        const bx = targetCx - bw / 2;
+
+        // Crisp thin vertical/elbow leader line from badge bottom center to pillar top
+        const lx = bx + bw / 2;
+        const ly = by + bh;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(item.top.x, ly + 12);
+        ctx.lineTo(item.top.x, item.top.y - 3);
+        ctx.strokeStyle = mat.leaderCol;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        // Anchor dot at pillar top
+        ctx.beginPath();
+        ctx.arc(item.top.x, item.top.y - 2, 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = item.pal.top;
+        ctx.fill();
+
+        // Frosted pill badge
+        rRect(ctx, bx, by, bw, bh, 11.5);
+        ctx.fillStyle = mat.chipBg;
+        ctx.fill();
+        ctx.strokeStyle = mat.isDark ? item.pal.badge + '88' : mat.chipBorder;
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+
+        // Text with bold tabular score
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = mat.ink;
+        ctx.fillText(item.shortZh + ' ', bx + bw / 2 - 12, by + bh / 2 + 0.5);
+        ctx.font = '800 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = item.pal.badge;
+        ctx.fillText(String(item.score), bx + bw / 2 + ctx.measureText(item.shortZh).width * 0.52 + 2, by + bh / 2 + 0.5);
+        ctx.font = '700 11.5px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+      });
+      ctx.restore();
+    }
+
+    // Subtle diagonal gallery top-light sweep (periodic with LOOP_DURATION_SEC)
+    const sweepFrac = ((tSec || 0) % LOOP_DURATION_SEC) / LOOP_DURATION_SEC;
+    const sweepX = box.x - box.w * 0.35 + sweepFrac * (box.w * 1.7);
+    ctx.save();
+    const swGrad = ctx.createLinearGradient(sweepX - 80, box.y, sweepX + 80, box.y + box.h);
+    swGrad.addColorStop(0, 'rgba(255,255,255,0)');
+    swGrad.addColorStop(0.5, mat.sweepColor);
+    swGrad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = swGrad;
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.restore();
+
+    // Clean subtle frame border
+    rRect(ctx, box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1, radius);
+    ctx.strokeStyle = mat.trayRimStroke;
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Inner recessed basin (L2 cut-out window)
-    const bx = x + pad2;
-    const by = y + pad2;
-    const bw = w - pad2 * 2;
-    const bh = h - pad2 * 2 - legendReserve;
-
-    const oceanGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
-    oceanGrad.addColorStop(0, mat.oceanTop);
-    oceanGrad.addColorStop(1, mat.oceanBot);
-    ctx.fillStyle = oceanGrad;
-    rRect(ctx, bx, by, bw, bh, 9);
-    ctx.fill();
-
-    // Inner cut-paper rim bevel shadow (45° top-left light source)
-    ctx.save();
-    rRect(ctx, bx, by, bw, bh, 9);
-    ctx.clip();
-
-    // Top-left recessed cast shadow from L2 frame onto ocean basin
-    ctx.fillStyle = mat.isDark ? 'rgba(0,0,0,0.34)' : 'rgba(15,23,42,0.08)';
-    ctx.fillRect(bx, by, bw, 9);
-    ctx.fillRect(bx, by, 9, bh);
-
-    // 3D Projection helper: maps (lon, lat, z) into the tilted paper-cut basin
-    const cx = bx + bw * 0.5;
-    const cy = by + bh * 0.53;
-    const scaleX = bw * 0.92;
-    const scaleY = bh * 0.90;
-    const zUnit = Math.min(bw, bh) / 420;
-
-    function project3D(lon, lat, z = 0) {
-      // Normalized plane coordinates u in [-0.5, 0.5], v in [-0.5, 0.5]
-      const u = (lon / 360);
-      const v = ((10 - clamp(lat, -58, 78)) / 136);
-      // Subtle 3D tilt around center (yaw + pitch foreshortening)
-      const xr = u * Math.cos(yawRad) - v * Math.sin(yawRad) * 0.35;
-      const yr = v * Math.cos(pitchRad) + u * Math.sin(yawRad) * 0.14;
-      const persp = 1 + yr * 0.14;
-      const sx = cx + xr * scaleX * persp - z * Math.sin(yawRad) * 0.55 * zUnit;
-      const sy = cy + yr * scaleY * persp - z * Math.cos(pitchRad) * 0.95 * zUnit;
-      return [sx, sy];
-    }
-
-    // Isometric / tilted graticule grid
-    ctx.strokeStyle = mat.gridCol;
-    ctx.lineWidth = 0.75;
-    for (let lon = -150; lon <= 150; lon += 30) {
-      ctx.beginPath();
-      for (let lat = -55; lat <= 75; lat += 15) {
-        const [gx, gy] = project3D(lon, lat, 0);
-        if (lat === -55) ctx.moveTo(gx, gy);
-        else ctx.lineTo(gx, gy);
-      }
-      ctx.stroke();
-    }
-    for (let lat = -30; lat <= 60; lat += 30) {
-      ctx.beginPath();
-      for (let lon = -170; lon <= 170; lon += 20) {
-        const [gx, gy] = project3D(lon, lat, 0);
-        if (lon === -170) ctx.moveTo(gx, gy);
-        else ctx.lineTo(gx, gy);
-      }
-      ctx.stroke();
-    }
-
-    // L3: Multi-strata 3D Paper-Cut Relief Continents
-    const landLift = 7.5 * grow;
-    const drawContinentLayer = (zLevel, dx, dy, fill, stroke, strokeW) => {
-      ctx.fillStyle = fill;
-      if (stroke) {
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = strokeW || 0.8;
-      }
-      for (const poly of WORLD_CONTINENTS) {
-        ctx.beginPath();
-        poly.forEach((pt, idx) => {
-          const [px, py] = project3D(pt[0], pt[1], zLevel);
-          if (idx === 0) ctx.moveTo(px + dx, py + dy);
-          else ctx.lineTo(px + dx, py + dy);
-        });
-        ctx.closePath();
-        ctx.fill();
-        if (stroke) ctx.stroke();
-      }
-    };
-
-    // Cast shadow onto ocean (45° top-left light -> shadow bottom-right)
-    drawContinentLayer(0, 6.5 * grow, 8.5 * grow, mat.landShadow, null, 0);
-    // Paper wall stratum 1 (bottom thickness)
-    drawContinentLayer(landLift * 0.35, 1.5, 2.2, mat.landSide, null, 0);
-    // Paper wall stratum 2 (mid card)
-    drawContinentLayer(landLift * 0.7, 0.6, 1.0, mat.landMid, null, 0);
-    // Top crisp paper surface + white cut-edge highlight
-    drawContinentLayer(landLift, 0, 0, mat.landTop, mat.landOutline, 0.85);
-    drawContinentLayer(landLift + 0.5, -0.4, -0.4, 'rgba(0,0,0,0)', mat.landCutEdge, 0.65);
-
-    // L4A: Trade Routes + Animated Cargo Light Particles
-    const cps = snap?.flows?.trade?.chokepoints || [];
-    if (layers.trade) {
-      for (let ri = 0; ri < TRADE_ROUTES.length; ri++) {
-        const r = TRADE_ROUTES[ri];
-        const cp = cps.find(c => c.id === r.chokepointId);
-        const pp = pillarPalette(cp?.riskScore ?? 50, mat.isDark);
-
-        ctx.strokeStyle = pp.glow;
-        ctx.globalAlpha = mat.isDark ? 0.45 : 0.42;
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        r.points.forEach((pt, idx) => {
-          const [px, py] = project3D(pt[0], pt[1], 2);
-          if (idx === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.globalAlpha = 1;
-
-        // 2 luminous particles gliding along each maritime corridor
-        for (let k = 0; k < 2; k++) {
-          const frac = ((cycleT * r.speed + k * 0.5 + ri * 0.13) % 1 + 1) % 1;
-          const pos = samplePolyline(r.points, frac);
-          const [px, py] = project3D(pos[0], pos[1], 3.5);
-          ctx.fillStyle = pp.glow + '44';
-          ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#FFFFFF';
-          ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-    }
-
-    // L4B: Aviation Sensitive FIR Floating Frosted Plates (z = 22)
-    const zones = snap?.flows?.aviation?.zones || [];
-    if (layers.aviation) {
-      for (const z of zones) {
-        if (!z.bbox) continue;
-        const col = z.notamLevel === 1 ? '#DC2626' : z.notamLevel === 2 ? '#D97706' : '#0284C7';
-        const corners = [
-          [z.bbox.lomin, z.bbox.lamax],
-          [z.bbox.lomax, z.bbox.lamax],
-          [z.bbox.lomax, z.bbox.lamin],
-          [z.bbox.lomin, z.bbox.lamin]
-        ];
-        // Soft ground shadow
-        ctx.fillStyle = mat.isDark ? 'rgba(0,0,0,0.28)' : 'rgba(15,23,42,0.08)';
-        ctx.beginPath();
-        corners.forEach((pt, i) => {
-          const [px, py] = project3D(pt[0], pt[1], landLift + 1);
-          if (i === 0) ctx.moveTo(px + 6, py + 7);
-          else ctx.lineTo(px + 6, py + 7);
-        });
-        ctx.closePath();
-        ctx.fill();
-
-        // Floating frosted plate
-        const zPlate = (18 + Math.sin(orbitPhase + z.notamLevel) * 2) * grow;
-        ctx.fillStyle = col + (mat.isDark ? '24' : '1C');
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 1.3;
-        ctx.setLineDash([5, 3]);
-        ctx.beginPath();
-        corners.forEach((pt, i) => {
-          const [px, py] = project3D(pt[0], pt[1], zPlate);
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
-
-    // L4C: 3D Paper-Cut Chokepoint Pillars (sorted back-to-front by lat descending for painter's order)
-    const placedLabels = [];
-    const labelPx = bw >= 860 ? 11.5 : 10.5;
-    ctx.font = `700 ${labelPx}px "PingFang SC", "Inter", sans-serif`;
-
-    function tryDrawTag(anchorX, anchorY, text, fg, borderCol, dirs, groupId) {
-      const tw = measureW(ctx, text);
-      const pw = tw + 10;
-      const ph = labelPx + 6;
-      let pick = null;
-      for (const [dx, dy] of dirs) {
-        const lx = clamp(anchorX + dx, bx + 4, bx + bw - pw - 4);
-        const ly = clamp(anchorY + dy, by + 4, by + bh - ph - 4);
-        const clash = placedLabels.some(p =>
-          lx < p.x + p.w + 4 && lx + pw + 4 > p.x && ly < p.y + p.h + 3 && ly + ph + 3 > p.y
-        );
-        if (!clash) {
-          pick = { x: lx, y: ly, w: pw, h: ph };
-          break;
-        }
-      }
-      if (!pick) return;
-      placedLabels.push(pick);
-
-      ctx.fillStyle = mat.chipBg;
-      rRect(ctx, pick.x, pick.y, pick.w, pick.h, 4);
-      ctx.fill();
-      ctx.strokeStyle = borderCol || mat.chipBorder;
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-
-      ctx.fillStyle = fg;
-      const baseY = pick.y + labelPx + 1;
-      if (opts.auditor && typeof opts.auditor.drawTrackedText === 'function') {
-        opts.auditor.drawTrackedText(ctx, text, pick.x + 5, baseY, tw + 2, {
-          group: groupId,
-          minX: pick.x,
-          maxX: pick.x + pick.w
-        });
-      } else {
-        ctx.fillText(text, pick.x + 5, baseY);
-      }
-    }
-
-    if (layers.trade) {
-      const sortedCps = [...cps].sort((a, b) => b.lat - a.lat);
-      sortedCps.forEach((cp, idx) => {
-        const stagger = isStatic ? 1 : easeOutCubic(clamp((cycleT - idx * 0.08) / 1.05, 0, 1));
-        const pH = (18 + (cp.riskScore / 100) * 56) * stagger;
-        const halfW = Math.max(5.5, Math.min(9.5, bw * 0.009));
-        const depthY = halfW * 0.56;
-        const [baseX, baseY] = project3D(cp.lon, cp.lat, landLift * 0.6);
-        const [topX, topY] = project3D(cp.lon, cp.lat, landLift * 0.6 + pH);
-        const pp = pillarPalette(cp.riskScore, mat.isDark);
-
-        // Pulse ring on ocean for elevated chokepoints
-        if (cp.riskScore >= 55) {
-          const pulse = ((cycleT * 0.55 + idx * 0.25) % 1);
-          const rad = 7 + pulse * 14;
-          ctx.strokeStyle = pp.glow;
-          ctx.globalAlpha = (1 - pulse) * 0.55;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.ellipse(baseX, baseY, rad, rad * 0.55, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        }
-
-        // 45° Cast shadow onto ocean/continent
-        ctx.fillStyle = mat.isDark ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.16)';
-        ctx.beginPath();
-        ctx.moveTo(baseX - halfW, baseY);
-        ctx.lineTo(baseX + halfW, baseY);
-        ctx.lineTo(baseX + halfW + pH * 0.42 * zUnit, baseY + pH * 0.34 * zUnit + depthY);
-        ctx.lineTo(baseX - halfW + pH * 0.42 * zUnit, baseY + pH * 0.34 * zUnit + depthY);
-        ctx.closePath();
-        ctx.fill();
-
-        // Left face (lit side)
-        ctx.fillStyle = pp.left;
-        ctx.beginPath();
-        ctx.moveTo(baseX - halfW, baseY);
-        ctx.lineTo(baseX, baseY + depthY);
-        ctx.lineTo(topX, topY + depthY);
-        ctx.lineTo(topX - halfW, topY);
-        ctx.closePath();
-        ctx.fill();
-
-        // Right face (shaded side)
-        ctx.fillStyle = pp.right;
-        ctx.beginPath();
-        ctx.moveTo(baseX, baseY + depthY);
-        ctx.lineTo(baseX + halfW, baseY);
-        ctx.lineTo(topX + halfW, topY);
-        ctx.lineTo(topX, topY + depthY);
-        ctx.closePath();
-        ctx.fill();
-
-        // Top diamond deck
-        ctx.fillStyle = pp.top;
-        ctx.beginPath();
-        ctx.moveTo(topX, topY - depthY);
-        ctx.lineTo(topX + halfW, topY);
-        ctx.lineTo(topX, topY + depthY);
-        ctx.lineTo(topX - halfW, topY);
-        ctx.closePath();
-        ctx.fill();
-
-        // Crisp 0.6px white paper-cut fold highlight lines
-        ctx.strokeStyle = 'rgba(255,255,255,0.52)';
-        ctx.lineWidth = 0.65;
-        ctx.beginPath();
-        ctx.moveTo(topX - halfW, topY);
-        ctx.lineTo(topX, topY - depthY);
-        ctx.lineTo(topX + halfW, topY);
-        ctx.moveTo(topX, topY + depthY);
-        ctx.lineTo(baseX, baseY + depthY);
-        ctx.stroke();
-
-        // Non-colliding short tag floating near pillar cap
-        const shortName = cp.name.split('/')[0].replace('海峡', '').trim();
-        tryDrawTag(
-          topX,
-          topY,
-          `${shortName} ${cp.riskScore}`,
-          mat.ink,
-          pp.top + '88',
-          [[10, -22], [-72, -22], [10, 4], [-72, 4], [12, -38]],
-          `d3_cp_${cp.id}`
-        );
-      });
-    }
-
-    // L4D: High-Altitude 3D Capital Safe-Haven Parabolic Arcs + Glowing Comets
-    if (layers.capital) {
-      for (let ai = 0; ai < CAPITAL_ARCS.length; ai++) {
-        const arc = CAPITAL_ARCS[ai];
-        const steps = 22;
-        const pts3d = [];
-        for (let s = 0; s <= steps; s++) {
-          const f = s / steps;
-          const lon = arc.from[0] + (arc.to[0] - arc.from[0]) * f;
-          const lat = arc.from[1] + (arc.to[1] - arc.from[1]) * f;
-          const zArc = landLift + Math.sin(f * Math.PI) * arc.peakZ * grow;
-          pts3d.push(project3D(lon, lat, zArc));
-        }
-        ctx.strokeStyle = mat.capitalArc;
-        ctx.globalAlpha = mat.isDark ? 0.62 : 0.54;
-        ctx.lineWidth = 1.65;
-        ctx.beginPath();
-        pts3d.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-
-        // Animated comet head flying along the 3D capital arc
-        const cf = ((cycleT * 0.34 + arc.phase) % 1 + 1) % 1;
-        const cLon = arc.from[0] + (arc.to[0] - arc.from[0]) * cf;
-        const cLat = arc.from[1] + (arc.to[1] - arc.from[1]) * cf;
-        const cZ = landLift + Math.sin(cf * Math.PI) * arc.peakZ * grow;
-        const [cx2, cy2] = project3D(cLon, cLat, cZ);
-        ctx.fillStyle = mat.capitalArc + '44';
-        ctx.beginPath(); ctx.arc(cx2, cy2, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath(); ctx.arc(cx2, cy2, 2.5, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-
-    // L4E: US Naval OSINT Floating 3D Diamond Beacons (AOR Theater Centroids)
-    if (layers.naval) {
-      const deployed = (snap?.flows?.naval?.vessels || []).filter(v => v.statusLevel === 'deployed');
-      deployed.forEach((v, idx) => {
-        const hoverZ = (30 + Math.sin(orbitPhase * 2 + idx * 1.1) * 3.5) * grow;
-        const [gx, gy] = project3D(v.lon, v.lat, landLift * 0.5);
-        const [bx2, by2] = project3D(v.lon, v.lat, hoverZ);
-
-        // Drop pin tether to ocean surface
-        ctx.strokeStyle = mat.navalFill + '88';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([2, 2]);
-        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(bx2, by2 + 6); ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Surface anchor ring
-        ctx.fillStyle = mat.navalFill + '33';
-        ctx.beginPath(); ctx.ellipse(gx, gy, 5.5, 3, 0, 0, Math.PI * 2); ctx.fill();
-
-        // 3D Beveled Diamond Beacon (2 facets + white cut edge)
-        const r = 7;
-        ctx.fillStyle = mat.navalTop;
-        ctx.beginPath();
-        ctx.moveTo(bx2, by2 - r);
-        ctx.lineTo(bx2 + r, by2);
-        ctx.lineTo(bx2, by2 + r);
-        ctx.lineTo(bx2 - r, by2);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = mat.navalSide;
-        ctx.beginPath();
-        ctx.moveTo(bx2, by2);
-        ctx.lineTo(bx2 + r, by2);
-        ctx.lineTo(bx2, by2 + r);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(bx2, by2 - r);
-        ctx.lineTo(bx2 + r, by2);
-        ctx.lineTo(bx2, by2 + r);
-        ctx.lineTo(bx2 - r, by2);
-        ctx.closePath();
-        ctx.stroke();
-
-        tryDrawTag(
-          bx2,
-          by2,
-          v.hull,
-          mat.isDark ? '#93C5FD' : '#1E3A8A',
-          mat.navalFill + '66',
-          [[10, -18], [-56, -18], [10, 8], [-56, 8], [12, -32]],
-          `d3_nav_${v.hull}`
-        );
-      });
-    }
-
-    // L5: Diagonal Museum Gallery Top-Light Sweep
-    const sweepPos = isStatic ? 0.38 : ((cycleT / 6.0) * 1.5 - 0.25);
-    const sx0 = bx + sweepPos * bw;
-    const sweepGrad = ctx.createLinearGradient(sx0 - 120, by, sx0 + 120, by + bh);
-    sweepGrad.addColorStop(0, 'rgba(255,255,255,0)');
-    sweepGrad.addColorStop(0.5, mat.sweepColor);
-    sweepGrad.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = sweepGrad;
-    ctx.fillRect(bx, by, bw, bh);
-
-    ctx.restore(); // end basin clip
-
-    // Crisp outer cut-edge border around recessed basin
-    ctx.strokeStyle = mat.frameEdge;
-    ctx.lineWidth = 1.1;
-    rRect(ctx, bx, by, bw, bh, 9);
-    ctx.stroke();
-
-    // Bottom legend bar inside L0 mat
-    ctx.fillStyle = mat.muted;
-    ctx.font = '600 11px "PingFang SC", "Inter", sans-serif';
-    const legTxt = '3D 纸雕高程=咽喉风险分 · 流动光粒=贸易干线 · 高空弧线=避险资金 · ◆ 立体信标=美军舰队公开战区 OSINT（非实时 GPS）';
-    if (opts.auditor && typeof opts.auditor.drawTrackedText === 'function') {
-      opts.auditor.drawTrackedText(ctx, legTxt, x + pad1, y + h - 8, w - pad1 * 2, {
-        group: 'd3_legend',
-        minX: x + pad1 - 2,
-        maxX: x + w - pad1 + 2
-      });
-    } else {
-      ctx.fillText(legTxt, x + pad1, y + h - 8, w - pad1 * 2);
-    }
-
-    ctx.restore(); // end outer clip
-    return { pitchDeg, yawDeg, grow };
+    ctx.restore();
   }
 
-  // ==================== 6-Second 60fps Video Recorder ====================
-  async function recordVideo6s(drawFrameFn, opts = {}) {
-    const width = opts.width || 1080;
-    const height = opts.height || 1440;
-    const fps = opts.fps || 60;
-    const durationMs = opts.durationMs || 6000;
-    const filename = opts.filename || 'FinHub-Global-Security-3D-Papercraft-6s';
+  // ==================== 8-10s Seamless Loop Video Recorder (Full 3:4 Poster or Stage) ====================
+  function recordDioramaVideo(renderFrameFn, opts) {
+    const o = opts || {};
+    const width = o.width || 1080;
+    const height = o.height || 1440;
+    const durationMs = o.durationMs || Math.round(LOOP_DURATION_SEC * 1000); // 9000ms seamless loop
+    const fps = o.fps || 30;
+    const onProgress = typeof o.onProgress === 'function' ? o.onProgress : null;
 
     if (typeof document === 'undefined' || typeof MediaRecorder === 'undefined') {
-      throw new Error('当前浏览器不支持原生 MediaRecorder 视频录制，请改用高清 PNG 导出');
-    }
-    const recCanvas = document.createElement('canvas');
-    recCanvas.width = width;
-    recCanvas.height = height;
-    if (typeof recCanvas.captureStream !== 'function') {
-      throw new Error('当前浏览器不支持 canvas.captureStream 视频流录制');
+      return Promise.reject(new Error('当前浏览器不支持原生视频录制 (MediaRecorder)'));
     }
 
-    const mimeCandidates = [
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx || typeof canvas.captureStream !== 'function') {
+      return Promise.reject(new Error('当前环境不支持 Canvas 视频流捕获'));
+    }
+
+    // Prefer MP4 when natively supported, fallback to VP9/VP8 WebM at >= 8 Mbps
+    const candidates = [
       'video/mp4;codecs=avc1.42E01E',
       'video/mp4',
       'video/webm;codecs=vp9',
       'video/webm;codecs=vp8',
       'video/webm'
     ];
-    const chosenMime = mimeCandidates.find(m => typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(m)) || '';
-    const ext = chosenMime.includes('mp4') ? 'mp4' : 'webm';
-    const stream = recCanvas.captureStream(fps);
-    const recorder = chosenMime
-      ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 8000000 })
-      : new MediaRecorder(stream);
+    let mimeType = '';
+    for (let i = 0; i < candidates.length; i++) {
+      if (MediaRecorder.isTypeSupported(candidates[i])) {
+        mimeType = candidates[i];
+        break;
+      }
+    }
 
+    const stream = canvas.captureStream(fps);
+    const recorder = new MediaRecorder(stream, {
+      mimeType: mimeType || undefined,
+      videoBitsPerSecond: 9000000 // 9 Mbps HD
+    });
     const chunks = [];
-    recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+    recorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+    };
 
-    const donePromise = new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
+      let stopped = false;
+      const startTs = performance.now();
       recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: chosenMime || 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${filename}.${ext}`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-        resolve({ ext, sizeBytes: blob.size });
+        const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+        const ext = (mimeType || '').includes('mp4') ? 'mp4' : 'webm';
+        if (onProgress) onProgress(100);
+        resolve({ blob, ext, mimeType: mimeType || 'video/webm', durationMs });
       };
-    });
+      recorder.onerror = (e) => reject(e.error || new Error('视频录制失败'));
 
-    recorder.start(100);
-    const startMs = performance.now();
-    await new Promise((resolve) => {
-      const tick = () => {
-        const elapsed = performance.now() - startMs;
-        const tSec = Math.min(durationMs / 1000, elapsed / 1000);
-        drawFrameFn(recCanvas, tSec);
-        if (typeof opts.onProgress === 'function') {
-          opts.onProgress(Math.min(100, Math.round((elapsed / durationMs) * 100)));
+      // Draw frame 0 before starting capture
+      renderFrameFn(ctx, 0);
+      recorder.start(250);
+
+      const stepFrame = () => {
+        if (stopped) return;
+        const elapsed = performance.now() - startTs;
+        const pct = Math.min(99, Math.round((elapsed / durationMs) * 100));
+        if (onProgress) onProgress(pct);
+        renderFrameFn(ctx, elapsed / 1000);
+        if (elapsed >= durationMs) {
+          stopped = true;
+          try { recorder.stop(); } catch (_) {}
+          return;
         }
-        if (elapsed < durationMs) requestAnimationFrame(tick);
-        else resolve();
+        requestAnimationFrame(stepFrame);
       };
-      requestAnimationFrame(tick);
+      requestAnimationFrame(stepFrame);
     });
-
-    recorder.stop();
-    return donePromise;
   }
 
-  // ==================== Ready-to-Share Social Copy Builder ====================
-  function buildShareCopy(snap) {
-    const gsri = snap?.gsri || {};
-    const score = gsri.compositeScore ?? 54;
-    const alert = gsri.alert || { code: 'L3', label: '区域戒备' };
+  function buildShareCopy(snapshot, materialId) {
+    const gsri = (snapshot && snapshot.gsri) || {};
+    const comp = gsri.compositeScore ?? gsri.composite ?? 59;
+    const al = gsri.alert || gsri.alertLevel || { code: 'L3', label: '区域戒备' };
     const p = gsri.pillars || {};
-    const top2 = (gsri.theaters || []).slice(0, 2).map(t => `${t.name}(${t.riskScore}分)`).join('、');
-    const sig = snap?.resonanceSignals?.[0]?.title || '全球四流常态监测中';
+    const theaters = gsri.theaters || (snapshot && snapshot.theaters) || [];
+    const topTheater = theaters[0];
+    const themeLabel = resolveMaterial(materialId).zh;
     return [
-      `【全球安全四流态势雷达】当前 GSRI 指数 ${score}/100（${alert.code} · ${alert.label}）`,
-      `• 四流分项：贸易咽喉 ${p.trade ?? '-'} ｜ 避险资金 ${p.capital ?? '-'} ｜ 敏感空域 ${p.aviation ?? '-'} ｜ 美军舰队 OSINT ${p.naval ?? '-'}`,
-      `• 焦点战区：${top2 || '中东、东欧'}`,
-      `• 核心共振：${sig}`,
-      `数据来源：Yahoo 实时行情 / OpenSky 空域 / USNI & GDELT 公开防务 OSINT（非实时 GPS）。`,
-      `— FinHub · By DAVYLAB`
-    ].join('\n');
+      `【全球安全四流态势图 · ${themeLabel}】`,
+      `GSRI 综合指数：${comp}/100（${al.code || 'L3'} ${al.label || '区域戒备'}）`,
+      `四流读数：贸易流 ${p.trade ?? 59} | 资金流 ${p.capital ?? 35} | 航班流 ${p.aviation ?? 55} | 舰队态势 ${p.naval ?? 83}`,
+      topTheater ? `当前焦点战区：${topTheater.name}（风险 ${topTheater.riskScore}/100）` : '',
+      `公开源四流交叉监测（非实时 GPS），由 FinHub · By DAVYLAB 生成。`
+    ].filter(Boolean).join('\n');
   }
 
-  window.FinHubSecurity3DDiorama = {
+  const api = {
+    LOOP_DURATION_SEC,
     MATERIALS,
+    resolveMaterial,
     renderDioramaStage,
-    recordVideo6s,
+    recordDioramaVideo,
     buildShareCopy
   };
-})();
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  if (root) {
+    root.FinHubSecurity3DDiorama = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

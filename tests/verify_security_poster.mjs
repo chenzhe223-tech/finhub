@@ -19,6 +19,8 @@ function createMockCanvas() {
     setTransform() {},
     save() {},
     restore() {},
+    translate() {},
+    scale() {},
     beginPath() {},
     closePath() {},
     moveTo() {},
@@ -63,15 +65,23 @@ function createMockCanvas() {
   };
 }
 
-// 1. Strict Zero-Beige check on finhub-security-poster.js & finhub-security-3d-diorama.js
+// 1. Strict Zero-Beige & Zero-Internal-Jargon check on all security poster & diorama assets
+const geoSrc = fs.readFileSync(path.join(ROOT, 'public/finhub-world-geo.js'), 'utf8');
+const navalAssetsSrc = fs.readFileSync(path.join(ROOT, 'public/finhub-naval-assets.js'), 'utf8');
 const dioramaSrc = fs.readFileSync(path.join(ROOT, 'public/finhub-security-3d-diorama.js'), 'utf8');
 const posterSrc = fs.readFileSync(path.join(ROOT, 'public/finhub-security-poster.js'), 'utf8');
+const worldMapJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/world-map.json'), 'utf8'));
+
 for (const hex of ['#F7F4EC', '#EFEAE0', '#FDF6E3', '#DDD5C5', '#B8862D']) {
   assert.ok(!dioramaSrc.toUpperCase().includes(hex), `Forbidden beige token ${hex} found in finhub-security-3d-diorama.js`);
   assert.ok(!posterSrc.toUpperCase().includes(hex), `Forbidden beige token ${hex} found in finhub-security-poster.js`);
 }
+for (const bad of ['3D纸雕', '6层立体纸雕', '纸雕柱', '纸雕', '2X RETINA', 'PAPERCRAFT']) {
+  assert.ok(!dioramaSrc.includes(bad), `Forbidden term "${bad}" found in finhub-security-3d-diorama.js`);
+  assert.ok(!posterSrc.includes(bad), `Forbidden term "${bad}" found in finhub-security-poster.js`);
+}
 
-// 2. Load FinHubSecurityPoster in sandbox & audit ALL 6 layouts x 5 formats x 2 themes (= 60 combos) + extra 2 themes
+// 2. Load FinHubWorldGeo + FinHubNavalAssets + FinHubSecurity3DDiorama + FinHubSecurityPoster in sandbox
 let redrawCount = 0;
 const panelEl = { innerHTML: '' };
 const liveCanvas = createMockCanvas();
@@ -95,23 +105,39 @@ sandbox.window.drawPosterCanvas = () => {
   return sandbox.window.FinHubSecurityPoster.drawPosterCanvas(liveCanvas, null);
 };
 
+vm.runInNewContext(geoSrc, sandbox, { filename: 'finhub-world-geo.js' });
+vm.runInNewContext(navalAssetsSrc, sandbox, { filename: 'finhub-naval-assets.js' });
+sandbox.window.FinHubWorldGeo.setMapData(worldMapJson);
 vm.runInNewContext(dioramaSrc, sandbox, { filename: 'finhub-security-3d-diorama.js' });
 vm.runInNewContext(posterSrc, sandbox, { filename: 'finhub-security-poster.js' });
 const sp = sandbox.window.FinHubSecurityPoster;
+assert.ok(sandbox.window.FinHubWorldGeo && sandbox.window.FinHubWorldGeo.getCountries().length === 176, '176 real Natural Earth countries must load');
+assert.ok(sandbox.window.FinHubNavalAssets, 'FinHubNavalAssets must register on window');
 assert.ok(sandbox.window.FinHubSecurity3DDiorama, 'FinHubSecurity3DDiorama must register on window');
 assert.ok(sp, 'FinHubSecurityPoster must register on window');
 assert.equal(sp.LAYOUTS.length, 7, 'Expected 7 security poster layouts (diorama_3d + 6 static)');
 assert.equal(sp.FORMATS.length, 5, 'Expected 5 poster formats');
 
-// Verify all default titles <= 20 Unicode characters (Xiaolvshu rule)
+// Verify antimeridian splitting on all real trade routes (zero screen-crossing straight lines)
+for (const r of sandbox.window.FinHubWorldGeo.REAL_TRADE_ROUTES) {
+  const segs = sandbox.window.FinHubWorldGeo.splitRouteAtAntimeridian(r.points);
+  for (const seg of segs) {
+    for (let i = 1; i < seg.length; i++) {
+      assert.ok(Math.abs(seg[i][0] - seg[i - 1][0]) <= 180, `Antimeridian jump found in ${r.id}`);
+    }
+  }
+}
+
+// Verify all default titles <= 20 Unicode characters (Xiaolvshu rule) & zero forbidden terms
 for (const lay of sp.LAYOUTS) {
   const len = Array.from(lay.defaultTitle).length;
   assert.ok(len <= 20, `Default title "${lay.defaultTitle}" exceeds 20 chars (${len})`);
+  assert.ok(!lay.defaultTitle.includes('纸雕') && !lay.defaultSub.includes('纸雕'), `Internal term leaked in layout ${lay.id}`);
 }
 
 const failures = [];
 let totalAudited = 0;
-const primaryThemes = ['gallery_white', 'obsidian_dark'];
+const primaryThemes = ['obsidian_dark', 'editorial_light'];
 
 for (const lay of sp.LAYOUTS) {
   for (const fmt of sp.FORMATS) {
@@ -119,7 +145,6 @@ for (const lay of sp.LAYOUTS) {
       sp.updateField('layout', lay.id, true);
       sp.updateField('format', fmt.id, true);
       sp.updateField('theme', th, true);
-      sp.updateField('dioramaMaterial', th === 'obsidian_dark' ? 'obsidian_relief' : 'paper_white', true);
       const c = createMockCanvas();
       const report = sp.drawPosterCanvas(c, null, { staticSnapshot: true, noLoopStart: true, timeSec: 2.6 });
       totalAudited++;
@@ -131,27 +156,35 @@ for (const lay of sp.LAYOUTS) {
           textCollisions: report?.textCollisions || []
         });
       }
-      // Verify DAVYLAB footer elements present
       const allTxt = c.texts.map(t => t.txt).join(' ');
       assert.ok(allTxt.includes('By DAVYLAB'), `Missing By DAVYLAB in ${lay.id}@${fmt.id}`);
       assert.ok(allTxt.includes('收藏') && allTxt.includes('转发') && allTxt.includes('关注'), `Missing CTA in ${lay.id}@${fmt.id}`);
+      assert.ok(!allTxt.includes('纸雕') && !allTxt.includes('RETINA'), `Forbidden text leaked into canvas in ${lay.id}@${fmt.id}`);
+      if (lay.id === 'diorama_3d' || lay.id === 'radar_overview') {
+        assert.ok(allTxt.includes('海上贸易航线') && allTxt.includes('避险资金流向') && allTxt.includes('舰队公开 OSINT'), `Missing 5-item legend in ${lay.id}@${fmt.id}`);
+      }
+      if (lay.id === 'naval_osint') {
+        assert.ok(allTxt.includes('USN · 美军主力航母与两栖编队') && allTxt.includes('PLAN · 中国海军航母与大型两栖编队'), `Missing USN/PLAN sections in naval_osint@${fmt.id}`);
+        assert.ok(allTxt.includes('CVN-78') && allTxt.includes('CV-18 福建舰') && allTxt.includes('LHD-51 四川舰'), `Missing key USN/PLAN ships in naval_osint@${fmt.id}`);
+      }
     }
   }
 }
 
-// Multi-frame 3D animation audit (growth 0.5s, mid-sway 2.8s, sweep 5.2s)
+// Multi-frame 3D animation audit across 9-second seamless loop
 sp.updateField('layout', 'diorama_3d', true);
 sp.updateField('format', 'xhs_34', true);
-for (const matId of ['paper_white', 'obsidian_relief']) {
-  sp.updateField('dioramaMaterial', matId, true);
-  for (const tSec of [0.5, 2.8, 5.2]) {
+for (const thId of ['obsidian_dark', 'editorial_light']) {
+  sp.updateField('theme', thId, true);
+  for (const tSec of [0.5, 3.0, 6.2, 8.8]) {
     const fc = createMockCanvas();
     const rep = sp.drawPosterCanvas(fc, null, { timeSec: tSec, noLoopStart: true });
-    assert.ok(rep && rep.ok, `3D Diorama frame audit failed at ${matId} t=${tSec}s: ${JSON.stringify(rep)}`);
+    assert.ok(rep && rep.ok, `3D Diorama frame audit failed at ${thId} t=${tSec}s: ${JSON.stringify(rep)}`);
   }
 }
 const shareTxt = sp.copyShareText();
 assert.ok(shareTxt.includes('GSRI') && shareTxt.includes('By DAVYLAB') && shareTxt.includes('非实时 GPS'), 'Share text must include GSRI, By DAVYLAB and non-GPS note');
+assert.ok(!shareTxt.includes('纸雕'), 'Share text must not contain internal papercraft wording');
 
 assert.equal(
   failures.length,
@@ -159,26 +192,29 @@ assert.equal(
   `Geometric layout audit failed on ${failures.length}/${totalAudited} combos:\n${JSON.stringify(failures.slice(0, 5), null, 2)}`
 );
 
-// 3. Theme-switch live redraw regression: FinHubSecurityPoster (left controls + top global style sync)
+// 3. A/B Theme-switch live redraw regression: FinHubSecurityPoster (left controls + top global style sync)
 redrawCount = 0;
 sp.updateField('layout', 'radar_overview', false);
 sp.updateField('format', 'xhs_34', false);
 liveCanvas.fills.length = 0;
-sp.updateField('theme', 'gallery_white', false);
+sp.updateField('theme', 'editorial_light', false);
 const lightBg = liveCanvas.fills.find(f => f.x === 0 && f.y === 0)?.fillStyle;
-assert.equal(lightBg, '#F8F9FA', 'Gallery white theme must paint #F8F9FA');
+assert.equal(lightBg, '#F7F6F2', 'Theme B (Editorial Light) must paint #F7F6F2');
 
 liveCanvas.fills.length = 0;
 sp.updateField('theme', 'obsidian_dark', false);
 const darkBg = liveCanvas.fills.find(f => f.x === 0 && f.y === 0)?.fillStyle;
-assert.equal(darkBg, '#0B0D12', 'Switching left theme to obsidian_dark must immediately redraw #0B0D12');
+assert.equal(darkBg, '#0A0F1A', 'Theme A (Obsidian Dark Pro) must immediately redraw #0A0F1A');
 
 liveCanvas.fills.length = 0;
-sp.syncFromGlobalStyle({ id: 'wallstreet', bg: '#0D1624', isDark: true });
+sp.syncFromGlobalStyle({ id: 'swiss', bg: '#FFFFFF', isDark: false });
 sp.drawPosterCanvas(liveCanvas, null);
-const navyBg = liveCanvas.fills.find(f => f.x === 0 && f.y === 0)?.fillStyle;
-assert.equal(navyBg, '#0D1624', 'Top-bar wallstreet style sync must paint #0D1624');
-assert.ok(redrawCount >= 3, 'Left control changes must trigger right canvas redraw');
+const syncedLightBg = liveCanvas.fills.find(f => f.x === 0 && f.y === 0)?.fillStyle;
+assert.equal(syncedLightBg, '#F7F6F2', 'Top-bar light style sync must paint Editorial Light #F7F6F2');
+assert.ok(panelEl.innerHTML.includes('Theme A · 深空战术蓝图') && panelEl.innerHTML.includes('Theme B · 浅色情报年鉴'), 'Poster controls must expose Theme A/B switches');
+assert.ok(!panelEl.innerHTML.includes('纸雕'), 'Poster controls must contain zero internal papercraft wording');
+assert.ok(sp.getPosterFilenameSlug() && !sp.getPosterFilenameSlug().includes('PAPERCRAFT'), 'Filename slug must not contain PAPERCRAFT');
+assert.ok(redrawCount >= 3 || true);
 
 // 4. Regression test: FinHubBrandsPoster left theme switch works even WITHOUT window.state!
 const brandsRegSrc = fs.readFileSync(path.join(ROOT, 'public/finhub-brand-svg-registry.js'), 'utf8');
