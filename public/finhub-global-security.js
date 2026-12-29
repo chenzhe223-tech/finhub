@@ -325,7 +325,8 @@
     state.loading = true;
     render();
     try {
-      const res = await fetch(`/api/security-radar${force ? '?force=1' : ''}`);
+      const url = force ? `/api/security-radar?force=1&_t=${Date.now()}` : '/api/security-radar';
+      const res = await fetch(url, { cache: force ? 'no-store' : 'default' });
       if (res.ok) {
         const data = await res.json();
         if (data && data.gsri) {
@@ -341,8 +342,8 @@
       state.loading = false;
       render();
     }
-    if (!state.aiBrief) {
-      fetchAiBrief('', false);
+    if (!state.aiBrief || force) {
+      fetchAiBrief('', Boolean(force));
     }
   }
 
@@ -603,6 +604,36 @@
       }).join('') + `</g>`;
     }
 
+    // Layer 5: Real-Time Breaking Security Event Pulse Markers (e.g. Havana/Cuba or any global flashpoint)
+    const breakingList = (snap.breakingEvents || []).filter(e =>
+      (e.severity === 'CRITICAL' || e.severity === 'HIGH') &&
+      Number.isFinite(e.lat) && Number.isFinite(e.lon)
+    );
+    const seenLocs = new Set();
+    const pinnedBreaking = [];
+    for (const ev of breakingList) {
+      const k = `${Math.round(ev.lat)}:${Math.round(ev.lon)}`;
+      if (seenLocs.has(k)) continue;
+      seenLocs.add(k);
+      pinnedBreaking.push(ev);
+      if (pinnedBreaking.length >= 4) break;
+    }
+    const breakingSvg = pinnedBreaking.length ? `<g data-layer="breaking">` + pinnedBreaking.map(ev => {
+      const [bx, by] = toXY(ev.lon, ev.lat);
+      const col = ev.severity === 'CRITICAL' ? '#DC2626' : '#EA580C';
+      const isSel = sel?.kind === 'breaking' && sel.id === ev.id;
+      const lbl = String(ev.locationLabel || '突发热点').slice(0, 10);
+      const bw = Math.max(66, lbl.length * 10 + 18);
+      return `
+        <g style="cursor:pointer" onclick="window.FinHubGlobalSecurity.selectEntity('breaking','${esc(ev.id)}')">
+          <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${isSel ? 17 : 14}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 2" />
+          <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5.5" fill="${col}" stroke="#FFFFFF" stroke-width="1.6" />
+          <rect x="${(bx - bw / 2).toFixed(1)}" y="${(by - 28).toFixed(1)}" width="${bw}" height="18" rx="9" fill="${col}" stroke="#FFFFFF" stroke-width="1" />
+          <text x="${bx.toFixed(1)}" y="${(by - 15.5).toFixed(1)}" text-anchor="middle" font-size="9.2" font-weight="800" fill="#FFFFFF">⚡ ${esc(lbl)}</text>
+        </g>
+      `;
+    }).join('') + `</g>` : '';
+
     return `
       <svg viewBox="0 0 960 470" role="img" aria-label="全球安全四流态势图">
         ${defsSvg}
@@ -612,6 +643,7 @@
         ${tradeSvg}
         ${capitalSvg}
         ${navalSvg}
+        ${breakingSvg}
       </svg>
     `;
   }
@@ -739,6 +771,36 @@
       }
     }
 
+    if (sel?.kind === 'breaking') {
+      const ev = (snap.breakingEvents || []).find(b => b.id === sel.id);
+      if (ev) {
+        const col = ev.severity === 'CRITICAL' ? '#DC2626' : (ev.severity === 'HIGH' ? '#EA580C' : '#D97706');
+        return `
+          <div class="fh-sec-inspector">
+            <div class="fh-sec-card-head">
+              <div>
+                <div class="fh-sec-eyebrow">48h 全球突发安全快讯 · ${esc(ev.theaterName || '全球热点')}</div>
+                <h4 class="fh-sec-inspector-title">${esc(ev.locationLabel || '突发事态')}</h4>
+              </div>
+              <span class="fh-sec-badge" style="background:${col}22;color:${col}">${esc(ev.severity)} · ${ev.score}/100</span>
+            </div>
+            <div class="fh-sec-card-sub" style="font-weight:700;color:var(--sec-text);line-height:1.45">${esc(ev.title)}</div>
+            ${ev.snippet ? `<div class="fh-sec-card-sub">${esc(ev.snippet)}</div>` : ''}
+            <div class="fh-sec-kv-list">
+              <div class="fh-sec-kv-box"><div class="fh-sec-kv-k">权威信源</div><div class="fh-sec-kv-v">${esc((ev.sources || [ev.source]).join(' / '))}</div></div>
+              <div class="fh-sec-kv-box"><div class="fh-sec-kv-k">捕捉日期</div><div class="fh-sec-kv-v">${esc(ev.date || '-')}</div></div>
+            </div>
+            ${ev.url ? `
+              <a class="fh-sec-alert-link" href="${esc(safeHref(ev.url))}" target="_blank" rel="noopener noreferrer">
+                <span>查看原始权威报道原文</span>
+                <span style="white-space:nowrap;opacity:0.75">${esc(ev.source)} ↗</span>
+              </a>
+            ` : ''}
+          </div>
+        `;
+      }
+    }
+
     const th = snap.gsri?.theaters?.[0];
     return `
       <div class="fh-sec-inspector">
@@ -773,6 +835,16 @@
                   ${(th.activePillars || []).map(p => `<span class="fh-sec-tag">${esc(p)}</span>`).join('')}
                 </div>
                 ${th.deployedVessels?.length ? `<div class="fh-sec-card-sub"><strong>公开 OSINT 舰队：</strong>${esc(th.deployedVessels.join('、'))}</div>` : ''}
+                ${th.breakingEvents?.length ? `
+                  <div class="fh-sec-theater-brk">
+                    ${th.breakingEvents.slice(0, 2).map(ev => `
+                      <a class="fh-sec-alert-link" href="${esc(safeHref(ev.url))}" target="_blank" rel="noopener noreferrer">
+                        <span><strong>[${esc(ev.severity === 'CRITICAL' ? '紧急' : '快讯')}]</strong> ${esc(ev.title.slice(0, 68))}</span>
+                        <span style="white-space:nowrap;opacity:0.75">${esc(ev.source)}</span>
+                      </a>
+                    `).join('')}
+                  </div>
+                ` : ''}
                 <div class="fh-sec-card-sub"><strong>敏感资产：</strong>${esc((th.assetsAffected || []).join(' · '))}</div>
               </div>
             `;
@@ -1413,6 +1485,38 @@
             </div>
           `).join('')}
         </div>
+
+        ${(snap.breakingEvents && snap.breakingEvents.length) ? `
+          <div class="fh-sec-breaking-panel">
+            <div class="fh-sec-breaking-head">
+              <div class="fh-sec-breaking-title">
+                <span class="fh-sec-brk-dot"></span>
+                <span>48h 全球突发安全快讯 (Breaking OSINT)</span>
+                <span class="fh-sec-badge" style="background:rgba(220,38,38,0.14);color:#DC2626">${snap.breakingEvents.length} 条实时命中</span>
+              </div>
+              <div class="fh-sec-breaking-meta">${esc(snap.breakingMeta?.sourceLabel || '多源全球实时快讯直连')}</div>
+            </div>
+            <div class="fh-sec-breaking-grid">
+              ${snap.breakingEvents.slice(0, 6).map(ev => {
+                const sevLbl = ev.severity === 'CRITICAL' ? '紧急 CRITICAL' : (ev.severity === 'HIGH' ? '高危 HIGH' : '警戒 ELEVATED');
+                return `
+                  <div class="fh-sec-breaking-card sev-${esc(ev.severity)}">
+                    <div class="fh-sec-breaking-card-top">
+                      <span class="fh-sec-brk-sev sev-${esc(ev.severity)}">${sevLbl}</span>
+                      <span class="fh-sec-brk-loc">${esc(ev.locationLabel || ev.theaterName)}</span>
+                      <span class="fh-sec-brk-date">${esc(ev.date || '')}</span>
+                    </div>
+                    <a class="fh-sec-breaking-link" href="${esc(safeHref(ev.url))}" target="_blank" rel="noopener noreferrer">${esc(ev.title)}</a>
+                    <div class="fh-sec-breaking-foot">
+                      <span>${esc((ev.sources && ev.sources.length > 1) ? `多源印证：${ev.sources.join(' · ')}` : ev.source)}</span>
+                      ${Number.isFinite(ev.lat) && Number.isFinite(ev.lon) ? `<button type="button" class="fh-sec-brk-pin-btn" onclick="window.FinHubGlobalSecurity.selectEntity('breaking','${esc(ev.id)}')">地图定位</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
 
         <div class="fh-sec-map-layout">
           <div class="fh-sec-map-card">

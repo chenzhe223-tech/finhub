@@ -385,8 +385,10 @@
     const naval = flows.naval || raw.naval || {};
     const vessels = naval.vessels || naval.fleet || [];
     const resSignals = raw.resonanceSignals || (raw.resonance && raw.resonance.signals) || [];
+    const breakingEvents = Array.isArray(raw.breakingEvents) ? raw.breakingEvents : [];
     return {
       updatedAt: raw.fetchedAt || raw.updatedAt || '2026-12-28',
+      breakingEvents,
       gsri: {
         composite: gsri.compositeScore ?? gsri.composite ?? 59,
         alertLevel: gsri.alert || gsri.alertLevel || { code: 'L3', label: '区域戒备' },

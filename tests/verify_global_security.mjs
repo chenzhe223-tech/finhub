@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {
   getAlertLevel,
   parseRssItems,
+  classifyBreakingSecurityItems,
   computeGsriComposite,
   detectCrossFlowResonance,
   buildDeterministicAiBrief,
@@ -119,6 +120,7 @@ const mockSnapshot = {
   disclaimer: baseline.methodology.disclaimer,
   gsri,
   resonanceSignals: resonance,
+  breakingEvents: [],
   flows: mockFlows
 };
 
@@ -280,6 +282,64 @@ const workerSrc = fs.readFileSync(path.join(ROOT, 'worker.js'), 'utf8');
 assert.ok(workerSrc.includes('handleSecurityRadarRequest'), 'Missing route handler in worker.js');
 assert.ok(workerSrc.includes('refreshSecurityRadarData'), 'Missing cron refresher in worker.js');
 
+// 8. Breaking Security Events Regression (Cuba/Havana airstrike & multi-source dedupe + Americas boost + force=1 no-store)
+const classifiedBreaking = classifyBreakingSecurityItems([
+  {
+    title: 'US military launches predawn airstrikes on Havana naval shipyard in Cuba',
+    snippet: 'F-35 fighter jets struck military warehouse facilities in the Port of Havana; flights disrupted across the Caribbean.',
+    url: 'https://www.bbc.com/news/world-latin-america-cuba-strike',
+    source: 'BBC World',
+    date: '2026-12-29'
+  },
+  {
+    title: 'US launches airstrikes on Havana military facility in Cuba, diplomatic ties severed',
+    snippet: 'Emergency UN Security Council session called after US airstrikes hit Havana shipyard.',
+    url: 'https://www.aljazeera.com/news/2026/12/29/us-strikes-havana-cuba',
+    source: 'Al Jazeera',
+    date: '2026-12-29'
+  },
+  {
+    title: 'Champions League soccer finals draw record box office crowd in Madrid',
+    snippet: 'Football fans celebrate tournament win.',
+    url: 'https://example.com/sports',
+    source: 'BBC World',
+    date: '2026-12-29'
+  }
+]);
+assert.equal(classifiedBreaking.length, 1, 'Duplicate Havana/Cuba headlines should merge into 1 event and sports noise must be filtered out');
+assert.equal(classifiedBreaking[0].severity, 'CRITICAL', 'Airstrike on Havana must be classified CRITICAL');
+assert.equal(classifiedBreaking[0].theaterId, 'americas-panama', 'Cuba strike must map to americas-panama theater');
+assert.equal(classifiedBreaking[0].locationLabel, '古巴 · 哈瓦那', 'Havana geo hint must resolve accurately');
+assert.equal(classifiedBreaking[0].sourceCount, 2, 'Cross-source BBC + Al Jazeera coverage must merge sourceCount=2');
+assert.equal(classifiedBreaking[0].isAirspaceImpact, true, 'Flight disruption must flag isAirspaceImpact');
+
+const gsriWithCuba = computeGsriComposite({ ...mockFlows, breaking: { events: classifiedBreaking } });
+const amBefore = gsri.theaters.find(t => t.id === 'americas-panama');
+const amAfter = gsriWithCuba.theaters.find(t => t.id === 'americas-panama');
+assert.ok(amAfter.riskScore >= amBefore.riskScore + 18, `Americas theater must surge on CRITICAL Cuba strike (${amBefore.riskScore} -> ${amAfter.riskScore})`);
+assert.equal(amAfter.breakingCount, 1);
+
+const resWithCuba = detectCrossFlowResonance(gsriWithCuba, mockFlows, { events: classifiedBreaking });
+assert.equal(resWithCuba[0].type, 'BREAKING_EVENT', 'Top resonance alert must surface CRITICAL breaking event first');
+assert.ok(resWithCuba[0].title.includes('古巴 · 哈瓦那'));
+
+const cubaAiBrief = buildDeterministicAiBrief({ gsri: gsriWithCuba, resonanceSignals: resWithCuba, breakingEvents: classifiedBreaking, flows: mockFlows }, '古巴轰炸对加勒比航线有什么影响？');
+assert.ok(cubaAiBrief.scenarioAnswer.includes('哈瓦那') && cubaAiBrief.scenarioAnswer.includes('美洲/加勒比'));
+
+// Verify frontend renders breaking news panel & map breaking pin when breakingEvents are populated
+const liveSnap = api.getSnapshot();
+liveSnap.breakingEvents = classifiedBreaking;
+liveSnap.breakingMeta = { sourceLabel: 'BBC World / Al Jazeera' };
+liveSnap.gsri.theaters = gsriWithCuba.theaters;
+api.setMapViewMode('2d');
+assert.ok(rootEl.innerHTML.includes('fh-sec-breaking-panel'), 'Frontend must render 48h Breaking OSINT panel');
+assert.ok(rootEl.innerHTML.includes('古巴 · 哈瓦那'), 'Frontend breaking panel & map pin must show Havana/Cuba');
+assert.ok(rootEl.innerHTML.includes('data-layer="breaking"'), '2D map must render breaking event pulse pin layer');
+
+const apiSrc = fs.readFileSync(path.join(ROOT, 'security-radar-api.js'), 'utf8');
+assert.ok(apiSrc.includes("no-store, no-cache, must-revalidate"), 'force=1 must return no-store Cache-Control');
+assert.ok(apiSrc.includes('caribbean-americas'), 'Backend must include caribbean-americas airspace zone');
+
 console.log(JSON.stringify({
   status: 'verify_global_security PASS',
   compositeScore: gsri.compositeScore,
@@ -290,6 +350,7 @@ console.log(JSON.stringify({
   capitalSignals: baseline.capitalSignals.length,
   navalUnits: baseline.usNavalFleetCatalog.length,
   resonanceSignals: resonance.length,
+  breakingCubaBoost: `${amBefore.riskScore}->${amAfter.riskScore}`,
   zeroBeige: true,
   imeSafe: true
 }, null, 2));

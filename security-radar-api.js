@@ -36,14 +36,15 @@ const CHOKEPOINTS = [
   { id: 'malacca', name: '马六甲海峡', theaterId: 'west-pacific', lat: 2.5, lon: 101.2, shareLabel: '~25% 全球海运 · 东亚能源干线', baselineRisk: 32, detourImpact: '绕行巽他/龙目海峡将显著拉长东亚能源与集装箱周转', matchTerms: ['malacca', 'singapore strait', 'south china sea shipping'] },
   { id: 'taiwan-strait', name: '台湾海峡', theaterId: 'west-pacific', lat: 24.1, lon: 119.5, shareLabel: '~40% 主力集装箱船队高频水道', baselineRisk: 50, detourImpact: '全球先进半导体与电子制造供应链咽喉', matchTerms: ['taiwan strait', 'taiwan', 'east china sea'] },
   { id: 'bosphorus', name: '博斯普鲁斯 / 黑海航道', theaterId: 'eastern-europe', lat: 41.1, lon: 29.1, shareLabel: '黑海粮食与欧亚原油核心出海口', baselineRisk: 60, detourImpact: '水雷/无人艇袭击直接推升黑海粮价与战争险费率', matchTerms: ['black sea', 'bosphorus', 'odessa', 'grain corridor', 'crimea'] },
-  { id: 'panama', name: '巴拿马运河', theaterId: 'americas-panama', lat: 9.1, lon: -79.7, shareLabel: '~5% 全球海运 · 美东-亚洲快线', baselineRisk: 34, detourImpact: '通航量/政策波动影响美湾 LNG 与集装箱运价', matchTerms: ['panama canal', 'panama shipping', 'gatun'] }
+  { id: 'panama', name: '巴拿马运河', theaterId: 'americas-panama', lat: 9.1, lon: -79.7, shareLabel: '~5% 全球海运 · 美东-亚洲快线', baselineRisk: 34, detourImpact: '通航量/加勒比航运安全波动影响美湾 LNG 与集装箱运价', matchTerms: ['panama canal', 'panama shipping', 'gatun', 'caribbean', 'cuba', 'havana', 'florida strait'] }
 ];
 
 const AIRSPACE_ZONES = [
   { id: 'mideast-gulf', name: '中东 · 波斯湾与红海空域', theaterId: 'middle-east', bbox: { lamin: 12.0, lomin: 34.0, lamax: 32.0, lomax: 58.0 }, lat: 23.5, lon: 46.0, baselineFlights: 420, notamLevel: 2, notamLabel: 'Level 2 · 高危绕飞区', notamNote: '红海南部、也门、叙利亚与伊拉克部分空域维持绕飞与高度限制' },
   { id: 'easteurope-blacksea', name: '东欧 · 黑海与俄乌空域', theaterId: 'eastern-europe', bbox: { lamin: 41.0, lomin: 24.0, lamax: 53.0, lomax: 42.0 }, lat: 47.0, lon: 33.0, baselineFlights: 260, notamLevel: 1, notamLabel: 'Level 1 · 禁飞核心区', notamNote: '乌克兰及交火边境持续禁飞，欧亚商业航线长期绕道' },
   { id: 'east-med', name: '东地中海 · 黎凡特走廊', theaterId: 'middle-east', bbox: { lamin: 30.5, lomin: 27.0, lamax: 37.5, lomax: 37.5 }, lat: 34.0, lon: 32.5, baselineFlights: 290, notamLevel: 2, notamLabel: 'Level 2 · GNSS 干扰区', notamNote: '黎凡特与塞浦路斯周边常态监测到民航 GPS 导航干扰' },
-  { id: 'westpac-taiwan', name: '西太 · 台海与东海走廊', theaterId: 'west-pacific', bbox: { lamin: 18.0, lomin: 115.0, lamax: 31.0, lomax: 129.0 }, lat: 24.5, lon: 122.0, baselineFlights: 540, notamLevel: 3, notamLabel: 'Level 3 · 高频监测区', notamNote: '常规高密度航路，重点观测演训期临时 NOTAM 禁航区偏离' }
+  { id: 'westpac-taiwan', name: '西太 · 台海与东海走廊', theaterId: 'west-pacific', bbox: { lamin: 18.0, lomin: 115.0, lamax: 31.0, lomax: 129.0 }, lat: 24.5, lon: 122.0, baselineFlights: 540, notamLevel: 3, notamLabel: 'Level 3 · 高频监测区', notamNote: '常规高密度航路，重点观测演训期临时 NOTAM 禁航区偏离' },
+  { id: 'caribbean-americas', name: '美洲 · 加勒比与佛罗里达海峡空域', theaterId: 'americas-panama', bbox: { lamin: 17.5, lomin: -86.0, lamax: 26.5, lomax: -72.0 }, lat: 22.8, lon: -80.5, baselineFlights: 360, notamLevel: 3, notamLabel: 'Level 3 · 加勒比监测区', notamNote: '覆盖古巴哈瓦那 FIR、佛罗里达海峡及加勒比主航道，监测军事演训与突发冲突期航班改道' }
 ];
 
 const CAPITAL_TICKERS = [
@@ -81,7 +82,7 @@ const REGION_HINTS = [
   { regex: /south china sea|philippine sea|taiwan strait|western pacific|seventh fleet|7th fleet|yokosuka/i, region: '西太平洋 / 南海-菲律宾海 (7th Fleet)', fleet: '7th', theaterId: 'west-pacific', lat: 20.5, lon: 125.5, statusLevel: 'deployed' },
   { regex: /korean peninsula|sea of japan|busan|yellow sea/i, region: '东北亚 / 朝鲜半岛周边海域', fleet: '7th', theaterId: 'korean-peninsula', lat: 35.2, lon: 130.0, statusLevel: 'deployed' },
   { regex: /indian ocean|bay of bengal/i, region: '印度洋战略航道', fleet: '7th', theaterId: 'south-asia', lat: 11.5, lon: 76.0, statusLevel: 'deployed' },
-  { regex: /caribbean|panama|fourth fleet|4th fleet/i, region: '加勒比海 / 美洲航道', fleet: '4th', theaterId: 'americas-panama', lat: 14.5, lon: -75.0, statusLevel: 'underway' },
+  { regex: /caribbean|panama|fourth fleet|4th fleet|cuba|havana|florida strait|southcom|guantanamo/i, region: '加勒比海 / 美洲航道 (SOUTHCOM)', fleet: '4th', theaterId: 'americas-panama', lat: 21.5, lon: -79.5, statusLevel: 'deployed' },
   { regex: /norfolk|bremerton|san diego|shipyard|maintenance|in port/i, region: '美国本土母港休整/维护', fleet: '2nd', theaterId: 'americas-panama', lat: 36.8, lon: -76.2, statusLevel: 'inport' }
 ];
 
@@ -91,8 +92,241 @@ const HOTSPOTS = [
   { id: 'west-pacific', name: '西太 · 台海与南海通道', lat: 21.5, lon: 120.5, baselineRisk: 50, focus: '台湾海峡与马六甲航运、第 7 舰队前沿巡航、演训 NOTAM 空域与芯片供应链', assetsAffected: ['半导体产业链', '跨太平洋航运', '亚太汇率', '科技风险溢价'] },
   { id: 'korean-peninsula', name: '东北亚 · 朝鲜半岛与日本海', lat: 37.5, lon: 128.5, baselineRisk: 45, focus: '半岛导弹动向、美日韩海空联合演训、日韩航运与存储/造船供应链', assetsAffected: ['韩元/日元', '东北亚股市', '避险黄金', '存储芯片'] },
   { id: 'south-asia', name: '南亚 · 印度洋能源走廊', lat: 14.0, lon: 74.0, baselineRisk: 34, focus: '印度洋东西能源航线护航、南亚安全动态与海上补给线', assetsAffected: ['油轮运价', '新兴市场资金', '大宗商品'] },
-  { id: 'americas-panama', name: '美洲 · 巴拿马运河与加勒比', lat: 11.5, lon: -78.5, baselineRisk: 32, focus: '巴拿马运河通航能力、美洲关税摩擦与西半球航运路线', assetsAffected: ['美湾 LNG', '北美集装箱', '美元流动性'] }
+  { id: 'americas-panama', name: '美洲 · 加勒比与巴拿马运河', lat: 19.5, lon: -79.8, baselineRisk: 32, focus: '古巴与加勒比空海安全、巴拿马运河通航能力、美军南方司令部/第 4 舰队动向与西半球航运', assetsAffected: ['美湾 LNG', '美洲航线与旅游', '拉美主权风险', '美元流动性'] }
 ];
+
+const BREAKING_RSS_FEEDS = [
+  { url: 'https://feeds.bbci.co.uk/news/world/rss.xml', source: 'BBC World' },
+  { url: 'https://www.aljazeera.com/xml/rss/all.xml', source: 'Al Jazeera' },
+  { url: 'https://www.theguardian.com/world/rss', source: 'The Guardian' },
+  { url: 'https://feeds.npr.org/1004/rss.xml', source: 'NPR World' }
+];
+
+const BREAKING_THEATER_MATCHERS = [
+  { theaterId: 'americas-panama', theaterName: '美洲 · 加勒比与巴拿马运河', regex: /\b(cuba|cuban|havana|caribbean|panama|venezuela|caracas|florida strait|guantanamo|southcom|latin america|mexico|colombia|haiti|ecuador|nicaragua|brazil)\b/i },
+  { theaterId: 'middle-east', theaterName: '中东 · 红海与波斯湾', regex: /\b(iran|iranian|tehran|israel|israeli|gaza|lebanon|beirut|syria|damascus|yemen|houthi|red sea|hormuz|iraq|baghdad|saudi|qatar|bahrain|suez|levant)\b/i },
+  { theaterId: 'eastern-europe', theaterName: '东欧 · 黑海与俄乌战区', regex: /\b(ukraine|ukrainian|kyiv|russia|russian|moscow|black sea|crimea|odessa|nato|poland|baltic|belarus|donbas|kharkiv|bosphorus)\b/i },
+  { theaterId: 'west-pacific', theaterName: '西太 · 台海与南海通道', regex: /\b(taiwan|taipei|south china sea|philippines|manila|japan|tokyo|okinawa|east china sea|malacca|pla navy|indo-pacific)\b/i },
+  { theaterId: 'korean-peninsula', theaterName: '东北亚 · 朝鲜半岛与日本海', regex: /\b(north korea|pyongyang|south korea|seoul|korean peninsula|kim jong|icbm|sea of japan)\b/i },
+  { theaterId: 'south-asia', theaterName: '南亚 · 印度洋能源走廊', regex: /\b(india|pakistan|kashmir|indian ocean|myanmar|afghanistan|kabul|sri lanka|bangladesh|bay of bengal)\b/i }
+];
+
+const BREAKING_GEO_HINTS = [
+  { regex: /\b(havana|cuba|cuban)\b/i, label: '古巴 · 哈瓦那', lat: 23.11, lon: -82.37, theaterId: 'americas-panama' },
+  { regex: /\b(caribbean|florida strait|guantanamo)\b/i, label: '加勒比海', lat: 20.0, lon: -76.5, theaterId: 'americas-panama' },
+  { regex: /\b(venezuela|caracas)\b/i, label: '委内瑞拉', lat: 10.48, lon: -66.9, theaterId: 'americas-panama' },
+  { regex: /\b(panama)\b/i, label: '巴拿马运河', lat: 9.1, lon: -79.7, theaterId: 'americas-panama' },
+  { regex: /\b(gaza|israel|tel aviv|jerusalem)\b/i, label: '东地中海 · 黎凡特', lat: 31.5, lon: 34.5, theaterId: 'middle-east' },
+  { regex: /\b(lebanon|beirut|hezbollah)\b/i, label: '黎巴嫩 · 贝鲁特', lat: 33.89, lon: 35.5, theaterId: 'middle-east' },
+  { regex: /\b(iran|tehran|hormuz)\b/i, label: '伊朗 · 波斯湾', lat: 27.2, lon: 56.2, theaterId: 'middle-east' },
+  { regex: /\b(yemen|houthi|red sea|aden)\b/i, label: '也门 · 红海', lat: 13.5, lon: 43.8, theaterId: 'middle-east' },
+  { regex: /\b(ukraine|kyiv|odessa|kharkiv|crimea|black sea)\b/i, label: '乌克兰 · 黑海', lat: 48.4, lon: 32.0, theaterId: 'eastern-europe' },
+  { regex: /\b(taiwan|taipei)\b/i, label: '台湾海峡', lat: 24.1, lon: 119.5, theaterId: 'west-pacific' },
+  { regex: /\b(south china sea|philippines|manila)\b/i, label: '南海海域', lat: 14.5, lon: 116.5, theaterId: 'west-pacific' },
+  { regex: /\b(north korea|pyongyang|korean peninsula)\b/i, label: '朝鲜半岛', lat: 38.2, lon: 127.0, theaterId: 'korean-peninsula' },
+  { regex: /\b(sudan|khartoum)\b/i, label: '苏丹', lat: 15.6, lon: 32.5, theaterId: 'global' },
+  { regex: /\b(myanmar)\b/i, label: '缅甸', lat: 19.7, lon: 96.1, theaterId: 'south-asia' }
+];
+
+const BREAKING_NOISE_RE = /\b(soccer|football|nfl|nba|mlb|nhl|cricket|tennis|olympics|box office|movie|film festival|concert|album|oscars|grammy|celebrity|fashion week|recipe|horoscope)\b/i;
+const BREAKING_CRITICAL_RE = /\b(airstrike|airstrikes|air strike|air strikes|bombed|bombing|bombings|missile strike|missile strikes|ballistic missile|military strike|military strikes|precision-guided|f-35|warplanes|invasion|nuclear strike|declared war|severs? diplomatic ties|cut diplomatic ties|emergency security council|u\.?n\.? security council)\b/i;
+const BREAKING_HIGH_RE = /\b(drone strike|drone attack|shelling|artillery|warship|carrier strike|naval blockade|airspace closed|airspace closure|flight disruptions?|flights suspended|shipyard|military facility|naval base|retaliatory|retaliation|evacuation|shootdown|intercepted|houthi|hezbollah|hamas|idf|u\.?s\.? military|pentagon strike|strikes? on|strikes? against|attacked|explosion|explosions)\b/i;
+const BREAKING_ELEVATED_RE = /\b(sanctions|embargo|military drill|troops deployed|ceasefire|escalation|border clash|cyberattack|submarine|fighter jet|patrol|geopolitical|conflict|crisis|tensions|military action|diplomats? ordered|expels? diplomats?)\b/i;
+
+function normalizeTitleTokens(title) {
+  return String(title || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fa5\s]/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length >= 3 && !['the', 'and', 'for', 'with', 'from', 'that', 'this', 'after', 'over', 'into', 'amid', 'says', 'say', 'new'].includes(w));
+}
+
+function titleJaccard(tokA, tokB) {
+  if (!tokA.length || !tokB.length) return 0;
+  const setA = new Set(tokA);
+  let inter = 0;
+  for (const t of tokB) {
+    if (setA.has(t)) inter++;
+  }
+  const union = setA.size + new Set(tokB).size - inter;
+  return union > 0 ? inter / union : 0;
+}
+
+export function classifyBreakingSecurityItems(rawItems) {
+  const candidates = [];
+  for (const item of (rawItems || [])) {
+    const title = String(item?.title || '').trim();
+    if (!title || title.length < 10) continue;
+    const snippet = String(item?.snippet || '').trim();
+    const hay = `${title} ${snippet}`;
+    if (BREAKING_NOISE_RE.test(hay)) continue;
+
+    let rawScore = 0;
+    const matchedTags = [];
+    if (BREAKING_CRITICAL_RE.test(title)) { rawScore += 48; matchedTags.push('重大军事打击/外交危机'); }
+    else if (BREAKING_CRITICAL_RE.test(hay)) { rawScore += 36; matchedTags.push('重大安全事态'); }
+
+    if (BREAKING_HIGH_RE.test(title)) { rawScore += 28; matchedTags.push('武装冲突/空海阻断'); }
+    else if (BREAKING_HIGH_RE.test(hay)) { rawScore += 18; }
+
+    if (BREAKING_ELEVATED_RE.test(title)) { rawScore += 14; }
+    else if (BREAKING_ELEVATED_RE.test(hay)) { rawScore += 8; }
+
+    let theaterId = 'global';
+    let theaterName = '全球突发热点';
+    for (const tm of BREAKING_THEATER_MATCHERS) {
+      if (tm.regex.test(hay)) {
+        theaterId = tm.theaterId;
+        theaterName = tm.theaterName;
+        break;
+      }
+    }
+
+    let geoHint = null;
+    for (const gh of BREAKING_GEO_HINTS) {
+      if (gh.regex.test(hay)) {
+        geoHint = gh;
+        if (theaterId === 'global' && gh.theaterId) theaterId = gh.theaterId;
+        break;
+      }
+    }
+
+    const minThreshold = theaterId !== 'global' ? 24 : 36;
+    if (rawScore < minThreshold) continue;
+
+    const isAirspaceImpact = /\b(airspace|flight|flights|airline|notam|airport|aviation)\b/i.test(hay);
+    candidates.push({
+      title,
+      snippet: snippet.slice(0, 200),
+      url: String(item?.url || '').trim(),
+      source: String(item?.source || 'OSINT').trim(),
+      date: String(item?.date || '').trim(),
+      rawScore,
+      theaterId,
+      theaterName,
+      locationLabel: geoHint ? geoHint.label : theaterName,
+      lat: geoHint ? geoHint.lat : null,
+      lon: geoHint ? geoHint.lon : null,
+      isAirspaceImpact,
+      tags: matchedTags.length ? matchedTags : ['地缘安全预警'],
+      tokens: normalizeTitleTokens(title),
+      sources: [String(item?.source || 'OSINT').trim()],
+      sourceCount: 1
+    });
+  }
+
+  // Deduplicate similar headlines across BBC / Al Jazeera / Guardian / NPR / GDELT
+  candidates.sort((a, b) => (b.rawScore - a.rawScore) || String(b.date).localeCompare(String(a.date)));
+  const merged = [];
+  for (const cand of candidates) {
+    let dup = null;
+    for (const existing of merged) {
+      const sameTheater = existing.theaterId === cand.theaterId;
+      const sim = titleJaccard(existing.tokens, cand.tokens);
+      if (sim >= 0.45 || (sameTheater && sim >= 0.30 && existing.locationLabel === cand.locationLabel)) {
+        dup = existing;
+        break;
+      }
+    }
+    if (dup) {
+      if (!dup.sources.includes(cand.source)) {
+        dup.sources.push(cand.source);
+        dup.sourceCount = dup.sources.length;
+      }
+      dup.rawScore = Math.max(dup.rawScore, cand.rawScore) + 6;
+      if (cand.isAirspaceImpact) dup.isAirspaceImpact = true;
+      if (cand.date && (!dup.date || cand.date > dup.date)) dup.date = cand.date;
+    } else {
+      merged.push(cand);
+    }
+  }
+
+  const sevRank = { CRITICAL: 3, HIGH: 2, ELEVATED: 1 };
+  const events = merged.map((ev, idx) => {
+    const severity = (ev.rawScore >= 46 || (ev.rawScore >= 34 && ev.sourceCount >= 2))
+      ? 'CRITICAL'
+      : (ev.rawScore >= 28 ? 'HIGH' : 'ELEVATED');
+    return {
+      id: `brk-${idx + 1}-${ev.theaterId}`,
+      title: ev.title,
+      snippet: ev.snippet,
+      url: ev.url,
+      source: ev.source,
+      sources: ev.sources,
+      sourceCount: ev.sourceCount,
+      date: ev.date || getBeijingTime().isoDate,
+      severity,
+      score: clamp(Math.round(ev.rawScore), 20, 99),
+      theaterId: ev.theaterId,
+      theaterName: ev.theaterName,
+      locationLabel: ev.locationLabel,
+      lat: ev.lat,
+      lon: ev.lon,
+      isAirspaceImpact: ev.isAirspaceImpact,
+      tags: ev.tags
+    };
+  });
+
+  events.sort((a, b) =>
+    (sevRank[b.severity] - sevRank[a.severity]) ||
+    String(b.date).localeCompare(String(a.date)) ||
+    (b.score - a.score)
+  );
+  return events.slice(0, 14);
+}
+
+async function fetchBreakingSecurityEvents() {
+  const rssTasks = BREAKING_RSS_FEEDS.map(feed =>
+    fetchWithTimeout(feed.url, {
+      headers: { 'User-Agent': 'FinHub-SecurityRadar/1.0 (+https://finhub.chenzhe223.workers.dev)' }
+    }, 5500).then(async res => {
+      if (!res.ok) throw new Error(`${feed.source} HTTP ${res.status}`);
+      return parseRssItems(await res.text(), feed.source);
+    })
+  );
+
+  const gdeltTask = fetchGdeltArticles(
+    '(airstrike OR airstrikes OR bombing OR "missile strike" OR "military strike" OR "airspace closed" OR "diplomatic ties" OR "Security Council" OR "naval blockade")',
+    '48h',
+    30
+  );
+
+  const settled = await Promise.allSettled([...rssTasks, gdeltTask]);
+  const rawItems = [];
+  const activeSources = [];
+
+  for (let i = 0; i < BREAKING_RSS_FEEDS.length; i++) {
+    const r = settled[i];
+    if (r.status === 'fulfilled' && Array.isArray(r.value) && r.value.length) {
+      rawItems.push(...r.value);
+      activeSources.push(BREAKING_RSS_FEEDS[i].source);
+    }
+  }
+  const gdeltRes = settled[BREAKING_RSS_FEEDS.length];
+  if (gdeltRes.status === 'fulfilled' && Array.isArray(gdeltRes.value) && gdeltRes.value.length) {
+    rawItems.push(...gdeltRes.value);
+    activeSources.push('GDELT 48h');
+  }
+
+  const events = classifyBreakingSecurityItems(rawItems);
+  const byTheater = {};
+  for (const ev of events) {
+    if (!byTheater[ev.theaterId]) byTheater[ev.theaterId] = [];
+    byTheater[ev.theaterId].push(ev);
+  }
+
+  return {
+    sourceState: activeSources.length > 0 ? 'LIVE' : 'UNAVAILABLE',
+    sourceLabel: activeSources.length > 0
+      ? `全球突发安全多源直连 (${activeSources.join(' / ')})`
+      : '全球突发安全源暂不可用',
+    activeSources,
+    totalScanned: rawItems.length,
+    criticalCount: events.filter(e => e.severity === 'CRITICAL').length,
+    events,
+    byTheater
+  };
+}
 
 function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
@@ -319,7 +553,7 @@ async function fetchTradeFlow(env, capitalFlow) {
   let gdeltState = 'BASELINE_FALLBACK';
   try {
     gdeltArticles = await fetchGdeltArticles(
-      '("Red Sea" OR "Strait of Hormuz" OR "Taiwan Strait" OR "Black Sea" OR "Panama Canal" OR "Malacca Strait") AND (shipping OR tanker OR vessel OR blockade OR freight OR grain)',
+      '("Red Sea" OR "Strait of Hormuz" OR "Taiwan Strait" OR "Black Sea" OR "Panama Canal" OR "Malacca Strait" OR "Caribbean" OR "Havana" OR "Cuba") AND (shipping OR tanker OR vessel OR blockade OR freight OR grain OR port OR shipyard)',
       '72h',
       25
     );
@@ -393,11 +627,11 @@ async function fetchOpenSkyZone(zone) {
   return { airborne, totalReturned: states.length, time: data?.time || Math.floor(Date.now() / 1000) };
 }
 
-async function fetchAviationFlow(capitalFlow) {
+async function fetchAviationFlow(capitalFlow, breaking) {
   const [zoneSettled, gdeltSettled] = await Promise.all([
     Promise.allSettled(AIRSPACE_ZONES.map(fetchOpenSkyZone)),
     fetchGdeltArticles(
-      '("NOTAM" OR "airspace closed" OR "airspace closure" OR "flight reroute" OR "GPS spoofing" OR "airlines suspend") AND (aviation OR flight OR airline)',
+      '("NOTAM" OR "airspace closed" OR "airspace closure" OR "flight reroute" OR "flight disruptions" OR "GPS spoofing" OR "airlines suspend") AND (aviation OR flight OR airline OR airport)',
       '72h',
       15
     ).catch(() => [])
@@ -405,11 +639,27 @@ async function fetchAviationFlow(capitalFlow) {
 
   const aviationAlerts = Array.isArray(gdeltSettled) ? gdeltSettled : [];
   const jets5d = capitalFlow?.byId?.airlines_etf?.chg5dPct ?? 0;
+  const breakingByTheater = breaking?.byTheater || {};
   let liveZones = 0;
 
   const zones = AIRSPACE_ZONES.map((z, idx) => {
     const r = zoneSettled[idx];
-    const notamBase = z.notamLevel === 1 ? 76 : z.notamLevel === 2 ? 56 : 32;
+    const thBreaking = breakingByTheater[z.theaterId] || [];
+    const hasCriticalStrike = thBreaking.some(e => e.severity === 'CRITICAL');
+    const hasAirImpact = thBreaking.some(e => e.isAirspaceImpact || e.severity === 'CRITICAL');
+
+    let effectiveLevel = z.notamLevel;
+    let effectiveLabel = z.notamLabel;
+    let effectiveNote = z.notamNote;
+    if (hasCriticalStrike && effectiveLevel > 2) {
+      effectiveLevel = 2;
+      effectiveLabel = 'Level 2 · 突发冲突警戒绕飞';
+      effectiveNote = `${z.notamNote}；近48h 监测到突发军事打击/空域受阻快讯（${thBreaking[0].locationLabel}）。`;
+    } else if (hasAirImpact && thBreaking.length > 0) {
+      effectiveNote = `${z.notamNote}；近48h 关联空域/航线异动（${thBreaking.length}条）。`;
+    }
+
+    const notamBase = effectiveLevel === 1 ? 76 : effectiveLevel === 2 ? 56 : 32;
     let liveFlights = null;
     let deviationPct = null;
     let liveState = 'NOTAM_BASELINE';
@@ -425,10 +675,14 @@ async function fetchAviationFlow(capitalFlow) {
       ? clamp(Math.round((-deviationPct - 15) * 0.5), 0, 22)
       : 0;
     const jetsAdj = jets5d < -2 ? Math.min(8, Math.round(-jets5d * 1.2)) : 0;
-    const riskScore = clamp(Math.round(notamBase + dropPenalty + jetsAdj), 15, 95);
+    const breakingAirBoost = hasCriticalStrike ? 14 : (hasAirImpact ? 7 : 0);
+    const riskScore = clamp(Math.round(notamBase + dropPenalty + jetsAdj + breakingAirBoost), 15, 96);
 
     return {
       ...z,
+      notamLevel: effectiveLevel,
+      notamLabel: effectiveLabel,
+      notamNote: effectiveNote,
       liveFlights,
       deviationPct,
       riskScore,
@@ -463,7 +717,7 @@ async function fetchUsNavalOsintFlow() {
       return parseRssItems(await res.text(), 'USNI News');
     }),
     fetchGdeltArticles(
-      '("Carrier Strike Group" OR "USS George Washington" OR "USS Abraham Lincoln" OR "USS Harry S. Truman" OR "USS Carl Vinson" OR "USS Gerald R. Ford" OR "U.S. Navy") AND (deployed OR fleet OR "Red Sea" OR "South China Sea" OR "Taiwan Strait" OR "Mediterranean")',
+      '("Carrier Strike Group" OR "USS George Washington" OR "USS Abraham Lincoln" OR "USS Harry S. Truman" OR "USS Carl Vinson" OR "USS Gerald R. Ford" OR "U.S. Navy" OR "Fourth Fleet") AND (deployed OR fleet OR "Red Sea" OR "South China Sea" OR "Taiwan Strait" OR "Mediterranean" OR "Caribbean" OR "Cuba")',
       '14d',
       25
     )
@@ -565,25 +819,29 @@ async function fetchUsNavalOsintFlow() {
   };
 }
 
-export function computeGsriComposite({ trade, capital, aviation, naval }) {
+export function computeGsriComposite({ trade, capital, aviation, naval, breaking }) {
   const tradeScore = Number(trade?.score ?? 45);
   const capitalScore = Number(capital?.score ?? 40);
   const aviationScore = Number(aviation?.score ?? 45);
   const navalScore = Number(naval?.score ?? 50);
+  const breakingEvents = Array.isArray(breaking?.events) ? breaking.events : (Array.isArray(breaking) ? breaking : []);
+  const criticalBreakingCount = breakingEvents.filter(e => e.severity === 'CRITICAL').length;
+  const breakingPulse = Math.min(10, criticalBreakingCount * 4);
 
   const composite = clamp(
     Math.round(
       tradeScore * WEIGHTS.trade +
       capitalScore * WEIGHTS.capital +
       aviationScore * WEIGHTS.aviation +
-      navalScore * WEIGHTS.naval
+      navalScore * WEIGHTS.naval +
+      breakingPulse
     ),
     0,
     100
   );
   const alert = getAlertLevel(composite);
 
-  // Per-theater synthesis
+  // Per-theater synthesis (including real-time breaking military/security event shocks)
   const theaters = HOTSPOTS.map(h => {
     const cps = (trade?.chokepoints || []).filter(c => c.theaterId === h.id);
     const cpScore = cps.length ? Math.max(...cps.map(c => c.riskScore)) : h.baselineRisk;
@@ -591,12 +849,29 @@ export function computeGsriComposite({ trade, capital, aviation, naval }) {
     const airScore = airZones.length ? Math.max(...airZones.map(z => z.riskScore)) : Math.round(h.baselineRisk * 0.85);
     const deployedHere = (naval?.vessels || []).filter(v => v.theaterId === h.id && v.statusLevel === 'deployed');
     const navalBoost = deployedHere.length >= 2 ? 14 : (deployedHere.length === 1 ? 6 : -4);
+
+    const thBreaking = breakingEvents.filter(e => e.theaterId === h.id);
+    let breakingBoost = 0;
+    let critSeen = 0;
+    for (const ev of thBreaking) {
+      if (ev.severity === 'CRITICAL') {
+        breakingBoost += critSeen === 0 ? 22 : 7;
+        critSeen++;
+      } else if (ev.severity === 'HIGH') {
+        breakingBoost += 10;
+      } else {
+        breakingBoost += 4;
+      }
+    }
+    breakingBoost = Math.min(38, breakingBoost);
+
     const theaterScore = clamp(
-      Math.round(cpScore * 0.38 + airScore * 0.24 + capitalScore * 0.18 + (h.baselineRisk + navalBoost) * 0.20),
+      Math.round(cpScore * 0.38 + airScore * 0.24 + capitalScore * 0.18 + (h.baselineRisk + navalBoost) * 0.20 + breakingBoost),
       15,
-      96
+      98
     );
     const activePillars = [];
+    if (thBreaking.length >= 1) activePillars.push(`突发安全冲击(${thBreaking.length}条)`);
     if (cpScore >= 58) activePillars.push('贸易咽喉承压');
     if (airScore >= 55) activePillars.push('空域绕飞/禁飞');
     if (deployedHere.length >= 1) activePillars.push(`美军前沿部署(${deployedHere.length}支)`);
@@ -608,7 +883,9 @@ export function computeGsriComposite({ trade, capital, aviation, naval }) {
       alert: getAlertLevel(theaterScore),
       deployedVessels: deployedHere.map(v => `${v.hull} ${v.name}`),
       activePillars,
-      convergenceCount: activePillars.length
+      convergenceCount: activePillars.length,
+      breakingCount: thBreaking.length,
+      breakingEvents: thBreaking.slice(0, 3)
     };
   }).sort((a, b) => b.riskScore - a.riskScore);
 
@@ -625,9 +902,25 @@ export function computeGsriComposite({ trade, capital, aviation, naval }) {
   };
 }
 
-export function detectCrossFlowResonance(gsri, flows) {
+export function detectCrossFlowResonance(gsri, flows, breaking) {
   const signals = [];
   const { pillars, theaters } = gsri;
+  const breakingEvents = Array.isArray(breaking?.events) ? breaking.events : (Array.isArray(breaking) ? breaking : []);
+
+  // 0. Real-time breaking military/security events (top CRITICAL/HIGH shocks surface first!)
+  const topBreaking = breakingEvents.filter(e => e.severity === 'CRITICAL' || e.severity === 'HIGH').slice(0, 2);
+  for (const ev of topBreaking) {
+    signals.push({
+      type: 'BREAKING_EVENT',
+      severity: ev.severity === 'CRITICAL' ? 'HIGH' : 'ELEVATED',
+      theater: ev.theaterName || ev.locationLabel || '全球突发',
+      title: `【突发安全快讯 · ${ev.locationLabel}】${ev.title.slice(0, 72)}`,
+      detail: `${ev.sources && ev.sources.length > 1 ? `多源印证 (${ev.sources.join(' / ')})` : ev.source} · ${ev.date}｜已自动联动对应战区风险评分与空域警戒等级。`,
+      url: ev.url || null,
+      source: ev.source,
+      date: ev.date
+    });
+  }
 
   // 1. Multi-flow theater convergence
   for (const th of theaters) {
@@ -699,25 +992,36 @@ export function detectCrossFlowResonance(gsri, flows) {
 
 export async function refreshSecurityRadarData(env) {
   const bj = getBeijingTime();
-  // Capital flow runs first/parallel so trade & aviation can reuse ETF proxies
-  const capital = await fetchCapitalFlow();
+  // Capital flow & global breaking security events run in parallel first so aviation & GSRI can integrate both
+  const [capital, breaking] = await Promise.all([
+    fetchCapitalFlow(),
+    fetchBreakingSecurityEvents()
+  ]);
   const [trade, aviation, naval] = await Promise.all([
     fetchTradeFlow(env, capital),
-    fetchAviationFlow(capital),
+    fetchAviationFlow(capital, breaking),
     fetchUsNavalOsintFlow()
   ]);
 
-  const gsri = computeGsriComposite({ trade, capital, aviation, naval });
-  const resonanceSignals = detectCrossFlowResonance(gsri, { trade, capital, aviation, naval });
+  const gsri = computeGsriComposite({ trade, capital, aviation, naval, breaking });
+  const resonanceSignals = detectCrossFlowResonance(gsri, { trade, capital, aviation, naval }, breaking);
 
   const payload = {
     ok: true,
-    version: '1.0.0',
+    version: '1.1.0',
     fetchedAt: bj.fullStr,
     fetchedAtMs: Date.now(),
-    disclaimer: '事实遥测（市场行情/运价/OpenSky 空域/USNI & GDELT 公开防务 OSINT）与 AI 推演严格分区；美军舰队地图标注为公开战区中心点，非实时 GPS。',
+    disclaimer: '事实遥测（市场行情/运价/OpenSky 空域/USNI & GDELT & 全球主流通讯社公开 OSINT）与 AI 推演严格分区；美军舰队地图标注为公开战区中心点，非实时 GPS。',
     gsri,
     resonanceSignals,
+    breakingEvents: breaking.events || [],
+    breakingMeta: {
+      sourceState: breaking.sourceState,
+      sourceLabel: breaking.sourceLabel,
+      activeSources: breaking.activeSources || [],
+      totalScanned: breaking.totalScanned || 0,
+      criticalCount: breaking.criticalCount || 0
+    },
     flows: {
       trade: { ...trade },
       capital: {
@@ -748,15 +1052,23 @@ export function buildDeterministicAiBrief(snapshot, question = '') {
   const topTheater = gsri.theaters?.[0];
   const secondTheater = gsri.theaters?.[1];
   const signals = snapshot?.resonanceSignals || [];
+  const breaking = Array.isArray(snapshot?.breakingEvents) ? snapshot.breakingEvents : [];
   const cap = snapshot?.flows?.capital;
   const nav = snapshot?.flows?.naval;
   const q = String(question || '').trim();
 
-  const summary = `当前全球安全综合指数 GSRI 为 ${gsri.compositeScore}/100（${gsri.alert?.code} · ${gsri.alert?.label}）。四流分项分别为：贸易咽喉 ${gsri.pillars?.trade ?? '-'}、资金避险 ${gsri.pillars?.capital ?? '-'}、民航空域 ${gsri.pillars?.aviation ?? '-'}、美军前沿 OSINT ${gsri.pillars?.naval ?? '-'}。核心压力集中于「${topTheater?.name || '中东'}」（${topTheater?.riskScore ?? '-'}分）与「${secondTheater?.name || '东欧'}」（${secondTheater?.riskScore ?? '-'}分）。`;
+  const breakingNote = breaking.length
+    ? `近 48h 全球突发安全流已捕捉 ${breaking.length} 条高关注快讯（头条：${breaking[0].locationLabel} · ${breaking[0].title.slice(0, 60)}）。`
+    : '';
+  const summary = `当前全球安全综合指数 GSRI 为 ${gsri.compositeScore}/100（${gsri.alert?.code} · ${gsri.alert?.label}）。四流分项分别为：贸易咽喉 ${gsri.pillars?.trade ?? '-'}、资金避险 ${gsri.pillars?.capital ?? '-'}、民航空域 ${gsri.pillars?.aviation ?? '-'}、美军前沿 OSINT ${gsri.pillars?.naval ?? '-'}。核心压力集中于「${topTheater?.name || '中东'}」（${topTheater?.riskScore ?? '-'}分）与「${secondTheater?.name || '东欧'}」（${secondTheater?.riskScore ?? '-'}分）。${breakingNote}`;
 
   let scenarioAnswer = '';
   if (q) {
-    if (/霍尔木兹|原油|中东|红海/.test(q)) {
+    if (/古巴|哈瓦那|加勒比|美洲|巴拿马/.test(q)) {
+      const amTh = gsri.theaters?.find(t => t.id === 'americas-panama');
+      const amBrk = breaking.filter(e => e.theaterId === 'americas-panama');
+      scenarioAnswer = `【基于当前四流与突发快讯的情景推演】美洲/加勒比战区当前风险分 ${amTh?.riskScore ?? 50}/100（已捕捉关联突发快讯 ${amBrk.length} 条）。若加勒比与古巴周边局势持续升级：1）空域流最先承压，哈瓦那 FIR 与佛罗里达海峡民航改道将推升北美-拉美航线成本；2）航运与能源端重点盯防美湾 LNG 出海、巴拿马运河联运与加勒比邮轮/港口保费；3）资金流端关注美元指数、黄金、军工 ETF (ITA) 及拉美主权信用利差波动；4）建议结合安理会外交进展与美军第 4 舰队/南方司令部公开通报做交叉印证。`;
+    } else if (/霍尔木兹|原油|中东|红海/.test(q)) {
       scenarioAnswer = `【基于当前四流快照的情景推演】若霍尔木兹海峡或红海发生 7 天以上实质性通航受阻：1）能源与贸易流首当其冲（占全球 ~20% 石油海运），布伦特原油与海运战争险将率先脉冲式重定价；2）资金流端黄金、美元/瑞郎、军工 ETF（ITA）承接避险买盘，高收益信用债与航空板块（JETS）承压；3）空域端中东 FIR 绕飞进一步拉长欧亚航线耗时与燃油成本；4）需重点跟踪第 5 舰队公开 OSINT 增援动态作为冲突升级/降级的先行观测点。`;
     } else if (/台海|西太|芯片|半导体|南海/.test(q)) {
       scenarioAnswer = `【基于当前四流快照的情景推演】当前西太战区风险分 ${gsri.theaters?.find(t => t.id === 'west-pacific')?.riskScore ?? 50}/100，台海与东海民航仍属高频监测区（Level 3）。若发生演训升级或临时 NOTAM 禁航区扩大：1）最快显现异动的将是 OpenSky 台海空域架次偏离与台湾海峡集装箱船速；2）资金流端半导体供应链、亚太汇率与波动率 VIX 将先行重定价；3）建议交叉比对第 7 舰队公开巡航报道与东亚能源/电子运价，避免被单一新闻噪音误导。`;
@@ -811,6 +1123,14 @@ function buildAiPrompts(snapshot, question) {
     alert: snapshot.gsri.alert.code + ' ' + snapshot.gsri.alert.label,
     pillars: snapshot.gsri.pillars,
     resonanceSignals: snapshot.resonanceSignals,
+    breakingEvents: (snapshot.breakingEvents || []).slice(0, 6).map(e => ({
+      severity: e.severity,
+      location: e.locationLabel,
+      theater: e.theaterName,
+      title: e.title,
+      source: e.source,
+      date: e.date
+    })),
     topTheaters: snapshot.gsri.theaters.slice(0, 4).map(t => ({
       name: t.name,
       score: t.riskScore,
@@ -948,13 +1268,17 @@ export async function handleSecurityRadarRequest(request, env, url) {
     if (!force && env?.MARKET_KV) {
       try {
         const cached = await env.MARKET_KV.get(KV_SNAPSHOT_KEY, { type: 'json' });
-        if (cached && cached.gsri) {
-          return jsonResp({ ...cached, cached: true }, 200, { 'Cache-Control': 'public, max-age=120' });
+        if (cached && cached.gsri && Array.isArray(cached.breakingEvents)) {
+          return jsonResp({ ...cached, cached: true }, 200, { 'Cache-Control': 'public, max-age=60' });
         }
       } catch (_) {}
     }
     const fresh = await refreshSecurityRadarData(env);
-    return jsonResp({ ...fresh, cached: false }, 200, { 'Cache-Control': 'public, max-age=120' });
+    return jsonResp(
+      { ...fresh, cached: false },
+      200,
+      { 'Cache-Control': force ? 'no-store, no-cache, must-revalidate' : 'public, max-age=60' }
+    );
   }
 
   if (url.pathname === '/api/security-radar/ai-brief' && request.method === 'POST') {
@@ -984,7 +1308,8 @@ export async function handleSecurityRadarRequest(request, env, url) {
     }
 
     const apiKey = customApiKey || (provider === 'deepseek' && env?.DEEPSEEK_API_KEY ? String(env.DEEPSEEK_API_KEY).trim() : '');
-    const cacheKey = `${KV_AI_BRIEF_PREFIX}${getBeijingTime().isoDate}:${snapshot.gsri.compositeScore}`;
+    const topBrkId = snapshot.breakingEvents?.[0]?.title ? snapshot.breakingEvents[0].title.slice(0, 24) : 'none';
+    const cacheKey = `${KV_AI_BRIEF_PREFIX}${getBeijingTime().isoDate}:${snapshot.gsri.compositeScore}:${topBrkId}`;
 
     // Cache hit only for default general brief (no custom question & no custom key)
     if (!question && !customApiKey && !forceRefresh && apiKey && env?.MARKET_KV) {
