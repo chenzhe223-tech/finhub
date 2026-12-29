@@ -472,6 +472,128 @@
     ctx.stroke();
   }
 
+  // ===== Aviation Great-Circle & Spherical Geometry Extensions =====
+  const EARTH_RADIUS_KM = 6371.0088;
+  const DEG_TO_RAD = Math.PI / 180;
+  const RAD_TO_DEG = 180 / Math.PI;
+
+  function haversineKm(lon1, lat1, lon2, lat2) {
+    const p1 = Number(lat1) * DEG_TO_RAD;
+    const p2 = Number(lat2) * DEG_TO_RAD;
+    const dp = (Number(lat2) - Number(lat1)) * DEG_TO_RAD;
+    const dl = (Number(lon2) - Number(lon1)) * DEG_TO_RAD;
+    const s1 = Math.sin(dp / 2);
+    const s2 = Math.sin(dl / 2);
+    const a = s1 * s1 + Math.cos(p1) * Math.cos(p2) * s2 * s2;
+    return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(Math.max(0, a))));
+  }
+
+  function kmToNm(km) {
+    return (Number(km) || 0) / 1.852;
+  }
+
+  function computeBearing(lon1, lat1, lon2, lat2) {
+    const p1 = Number(lat1) * DEG_TO_RAD;
+    const p2 = Number(lat2) * DEG_TO_RAD;
+    const dl = (Number(lon2) - Number(lon1)) * DEG_TO_RAD;
+    const y = Math.sin(dl) * Math.cos(p2);
+    const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    return (Math.atan2(y, x) * RAD_TO_DEG + 360) % 360;
+  }
+
+  function interpolateGreatCircle(lon1, lat1, lon2, lat2, steps) {
+    const n = Math.max(2, Math.min(256, Math.round(steps || 64)));
+    const p1 = Number(lat1) * DEG_TO_RAD;
+    const l1 = Number(lon1) * DEG_TO_RAD;
+    const p2 = Number(lat2) * DEG_TO_RAD;
+    const l2 = Number(lon2) * DEG_TO_RAD;
+
+    const x1 = Math.cos(p1) * Math.cos(l1);
+    const y1 = Math.cos(p1) * Math.sin(l1);
+    const z1 = Math.sin(p1);
+    const x2 = Math.cos(p2) * Math.cos(l2);
+    const y2 = Math.cos(p2) * Math.sin(l2);
+    const z2 = Math.sin(p2);
+
+    const dot = clamp(x1 * x2 + y1 * y2 + z1 * z2, -1, 1);
+    const omega = Math.acos(dot);
+    if (omega < 1e-6) {
+      return [[Number(lon1), Number(lat1)], [Number(lon2), Number(lat2)]];
+    }
+    const sinOmega = Math.sin(omega);
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const f = i / n;
+      const a = Math.sin((1 - f) * omega) / sinOmega;
+      const b = Math.sin(f * omega) / sinOmega;
+      const x = a * x1 + b * x2;
+      const y = a * y1 + b * y2;
+      const z = a * z1 + b * z2;
+      const lat = Math.atan2(z, Math.sqrt(x * x + y * y)) * RAD_TO_DEG;
+      const lon = Math.atan2(y, x) * RAD_TO_DEG;
+      pts.push([Number(lon.toFixed(4)), Number(lat.toFixed(4))]);
+    }
+    return pts;
+  }
+
+  function splitGreatCircleSegments(lon1, lat1, lon2, lat2, steps) {
+    const gc = interpolateGreatCircle(lon1, lat1, lon2, lat2, steps);
+    return splitRouteAtAntimeridian(gc);
+  }
+
+  // North-polar azimuthal equidistant projection (lat >= minLat)
+  function projectAzimuthalNorthPole(lon, lat, cx, cy, radius, minLat) {
+    const floor = typeof minLat === 'number' ? minLat : -25;
+    const clampedLat = clamp(Number(lat) || 0, floor, 90);
+    const rFrac = (90 - clampedLat) / (90 - floor);
+    const r = radius * rFrac;
+    // Rotate so ~105°E (China/East Asia) sits near bottom-right, Europe left, Americas top
+    const theta = (Number(lon) - 180) * DEG_TO_RAD;
+    return [cx + r * Math.sin(theta), cy - r * Math.cos(theta)];
+  }
+
+  // Simplified flight duration (jet stream bias), distance & per-pax CO2 estimate
+  function estimateFlightMetrics(lon1, lat1, lon2, lat2, opts) {
+    const o = opts || {};
+    const gcKm = haversineKm(lon1, lat1, lon2, lat2);
+    const routingFactor = typeof o.routingFactor === 'number' && o.routingFactor >= 1 ? o.routingFactor : (gcKm > 8000 ? 1.05 : gcKm > 2500 ? 1.07 : 1.11);
+    const actualKm = gcKm * routingFactor;
+    const bearingDeg = computeBearing(lon1, lat1, lon2, lat2);
+    const midLat = (Math.abs(Number(lat1)) + Math.abs(Number(lat2))) / 2;
+
+    // Eastbound component in mid-latitudes benefits from westerlies / jet stream
+    const eastFactor = Math.sin(bearingDeg * DEG_TO_RAD);
+    const jetBand = midLat >= 22 && midLat <= 68 && gcKm >= 1800 ? Math.sin(clamp((midLat - 20) / 48, 0, 1) * Math.PI) : 0;
+    const cruiseKmh = o.cruiseKmh || (gcKm > 6000 ? 895 : gcKm > 2000 ? 845 : 780);
+    const windBiasKmh = eastFactor * jetBand * 68;
+    const outboundGroundKmh = clamp(cruiseKmh + windBiasKmh, 620, 1080);
+    const returnGroundKmh = clamp(cruiseKmh - windBiasKmh, 620, 1080);
+    const taxiBufferHr = gcKm < 1200 ? 0.52 : gcKm < 4000 ? 0.58 : 0.65;
+    const outboundHr = actualKm / outboundGroundKmh + taxiBufferHr;
+    const returnHr = actualKm / returnGroundKmh + taxiBufferHr;
+
+    // Simplified ICAO-style per-passenger CO2 (kg), economy baseline + cabin multiplier
+    const cabinMult = o.cabin === 'first' ? 3.0 : o.cabin === 'business' ? 2.1 : o.cabin === 'premium' ? 1.3 : 1.0;
+    const emissionPerKm = gcKm < 1500 ? 0.148 : gcKm < 4000 ? 0.112 : gcKm < 8000 ? 0.098 : 0.094;
+    const co2Kg = (actualKm * emissionPerKm + (gcKm < 1500 ? 32 : 22)) * cabinMult;
+
+    const bandId = gcKm < 1500 ? 'short' : gcKm < 4000 ? 'medium' : gcKm < 8000 ? 'long' : gcKm < 13000 ? 'very_long' : 'ultra_long';
+    return {
+      greatCircleKm: Math.round(gcKm),
+      greatCircleNm: Math.round(kmToNm(gcKm)),
+      actualEstKm: Math.round(actualKm),
+      bearingDeg: Math.round(bearingDeg),
+      outboundHr: Number(outboundHr.toFixed(2)),
+      returnHr: Number(returnHr.toFixed(2)),
+      windDeltaMin: Math.round((returnHr - outboundHr) * 60),
+      co2KgEconomy: Math.round(co2Kg / cabinMult),
+      co2Kg: Math.round(co2Kg),
+      bandId,
+      routingFactor: Number(routingFactor.toFixed(2)),
+      estimate: true
+    };
+  }
+
   // Preload immediately in browser environments
   if (typeof window !== 'undefined' && typeof fetch === 'function') {
     ensureLoaded();
@@ -482,6 +604,7 @@
     VIEW_H,
     projectRobinson,
     projectToBox,
+    projectAzimuthalNorthPole,
     getFitTransform,
     parseSvgPathToRings,
     setMapData,
@@ -491,6 +614,12 @@
     ensureLoaded,
     getGraticuleLines,
     splitRouteAtAntimeridian,
+    haversineKm,
+    kmToNm,
+    computeBearing,
+    interpolateGreatCircle,
+    splitGreatCircleSegments,
+    estimateFlightMetrics,
     REAL_TRADE_ROUTES,
     SAFE_HAVEN_HUBS,
     REAL_CAPITAL_ARCS,

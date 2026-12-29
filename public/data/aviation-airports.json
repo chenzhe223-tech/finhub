@@ -1,0 +1,2430 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "updatedAt": "2026-12-29",
+    "edition": "全景标准版",
+    "noteZh": "数据口径综合 ACI World、OAG、IATA、OurAirports 及各航司 FY2024 公开年报/参考追踪值；航程基于 WGS84/球面大圆公式本地实算，飞行耗时与单客 CO₂ 为参考估算模型。",
+    "noteEn": "Baseline synthesized from ACI World, OAG, IATA, OurAirports & carrier annual reports (reference figures). Great-circle distances computed spherically; flight times & CO2 are modeled estimates.",
+    "count": 63
+  },
+  "airports": [
+    {
+      "code": "PVG",
+      "icao": "ZSPD",
+      "zh": "上海浦东国际机场",
+      "en": "Shanghai Pudong",
+      "cityZh": "上海",
+      "cityEn": "Shanghai",
+      "country": "中国",
+      "iso2": "CN",
+      "region": "apac",
+      "lat": 31.1443,
+      "lon": 121.8083,
+      "elevM": 4,
+      "tz": "Asia/Shanghai",
+      "stats": {
+        "passengersM": 76.8,
+        "cargoKt": 3778,
+        "movementsK": 528,
+        "intlSharePct": 46,
+        "runways": 5,
+        "longestRunwayM": 4000,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "SHA_SYS",
+      "cityId": "shanghai",
+      "hubFor": [
+        "MU",
+        "CA",
+        "FM",
+        "CZ"
+      ],
+      "tags": [
+        "mega-hub",
+        "cargo-top",
+        "asia-gateway"
+      ],
+      "roleNote": "中国最大国际门户与全球前三航空货运枢纽"
+    },
+    {
+      "code": "SHA",
+      "icao": "ZSSS",
+      "zh": "上海虹桥国际机场",
+      "en": "Shanghai Hongqiao",
+      "cityZh": "上海",
+      "cityEn": "Shanghai",
+      "country": "中国",
+      "iso2": "CN",
+      "region": "apac",
+      "lat": 31.1979,
+      "lon": 121.3363,
+      "elevM": 3,
+      "tz": "Asia/Shanghai",
+      "stats": {
+        "passengersM": 47.9,
+        "cargoKt": 426,
+        "movementsK": 280,
+        "intlSharePct": 10,
+        "runways": 2,
+        "longestRunwayM": 3400,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "SHA_SYS",
+      "cityId": "shanghai",
+      "hubFor": [
+        "MU",
+        "FM",
+        "9C"
+      ],
+      "tags": [
+        "domestic-king",
+        "city-airport",
+        "hsr-linked"
+      ],
+      "roleNote": "高铁机场一体化标杆，京沪快线西端"
+    },
+    {
+      "code": "PEK",
+      "icao": "ZBAA",
+      "zh": "北京首都国际机场",
+      "en": "Beijing Capital",
+      "cityZh": "北京",
+      "cityEn": "Beijing",
+      "country": "中国",
+      "iso2": "CN",
+      "region": "apac",
+      "lat": 40.0799,
+      "lon": 116.6031,
+      "elevM": 35,
+      "tz": "Asia/Shanghai",
+      "stats": {
+        "passengersM": 67.4,
+        "cargoKt": 1443,
+        "movementsK": 433,
+        "intlSharePct": 26,
+        "runways": 3,
+        "longestRunwayM": 3800,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "BJS_SYS",
+      "cityId": "beijing",
+      "hubFor": [
+        "CA",
+        "HU"
+      ],
+      "tags": [
+        "mega-hub",
+        "star-hub",
+        "legacy-flagship"
+      ],
+      "roleNote": "中国传统国际旗舰枢纽，T3航站楼地标"
+    },
+    {
+      "code": "PKX",
+      "icao": "ZBAD",
+      "zh": "北京大兴国际机场",
+      "en": "Beijing Daxing",
+      "cityZh": "北京",
+      "cityEn": "Beijing",
+      "country": "中国",
+      "iso2": "CN",
+      "region": "apac",
+      "lat": 39.5098,
+      "lon": 116.4105,
+      "elevM": 30,
+      "tz": "Asia/Shanghai",
+      "stats": {
+        "passengersM": 49.4,
+        "cargoKt": 327,
+        "movementsK": 325,
+        "intlSharePct": 13,
+        "runways": 4,
+        "longestRunwayM": 3800,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "BJS_SYS",
+      "cityId": "beijing",
+      "hubFor": [
+        "CZ",
+        "MU",
+        "KN"
+      ],
+      "tags": [
+        "mega-hub",
+        "skyteam-hub",
+        "new-gen"
+      ],
+      "roleNote": "放射状巨型单体航站楼，京津冀双枢纽新极"
+    },
+    {
+      "code": "CAN",
+      "icao": "ZGGG",
+      "zh": "广州白云国际机场",
+      "en": "Guangzhou Baiyun",
+      "cityZh": "广州",
+      "cityEn": "Guangzhou",
+      "country": "中国",
+      "iso2": "CN",
+      "region": "apac",
+      "lat": 23.3924,
+      "lon": 113.2988,
+      "elevM": 15,
+      "tz": "Asia/Shanghai",
+      "stats": {
+        "passengersM": 76.4,
+        "cargoKt": 2373,
+        "movementsK": 512,
+        "intlSharePct": 21,
+        "runways": 3,
+        "longestRunwayM": 3800,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "CAN_SYS",
+      "cityId": "guangzhou",
+      "hubFor": [
+        "CZ",
+        "HU"
+      ],
+      "tags": [
+        "mega-hub",
+        "cargo-top",
+        "asean-gateway"
+      ],
+      "roleNote": "华南与东南亚/澳洲黄金门户，南航大本营"
+    },
+    {
+      "code": "SZX",
+      "icao": "ZGSZ",
+      "zh": "深圳宝安国际机场",
+      "en": "Shenzhen Bao'an",
+      "cityZh": "深圳",
+      "cityEn": "Shenzhen",
+      "country": "中国",
+      "iso2": "CN",
+      "region": "apac",
+      "lat": 22.6393,
+      "lon": 113.8107,
+      "elevM": 4,
+      "tz": "Asia/Shanghai",
+      "stats": {
+        "passengersM": 61.5,
+        "cargoKt": 1881,
+        "movementsK": 428,
+        "intlSharePct": 12,
+        "runways": 2,
+        "longestRunwayM": 3800,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "SZX_SYS",
+      "cityId": "shenzhen",
+      "hubFor": [
+        "ZH",
+        "CZ",
+        "O3"
+      ],
+      "tags": [
+        "tech-cargo",
+        "high-growth",
+        "domestic-king"
+      ],
+      "roleNote": "跨境电商与高科技硬件空运高增核心"
+    },
+    {
+      "code": "CTU",
+      "icao": "ZUTF",
+      "zh": "成都天府国际机场",
+      "en": "Chengdu Tianfu",
+      "cityZh": "成都",
+      "cityEn": "Chengdu",
+      "country": "中国",
+      "iso2": "CN",
+      "region": "apac",
+      "lat": 30.3125,
+      "lon": 104.4413,
+      "elevM": 430,
+      "tz": "Asia/Shanghai",
+      "stats": {
+        "passengersM": 54.9,
+        "cargoKt": 385,
+        "movementsK": 377,
+        "intlSharePct": 11,
+        "runways": 3,
+        "longestRunwayM": 4000,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "CTU_SYS",
+      "cityId": null,
+      "hubFor": [
+        "CA",
+        "3U",
+        "MU"
+      ],
+      "tags": [
+        "inland-hub",
+        "high-growth",
+        "new-gen"
+      ],
+      "roleNote": "中国西南新双枢纽主力，辐射欧亚内陆门户"
+    },
+    {
+      "code": "HKG",
+      "icao": "VHHH",
+      "zh": "香港国际机场",
+      "en": "Hong Kong Intl",
+      "cityZh": "香港",
+      "cityEn": "Hong Kong",
+      "country": "中国香港",
+      "iso2": "HK",
+      "region": "apac",
+      "lat": 22.308,
+      "lon": 113.9185,
+      "elevM": 9,
+      "tz": "Asia/Hong_Kong",
+      "stats": {
+        "passengersM": 53.1,
+        "cargoKt": 4940,
+        "movementsK": 363,
+        "intlSharePct": 100,
+        "runways": 3,
+        "longestRunwayM": 3800,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "HKG_SYS",
+      "cityId": "hong_kong",
+      "hubFor": [
+        "CX",
+        "UO",
+        "LD"
+      ],
+      "tags": [
+        "cargo-king",
+        "transit-star",
+        "mega-hub"
+      ],
+      "roleNote": "连续多年全球第一航空货运枢纽，粤港澳跨境门户"
+    },
+    {
+      "code": "TPE",
+      "icao": "RCTP",
+      "zh": "台湾桃园国际机场",
+      "en": "Taipei Taoyuan",
+      "cityZh": "台北",
+      "cityEn": "Taipei",
+      "country": "中国台湾",
+      "iso2": "TW",
+      "region": "apac",
+      "lat": 25.0777,
+      "lon": 121.2328,
+      "elevM": 33,
+      "tz": "Asia/Taipei",
+      "stats": {
+        "passengersM": 44.9,
+        "cargoKt": 2271,
+        "movementsK": 248,
+        "intlSharePct": 100,
+        "runways": 2,
+        "longestRunwayM": 3800,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "TPE_SYS",
+      "cityId": "taipei",
+      "hubFor": [
+        "CI",
+        "BR",
+        "JX"
+      ],
+      "tags": [
+        "semi-cargo",
+        "transit-star",
+        "cargo-top"
+      ],
+      "roleNote": "全球半导体与AI服务器关键空运出口节点"
+    },
+    {
+      "code": "ICN",
+      "icao": "RKSI",
+      "zh": "仁川国际机场",
+      "en": "Seoul Incheon",
+      "cityZh": "首尔",
+      "cityEn": "Seoul",
+      "country": "韩国",
+      "iso2": "KR",
+      "region": "apac",
+      "lat": 37.4602,
+      "lon": 126.4407,
+      "elevM": 7,
+      "tz": "Asia/Seoul",
+      "stats": {
+        "passengersM": 71.2,
+        "cargoKt": 2947,
+        "movementsK": 413,
+        "intlSharePct": 99,
+        "runways": 4,
+        "longestRunwayM": 4000,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "SEL_SYS",
+      "cityId": "seoul",
+      "hubFor": [
+        "KE",
+        "OZ"
+      ],
+      "tags": [
+        "mega-hub",
+        "cargo-top",
+        "transit-star"
+      ],
+      "roleNote": "东北亚转机与半导体空运双料王者"
+    },
+    {
+      "code": "HND",
+      "icao": "RJTT",
+      "zh": "东京羽田机场",
+      "en": "Tokyo Haneda",
+      "cityZh": "东京",
+      "cityEn": "Tokyo",
+      "country": "日本",
+      "iso2": "JP",
+      "region": "apac",
+      "lat": 35.5494,
+      "lon": 139.7798,
+      "elevM": 6,
+      "tz": "Asia/Tokyo",
+      "stats": {
+        "passengersM": 85.9,
+        "cargoKt": 850,
+        "movementsK": 491,
+        "intlSharePct": 25,
+        "runways": 4,
+        "longestRunwayM": 3360,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "TYO_SYS",
+      "cityId": "tokyo",
+      "hubFor": [
+        "JL",
+        "NH"
+      ],
+      "tags": [
+        "mega-hub",
+        "city-airport",
+        "domestic-king"
+      ],
+      "roleNote": "全球最繁忙都市近郊机场之一，高密度商务网"
+    },
+    {
+      "code": "NRT",
+      "icao": "RJAA",
+      "zh": "东京成田国际机场",
+      "en": "Tokyo Narita",
+      "cityZh": "东京",
+      "cityEn": "Tokyo",
+      "country": "日本",
+      "iso2": "JP",
+      "region": "apac",
+      "lat": 35.772,
+      "lon": 140.3929,
+      "elevM": 43,
+      "tz": "Asia/Tokyo",
+      "stats": {
+        "passengersM": 39.8,
+        "cargoKt": 1950,
+        "movementsK": 245,
+        "intlSharePct": 83,
+        "runways": 2,
+        "longestRunwayM": 4000,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "TYO_SYS",
+      "cityId": "tokyo",
+      "hubFor": [
+        "NH",
+        "JL",
+        "KZ"
+      ],
+      "tags": [
+        "asia-gateway",
+        "cargo-top",
+        "pacific-hub"
+      ],
+      "roleNote": "日本跨太平洋与国际货运主力门户"
+    },
+    {
+      "code": "KIX",
+      "icao": "RJBB",
+      "zh": "大阪关西国际机场",
+      "en": "Osaka Kansai",
+      "cityZh": "大阪",
+      "cityEn": "Osaka",
+      "country": "日本",
+      "iso2": "JP",
+      "region": "apac",
+      "lat": 34.4347,
+      "lon": 135.2441,
+      "elevM": 5,
+      "tz": "Asia/Tokyo",
+      "stats": {
+        "passengersM": 30.6,
+        "cargoKt": 812,
+        "movementsK": 189,
+        "intlSharePct": 78,
+        "runways": 2,
+        "longestRunwayM": 4000,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "OSA_SYS",
+      "cityId": "osaka",
+      "hubFor": [
+        "NH",
+        "JL",
+        "MM"
+      ],
+      "tags": [
+        "artificial-island",
+        "tourism-hub",
+        "cargo-key"
+      ],
+      "roleNote": "填海人工岛 24 小时国际空港，关西门户"
+    },
+    {
+      "code": "SIN",
+      "icao": "WSSS",
+      "zh": "新加坡樟宜机场",
+      "en": "Singapore Changi",
+      "cityZh": "新加坡",
+      "cityEn": "Singapore",
+      "country": "新加坡",
+      "iso2": "SG",
+      "region": "apac",
+      "lat": 1.3644,
+      "lon": 103.9915,
+      "elevM": 7,
+      "tz": "Asia/Singapore",
+      "stats": {
+        "passengersM": 67.7,
+        "cargoKt": 1990,
+        "movementsK": 366,
+        "intlSharePct": 100,
+        "runways": 3,
+        "longestRunwayM": 4000,
+        "terminals": 4,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "SIN_SYS",
+      "cityId": "singapore",
+      "hubFor": [
+        "SQ",
+        "TR"
+      ],
+      "tags": [
+        "transit-star",
+        "mega-hub",
+        "ulr-base",
+        "cargo-top"
+      ],
+      "roleNote": "全球口碑与效率标杆，超远程直飞与东南亚总枢纽"
+    },
+    {
+      "code": "BKK",
+      "icao": "VTBS",
+      "zh": "曼谷素万那普机场",
+      "en": "Bangkok Suvarnabhumi",
+      "cityZh": "曼谷",
+      "cityEn": "Bangkok",
+      "country": "泰国",
+      "iso2": "TH",
+      "region": "apac",
+      "lat": 13.69,
+      "lon": 100.7501,
+      "elevM": 2,
+      "tz": "Asia/Bangkok",
+      "stats": {
+        "passengersM": 62.2,
+        "cargoKt": 1268,
+        "movementsK": 365,
+        "intlSharePct": 80,
+        "runways": 3,
+        "longestRunwayM": 4000,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "BKK_SYS",
+      "cityId": "bangkok",
+      "hubFor": [
+        "TG"
+      ],
+      "tags": [
+        "tourism-hub",
+        "asean-gateway",
+        "mega-hub"
+      ],
+      "roleNote": "东南亚核心旅游与客货中转大枢纽"
+    },
+    {
+      "code": "KUL",
+      "icao": "WMKK",
+      "zh": "吉隆坡国际机场",
+      "en": "Kuala Lumpur Intl",
+      "cityZh": "吉隆坡",
+      "cityEn": "Kuala Lumpur",
+      "country": "马来西亚",
+      "iso2": "MY",
+      "region": "apac",
+      "lat": 2.7456,
+      "lon": 101.7072,
+      "elevM": 21,
+      "tz": "Asia/Kuala_Lumpur",
+      "stats": {
+        "passengersM": 57,
+        "cargoKt": 795,
+        "movementsK": 361,
+        "intlSharePct": 72,
+        "runways": 3,
+        "longestRunwayM": 4124,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "KUL_SYS",
+      "cityId": "kuala_lumpur",
+      "hubFor": [
+        "MH",
+        "AK"
+      ],
+      "tags": [
+        "lcc-mega",
+        "asean-gateway"
+      ],
+      "roleNote": "亚洲低成本航空亚航总部与东盟枢纽"
+    },
+    {
+      "code": "CGK",
+      "icao": "WIII",
+      "zh": "雅加达苏加诺-哈达机场",
+      "en": "Jakarta Soekarno-Hatta",
+      "cityZh": "雅加达",
+      "cityEn": "Jakarta",
+      "country": "印度尼西亚",
+      "iso2": "ID",
+      "region": "apac",
+      "lat": -6.1256,
+      "lon": 106.6559,
+      "elevM": 10,
+      "tz": "Asia/Jakarta",
+      "stats": {
+        "passengersM": 54.8,
+        "cargoKt": 630,
+        "movementsK": 367,
+        "intlSharePct": 29,
+        "runways": 3,
+        "longestRunwayM": 3660,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "JKT_SYS",
+      "cityId": "jakarta",
+      "hubFor": [
+        "GA",
+        "ID"
+      ],
+      "tags": [
+        "asean-gateway",
+        "high-growth"
+      ],
+      "roleNote": "东盟人口第一大国门户，群岛航线中枢"
+    },
+    {
+      "code": "MNL",
+      "icao": "RPLL",
+      "zh": "马尼拉尼诺伊·阿基诺机场",
+      "en": "Manila Ninoy Aquino",
+      "cityZh": "马尼拉",
+      "cityEn": "Manila",
+      "country": "菲律宾",
+      "iso2": "PH",
+      "region": "apac",
+      "lat": 14.5086,
+      "lon": 121.0198,
+      "elevM": 23,
+      "tz": "Asia/Manila",
+      "stats": {
+        "passengersM": 50.1,
+        "cargoKt": 360,
+        "movementsK": 295,
+        "intlSharePct": 46,
+        "runways": 2,
+        "longestRunwayM": 3737,
+        "terminals": 4,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "MNL_SYS",
+      "cityId": null,
+      "hubFor": [
+        "PR",
+        "5J"
+      ],
+      "tags": [
+        "high-growth",
+        "asean-gateway"
+      ],
+      "roleNote": "东南亚群岛与跨太平洋侨民客流重镇"
+    },
+    {
+      "code": "SGN",
+      "icao": "VVTS",
+      "zh": "胡志明市新山一机场",
+      "en": "Ho Chi Minh Tan Son Nhat",
+      "cityZh": "胡志明市",
+      "cityEn": "Ho Chi Minh City",
+      "country": "越南",
+      "iso2": "VN",
+      "region": "apac",
+      "lat": 10.8188,
+      "lon": 106.652,
+      "elevM": 10,
+      "tz": "Asia/Ho_Chi_Minh",
+      "stats": {
+        "passengersM": 40,
+        "cargoKt": 620,
+        "movementsK": 248,
+        "intlSharePct": 40,
+        "runways": 2,
+        "longestRunwayM": 3800,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "SGN_SYS",
+      "cityId": null,
+      "hubFor": [
+        "VN",
+        "VJ"
+      ],
+      "tags": [
+        "high-growth",
+        "mfg-cargo"
+      ],
+      "roleNote": "越南制造业出海与空运高速增长门户"
+    },
+    {
+      "code": "DEL",
+      "icao": "VIDP",
+      "zh": "德里英迪拉·甘地机场",
+      "en": "Delhi Indira Gandhi",
+      "cityZh": "新德里",
+      "cityEn": "New Delhi",
+      "country": "印度",
+      "iso2": "IN",
+      "region": "apac",
+      "lat": 28.5562,
+      "lon": 77.1,
+      "elevM": 237,
+      "tz": "Asia/Kolkata",
+      "stats": {
+        "passengersM": 77.8,
+        "cargoKt": 1062,
+        "movementsK": 462,
+        "intlSharePct": 28,
+        "runways": 4,
+        "longestRunwayM": 4430,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "DEL_SYS",
+      "cityId": "delhi",
+      "hubFor": [
+        "AI",
+        "6E"
+      ],
+      "tags": [
+        "mega-hub",
+        "high-growth",
+        "south-asia"
+      ],
+      "roleNote": "南亚客运第一大枢纽，全球增长最快巨型空港"
+    },
+    {
+      "code": "BOM",
+      "icao": "VABB",
+      "zh": "孟买贾特拉帕蒂机场",
+      "en": "Mumbai Chhatrapati Shivaji",
+      "cityZh": "孟买",
+      "cityEn": "Mumbai",
+      "country": "印度",
+      "iso2": "IN",
+      "region": "apac",
+      "lat": 19.0896,
+      "lon": 72.8656,
+      "elevM": 11,
+      "tz": "Asia/Kolkata",
+      "stats": {
+        "passengersM": 55.1,
+        "cargoKt": 880,
+        "movementsK": 331,
+        "intlSharePct": 30,
+        "runways": 2,
+        "longestRunwayM": 3445,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "BOM_SYS",
+      "cityId": "mumbai",
+      "hubFor": [
+        "AI",
+        "6E"
+      ],
+      "tags": [
+        "high-growth",
+        "cross-rwy",
+        "finance-hub"
+      ],
+      "roleNote": "印度金融首都空中门户，世界最繁忙交叉跑道"
+    },
+    {
+      "code": "SYD",
+      "icao": "YSSY",
+      "zh": "悉尼金斯福德·史密斯机场",
+      "en": "Sydney Kingsford Smith",
+      "cityZh": "悉尼",
+      "cityEn": "Sydney",
+      "country": "澳大利亚",
+      "iso2": "AU",
+      "region": "oceania",
+      "lat": -33.9461,
+      "lon": 151.1772,
+      "elevM": 6,
+      "tz": "Australia/Sydney",
+      "stats": {
+        "passengersM": 41.4,
+        "cargoKt": 540,
+        "movementsK": 320,
+        "intlSharePct": 40,
+        "runways": 3,
+        "longestRunwayM": 3962,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "SYD_SYS",
+      "cityId": "sydney",
+      "hubFor": [
+        "QF",
+        "VA"
+      ],
+      "tags": [
+        "oceania-gateway",
+        "pacific-hub"
+      ],
+      "roleNote": "大洋洲历史最悠久的核心国际门户"
+    },
+    {
+      "code": "MEL",
+      "icao": "YMML",
+      "zh": "墨尔本图拉马林机场",
+      "en": "Melbourne Airport",
+      "cityZh": "墨尔本",
+      "cityEn": "Melbourne",
+      "country": "澳大利亚",
+      "iso2": "AU",
+      "region": "oceania",
+      "lat": -37.669,
+      "lon": 144.841,
+      "elevM": 132,
+      "tz": "Australia/Melbourne",
+      "stats": {
+        "passengersM": 35.6,
+        "cargoKt": 335,
+        "movementsK": 249,
+        "intlSharePct": 33,
+        "runways": 2,
+        "longestRunwayM": 3657,
+        "terminals": 4,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "MEL_SYS",
+      "cityId": "melbourne",
+      "hubFor": [
+        "QF",
+        "JQ"
+      ],
+      "tags": [
+        "oceania-gateway",
+        "curfew-free"
+      ],
+      "roleNote": "24 小时无宵禁澳洲第二大门户，澳超远程节点"
+    },
+    {
+      "code": "AKL",
+      "icao": "NZAA",
+      "zh": "奥克兰国际机场",
+      "en": "Auckland Airport",
+      "cityZh": "奥克兰",
+      "cityEn": "Auckland",
+      "country": "新西兰",
+      "iso2": "NZ",
+      "region": "oceania",
+      "lat": -37.0082,
+      "lon": 174.785,
+      "elevM": 7,
+      "tz": "Pacific/Auckland",
+      "stats": {
+        "passengersM": 18.9,
+        "cargoKt": 175,
+        "movementsK": 156,
+        "intlSharePct": 54,
+        "runways": 1,
+        "longestRunwayM": 3635,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "AKL_SYS",
+      "cityId": "auckland",
+      "hubFor": [
+        "NZ"
+      ],
+      "tags": [
+        "ulr-base",
+        "oceania-gateway"
+      ],
+      "roleNote": "多条全球最长直飞航线的南半球终点"
+    },
+    {
+      "code": "PER",
+      "icao": "YPPH",
+      "zh": "珀斯机场",
+      "en": "Perth Airport",
+      "cityZh": "珀斯",
+      "cityEn": "Perth",
+      "country": "澳大利亚",
+      "iso2": "AU",
+      "region": "oceania",
+      "lat": -31.9403,
+      "lon": 115.967,
+      "elevM": 20,
+      "tz": "Australia/Perth",
+      "stats": {
+        "passengersM": 16.9,
+        "cargoKt": 115,
+        "movementsK": 154,
+        "intlSharePct": 28,
+        "runways": 2,
+        "longestRunwayM": 3444,
+        "terminals": 4,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "PER_SYS",
+      "cityId": null,
+      "hubFor": [
+        "QF"
+      ],
+      "tags": [
+        "ulr-base",
+        "direct-eu-au"
+      ],
+      "roleNote": "袋鼠航线直飞伦敦/罗马/巴黎澳洲前沿节点"
+    },
+    {
+      "code": "DXB",
+      "icao": "OMDB",
+      "zh": "迪拜国际机场",
+      "en": "Dubai Intl",
+      "cityZh": "迪拜",
+      "cityEn": "Dubai",
+      "country": "阿联酋",
+      "iso2": "AE",
+      "region": "mena",
+      "lat": 25.2532,
+      "lon": 55.3657,
+      "elevM": 19,
+      "tz": "Asia/Dubai",
+      "stats": {
+        "passengersM": 92.3,
+        "cargoKt": 2200,
+        "movementsK": 440,
+        "intlSharePct": 100,
+        "runways": 2,
+        "longestRunwayM": 4450,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "DXB_SYS",
+      "cityId": "dubai",
+      "hubFor": [
+        "EK",
+        "FZ"
+      ],
+      "tags": [
+        "mega-hub",
+        "transit-star",
+        "intl-king",
+        "cargo-top"
+      ],
+      "roleNote": "全球国际客运绝对霸主，连接三分之二世界人口"
+    },
+    {
+      "code": "DOH",
+      "icao": "OTHH",
+      "zh": "多哈哈马德国际机场",
+      "en": "Doha Hamad Intl",
+      "cityZh": "多哈",
+      "cityEn": "Doha",
+      "country": "卡塔尔",
+      "iso2": "QA",
+      "region": "mena",
+      "lat": 25.2731,
+      "lon": 51.6081,
+      "elevM": 4,
+      "tz": "Asia/Qatar",
+      "stats": {
+        "passengersM": 52.7,
+        "cargoKt": 2600,
+        "movementsK": 279,
+        "intlSharePct": 100,
+        "runways": 2,
+        "longestRunwayM": 4850,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "DOH_SYS",
+      "cityId": null,
+      "hubFor": [
+        "QR"
+      ],
+      "tags": [
+        "transit-star",
+        "cargo-top",
+        "ulr-base"
+      ],
+      "roleNote": "海湾顶级中转枢纽与全球前五货运门户"
+    },
+    {
+      "code": "AUH",
+      "icao": "OMAA",
+      "zh": "阿布扎比扎耶德机场",
+      "en": "Abu Dhabi Zayed Intl",
+      "cityZh": "阿布扎比",
+      "cityEn": "Abu Dhabi",
+      "country": "阿联酋",
+      "iso2": "AE",
+      "region": "mena",
+      "lat": 24.433,
+      "lon": 54.6511,
+      "elevM": 27,
+      "tz": "Asia/Dubai",
+      "stats": {
+        "passengersM": 29.4,
+        "cargoKt": 678,
+        "movementsK": 249,
+        "intlSharePct": 100,
+        "runways": 2,
+        "longestRunwayM": 4100,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "AUH_SYS",
+      "cityId": null,
+      "hubFor": [
+        "EY"
+      ],
+      "tags": [
+        "transit-star",
+        "new-gen",
+        "us-preclear"
+      ],
+      "roleNote": "具备美国预清关设施的海湾第三大超级枢纽"
+    },
+    {
+      "code": "RUH",
+      "icao": "OERK",
+      "zh": "利雅得哈立德国王机场",
+      "en": "Riyadh King Khalid",
+      "cityZh": "利雅得",
+      "cityEn": "Riyadh",
+      "country": "沙特阿拉伯",
+      "iso2": "SA",
+      "region": "mena",
+      "lat": 24.9576,
+      "lon": 46.6988,
+      "elevM": 612,
+      "tz": "Asia/Riyadh",
+      "stats": {
+        "passengersM": 37.6,
+        "cargoKt": 574,
+        "movementsK": 265,
+        "intlSharePct": 47,
+        "runways": 2,
+        "longestRunwayM": 4205,
+        "terminals": 5,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "RUH_SYS",
+      "cityId": null,
+      "hubFor": [
+        "SV",
+        "XY"
+      ],
+      "tags": [
+        "high-growth",
+        "mena-pivot"
+      ],
+      "roleNote": "沙特“2030愿景”重点扩建的中东新兴枢纽"
+    },
+    {
+      "code": "CAI",
+      "icao": "HECA",
+      "zh": "开罗国际机场",
+      "en": "Cairo Intl",
+      "cityZh": "开罗",
+      "cityEn": "Cairo",
+      "country": "埃及",
+      "iso2": "EG",
+      "region": "mena",
+      "lat": 30.1219,
+      "lon": 31.4056,
+      "elevM": 116,
+      "tz": "Africa/Cairo",
+      "stats": {
+        "passengersM": 28.9,
+        "cargoKt": 380,
+        "movementsK": 218,
+        "intlSharePct": 80,
+        "runways": 3,
+        "longestRunwayM": 4000,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "CAI_SYS",
+      "cityId": null,
+      "hubFor": [
+        "MS"
+      ],
+      "tags": [
+        "africa-gateway",
+        "mena-pivot"
+      ],
+      "roleNote": "北非与阿拉伯世界最大航空连接点之一"
+    },
+    {
+      "code": "ADD",
+      "icao": "HAAB",
+      "zh": "亚的斯亚贝巴博莱机场",
+      "en": "Addis Ababa Bole",
+      "cityZh": "亚的斯亚贝巴",
+      "cityEn": "Addis Ababa",
+      "country": "埃塞俄比亚",
+      "iso2": "ET",
+      "region": "africa",
+      "lat": 8.9779,
+      "lon": 38.7993,
+      "elevM": 2334,
+      "tz": "Africa/Addis_Ababa",
+      "stats": {
+        "passengersM": 16.2,
+        "cargoKt": 690,
+        "movementsK": 175,
+        "intlSharePct": 85,
+        "runways": 2,
+        "longestRunwayM": 3800,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "ADD_SYS",
+      "cityId": null,
+      "hubFor": [
+        "ET"
+      ],
+      "tags": [
+        "africa-gateway",
+        "high-altitude",
+        "transit-star"
+      ],
+      "roleNote": "高原机场上的非洲第一航空中转与货运引擎"
+    },
+    {
+      "code": "JNB",
+      "icao": "FAOR",
+      "zh": "约翰内斯堡坦博机场",
+      "en": "Johannesburg O.R. Tambo",
+      "cityZh": "约翰内斯堡",
+      "cityEn": "Johannesburg",
+      "country": "南非",
+      "iso2": "ZA",
+      "region": "africa",
+      "lat": -26.1392,
+      "lon": 28.246,
+      "elevM": 1694,
+      "tz": "Africa/Johannesburg",
+      "stats": {
+        "passengersM": 18.2,
+        "cargoKt": 410,
+        "movementsK": 192,
+        "intlSharePct": 45,
+        "runways": 2,
+        "longestRunwayM": 4421,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "JNB_SYS",
+      "cityId": null,
+      "hubFor": [
+        "SA"
+      ],
+      "tags": [
+        "africa-gateway",
+        "high-altitude"
+      ],
+      "roleNote": "撒哈拉以南非洲最核心的洲际商业与客运门户"
+    },
+    {
+      "code": "LHR",
+      "icao": "EGLL",
+      "zh": "伦敦希思罗机场",
+      "en": "London Heathrow",
+      "cityZh": "伦敦",
+      "cityEn": "London",
+      "country": "英国",
+      "iso2": "GB",
+      "region": "eu",
+      "lat": 51.47,
+      "lon": -0.4543,
+      "elevM": 25,
+      "tz": "Europe/London",
+      "stats": {
+        "passengersM": 83.9,
+        "cargoKt": 1540,
+        "movementsK": 473,
+        "intlSharePct": 94,
+        "runways": 2,
+        "longestRunwayM": 3902,
+        "terminals": 4,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "LON_SYS",
+      "cityId": "london",
+      "hubFor": [
+        "BA",
+        "VS"
+      ],
+      "tags": [
+        "mega-hub",
+        "atlantic-king",
+        "intl-king"
+      ],
+      "roleNote": "全球航线最密集的国际枢纽，仅双跑道超高负荷"
+    },
+    {
+      "code": "LGW",
+      "icao": "EGKK",
+      "zh": "伦敦盖特威克机场",
+      "en": "London Gatwick",
+      "cityZh": "伦敦",
+      "cityEn": "London",
+      "country": "英国",
+      "iso2": "GB",
+      "region": "eu",
+      "lat": 51.1481,
+      "lon": -0.1903,
+      "elevM": 62,
+      "tz": "Europe/London",
+      "stats": {
+        "passengersM": 43.2,
+        "cargoKt": 80,
+        "movementsK": 268,
+        "intlSharePct": 91,
+        "runways": 1,
+        "longestRunwayM": 3316,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "LON_SYS",
+      "cityId": "london",
+      "hubFor": [
+        "U2",
+        "BA"
+      ],
+      "tags": [
+        "single-rwy-king",
+        "lcc-mega"
+      ],
+      "roleNote": "世界最高效单跑道国际机场，伦敦第二门户"
+    },
+    {
+      "code": "CDG",
+      "icao": "LFPG",
+      "zh": "巴黎戴高乐机场",
+      "en": "Paris Charles de Gaulle",
+      "cityZh": "巴黎",
+      "cityEn": "Paris",
+      "country": "法国",
+      "iso2": "FR",
+      "region": "eu",
+      "lat": 49.0097,
+      "lon": 2.5479,
+      "elevM": 119,
+      "tz": "Europe/Paris",
+      "stats": {
+        "passengersM": 70.3,
+        "cargoKt": 2050,
+        "movementsK": 455,
+        "intlSharePct": 91,
+        "runways": 4,
+        "longestRunwayM": 4200,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "PAR_SYS",
+      "cityId": "paris",
+      "hubFor": [
+        "AF"
+      ],
+      "tags": [
+        "mega-hub",
+        "cargo-top",
+        "skyteam-hub"
+      ],
+      "roleNote": "欧洲大陆第二大客运及主要货运双核枢纽"
+    },
+    {
+      "code": "AMS",
+      "icao": "EHAM",
+      "zh": "阿姆斯特丹史基浦机场",
+      "en": "Amsterdam Schiphol",
+      "cityZh": "阿姆斯特丹",
+      "cityEn": "Amsterdam",
+      "country": "荷兰",
+      "iso2": "NL",
+      "region": "eu",
+      "lat": 52.3086,
+      "lon": 4.7639,
+      "elevM": -3,
+      "tz": "Europe/Amsterdam",
+      "stats": {
+        "passengersM": 66.8,
+        "cargoKt": 1490,
+        "movementsK": 473,
+        "intlSharePct": 99,
+        "runways": 6,
+        "longestRunwayM": 3800,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "AMS_SYS",
+      "cityId": "amsterdam",
+      "hubFor": [
+        "KL"
+      ],
+      "tags": [
+        "below-sea-level",
+        "transit-star",
+        "single-roof"
+      ],
+      "roleNote": "海平面以下 3 米的六跑道单体航站楼高效典范"
+    },
+    {
+      "code": "FRA",
+      "icao": "EDDF",
+      "zh": "法兰克福国际机场",
+      "en": "Frankfurt Airport",
+      "cityZh": "法兰克福",
+      "cityEn": "Frankfurt",
+      "country": "德国",
+      "iso2": "DE",
+      "region": "eu",
+      "lat": 50.0379,
+      "lon": 8.5622,
+      "elevM": 111,
+      "tz": "Europe/Berlin",
+      "stats": {
+        "passengersM": 61.6,
+        "cargoKt": 2040,
+        "movementsK": 441,
+        "intlSharePct": 89,
+        "runways": 4,
+        "longestRunwayM": 4000,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "FRA_SYS",
+      "cityId": "frankfurt",
+      "hubFor": [
+        "LH"
+      ],
+      "tags": [
+        "cargo-top",
+        "star-hub",
+        "atlantic-king"
+      ],
+      "roleNote": "欧洲大陆最强航空货运与星空联盟旗舰枢纽"
+    },
+    {
+      "code": "MUC",
+      "icao": "EDDM",
+      "zh": "慕尼黑国际机场",
+      "en": "Munich Airport",
+      "cityZh": "慕尼黑",
+      "cityEn": "Munich",
+      "country": "德国",
+      "iso2": "DE",
+      "region": "eu",
+      "lat": 48.3538,
+      "lon": 11.7861,
+      "elevM": 453,
+      "tz": "Europe/Berlin",
+      "stats": {
+        "passengersM": 41.6,
+        "cargoKt": 295,
+        "movementsK": 328,
+        "intlSharePct": 76,
+        "runways": 2,
+        "longestRunwayM": 4000,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "MUC_SYS",
+      "cityId": "munich",
+      "hubFor": [
+        "LH"
+      ],
+      "tags": [
+        "star-hub",
+        "transit-star"
+      ],
+      "roleNote": "汉莎南部双枢纽之一，高准点欧陆体验标杆"
+    },
+    {
+      "code": "IST",
+      "icao": "LTFM",
+      "zh": "伊斯坦布尔新机场",
+      "en": "Istanbul Airport",
+      "cityZh": "伊斯坦布尔",
+      "cityEn": "Istanbul",
+      "country": "土耳其",
+      "iso2": "TR",
+      "region": "eu",
+      "lat": 41.2753,
+      "lon": 28.7519,
+      "elevM": 99,
+      "tz": "Europe/Istanbul",
+      "stats": {
+        "passengersM": 80.1,
+        "cargoKt": 1970,
+        "movementsK": 517,
+        "intlSharePct": 79,
+        "runways": 5,
+        "longestRunwayM": 4100,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "IST_SYS",
+      "cityId": "istanbul",
+      "hubFor": [
+        "TK"
+      ],
+      "tags": [
+        "mega-hub",
+        "transit-star",
+        "most-countries"
+      ],
+      "roleNote": "全球通航国家最多机场，横跨欧亚非三角霸主"
+    },
+    {
+      "code": "MAD",
+      "icao": "LEMD",
+      "zh": "马德里巴拉哈斯机场",
+      "en": "Madrid-Barajas",
+      "cityZh": "马德里",
+      "cityEn": "Madrid",
+      "country": "西班牙",
+      "iso2": "ES",
+      "region": "eu",
+      "lat": 40.4719,
+      "lon": -3.5626,
+      "elevM": 610,
+      "tz": "Europe/Madrid",
+      "stats": {
+        "passengersM": 66.2,
+        "cargoKt": 767,
+        "movementsK": 420,
+        "intlSharePct": 73,
+        "runways": 4,
+        "longestRunwayM": 4179,
+        "terminals": 4,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "MAD_SYS",
+      "cityId": "madrid",
+      "hubFor": [
+        "IB",
+        "UX"
+      ],
+      "tags": [
+        "latam-bridge",
+        "mega-hub"
+      ],
+      "roleNote": "欧洲通往拉丁美洲最重要的语言与空中桥梁"
+    },
+    {
+      "code": "BCN",
+      "icao": "LEBL",
+      "zh": "巴塞罗那埃尔普拉特机场",
+      "en": "Barcelona-El Prat",
+      "cityZh": "巴塞罗那",
+      "cityEn": "Barcelona",
+      "country": "西班牙",
+      "iso2": "ES",
+      "region": "eu",
+      "lat": 41.2974,
+      "lon": 2.0833,
+      "elevM": 4,
+      "tz": "Europe/Madrid",
+      "stats": {
+        "passengersM": 55,
+        "cargoKt": 181,
+        "movementsK": 347,
+        "intlSharePct": 74,
+        "runways": 3,
+        "longestRunwayM": 3352,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "BCN_SYS",
+      "cityId": "barcelona",
+      "hubFor": [
+        "VY",
+        "IB"
+      ],
+      "tags": [
+        "tourism-hub",
+        "lcc-mega"
+      ],
+      "roleNote": "南欧地中海文旅与低成本航线核心重镇"
+    },
+    {
+      "code": "FCO",
+      "icao": "LIRF",
+      "zh": "罗马菲乌米奇诺机场",
+      "en": "Rome Fiumicino",
+      "cityZh": "罗马",
+      "cityEn": "Rome",
+      "country": "意大利",
+      "iso2": "IT",
+      "region": "eu",
+      "lat": 41.8003,
+      "lon": 12.2389,
+      "elevM": 5,
+      "tz": "Europe/Rome",
+      "stats": {
+        "passengersM": 49.2,
+        "cargoKt": 272,
+        "movementsK": 315,
+        "intlSharePct": 78,
+        "runways": 3,
+        "longestRunwayM": 3900,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "ROM_SYS",
+      "cityId": "rome",
+      "hubFor": [
+        "AZ"
+      ],
+      "tags": [
+        "tourism-hub",
+        "med-gateway"
+      ],
+      "roleNote": "地中海核心门户，连接南欧与北美南美"
+    },
+    {
+      "code": "ZRH",
+      "icao": "LSZH",
+      "zh": "苏黎世机场",
+      "en": "Zurich Airport",
+      "cityZh": "苏黎世",
+      "cityEn": "Zurich",
+      "country": "瑞士",
+      "iso2": "CH",
+      "region": "eu",
+      "lat": 47.4647,
+      "lon": 8.5492,
+      "elevM": 432,
+      "tz": "Europe/Zurich",
+      "stats": {
+        "passengersM": 31.2,
+        "cargoKt": 438,
+        "movementsK": 261,
+        "intlSharePct": 98,
+        "runways": 3,
+        "longestRunwayM": 3700,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "ZRH_SYS",
+      "cityId": "zurich",
+      "hubFor": [
+        "LX"
+      ],
+      "tags": [
+        "finance-hub",
+        "hsr-linked",
+        "transit-star"
+      ],
+      "roleNote": "高净值金融商务枢纽与空铁联运典范"
+    },
+    {
+      "code": "DUB",
+      "icao": "EIDW",
+      "zh": "都柏林机场",
+      "en": "Dublin Airport",
+      "cityZh": "都柏林",
+      "cityEn": "Dublin",
+      "country": "爱尔兰",
+      "iso2": "IE",
+      "region": "eu",
+      "lat": 53.4213,
+      "lon": -6.2701,
+      "elevM": 74,
+      "tz": "Europe/Dublin",
+      "stats": {
+        "passengersM": 34.6,
+        "cargoKt": 130,
+        "movementsK": 240,
+        "intlSharePct": 99,
+        "runways": 2,
+        "longestRunwayM": 3110,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "DUB_SYS",
+      "cityId": "dublin",
+      "hubFor": [
+        "FR",
+        "EI"
+      ],
+      "tags": [
+        "us-preclear",
+        "lcc-mega"
+      ],
+      "roleNote": "西欧北大西洋跳板，欧洲航司租赁与瑞安总部"
+    },
+    {
+      "code": "HEL",
+      "icao": "EFHK",
+      "zh": "赫尔辛基万塔机场",
+      "en": "Helsinki-Vantaa",
+      "cityZh": "赫尔辛基",
+      "cityEn": "Helsinki",
+      "country": "芬兰",
+      "iso2": "FI",
+      "region": "eu",
+      "lat": 60.3172,
+      "lon": 24.9633,
+      "elevM": 55,
+      "tz": "Europe/Helsinki",
+      "stats": {
+        "passengersM": 16.3,
+        "cargoKt": 180,
+        "movementsK": 152,
+        "intlSharePct": 82,
+        "runways": 3,
+        "longestRunwayM": 3500,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "HEL_SYS",
+      "cityId": "helsinki",
+      "hubFor": [
+        "AY"
+      ],
+      "tags": [
+        "arctic-pivot",
+        "asia-eu-short"
+      ],
+      "roleNote": "欧亚大圆北极捷径最前哨（受俄空域绕飞影响显著）"
+    },
+    {
+      "code": "ATL",
+      "icao": "KATL",
+      "zh": "亚特兰大哈茨菲尔德-杰克逊机场",
+      "en": "Atlanta Hartsfield-Jackson",
+      "cityZh": "亚特兰大",
+      "cityEn": "Atlanta",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 33.6407,
+      "lon": -84.4277,
+      "elevM": 313,
+      "tz": "America/New_York",
+      "stats": {
+        "passengersM": 108.1,
+        "cargoKt": 630,
+        "movementsK": 796,
+        "intlSharePct": 14,
+        "runways": 5,
+        "longestRunwayM": 3776,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "ATL_SYS",
+      "cityId": null,
+      "hubFor": [
+        "DL"
+      ],
+      "tags": [
+        "mega-hub",
+        "pax-king",
+        "five-parallel"
+      ],
+      "roleNote": "全球客运吞吐量常年第一，五平行跑道运力神话"
+    },
+    {
+      "code": "DFW",
+      "icao": "KDFW",
+      "zh": "达拉斯-沃思堡国际机场",
+      "en": "Dallas/Fort Worth",
+      "cityZh": "达拉斯",
+      "cityEn": "Dallas",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 32.8998,
+      "lon": -97.0403,
+      "elevM": 185,
+      "tz": "America/Chicago",
+      "stats": {
+        "passengersM": 87.8,
+        "cargoKt": 790,
+        "movementsK": 743,
+        "intlSharePct": 14,
+        "runways": 7,
+        "longestRunwayM": 4085,
+        "terminals": 5,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "DFW_SYS",
+      "cityId": "dallas",
+      "hubFor": [
+        "AA"
+      ],
+      "tags": [
+        "mega-hub",
+        "seven-runways",
+        "ulr-base"
+      ],
+      "roleNote": "拥有 7 条跑道的美国中部超级内陆巨无霸"
+    },
+    {
+      "code": "DEN",
+      "icao": "KDEN",
+      "zh": "丹佛国际机场",
+      "en": "Denver Intl",
+      "cityZh": "丹佛",
+      "cityEn": "Denver",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 39.8561,
+      "lon": -104.6737,
+      "elevM": 1655,
+      "tz": "America/Denver",
+      "stats": {
+        "passengersM": 82.4,
+        "cargoKt": 320,
+        "movementsK": 693,
+        "intlSharePct": 6,
+        "runways": 6,
+        "longestRunwayM": 4877,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "DEN_SYS",
+      "cityId": null,
+      "hubFor": [
+        "UA",
+        "WN",
+        "F9"
+      ],
+      "tags": [
+        "mega-hub",
+        "high-altitude",
+        "longest-us-rwy"
+      ],
+      "roleNote": "北美占地面积最大空港，4,877 米超长跑道"
+    },
+    {
+      "code": "ORD",
+      "icao": "KORD",
+      "zh": "芝加哥奥黑尔国际机场",
+      "en": "Chicago O'Hare",
+      "cityZh": "芝加哥",
+      "cityEn": "Chicago",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 41.9742,
+      "lon": -87.9073,
+      "elevM": 204,
+      "tz": "America/Chicago",
+      "stats": {
+        "passengersM": 80,
+        "cargoKt": 1500,
+        "movementsK": 776,
+        "intlSharePct": 18,
+        "runways": 8,
+        "longestRunwayM": 3962,
+        "terminals": 4,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "CHI_SYS",
+      "cityId": "chicago",
+      "hubFor": [
+        "UA",
+        "AA"
+      ],
+      "tags": [
+        "mega-hub",
+        "eight-runways",
+        "cargo-top"
+      ],
+      "roleNote": "全球跑道最多（8条）双航司主基地枢纽"
+    },
+    {
+      "code": "LAX",
+      "icao": "KLAX",
+      "zh": "洛杉矶国际机场",
+      "en": "Los Angeles Intl",
+      "cityZh": "洛杉矶",
+      "cityEn": "Los Angeles",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 33.9416,
+      "lon": -118.4085,
+      "elevM": 38,
+      "tz": "America/Los_Angeles",
+      "stats": {
+        "passengersM": 76.6,
+        "cargoKt": 2140,
+        "movementsK": 582,
+        "intlSharePct": 31,
+        "runways": 4,
+        "longestRunwayM": 3939,
+        "terminals": 9,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "LAX_SYS",
+      "cityId": "los_angeles",
+      "hubFor": [
+        "DL",
+        "AA",
+        "UA"
+      ],
+      "tags": [
+        "mega-hub",
+        "pacific-hub",
+        "cargo-top"
+      ],
+      "roleNote": "跨太平洋西海岸门户与中美客货运核心端点"
+    },
+    {
+      "code": "JFK",
+      "icao": "KJFK",
+      "zh": "纽约肯尼迪国际机场",
+      "en": "New York JFK",
+      "cityZh": "纽约",
+      "cityEn": "New York",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 40.6413,
+      "lon": -73.7781,
+      "elevM": 4,
+      "tz": "America/New_York",
+      "stats": {
+        "passengersM": 63.3,
+        "cargoKt": 1650,
+        "movementsK": 473,
+        "intlSharePct": 56,
+        "runways": 4,
+        "longestRunwayM": 4423,
+        "terminals": 5,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "NYC_SYS",
+      "cityId": "new_york",
+      "hubFor": [
+        "DL",
+        "B6",
+        "AA"
+      ],
+      "tags": [
+        "atlantic-king",
+        "intl-king",
+        "ulr-base"
+      ],
+      "roleNote": "美国第一国际门户，跨大西洋航线皇冠明珠"
+    },
+    {
+      "code": "EWR",
+      "icao": "KEWR",
+      "zh": "纽约纽瓦克自由机场",
+      "en": "Newark Liberty",
+      "cityZh": "纽约/纽瓦克",
+      "cityEn": "Newark",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 40.6895,
+      "lon": -74.1745,
+      "elevM": 5,
+      "tz": "America/New_York",
+      "stats": {
+        "passengersM": 48.9,
+        "cargoKt": 710,
+        "movementsK": 415,
+        "intlSharePct": 32,
+        "runways": 3,
+        "longestRunwayM": 3353,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "NYC_SYS",
+      "cityId": "new_york",
+      "hubFor": [
+        "UA"
+      ],
+      "tags": [
+        "ulr-base",
+        "star-hub"
+      ],
+      "roleNote": "大纽约都会区三大空港之一，美联航跨洋主基地"
+    },
+    {
+      "code": "SFO",
+      "icao": "KSFO",
+      "zh": "旧金山国际机场",
+      "en": "San Francisco Intl",
+      "cityZh": "旧金山",
+      "cityEn": "San Francisco",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 37.6213,
+      "lon": -122.379,
+      "elevM": 4,
+      "tz": "America/Los_Angeles",
+      "stats": {
+        "passengersM": 52.3,
+        "cargoKt": 580,
+        "movementsK": 382,
+        "intlSharePct": 30,
+        "runways": 4,
+        "longestRunwayM": 3618,
+        "terminals": 4,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "SFO_SYS",
+      "cityId": "san_francisco",
+      "hubFor": [
+        "UA"
+      ],
+      "tags": [
+        "pacific-hub",
+        "tech-gateway"
+      ],
+      "roleNote": "硅谷与亚太科技商务航班黄金接驳口"
+    },
+    {
+      "code": "MIA",
+      "icao": "KMIA",
+      "zh": "迈阿密国际机场",
+      "en": "Miami Intl",
+      "cityZh": "迈阿密",
+      "cityEn": "Miami",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 25.7959,
+      "lon": -80.287,
+      "elevM": 2,
+      "tz": "America/New_York",
+      "stats": {
+        "passengersM": 55.9,
+        "cargoKt": 2890,
+        "movementsK": 468,
+        "intlSharePct": 45,
+        "runways": 4,
+        "longestRunwayM": 3962,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "MIA_SYS",
+      "cityId": "miami",
+      "hubFor": [
+        "AA"
+      ],
+      "tags": [
+        "latam-bridge",
+        "cargo-top"
+      ],
+      "roleNote": "北美连接拉丁美洲的鲜花/医药冷链货运第一站"
+    },
+    {
+      "code": "SEA",
+      "icao": "KSEA",
+      "zh": "西雅图-塔科马机场",
+      "en": "Seattle-Tacoma",
+      "cityZh": "西雅图",
+      "cityEn": "Seattle",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 47.4502,
+      "lon": -122.3088,
+      "elevM": 132,
+      "tz": "America/Los_Angeles",
+      "stats": {
+        "passengersM": 52.6,
+        "cargoKt": 440,
+        "movementsK": 432,
+        "intlSharePct": 12,
+        "runways": 3,
+        "longestRunwayM": 3627,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "SEA_SYS",
+      "cityId": "seattle",
+      "hubFor": [
+        "AS",
+        "DL"
+      ],
+      "tags": [
+        "pacific-hub",
+        "boeing-home"
+      ],
+      "roleNote": "北美飞东亚最短大圆门户之一，波音故乡"
+    },
+    {
+      "code": "MEM",
+      "icao": "KMEM",
+      "zh": "孟菲斯国际机场",
+      "en": "Memphis Intl",
+      "cityZh": "孟菲斯",
+      "cityEn": "Memphis",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 35.0424,
+      "lon": -89.9767,
+      "elevM": 104,
+      "tz": "America/Chicago",
+      "stats": {
+        "passengersM": 4.8,
+        "cargoKt": 3760,
+        "movementsK": 213,
+        "intlSharePct": 1,
+        "runways": 4,
+        "longestRunwayM": 3389,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "MEM_SYS",
+      "cityId": null,
+      "hubFor": [
+        "FX"
+      ],
+      "tags": [
+        "cargo-king",
+        "night-hub"
+      ],
+      "roleNote": "联邦快递全球超级枢纽，北美航空货运心脏"
+    },
+    {
+      "code": "SDF",
+      "icao": "KSDF",
+      "zh": "路易斯维尔国际机场",
+      "en": "Louisville Muhammad Ali",
+      "cityZh": "路易斯维尔",
+      "cityEn": "Louisville",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 38.1744,
+      "lon": -85.736,
+      "elevM": 151,
+      "tz": "America/New_York",
+      "stats": {
+        "passengersM": 4.8,
+        "cargoKt": 3150,
+        "movementsK": 182,
+        "intlSharePct": 2,
+        "runways": 3,
+        "longestRunwayM": 3623,
+        "terminals": 1,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "SDF_SYS",
+      "cityId": null,
+      "hubFor": [
+        "5X"
+      ],
+      "tags": [
+        "cargo-king",
+        "night-hub"
+      ],
+      "roleNote": "UPS Worldport 全球总仓，深夜全货机起降奇观"
+    },
+    {
+      "code": "ANC",
+      "icao": "PANC",
+      "zh": "安克雷奇泰德·史蒂文斯机场",
+      "en": "Anchorage Ted Stevens",
+      "cityZh": "安克雷奇",
+      "cityEn": "Anchorage",
+      "country": "美国",
+      "iso2": "US",
+      "region": "na",
+      "lat": 61.1743,
+      "lon": -149.9962,
+      "elevM": 46,
+      "tz": "America/Anchorage",
+      "stats": {
+        "passengersM": 5.7,
+        "cargoKt": 3690,
+        "movementsK": 224,
+        "intlSharePct": 8,
+        "runways": 3,
+        "longestRunwayM": 3779,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "ANC_SYS",
+      "cityId": null,
+      "hubFor": [
+        "FX",
+        "5X",
+        "CV"
+      ],
+      "tags": [
+        "cargo-king",
+        "fuel-stop",
+        "arctic-pivot"
+      ],
+      "roleNote": "亚太与北美间“全球空中加油站”，货重换航程套利点"
+    },
+    {
+      "code": "YYZ",
+      "icao": "CYYZ",
+      "zh": "多伦多皮尔逊国际机场",
+      "en": "Toronto Pearson",
+      "cityZh": "多伦多",
+      "cityEn": "Toronto",
+      "country": "加拿大",
+      "iso2": "CA",
+      "region": "na",
+      "lat": 43.6777,
+      "lon": -79.6248,
+      "elevM": 173,
+      "tz": "America/Toronto",
+      "stats": {
+        "passengersM": 46.8,
+        "cargoKt": 440,
+        "movementsK": 390,
+        "intlSharePct": 64,
+        "runways": 5,
+        "longestRunwayM": 3389,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "YTO_SYS",
+      "cityId": "toronto",
+      "hubFor": [
+        "AC"
+      ],
+      "tags": [
+        "canada-king",
+        "us-preclear",
+        "star-hub"
+      ],
+      "roleNote": "加拿大第一大国际航空门户与跨大西洋节点"
+    },
+    {
+      "code": "MEX",
+      "icao": "MMMX",
+      "zh": "墨西哥城贝尼托·华雷斯机场",
+      "en": "Mexico City Benito Juárez",
+      "cityZh": "墨西哥城",
+      "cityEn": "Mexico City",
+      "country": "墨西哥",
+      "iso2": "MX",
+      "region": "latam",
+      "lat": 19.4363,
+      "lon": -99.0721,
+      "elevM": 2230,
+      "tz": "America/Mexico_City",
+      "stats": {
+        "passengersM": 45.4,
+        "cargoKt": 240,
+        "movementsK": 342,
+        "intlSharePct": 36,
+        "runways": 2,
+        "longestRunwayM": 3952,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "MEX_SYS",
+      "cityId": "mexico_city",
+      "hubFor": [
+        "AM"
+      ],
+      "tags": [
+        "high-altitude",
+        "latam-bridge"
+      ],
+      "roleNote": "高海拔稀薄空气限制最大起飞重量的拉美第一城"
+    },
+    {
+      "code": "GRU",
+      "icao": "SBGR",
+      "zh": "圣保罗瓜鲁柳斯机场",
+      "en": "São Paulo Guarulhos",
+      "cityZh": "圣保罗",
+      "cityEn": "São Paulo",
+      "country": "巴西",
+      "iso2": "BR",
+      "region": "latam",
+      "lat": -23.4356,
+      "lon": -46.4731,
+      "elevM": 750,
+      "tz": "America/Sao_Paulo",
+      "stats": {
+        "passengersM": 43.6,
+        "cargoKt": 340,
+        "movementsK": 285,
+        "intlSharePct": 36,
+        "runways": 2,
+        "longestRunwayM": 3700,
+        "terminals": 3,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "SAO_SYS",
+      "cityId": "sao_paulo",
+      "hubFor": [
+        "LA",
+        "G3"
+      ],
+      "tags": [
+        "latam-king",
+        "cargo-key"
+      ],
+      "roleNote": "南美洲第一大国际客货门户与跨赤道长航线端点"
+    },
+    {
+      "code": "PTY",
+      "icao": "MPTO",
+      "zh": "巴拿马城托库门国际机场",
+      "en": "Panama Tocumen",
+      "cityZh": "巴拿马城",
+      "cityEn": "Panama City",
+      "country": "巴拿马",
+      "iso2": "PA",
+      "region": "latam",
+      "lat": 9.0714,
+      "lon": -79.3835,
+      "elevM": 41,
+      "tz": "America/Panama",
+      "stats": {
+        "passengersM": 19.3,
+        "cargoKt": 220,
+        "movementsK": 152,
+        "intlSharePct": 95,
+        "runways": 2,
+        "longestRunwayM": 3050,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "PTY_SYS",
+      "cityId": null,
+      "hubFor": [
+        "CM"
+      ],
+      "tags": [
+        "americas-hub",
+        "transit-star"
+      ],
+      "roleNote": "“美洲的迪拜”：用窄体机高效缝合南北美 80+ 城"
+    },
+    {
+      "code": "BOG",
+      "icao": "SKBO",
+      "zh": "波哥大埃尔多拉多机场",
+      "en": "Bogotá El Dorado",
+      "cityZh": "波哥大",
+      "cityEn": "Bogotá",
+      "country": "哥伦比亚",
+      "iso2": "CO",
+      "region": "latam",
+      "lat": 4.7016,
+      "lon": -74.1469,
+      "elevM": 2548,
+      "tz": "America/Bogota",
+      "stats": {
+        "passengersM": 45.8,
+        "cargoKt": 810,
+        "movementsK": 335,
+        "intlSharePct": 28,
+        "runways": 2,
+        "longestRunwayM": 3800,
+        "terminals": 2,
+        "asOf": "2024 公开口径参考",
+        "source": "ACI World / 机场年度统计",
+        "confidence": "tracked"
+      },
+      "citySystemId": "BOG_SYS",
+      "cityId": null,
+      "hubFor": [
+        "AV"
+      ],
+      "tags": [
+        "high-altitude",
+        "flower-cargo"
+      ],
+      "roleNote": "海拔 2,548 米的南美货运之王（全球鲜花空运心脏）"
+    }
+  ]
+}

@@ -2641,6 +2641,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <link rel="stylesheet" href="/finhub-realestate.css" />
   <link rel="stylesheet" href="/finhub-global-tax.css" />
   <link rel="stylesheet" href="/finhub-global-security.css" />
+  <link rel="stylesheet" href="/finhub-global-aviation.css" />
   <link rel="stylesheet" href="/finhub-global-cities.css" />
   <link rel="stylesheet" href="/finhub-edu-compass.css" />
   <link rel="stylesheet" href="/finhub-quant-defense.css" />
@@ -2663,6 +2664,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <script src="/finhub-security-3d-diorama.js"></script>
   <script src="/finhub-security-poster.js"></script>
   <script src="/finhub-global-security.js"></script>
+  <script src="/finhub-aviation-poster.js"></script>
+  <script src="/finhub-global-aviation.js"></script>
   <script src="/finhub-global-cities.js"></script>
   <script src="/finhub-edu-compass.js"></script>
   <script src="/finhub-quant-defense.js"></script>
@@ -2815,6 +2818,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               
                 <a class="nav-link" href="#sec-macro-global-security" onclick="state.activeNav='sec-macro-global-security';toggleDrawer(false)">
                   <span>全球安全AI四流监测</span>
+                  <span class="nav-badge">NEW</span>
+                </a>
+
+                <a class="nav-link" href="#sec-macro-global-aviation" onclick="state.activeNav='sec-macro-global-aviation';toggleDrawer(false)">
+                  <span>全球航线与航空全景</span>
                   <span class="nav-badge">NEW</span>
                 </a>
               
@@ -4720,6 +4728,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       { id: "sec-macro-econ",  group: "macro",   zh: "世界经济宏观全景",   en: "World Economy",      visible: true },
       { id: "sec-macro-global-brands", group: "macro", zh: "全球100知名品牌大赏", en: "Global 100 Iconic Brands", visible: true },
       { id: "sec-macro-global-security", group: "macro", zh: "全球安全AI四流监测", en: "Global Security AI Radar", visible: true },
+      { id: "sec-macro-global-aviation", group: "macro", zh: "全球航线与航空全景", en: "Global Aviation Atlas", visible: true },
       { id: "sec-macro-china", group: "macro",   zh: "中国区域经济全景",   en: "China Regional Econ",visible: true },
       { id: "sec-macro-global-cities", group: "macro", zh: "全球50城经济与对标", en: "Global 50 Cities", visible: true },
       { id: "sec-macro-realestate", group: "macro", zh: "全球与中国房地产全景", en: "Global & China Real Estate", visible: true },
@@ -6541,6 +6550,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <div id="global-brands-module-root"></div>
             </div>
           </section>`,
+        "sec-macro-global-aviation": `
+          <section class="section" id="sec-macro-global-aviation">
+            <div class="section-head macro" style="border-bottom-color:#0b121b;">
+              <div class="sec-title-box">
+                <span class="sec-tag" style="background:#0b121b;color:#E6B85C;">GLOBAL AVIATION ATLAS</span>
+                <h2 class="sec-title">${isZh ? "全球航线与航空全景（63 枢纽机场 · 40 主力航司 · 100 航线 · 大圆航程实验室）" : "Global Aviation Atlas (63 Hubs · 40 Airlines · 100 Routes)"}</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="sec-sub mono mobile-hide">Great Circle · Polar View · 3-Style Posters · 3D Globe Loop</span>
+                <button class="btn primary" onclick="if(window.FinHubAviationPoster) FinHubAviationPoster.open({layout:'route_atlas'})">✈ ${isZh ? "航空海报与动态工坊" : "Aviation Poster Studio"}</button>
+              </div>
+            </div>
+            <div id="gav-app-root"></div>
+          </section>`,
         "sec-macro-global-security": `
           <section class="section" id="sec-macro-global-security">
             <div class="section-head macro" style="border-bottom-color:#1D4ED8;">
@@ -6690,6 +6713,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       }
       if (window.FinHubGlobalSecurity && window.FinHubGlobalSecurity.getState && window.FinHubGlobalSecurity.getState().initialized) {
         window.FinHubGlobalSecurity.render();
+      }
+      if (window.FinHubGlobalAviation && typeof window.FinHubGlobalAviation.init === 'function') {
+        window.FinHubGlobalAviation.init();
       }
     }
 
