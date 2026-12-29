@@ -5,7 +5,9 @@
     "edition": "全景标准版",
     "noteZh": "数据口径综合 ACI World、OAG、IATA、OurAirports 及各航司 FY2024 公开年报/参考追踪值；航程基于 WGS84/球面大圆公式本地实算，飞行耗时与单客 CO₂ 为参考估算模型。",
     "noteEn": "Baseline synthesized from ACI World, OAG, IATA, OurAirports & carrier annual reports (reference figures). Great-circle distances computed spherically; flight times & CO2 are modeled estimates.",
-    "count": 22
+    "count": 22,
+    "photoCount": 66,
+    "photoLicense": "Wikimedia Commons CC-BY / CC-BY-SA / Public Domain"
   },
   "aircraft": [
     {
@@ -37,7 +39,36 @@
       "mfgHq": "中国上海",
       "firstFlight": 2017,
       "missionGroup": "narrow",
-      "typicalRoutes": "SHA-PEK / SHA-CTU / PVG-HKG"
+      "typicalRoutes": "SHA-PEK / SHA-CTU / PVG-HKG",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/c919/side.webp",
+          "label": "侧面全貌",
+          "livery": "真实航司涂装",
+          "artist": "N509FZ",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:B-919G@TYN_(20241104110418).jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/c919/front.webp",
+          "label": "正面 / 进近",
+          "livery": "中国东方航空",
+          "artist": "Benlisquare",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:China_Eastern_Airlines_Comac_C919_(B-657S)_on_final_approach_towards_SHA.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/c919/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "真实航司涂装",
+          "artist": "Jadenlai19",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:C919_Victoria_Harbour_Air_Show.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "a220-300",
@@ -68,7 +99,36 @@
       "mfgHq": "加拿大/法国",
       "firstFlight": 2015,
       "missionGroup": "narrow",
-      "typicalRoutes": "ZRH-LHR / YYZ-EWR / ATL-BOS"
+      "typicalRoutes": "ZRH-LHR / YYZ-EWR / ATL-BOS",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/a220-300/side.webp",
+          "label": "侧面全貌",
+          "livery": "瑞士国际航空",
+          "artist": "Anidaat",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:2018_at_ZRH_Bombardier_CS300_HB-JCA_Swiss_01.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/a220-300/front.webp",
+          "label": "正面 / 进近",
+          "livery": "达美航空",
+          "artist": "4300streetcar",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Delta_Air_Lines_Airbus_A220-300_front_view_November_2024.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/a220-300/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "塞浦路斯航空",
+          "artist": "Zima Savolainen",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cyprus_airways_5B-DEC_A220-300.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "e195-e2",
@@ -98,7 +158,36 @@
       "mfgHq": "巴西圣若泽",
       "firstFlight": 2017,
       "missionGroup": "narrow",
-      "typicalRoutes": "AMS-ZRH / AMS-FCO"
+      "typicalRoutes": "AMS-ZRH / AMS-FCO",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/e195-e2/side.webp",
+          "label": "侧面全貌",
+          "livery": "蓝色巴西航空",
+          "artist": "HVL",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Embraer_E195-E2_da_Azul_no_Aeroporto_Internacional_de_Belo_Horizonte-Confins_MG.JPG",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/e195-e2/front.webp",
+          "label": "正面 / 进近",
+          "livery": "波特航空",
+          "artist": "Siyuan He",
+          "license": "Public domain",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Porter_Airlines_E195-E2_(cropped).png",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/e195-e2/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "波特航空",
+          "artist": "Andrew Heneen",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Porter_Airlines_C-GKQK_Embraer_E195-E2_aircraft_at_Tampa_International_Airport.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "b737-8",
@@ -130,7 +219,36 @@
       "mfgHq": "美国西雅图",
       "firstFlight": 2016,
       "missionGroup": "narrow",
-      "typicalRoutes": "DEN-LAX / ATL-ORD / DUB-BCN"
+      "typicalRoutes": "DEN-LAX / ATL-ORD / DUB-BCN",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/b737-8/side.webp",
+          "label": "侧面全貌",
+          "livery": "西南航空",
+          "artist": "Acroterion",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Southwest_Boeing_737-8_MAX_N1776R_BWI_MD2.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/b737-8/front.webp",
+          "label": "正面 / 进近",
+          "livery": "加拿大航空",
+          "artist": "4300streetcar",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Air_Canada_Boeing_737-8_MAX_C-GEPB_on_final_approach_to_Boston_July_2022.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/b737-8/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "全日空",
+          "artist": "DavidivardiIL",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:DAV_2777-Ryanair_Boeing_737_MAX_8-200_SP-RZM.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "b737-9",
@@ -161,7 +279,36 @@
       "mfgHq": "美国西雅图",
       "firstFlight": 2017,
       "missionGroup": "narrow",
-      "typicalRoutes": "PTY-MIA / PTY-GRU / ORD-SEA"
+      "typicalRoutes": "PTY-MIA / PTY-GRU / ORD-SEA",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/b737-9/side.webp",
+          "label": "侧面全貌",
+          "livery": "美联航",
+          "artist": "4300streetcar",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:United_737-9_MAX_N17529_on_final_approach_to_Boston_Oct_2024_2.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/b737-9/front.webp",
+          "label": "正面 / 进近",
+          "livery": "狮航",
+          "artist": "Bahnfrend",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lion_Air_Boeing_737_PK-LRI_Jakarta_2025_(03).jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/b737-9/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "美联航",
+          "artist": "4300streetcar",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:United_Boeing_737-9_MAX_N37504_departing_Boston_March_2025_1.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "a320neo",
@@ -193,7 +340,36 @@
       "mfgHq": "法国图卢兹",
       "firstFlight": 2014,
       "missionGroup": "narrow",
-      "typicalRoutes": "KUL-SIN / DEL-BOM / SHA-SZX"
+      "typicalRoutes": "KUL-SIN / DEL-BOM / SHA-SZX",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/a320neo/side.webp",
+          "label": "侧面全貌",
+          "livery": "靛蓝航空",
+          "artist": "Md Shaifuzzaman Ayon",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:IndiGo_(VT-IJD)_Airbus_A320-271N_MSN-8961.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/a320neo/front.webp",
+          "label": "正面 / 进近",
+          "livery": "空客原厂涂装",
+          "artist": "Alexander Craker",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Airbus_A320neo_front_view.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/a320neo/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "空客原厂涂装",
+          "artist": "Wilfredo Rodríguez (Wilfredor)",
+          "license": "CC0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:CC-AWR_JetSMART_Airbus_A320neo_in_GIG.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "a321neo",
@@ -225,7 +401,36 @@
       "mfgHq": "法国图卢兹",
       "firstFlight": 2016,
       "missionGroup": "narrow",
-      "typicalRoutes": "LAX-JFK / CAN-BKK / SZX-SIN"
+      "typicalRoutes": "LAX-JFK / CAN-BKK / SZX-SIN",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/a321neo/side.webp",
+          "label": "侧面全貌",
+          "livery": "阿拉伯航空",
+          "artist": "Colin Cooke Photo",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:A6-ATD_Airbus_A321-251NX_Air_Arabia_LGW_8.8.26.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/a321neo/front.webp",
+          "label": "正面 / 进近",
+          "livery": "美国航空",
+          "artist": "4300streetcar",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:American_Airbus_A321neo_N410AN_on_final_approach_to_Boston_March_2025.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/a321neo/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "空客原厂涂装",
+          "artist": "BriYYZ from Toronto, Canada",
+          "license": "CC BY-SA 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Airbus_Industrie_A321neo_D-AVXA_(29428329122).jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "a321xlr",
@@ -257,7 +462,36 @@
       "mfgHq": "法国图卢兹",
       "firstFlight": 2022,
       "missionGroup": "narrow",
-      "typicalRoutes": "MAD-JFK / DUB-BOS"
+      "typicalRoutes": "MAD-JFK / DUB-BOS",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/a321xlr/side.webp",
+          "label": "侧面全貌",
+          "livery": "爱尔兰航空",
+          "artist": "Acroterion",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aer_Lingus_Airbus_A321XLR_EI-XLX_IAD_VA1.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/a321xlr/front.webp",
+          "label": "正面 / 进近",
+          "livery": "爱尔兰航空",
+          "artist": "Acroterion",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aer_Lingus_Airbus_A321XLR_EI-XLX_IAD_VA2.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/a321xlr/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "利雅得航空",
+          "artist": "MarcelX42",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hamburg-Finkenwerder_Airport_Airbus_Industrie_Riyadh_Air_Airbus_A321-271NY_XLR_F-WWBZ_(DSC00615).jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "b787-8",
@@ -289,7 +523,36 @@
       "mfgHq": "美国查尔斯顿",
       "firstFlight": 2009,
       "missionGroup": "wide_mid",
-      "typicalRoutes": "HND-SEA / ADD-PEK"
+      "typicalRoutes": "HND-SEA / ADD-PEK",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/b787-8/side.webp",
+          "label": "侧面全貌",
+          "livery": "美国航空",
+          "artist": "Wilfredor",
+          "license": "CC0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:American_Airlines_Boeing_787-8_N817AN_at_S%C3%A3o_Paulo-Guarulhos_International_Airport.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/b787-8/front.webp",
+          "label": "正面 / 进近",
+          "livery": "全日空",
+          "artist": "玄史生",
+          "license": "CC BY-SA 3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Front_view_of_ANA_Boeing_787-8_JA834A_at_Taipei_Songshan_Airport_20150101.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/b787-8/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "波音原厂涂装",
+          "artist": "787_First_Flight.jpg: Dave Sizer\nderivative work: Altair78 (talk)",
+          "license": "CC BY 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boeing_787-8_maiden_flight_takeoff.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "b787-9",
@@ -321,7 +584,36 @@
       "mfgHq": "美国查尔斯顿",
       "firstFlight": 2013,
       "missionGroup": "wide_mid",
-      "typicalRoutes": "PER-LHR / JFK-AKL / DFW-MEL"
+      "typicalRoutes": "PER-LHR / JFK-AKL / DFW-MEL",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/b787-9/side.webp",
+          "label": "侧面全貌",
+          "livery": "美联航",
+          "artist": "Colin Cooke Photo",
+          "license": "CC BY-SA 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:N24988_Boeing_787-9_United_LHR_3.1.25.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/b787-9/front.webp",
+          "label": "正面 / 进近",
+          "livery": "波音原厂涂装",
+          "artist": "Wilfredor",
+          "license": "CC0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boeing_787-9_in_SkyTeam_livery_at_a_jet_bridge,_S%C3%A3o_Paulo-Guarulhos_International_Airport.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/b787-9/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "澳洲航空",
+          "artist": "Alan Wilson",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boeing_787-9_%E2%80%98VH-ZNA%E2%80%99_QANTAS.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "b787-10",
@@ -353,7 +645,36 @@
       "mfgHq": "美国查尔斯顿",
       "firstFlight": 2017,
       "missionGroup": "wide_mid",
-      "typicalRoutes": "SIN-CGK / AMS-JFK / NRT-SIN"
+      "typicalRoutes": "SIN-CGK / AMS-JFK / NRT-SIN",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/b787-10/side.webp",
+          "label": "侧面全貌",
+          "livery": "新加坡航空",
+          "artist": "Bahnfrend",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Singapore_Airlines_Boeing_787_9V-SCS_Singapore_2025_(01).jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/b787-10/front.webp",
+          "label": "正面 / 进近",
+          "livery": "长荣航空",
+          "artist": "4300streetcar",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:EVA_Air_Boeing_787-10_B-17808_taxiing_at_Taipei_Songshan_February_2026_1.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/b787-10/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "荷兰皇家航空",
+          "artist": "Adam Moreira (AEMoreira042281)",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:KLM_Royal_Dutch_Airlines_Boeing_787-10_Dreamliner_PH-BKA_(100_Years_livery).jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "a330-900",
@@ -384,7 +705,36 @@
       "mfgHq": "法国图卢兹",
       "firstFlight": 2017,
       "missionGroup": "wide_mid",
-      "typicalRoutes": "HKG-TPE / HKG-PVG / PEK-CTU"
+      "typicalRoutes": "HKG-TPE / HKG-PVG / PEK-CTU",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/a330-900/side.webp",
+          "label": "侧面全貌",
+          "livery": "达美航空",
+          "artist": "4300streetcar",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Delta_A330-900_N411DX_taking_off_from_Boston_June_2022.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/a330-900/front.webp",
+          "label": "正面 / 进近",
+          "livery": "维珍航空",
+          "artist": "4300streetcar",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Virgin_Atlantic_Airbus_A330-900neo_G-VLDY_on_final_approach_to_Boston_June_2024_1.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/a330-900/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "达美航空",
+          "artist": "4300streetcar",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Delta_Airbus_A330-900_N402DX_departing_Boston_June_2025_1.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "a350-900",
@@ -417,7 +767,36 @@
       "mfgHq": "法国图卢兹",
       "firstFlight": 2013,
       "missionGroup": "wide_ulr",
-      "typicalRoutes": "SIN-LAX / CDG-JFK / CAN-SYD"
+      "typicalRoutes": "SIN-LAX / CDG-JFK / CAN-SYD",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/a350-900/side.webp",
+          "label": "侧面全貌",
+          "livery": "真实航司涂装",
+          "artist": "Ninara from Helsinki, Finland",
+          "license": "CC BY 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:2018_January_in_Helsinki_(46315472354).jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/a350-900/front.webp",
+          "label": "正面 / 进近",
+          "livery": "加勒比航空",
+          "artist": "Olivier CABARET",
+          "license": "CC BY 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Airbus_A350-900_F-HHAV_-_Air_Cara%C3%AFbes_-_46273181115.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/a350-900/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "空客原厂涂装",
+          "artist": "Jason Jacobs from Honolulu, USA",
+          "license": "CC BY 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Airbus_A350-900_-_Daniel_K._Inouye_International_Airport_-_Honolulu.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "a350-900ulr",
@@ -446,7 +825,36 @@
       "mfgHq": "法国图卢兹",
       "firstFlight": 2018,
       "missionGroup": "wide_ulr",
-      "typicalRoutes": "SIN-JFK / SIN-EWR"
+      "typicalRoutes": "SIN-JFK / SIN-EWR",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/a350-900ulr/side.webp",
+          "label": "侧面全貌",
+          "livery": "新加坡航空",
+          "artist": "Mark Bess",
+          "license": "CC BY-SA 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:9V-SGB_JFK_Taxiing_In_SQ_A359_941_ULR_Small.png",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/a350-900ulr/front.webp",
+          "label": "正面 / 进近",
+          "livery": "新加坡航空",
+          "artist": "Bahnfrend",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Singapore_Airlines_Airbus_A350_9V-SHA_Perth_2019_(01).jpg",
+          "note": "新航 A350-900 同族实拍"
+        },
+        "top": {
+          "url": "/assets/aircraft/a350-900ulr/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "新加坡航空",
+          "artist": "Ronnievonjohnson",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_Singapore_Airlines_flight_midair_-_taken_in_Perth,_Western_Australia.jpg",
+          "note": "新航 A350-900 同族实拍"
+        }
+      }
     },
     {
       "id": "a350-1000",
@@ -479,7 +887,36 @@
       "mfgHq": "法国图卢兹",
       "firstFlight": 2016,
       "missionGroup": "wide_ulr",
-      "typicalRoutes": "HND-JFK / DOH-AKL / LHR-HKG"
+      "typicalRoutes": "HND-JFK / DOH-AKL / LHR-HKG",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/a350-1000/side.webp",
+          "label": "侧面全貌",
+          "livery": "英国航空",
+          "artist": "4300streetcar",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:British_Airways_A350-1000_G-XWBF_on_final_approach_to_Boston_Aug_2020.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/a350-1000/front.webp",
+          "label": "正面 / 进近",
+          "livery": "空客原厂涂装",
+          "artist": "Matti Blume",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:SIAE_2019,_Le_Bourget_(SIAE9582).jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/a350-1000/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "空客原厂涂装",
+          "artist": "Matti Blume",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Airbus_A350-1000,_SIAE_19,_Le_Bourget_(SIAE9522).jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "b777-300er",
@@ -512,7 +949,36 @@
       "mfgHq": "美国埃弗雷特",
       "firstFlight": 2003,
       "missionGroup": "wide_ulr",
-      "typicalRoutes": "JFK-LHR / PVG-LAX / NRT-LAX"
+      "typicalRoutes": "JFK-LHR / PVG-LAX / NRT-LAX",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/b777-300er/side.webp",
+          "label": "侧面全貌",
+          "livery": "中国东方航空",
+          "artist": "Liam Thompson",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:B-2022.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/b777-300er/front.webp",
+          "label": "正面 / 进近",
+          "livery": "卡塔尔航空",
+          "artist": "Acroterion",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Qatar_Boeing_777-300ER_A7-BES_IAD_VA1.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/b777-300er/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "真实航司涂装",
+          "artist": "Rafael Luiz Canossa",
+          "license": "CC BY-SA 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:777-300ER_(32559156665).jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "b777-9",
@@ -545,7 +1011,36 @@
       "mfgHq": "美国埃弗雷特",
       "firstFlight": 2020,
       "missionGroup": "wide_ulr",
-      "typicalRoutes": "DXB-LHR / FRA-JFK（待服役）"
+      "typicalRoutes": "DXB-LHR / FRA-JFK（待服役）",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/b777-9/side.webp",
+          "label": "侧面全貌",
+          "livery": "波音原厂涂装",
+          "artist": "AJLooMNoS",
+          "license": "CC0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boeing_777X.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/b777-9/front.webp",
+          "label": "正面 / 进近",
+          "livery": "波音原厂涂装",
+          "artist": "AlexanderCraker",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boeing_777-9_front_view.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/b777-9/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "波音原厂涂装",
+          "artist": "Mztourist",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boeing_777X_at_Dubai_Airshow_2021.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "a380-800",
@@ -578,7 +1073,36 @@
       "mfgHq": "法国图卢兹",
       "firstFlight": 2005,
       "missionGroup": "wide_ulr",
-      "typicalRoutes": "DXB-LHR / DXB-AKL / LAX-DXB"
+      "typicalRoutes": "DXB-LHR / DXB-AKL / LAX-DXB",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/a380-800/side.webp",
+          "label": "侧面全貌",
+          "livery": "英国航空",
+          "artist": "Acroterion",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:British_Airways_Airbus_A380-800_G-XLED_MD1.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/a380-800/front.webp",
+          "label": "正面 / 进近",
+          "livery": "澳洲航空",
+          "artist": "Montague Smith",
+          "license": "GFDL 1.2",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Qantas_Airbus_A380-800_at_Perth_Airport_Monty-2.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/a380-800/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "真实航司涂装",
+          "artist": "Milan Nykodym from Kutna Hora, Czech Republic",
+          "license": "CC BY-SA 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:A380_(6079523282).jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "b747-8i",
@@ -609,7 +1133,36 @@
       "mfgHq": "美国埃弗雷特",
       "firstFlight": 2011,
       "missionGroup": "wide_ulr",
-      "typicalRoutes": "FRA-JFK / PEK-FRA / ICN-JFK"
+      "typicalRoutes": "FRA-JFK / PEK-FRA / ICN-JFK",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/b747-8i/side.webp",
+          "label": "侧面全貌",
+          "livery": "德国汉莎航空",
+          "artist": "Rafael Luiz Canossa",
+          "license": "CC BY-SA 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boeing_747-8_D-ABYQ_of_Lufthansa_(32518205166).jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/b747-8i/front.webp",
+          "label": "正面 / 进近",
+          "livery": "德国汉莎航空",
+          "artist": "Prayitno / Thank you for (12 millions +) view",
+          "license": "CC BY 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:D-ABYD_Lufthansa_B747-8_at_IAH.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/b747-8i/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "大韩航空",
+          "artist": "4300streetcar",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korean_Air_Boeing_747-8i_HL7637_departing_Taoyuan_February_2026_1.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "b777f",
@@ -642,7 +1195,36 @@
       "mfgHq": "美国埃弗雷特",
       "firstFlight": 2008,
       "missionGroup": "cargo",
-      "typicalRoutes": "PVG-ANC / ANC-MEM / PVG-FRA"
+      "typicalRoutes": "PVG-ANC / ANC-MEM / PVG-FRA",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/b777f/side.webp",
+          "label": "侧面全貌",
+          "livery": "联邦快递",
+          "artist": "Aeroprints.com",
+          "license": "CC BY-SA 3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:FedEx_Express_B777F_(N886FD)_@_HKG,_Sept_2013_(01).jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/b777f/front.webp",
+          "label": "正面 / 进近",
+          "livery": "中国南方航空",
+          "artist": "Wo st 01\n(There are 682 Pictures in my Category)\n\nSee also Toolserver",
+          "license": "CC BY-SA 3.0 de",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:2010-06-30_B777_ChinaSouthern_B-2073_EDDF_01.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/b777f/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "AeroLogic 货航",
+          "artist": "Alpha2221",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:AeroLogic_777F.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "b747-8f",
@@ -674,7 +1256,36 @@
       "mfgHq": "美国埃弗雷特",
       "firstFlight": 2010,
       "missionGroup": "cargo",
-      "typicalRoutes": "HKG-ANC / ICN-ANC / TPE-ANC"
+      "typicalRoutes": "HKG-ANC / ICN-ANC / TPE-ANC",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/b747-8f/side.webp",
+          "label": "侧面全貌",
+          "livery": "真实航司涂装",
+          "artist": "Mees Jansen",
+          "license": "CC0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:N863GT_EHAM.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/b747-8f/front.webp",
+          "label": "正面 / 进近",
+          "livery": "卢森堡货航",
+          "artist": "Windmemories",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:20230602_LX-VCJ_at_CGO_02.jpg",
+          "note": ""
+        },
+        "top": {
+          "url": "/assets/aircraft/b747-8f/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "UPS 航空",
+          "artist": "S5A-0043",
+          "license": "CC BY 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:(JPN-Chiba)_UPS_Airlines_Boeing_747-8F_N605UP_@_RJAA_2026-06-13.jpg",
+          "note": ""
+        }
+      }
     },
     {
       "id": "a350f",
@@ -706,7 +1317,36 @@
       "mfgHq": "法国图卢兹",
       "firstFlight": 2026,
       "missionGroup": "cargo",
-      "typicalRoutes": "SIN-AMS / HKG-CDG（待交付）"
+      "typicalRoutes": "SIN-AMS / HKG-CDG（待交付）",
+      "photos": {
+        "side": {
+          "url": "/assets/aircraft/a350f/side.webp",
+          "label": "侧面全貌",
+          "livery": "空客原厂涂装",
+          "artist": "Hugo LUC",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Airbus_A350F_-_F-WXLD_from_Airbus_in_flight_near_LFBT_airport.jpg",
+          "note": ""
+        },
+        "front": {
+          "url": "/assets/aircraft/a350f/front.webp",
+          "label": "正面 / 进近",
+          "livery": "卡塔尔航空",
+          "artist": "Gerard van der Schaaf",
+          "license": "CC BY 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Qatar_Airways_A350-941_(A7-ALA)_landing_at_Frankfurt_Airport.jpg",
+          "note": "A350F 在研参考：采用同族 A350 实拍"
+        },
+        "top": {
+          "url": "/assets/aircraft/a350f/top.webp",
+          "label": "俯瞰 / 爬升航拍",
+          "livery": "空客原厂涂装",
+          "artist": "Matti Blume",
+          "license": "CC BY-SA 4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paris_Air_Show_2019,_Le_Bourget_(SIAE9519).jpg",
+          "note": "A350F 在研参考：采用同族 A350 实拍"
+        }
+      }
     }
   ]
 }

@@ -143,6 +143,50 @@
 
   let qrImg = null, qrLoaded = false, qrLoadAttempted = false;
   let rafId = null, loopStart = 0;
+  const photoCache = new Map();
+
+  function getCachedPhoto(url) {
+    if (!url || typeof Image === 'undefined') return null;
+    const hit = photoCache.get(url);
+    if (hit) return hit.loaded ? hit.img : null;
+    const rec = { img: new Image(), loaded: false };
+    rec.img.crossOrigin = 'anonymous';
+    rec.img.onload = () => { rec.loaded = true; if (state.open) renderPreview(); };
+    rec.img.src = url;
+    photoCache.set(url, rec);
+    return null;
+  }
+
+  function preloadUrls(urls) {
+    if (typeof Image === 'undefined') return Promise.resolve();
+    const tasks = urls.filter(Boolean).map((url) => new Promise((resolve) => {
+      const hit = photoCache.get(url);
+      if (hit && hit.loaded) { resolve(); return; }
+      const img = (hit && hit.img) || new Image();
+      img.crossOrigin = 'anonymous';
+      const rec = hit || { img, loaded: false };
+      photoCache.set(url, rec);
+      img.onload = () => { rec.loaded = true; resolve(); };
+      img.onerror = () => resolve();
+      if (!img.src) img.src = url;
+    }));
+    return Promise.all(tasks);
+  }
+
+  function drawCoverPhoto(ctx, img, x, y, w, h, radius) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return false;
+    ctx.save();
+    roundRect(ctx, x, y, w, h, radius || 10);
+    ctx.clip();
+    const ir = img.naturalWidth / img.naturalHeight;
+    const br = w / h;
+    let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+    if (ir > br) { sw = img.naturalHeight * br; sx = (img.naturalWidth - sw) / 2; }
+    else { sh = img.naturalWidth / br; sy = (img.naturalHeight - sh) / 2; }
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    ctx.restore();
+    return true;
+  }
 
   function codePointLen(str) { return Array.from(String(str || '')).length; }
   function esc(str) { return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -651,7 +695,7 @@
     }
 
     if (layout === 'aircraft_matrix') {
-      // Upgraded Museum-Grade Hangar Showcase (6 flagship aircraft side-profile blueprints!)
+      // Upgraded Museum-Grade Real Photo Hangar Showcase (6 flagship aircraft real WebP photos!)
       const picks = ['a380-800', 'b747-8i', 'b777-9', 'a350-900ulr', 'b787-9', 'c919']
         .map((id) => data.aircraft.find((a) => a.id === id)).filter(Boolean);
       const cols = isWide ? 3 : 2, rows = Math.ceil(picks.length / cols);
@@ -662,14 +706,20 @@
         ctx.fillStyle = pal.card; roundRect(ctx, cx, cy, cw, ch, 12); ctx.fill();
         ctx.strokeStyle = pal.cardBorder; ctx.lineWidth = 1.2; roundRect(ctx, cx, cy, cw, ch, 12); ctx.stroke();
         ctx.save(); ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-        const padI = 14;
-        ctx.fillStyle = pal.accent; ctx.font = '700 13px ui-monospace, monospace';
-        ctx.fillText(`${ac.mfg} · ${ac.roleTag}`, cx + padI, cy + padI);
-        ctx.fillStyle = pal.ink; ctx.font = '800 20px "PingFang SC", sans-serif';
-        ctx.fillText(fitTextEllipsis(ctx, ac.zh, cw - padI * 2), cx + padI, cy + padI + 20);
-        if (ast) ast.drawAircraftBlueprintCanvas(ctx, ac, cx + padI, cy + 62, cw - padI * 2, Math.max(66, ch - 118), pal.isDark);
-        ctx.fillStyle = pal.sub; ctx.font = '600 13px ui-monospace, monospace';
-        ctx.fillText(`航程 ${fmtNum(ac.rangeKm, 0)}km · ${ac.seatsTypical || '货机'}座 · 长 ${ac.lengthM}m`, cx + padI, cy + ch - 28);
+        const padI = 12;
+        const photoH = Math.max(78, ch - 82);
+        const phUrl = ac.photos && ac.photos.side ? ac.photos.side.url : '';
+        const img = getCachedPhoto(phUrl);
+        if (!drawCoverPhoto(ctx, img, cx + padI, cy + padI, cw - padI * 2, photoH, 8)) {
+          if (ast) ast.drawAircraftBlueprintCanvas(ctx, ac, cx + padI, cy + padI, cw - padI * 2, photoH, pal.isDark);
+        }
+        const ty = cy + padI + photoH + 10;
+        ctx.fillStyle = pal.accent; ctx.font = '700 12px ui-monospace, monospace';
+        ctx.fillText(fitTextEllipsis(ctx, `${ac.mfg} · ${(ac.photos && ac.photos.side && ac.photos.side.livery) || ac.roleTag}`, cw - padI * 2), cx + padI, ty);
+        ctx.fillStyle = pal.ink; ctx.font = '800 19px "PingFang SC", sans-serif';
+        ctx.fillText(fitTextEllipsis(ctx, ac.zh, cw - padI * 2), cx + padI, ty + 18);
+        ctx.fillStyle = pal.sub; ctx.font = '600 12.5px ui-monospace, monospace';
+        ctx.fillText(fitTextEllipsis(ctx, `航程 ${fmtNum(ac.rangeKm, 0)}km · ${ac.seatsTypical || '货机'}座 · 长 ${ac.lengthM}m`, cw - padI * 2), cx + padI, ty + 43);
         ctx.restore();
       });
       return;
@@ -678,10 +728,37 @@
     if (layout === 'aircraft_dossier') {
       const ac = data.aircraft.find((a) => a.id === state.aircraftId) || data.aircraft[0];
       if (!ac) return;
-      const bpH = Math.round(h * 0.36);
-      ctx.fillStyle = pal.card; roundRect(ctx, x, y, w, bpH, 14); ctx.fill();
-      ctx.strokeStyle = pal.cardBorder; ctx.lineWidth = 1.4; roundRect(ctx, x, y, w, bpH, 14); ctx.stroke();
-      if (ast) ast.drawAircraftBlueprintCanvas(ctx, ac, x + 24, y + 18, w - 48, bpH - 36, pal.isDark);
+      // 3-View Real Photography Stage: Hero Side Photo + Front & Top-Aerial Photos!
+      const stageH = Math.round(h * 0.45);
+      const heroW = Math.round(w * 0.64);
+      const rightW = w - heroW - 12;
+      const smallH = Math.floor((stageH - 10) / 2);
+      const pSide = ac.photos && ac.photos.side;
+      const pFront = ac.photos && ac.photos.front;
+      const pTop = ac.photos && ac.photos.top;
+
+      const drawStageSlot = (ph, sx, sy, sw, sh, tag) => {
+        ctx.fillStyle = pal.card; roundRect(ctx, sx, sy, sw, sh, 10); ctx.fill();
+        const img = ph ? getCachedPhoto(ph.url) : null;
+        if (!drawCoverPhoto(ctx, img, sx, sy, sw, sh, 10)) {
+          if (ast) ast.drawAircraftBlueprintCanvas(ctx, ac, sx + 10, sy + 10, sw - 20, sh - 20, pal.isDark);
+        }
+        ctx.strokeStyle = pal.cardBorder; ctx.lineWidth = 1.2; roundRect(ctx, sx, sy, sw, sh, 10); ctx.stroke();
+        ctx.save(); ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+        const pillTxt = `${tag}${ph && ph.livery ? ' · ' + ph.livery : ''}`;
+        ctx.font = '700 12px "PingFang SC", sans-serif';
+        const tw = Math.min(sw - 16, ctx.measureText(pillTxt).width + 14);
+        ctx.fillStyle = 'rgba(9,14,24,0.78)';
+        roundRect(ctx, sx + 8, sy + sh - 28, tw, 20, 4); ctx.fill();
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillText(fitTextEllipsis(ctx, pillTxt, tw - 10), sx + 14, sy + sh - 24);
+        ctx.restore();
+      };
+
+      drawStageSlot(pSide, x, y, heroW, stageH, '侧面全貌');
+      drawStageSlot(pFront, x + heroW + 12, y, rightW, smallH, '正面 / 进近');
+      drawStageSlot(pTop, x + heroW + 12, y + smallH + 10, rightW, smallH, '俯瞰 / 航拍');
+
       const cards = [
         ['最大设计航程', `${fmtNum(ac.rangeKm, 0)} km`, ac.typicalRoutes || '全球远程干线'],
         ['典型座级 / 构型', ac.seatsTypical ? `${ac.seatsTypical} 座` : '全货机', ac.cabinLayout || ac.body],
@@ -690,7 +767,7 @@
         ['机身长 / 翼展', `${ac.lengthM}m / ${ac.wingspanM}m`, ac.wingFeature || '气动优化'],
         ['制造商与首飞', ac.mfg, `${ac.mfgHq || ''} · ${ac.firstFlight || ac.entryYear}`]
       ];
-      const gy = y + bpH + 16, cw = Math.floor((w - 24) / 3), ch = Math.floor((h - bpH - 28) / 2);
+      const gy = y + stageH + 14, cw = Math.floor((w - 24) / 3), ch = Math.floor((h - stageH - 26) / 2);
       cards.forEach((c, i) => drawStatCard(ctx, x + (i % 3) * (cw + 12), gy + Math.floor(i / 3) * (ch + 12), cw, ch, pal, c[0], c[1], c[2]));
       return;
     }
@@ -971,6 +1048,18 @@
   }
 
   async function exportPng() {
+    const data = getData();
+    const urlsToPreload = [];
+    if (state.layout === 'aircraft_matrix') {
+      ['a380-800', 'b747-8i', 'b777-9', 'a350-900ulr', 'b787-9', 'c919'].forEach((id) => {
+        const ac = data.aircraft.find((a) => a.id === id);
+        if (ac && ac.photos && ac.photos.side) urlsToPreload.push(ac.photos.side.url);
+      });
+    } else if (state.layout === 'aircraft_dossier') {
+      const ac = data.aircraft.find((a) => a.id === state.aircraftId);
+      if (ac && ac.photos) ['side', 'front', 'top'].forEach((v) => { if (ac.photos[v]) urlsToPreload.push(ac.photos[v].url); });
+    }
+    if (urlsToPreload.length) await preloadUrls(urlsToPreload);
     const fmt = getFmt();
     const off = document.createElement('canvas');
     off.width = fmt.w; off.height = fmt.h;

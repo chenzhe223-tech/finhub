@@ -90,7 +90,7 @@
     alAlliance: 'all', alModel: 'all', alSort: 'fleetTotal', alQuery: '', selectedAirline: 'MU',
     pkAirlineA: 'CA', pkAirlineB: 'MU',
     labFrom: 'PVG', labTo: 'LAX', labCabin: 'economy', labProjection: 'china',
-    acMission: 'all', acMfg: 'all', acTrueScale: true, modalAircraftId: null
+    acMission: 'all', acMfg: 'all', acView: 'side', modalAcView: 'side', modalAircraftId: null
   };
 
   let initBound = false;
@@ -421,27 +421,33 @@
     `;
   }
 
-  // ===== Sub-View 3: Professional Aviation Fleet Hangar (Points 2 & 8 Overhaul!) =====
+  // ===== Sub-View 3: Professional Aviation Fleet Hangar (Real 3-View Photography!) =====
   function renderAircraftView() {
-    const ast = getAssets();
-    const isDark = state.theme === 'dark';
     let list = state.aircraft.slice();
     if (state.acMission !== 'all') list = list.filter((a) => a.missionGroup === state.acMission);
     if (state.acMfg !== 'all') list = list.filter((a) => a.mfg === state.acMfg);
     list.sort((a, b) => b.rangeKm - a.rangeKm);
 
+    const viewTabs = [
+      { id: 'side',  zh: '侧面全貌' },
+      { id: 'front', zh: '正面 / 进近' },
+      { id: 'top',   zh: '俯瞰 / 爬升航拍' }
+    ];
+    const activeView = state.acView || 'side';
     const modalAc = state.modalAircraftId ? getAircraft(state.modalAircraftId) : null;
+    const modalView = state.modalAcView || activeView;
+    const modalPhoto = modalAc && modalAc.photos ? (modalAc.photos[modalView] || modalAc.photos.side) : null;
 
     return `
       <div class="gav-panel">
         <div class="gav-panel-head">
           <div>
-            <h3 class="gav-panel-title">全球主力机型专业机库图鉴（22 款真实侧视工程蓝图 · 点击展开深度档案）</h3>
-            <div style="font-size:11.5px;color:var(--gav-sub);margin-top:2px;">按航程任务谱系专业分组，支持真实机身长度比例尺对比（37.6m – 76.7m）</div>
+            <h3 class="gav-panel-title">全球主力机型专业机库（22 款机型 × 3 视角共 66 张真实航司实拍 · 点击展开档案）</h3>
+            <div style="font-size:11.5px;color:var(--gav-sub);margin-top:2px;">支持全局一键切换「侧面全貌 / 正面进近 / 俯瞰航拍」三视角真实摄影，同源 WebP 极速加载</div>
           </div>
           <div class="gav-actions">
-            <button type="button" class="gav-btn ${state.acTrueScale ? 'gav-btn-primary' : ''}" data-gav-toggle-scale="1">${state.acTrueScale ? '已开真实长度比例尺' : '开启长度比例尺'}</button>
-            <button type="button" class="gav-btn gav-btn-primary" data-gav-poster="aircraft_matrix">生成机型图鉴海报</button>
+            ${viewTabs.map((v) => `<button type="button" class="gav-btn ${activeView === v.id ? 'gav-btn-primary' : ''}" data-gav-ac-view="${v.id}">${v.zh}</button>`).join('')}
+            <button type="button" class="gav-btn gav-btn-primary" data-gav-poster="aircraft_matrix">生成实拍机库海报</button>
           </div>
         </div>
         <div class="gav-chips">
@@ -452,6 +458,7 @@
         <div class="gav-hangar-grid">
           ${list.map((ac) => {
             const pct = Math.min(100, Math.round((ac.rangeKm / 18000) * 100));
+            const ph = (ac.photos && (ac.photos[activeView] || ac.photos.side)) || null;
             return `
               <div class="gav-ac-card" data-gav-open-ac="${esc(ac.id)}">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -462,7 +469,9 @@
                   <span class="gav-tag" style="color:var(--gav-accent);font-weight:700;">${esc(ac.roleTag)}</span>
                 </div>
                 <div class="gav-ac-blueprint">
-                  ${ast ? ast.renderAircraftBlueprintSvg(ac, { isDark, trueScale: state.acTrueScale, width: 280, height: 84 }) : ''}
+                  ${ph ? `<img src="${esc(ph.url)}" alt="${esc(ac.zh)} ${esc(ph.label)}" loading="lazy" />` : ''}
+                  ${ph ? `<span class="gav-ac-view-pill">${esc(ph.label)}</span>` : ''}
+                  ${ph ? `<span class="gav-ac-photo-badge">${esc(ph.livery)} · 长 ${ac.lengthM}m / 翼展 ${ac.wingspanM}m</span>` : ''}
                 </div>
                 <div>
                   <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--gav-sub);margin-bottom:3px;">
@@ -477,7 +486,7 @@
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding-top:2px;">
                   <div style="display:flex;gap:4px;align-items:center;">${ac.operators.slice(0, 4).map((op) => logoHtml(op, 20)).join('')}</div>
-                  <span style="font-size:11px;color:var(--gav-accent);font-weight:700;">查看深度档案 →</span>
+                  <span style="font-size:11px;color:var(--gav-accent);font-weight:700;">三视角实拍与档案 →</span>
                 </div>
               </div>
             `;
@@ -494,13 +503,23 @@
                 <h3 style="margin:4px 0 2px;font-size:20px;font-weight:800;">${esc(modalAc.zh)} <span style="font-size:13px;font-weight:500;color:var(--gav-sub);">${esc(modalAc.en)}</span></h3>
               </div>
               <div style="display:flex;gap:8px;">
-                <button type="button" class="gav-btn gav-btn-primary" data-gav-poster="aircraft_dossier" data-gav-ac-id="${esc(modalAc.id)}">生成该机型海报</button>
+                <button type="button" class="gav-btn gav-btn-primary" data-gav-poster="aircraft_dossier" data-gav-ac-id="${esc(modalAc.id)}">生成三视角实拍海报</button>
                 <button type="button" class="gav-btn" id="gav-ac-modal-close">关闭</button>
               </div>
             </div>
-            <div class="gav-ac-blueprint" style="padding:14px;">
-              ${ast ? ast.renderAircraftBlueprintSvg(modalAc, { isDark, trueScale: false, width: 680, height: 168 }) : ''}
-            </div>
+            ${modalPhoto ? `
+              <div class="gav-ac-modal-hero">
+                <img src="${esc(modalPhoto.url)}" alt="${esc(modalAc.zh)} ${esc(modalPhoto.label)}" />
+                <span class="gav-ac-view-pill">${esc(modalPhoto.label)}</span>
+                <span class="gav-ac-photo-badge">${esc(modalPhoto.livery)}${modalPhoto.note ? ' · ' + esc(modalPhoto.note) : ''}</span>
+              </div>
+              <div class="gav-ac-thumbs-3">
+                ${viewTabs.map((v) => {
+                  const p = modalAc.photos && modalAc.photos[v.id];
+                  return p ? `<button type="button" class="gav-ac-thumb-btn ${modalView === v.id ? 'active' : ''}" data-gav-modal-view="${v.id}"><img src="${esc(p.url)}" alt="${esc(v.zh)}" /><span>${esc(v.zh)} · ${esc(p.livery)}</span></button>` : '';
+                }).join('')}
+              </div>
+            ` : ''}
             <div class="gav-kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
               <div class="gav-mini-stat"><span>最大设计航程</span><strong>${fmtNum(modalAc.rangeKm, 0)} km</strong></div>
               <div class="gav-mini-stat"><span>典型座级 / 构型</span><strong>${modalAc.seatsTypical ? modalAc.seatsTypical + ' 座' : '全货机'}</strong></div>
@@ -525,7 +544,9 @@
                 }).join('')}
               </div>
             </div>
-            <div style="font-size:11px;color:var(--gav-sub);">技术参数口径：${esc(modalAc.source || '制造商公开技术白皮书')}</div>
+            <div style="font-size:10.5px;color:var(--gav-sub);line-height:1.5;">
+              技术参数：${esc(modalAc.source || '制造商公开技术规格')}${modalPhoto ? ` · 实拍摄影：${esc(modalPhoto.artist)}（${esc(modalPhoto.license)} / Wikimedia Commons）` : ''}
+            </div>
           </div>
         </div>
       ` : ''}
@@ -942,8 +963,9 @@
       const cnBtn = e.target.closest('[data-gav-cn-camp]'); if (cnBtn) { state.cnCamp = cnBtn.dataset.gavCnCamp; render(); return; }
       const misBtn = e.target.closest('[data-gav-mission]'); if (misBtn) { state.acMission = misBtn.dataset.gavMission; render(); return; }
       const mfgBtn = e.target.closest('[data-gav-mfg]'); if (mfgBtn) { state.acMfg = mfgBtn.dataset.gavMfg; render(); return; }
-      if (e.target.closest('[data-gav-toggle-scale]')) { state.acTrueScale = !state.acTrueScale; render(); return; }
-      const openAc = e.target.closest('[data-gav-open-ac]'); if (openAc) { state.modalAircraftId = openAc.dataset.gavOpenAc; render(); return; }
+      const acViewBtn = e.target.closest('[data-gav-ac-view]'); if (acViewBtn) { state.acView = acViewBtn.dataset.gavAcView; render(); return; }
+      const modalViewBtn = e.target.closest('[data-gav-modal-view]'); if (modalViewBtn) { state.modalAcView = modalViewBtn.dataset.gavModalView; render(); return; }
+      const openAc = e.target.closest('[data-gav-open-ac]'); if (openAc) { state.modalAircraftId = openAc.dataset.gavOpenAc; state.modalAcView = state.acView || 'side'; render(); return; }
       if (e.target.id === 'gav-ac-modal' || e.target.id === 'gav-ac-modal-close') { state.modalAircraftId = null; render(); return; }
       if (e.target.closest('[data-gav-clear-ap]')) { state.selectedAirport = null; render(); return; }
       const selAp = e.target.closest('[data-gav-select-ap]'); if (selAp) { state.selectedAirport = selAp.dataset.gavSelectAp; render(); return; }

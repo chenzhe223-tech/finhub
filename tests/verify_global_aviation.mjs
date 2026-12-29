@@ -45,11 +45,26 @@ for (const al of airlinesJson.airlines) {
 }
 
 assert.equal(aircraftJson.aircraft.length, 22, 'Expected 22 aircraft models');
+let verifiedPhotos = 0;
+let totalPhotoBytes = 0;
 for (const ac of aircraftJson.aircraft) {
   assert.ok(ac.mtowT > 0 && ac.cabinLayout && ac.wingFeature && ac.mfgHq && ac.missionGroup, `Incomplete dossier spec for ${ac.id}`);
-  const bpSvg = assets.renderAircraftBlueprintSvg(ac, { isDark: true, trueScale: true });
-  assert.ok(bpSvg.startsWith('<svg') && bpSvg.includes(`${ac.lengthM}m`), `Invalid blueprint SVG for ${ac.id}`);
+  assert.ok(ac.photos && ac.photos.side && ac.photos.front && ac.photos.top, `Missing 3-view photos metadata for ${ac.id}`);
+  for (const view of ['side', 'front', 'top']) {
+    const ph = ac.photos[view];
+    assert.ok(ph.url === `/assets/aircraft/${ac.id}/${view}.webp`, `Bad photo URL for ${ac.id}/${view}`);
+    assert.ok(ph.livery && ph.artist && ph.license && ph.label, `Missing attribution for ${ac.id}/${view}`);
+    const diskPath = `public${ph.url}`;
+    assert.ok(fs.existsSync(diskPath), `Missing WebP file on disk: ${diskPath}`);
+    const buf = fs.readFileSync(diskPath);
+    assert.ok(buf.length > 3000, `WebP file too small: ${diskPath} (${buf.length}B)`);
+    assert.equal(buf.subarray(0, 4).toString('ascii'), 'RIFF', `Invalid RIFF header: ${diskPath}`);
+    assert.equal(buf.subarray(8, 12).toString('ascii'), 'WEBP', `Invalid WEBP header: ${diskPath}`);
+    verifiedPhotos++;
+    totalPhotoBytes += buf.length;
+  }
 }
+assert.equal(verifiedPhotos, 66, `Expected 66 verified WebP photos, got ${verifiedPhotos}`);
 
 // 2. Verify China-centered (105°E) projection & 6-layer relief dual themes
 const pvgLaxCentered = geo.splitGreatCircleSegmentsCentered(121.8083, 31.1443, -118.4085, 33.9416, 48, 105);
@@ -130,10 +145,11 @@ for (const ser of poster.SERIES) {
 const html = fs.readFileSync('public/index.html', 'utf8');
 assert.ok(html.includes('/finhub-aviation-assets.js') && html.includes('/finhub-aviation-3d-relief.js') && html.includes('/finhub-flight-import.js'), 'index.html missing required aviation scripts');
 
-console.log('ALL GLOBAL AVIATION v3.0 CHECKS PASSED:', {
+console.log('ALL GLOBAL AVIATION v3.1 CHECKS PASSED:', {
   airports: airportsJson.airports.length,
   airlineLogos: airlinesJson.airlines.length,
-  aircraftBlueprints: aircraftJson.aircraft.length,
+  aircraftRealPhotosWebP: verifiedPhotos,
+  totalPhotoMB: Number((totalPhotoBytes / 1024 / 1024).toFixed(2)),
   auditedPosterMatrix: auditedCases,
   videoSyncDrawOps: ctx.getDrawOps(),
   reliefDualThemes: 2

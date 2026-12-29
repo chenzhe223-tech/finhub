@@ -334,14 +334,104 @@
 .gav-ac-blueprint {
   background: var(--gav-card);
   border: 1px solid var(--gav-border);
-  border-radius: 6px;
-  padding: 6px 8px;
+  border-radius: 7px;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 16 / 10;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.gav-ac-blueprint svg { width: 100%; height: auto; max-height: 82px; }
+.gav-ac-blueprint img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.28s ease;
+}
+
+.gav-ac-card:hover .gav-ac-blueprint img {
+  transform: scale(1.04);
+}
+
+.gav-ac-photo-badge {
+  position: absolute;
+  left: 7px;
+  bottom: 7px;
+  background: rgba(9, 14, 24, 0.78);
+  color: #F8FAFC;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  backdrop-filter: blur(4px);
+  max-width: calc(100% - 14px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gav-ac-view-pill {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  background: rgba(9, 14, 24, 0.72);
+  color: #E6B85C;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.gav-ac-modal-hero {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--gav-border);
+  aspect-ratio: 16 / 9;
+  background: #0b121b;
+}
+
+.gav-ac-modal-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gav-ac-thumbs-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gav-ac-thumb-btn {
+  appearance: none;
+  padding: 0;
+  border: 2px solid var(--gav-border);
+  border-radius: 7px;
+  overflow: hidden;
+  background: #0b121b;
+  cursor: pointer;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.gav-ac-thumb-btn:hover { transform: translateY(-1px); border-color: var(--gav-accent); }
+.gav-ac-thumb-btn.active { border-color: var(--gav-accent); box-shadow: 0 0 0 2px var(--gav-accent-soft); }
+.gav-ac-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gav-ac-thumb-btn span {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  background: linear-gradient(transparent, rgba(5, 10, 18, 0.88));
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 12px 7px 5px;
+  text-align: left;
+}
 
 .gav-ac-metrics {
   display: grid;
