@@ -1618,6 +1618,38 @@
   background: #b42318;
 }
 
+.fhdt-video-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #b8862d 0%, #9a6c1c 100%);
+  box-shadow: 0 3px 10px rgba(184, 134, 45, 0.28);
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.fhdt-video-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.fhdt-canvas-wrap {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.08));
+  background: var(--bg-card, #ffffff);
+}
+
+.fhdt-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .fhdt-btn {
   border: 1px solid var(--border-hairline, rgba(0, 0, 0, 0.14));
   border-radius: 7px;

@@ -2654,6 +2654,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <script src="/finhub-user-center.js"></script>
   <script src="/finhub-realestate-dynamic-trends.js"></script>
   <script src="/finhub-realestate-map-poster.js"></script>
+  <script src="/finhub-realestate-anim-poster.js"></script>
   <script src="/finhub-realestate.js"></script>
   <script src="/finhub-global-tax.js"></script>
   <script src="/finhub-developed-economies.js"></script>
@@ -15492,6 +15493,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         { id: "global_tax_anim",       zh: "🎬 全球税负10年动态 (MP4/GIF)", en: "🎬 Global Tax 10Y Anim" },
         { id: "global_cities_full",    zh: "🏙 全球50城与对标海报 (2×)", en: "🏙 Global 50 Cities (2x)" },
         { id: "realestate_full",       zh: "🏠 全球与中国房产海报 (2×)", en: "🏠 Real Estate Panorama (2x)" },
+        { id: "realestate_anim",       zh: "🎬 房产十年动态视频 (MP4/GIF)", en: "🎬 Real Estate 10Y Video" },
         { id: "mfg_quarterly_full",    zh: "🏭 制造业景气与中美季报",   en: "🏭 Mfg & US-CN Quarterly" },
         { id: "p2_inclusive_card",     zh: "🗓 大事前瞻 & 体检卡(微信)", en: "🗓 Events & Health (WeChat)" },
         { id: "inclusive_radar_full",  zh: "🌡 估值温度与红利比价",     en: "🌡 Valuation & Yield" },
@@ -15724,9 +15726,10 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         if (btnCopy) btnCopy.style.display = "inline-flex";
         if (animBar) animBar.style.display = "none";
         renderChinaStaticPosterControls();
-      } else if (state.posterMode === "macro_anim" || state.posterMode === "china_anim" || state.posterMode === "stock_anim" || state.posterMode === "global_tax_anim") {
+      } else if (state.posterMode === "macro_anim" || state.posterMode === "china_anim" || state.posterMode === "stock_anim" || state.posterMode === "global_tax_anim" || state.posterMode === "realestate_anim") {
         if (state.posterMode === "china_anim") ensureChinaMacroAssets();
         else if (state.posterMode === "global_tax_anim") { if (window.FinHubGlobalTax) window.FinHubGlobalTax.init(); }
+        else if (state.posterMode === "realestate_anim") { if (window.FinHubRealEstate) window.FinHubRealEstate.init(); }
         else if (state.posterMode === "stock_anim") {
           const stH = getStockPosterHolding("anim");
           if (stH) loadStockDetailLive(stH.ticker, "1y", false);
@@ -15740,6 +15743,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         if (animBar) animBar.style.display = "flex";
         if (state.posterMode === "china_anim") renderChinaAnimPosterControls();
         else if (state.posterMode === "global_tax_anim") { if (window.FinHubGlobalTax) window.FinHubGlobalTax.renderAnimPosterControls(); }
+        else if (state.posterMode === "realestate_anim") { if (window.FinHubRealEstateAnimPoster) window.FinHubRealEstateAnimPoster.renderAnimPosterControls(); }
         else if (state.posterMode === "stock_anim") renderStockAnimPosterControls();
         else renderAnimPosterControls();
         renderAnimPreviewBar();
@@ -17100,13 +17104,14 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     }
 
     function isAnimatedPosterMode() {
-      return state.posterMode === "macro_anim" || state.posterMode === "china_anim" || state.posterMode === "stock_anim" || state.posterMode === "global_tax_anim";
+      return state.posterMode === "macro_anim" || state.posterMode === "china_anim" || state.posterMode === "stock_anim" || state.posterMode === "global_tax_anim" || state.posterMode === "realestate_anim";
     }
 
     function getActiveAnimConfig() {
       if (state.posterMode === "china_anim") return state.chinaAnimPoster;
       if (state.posterMode === "stock_anim") return state.stockAnimPoster;
       if (state.posterMode === "global_tax_anim" && window.FinHubGlobalTax) return window.FinHubGlobalTax.getState().animPoster;
+      if (state.posterMode === "realestate_anim" && window.FinHubRealEstateAnimPoster) return window.FinHubRealEstateAnimPoster.getConfig();
       return state.animPoster;
     }
 
@@ -17630,6 +17635,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     function renderActiveAnimFrame(ctx, st, pOverride = null) {
       if (state.posterMode === "china_anim") renderAnimatedChinaPosterFrame(ctx, st, pOverride);
       else if (state.posterMode === "global_tax_anim") { if (window.FinHubGlobalTax) window.FinHubGlobalTax.drawAnimPosterFrame(ctx, st, pOverride); }
+      else if (state.posterMode === "realestate_anim") { if (window.FinHubRealEstateAnimPoster) window.FinHubRealEstateAnimPoster.drawAnimPosterFrame(ctx, st, pOverride); }
       else if (state.posterMode === "stock_anim") renderAnimatedStockPosterFrame(ctx, st, pOverride);
       else renderAnimatedMacroPosterFrame(ctx, st, pOverride);
     }
@@ -17650,11 +17656,18 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       } else {
         const years = state.posterMode === "china_anim"
           ? (chinaMacroStore.data?.yearLabels || ["2016","2017","2018","2019","2020","2021","2022","2023","2024","2025"])
-          : (state.posterMode === "global_tax_anim"
-            ? ["2016","2017","2018","2019","2020","2021","2022","2023","2024","2025","2026"]
-            : (macroDynamicStore.meta.yearLabels || MACRO_YEARS));
-        const curFloat = cfg.startIdx + (cfg.endIdx - cfg.startIdx) * Math.max(0, Math.min(1, ap.progress));
-        curYrLabel = years[Math.round(curFloat)] || years[cfg.endIdx];
+          : (state.posterMode === "realestate_anim" && window.FinHubRealEstateAnimPoster
+            ? window.FinHubRealEstateAnimPoster.getTimelineYears().years
+            : (state.posterMode === "global_tax_anim"
+              ? ["2016","2017","2018","2019","2020","2021","2022","2023","2024","2025","2026"]
+              : (macroDynamicStore.meta.yearLabels || MACRO_YEARS)));
+        if (state.posterMode === "realestate_anim" && window.FinHubRealEstateTrends) {
+          const fIdx = window.FinHubRealEstateTrends.progressToFloatIdx(ap.progress, years.length, 0.12);
+          curYrLabel = window.FinHubRealEstateTrends.formatFloatYearLabel(years, fIdx);
+        } else {
+          const curFloat = cfg.startIdx + (cfg.endIdx - cfg.startIdx) * Math.max(0, Math.min(1, ap.progress));
+          curYrLabel = years[Math.round(curFloat)] || years[cfg.endIdx];
+        }
       }
       bar.innerHTML = `
         <button class="btn-mini" style="min-width:74px;font-weight:700;" onclick="togglePosterAnimPlay()" ${ap.exporting ? "disabled" : ""}>
@@ -17695,6 +17708,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const rerenderCtrl = () => {
         if (state.posterMode === "china_anim") renderChinaAnimPosterControls();
         else if (state.posterMode === "global_tax_anim") { if (window.FinHubGlobalTax) window.FinHubGlobalTax.renderAnimPosterControls(); }
+        else if (state.posterMode === "realestate_anim") { if (window.FinHubRealEstateAnimPoster) window.FinHubRealEstateAnimPoster.renderAnimPosterControls(); }
         else if (state.posterMode === "stock_anim") renderStockAnimPosterControls();
         else renderAnimPosterControls();
       };
@@ -18101,15 +18115,18 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       const { W, H } = getAnimPosterDimensions(cfg.aspect);
       const workName = state.posterMode === "stock_anim"
         ? `个股动态_${(getStockPosterHolding("anim")?.zh || getStockPosterHolding("anim")?.ticker || "STOCK")}`
-        : (isChina ? `中国经济动态_${cfg.metric || "GDP"}` : `世界宏观动态_${cfg.metric || "GDP"}`);
+        : (state.posterMode === "realestate_anim" && window.FinHubRealEstateAnimPoster
+          ? window.FinHubRealEstateAnimPoster.getWorkName()
+          : (isChina ? `中国经济动态_${cfg.metric || "GDP"}` : `世界宏观动态_${cfg.metric || "GDP"}`));
+      const defaultAspect = cfg.aspect === "landscape" ? "16:9" : (cfg.aspect === "reel" ? "9:16" : "3:4");
 
       if (window.DAVYLABMediaExporter) {
         window.DAVYLABMediaExporter.openExportModal({
           workName,
           sourceWidth: W,
           sourceHeight: H,
-          defaultAspect: "9:16",
-          defaultDuration: Math.max(5, Math.min(60, Number(cfg.durationSec) || 15)),
+          defaultAspect,
+          defaultDuration: Math.max(5, Math.min(60, Number(cfg.durationSec) || 12)),
           defaultBgm: "finance_pulse",
           defaultNarration: `欢迎收看 DAVYLAB 动态财经数据图鉴，本期聚焦${workName}，用真实趋势与资金结构看清周期演进。`,
           bgColor: st.bg || "#141720",
@@ -18338,11 +18355,13 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       a.href = url;
       a.download = state.posterMode === "stock_anim"
         ? `DAVYLAB-StockAnim-${(getStockPosterHolding("anim")?.ticker || "STOCK").replace(/[^a-zA-Z0-9._-]/g, "")}-1Y-${state.posterStyle}.gif`
-        : (state.posterMode === "global_tax_anim"
-          ? `DAVYLAB-${window.FinHubGlobalTax ? window.FinHubGlobalTax.getAnimFilenameSlug() : "GLOBAL-TAX-10Y"}.gif`
-          : (isChina
-            ? `DAVYLAB-ChinaAnim-${cfg.metric}-${cfg.focusCode}-${state.posterStyle}.gif`
-            : `DAVYLAB-MacroAnim-${cfg.metric}-${cfg.focusIso3}-${state.posterStyle}.gif`));
+        : (state.posterMode === "realestate_anim"
+          ? `DAVYLAB-${window.FinHubRealEstateAnimPoster ? window.FinHubRealEstateAnimPoster.getFilenameSlug() : "REAL-ESTATE-ANIM"}.gif`
+          : (state.posterMode === "global_tax_anim"
+            ? `DAVYLAB-${window.FinHubGlobalTax ? window.FinHubGlobalTax.getAnimFilenameSlug() : "GLOBAL-TAX-10Y"}.gif`
+            : (isChina
+              ? `DAVYLAB-ChinaAnim-${cfg.metric}-${cfg.focusCode}-${state.posterStyle}.gif`
+              : `DAVYLAB-MacroAnim-${cfg.metric}-${cfg.focusIso3}-${state.posterStyle}.gif`)));
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -22691,6 +22710,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         const slugMap = {
           corp: state.selectedComp.ticker,
           realestate_full: window.FinHubRealEstate ? window.FinHubRealEstate.getPosterFilenameSlug() : "REAL-ESTATE-PANORAMA",
+          realestate_anim: window.FinHubRealEstateAnimPoster ? window.FinHubRealEstateAnimPoster.getFilenameSlug() : "REAL-ESTATE-ANIM",
           global_tax_full: window.FinHubGlobalTax ? window.FinHubGlobalTax.getPosterFilenameSlug() : "GLOBAL-TAX-COMPASS",
           global_brands_full: window.FinHubGlobalBrands ? window.FinHubGlobalBrands.getPosterFilenameSlug() : "GLOBAL-100-BRANDS",
           global_security_full: window.FinHubSecurityPoster ? window.FinHubSecurityPoster.getPosterFilenameSlug() : "GLOBAL-SECURITY-RADAR",
@@ -29431,7 +29451,8 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       { id: "global_tax_full",      kind: "static", badge: "6版式 · 4画幅 · 图例+中国", icon: "🌍", zh: "全球税负与社媒图文海报", desc: "含色深数值图例的全球税负指数图、中国坐标与阶段对照、六税种热力矩阵、爆款封面卡、跨境避坑5雷区与净结余图", action: "launchHubSingle('global_tax_full')" },
       { id: "global_tax_anim",      kind: "anim",   badge: "MP4 / GIF / 2016–2026", icon: "🎬", zh: "全球税负10年演变动态竞速图", desc: "2016–2026 综合税负指数 / 企业税 CIT / 个税顶档 PIT 动态排名竞速动画，一键录视频或 GIF", action: "launchHubSingle('global_tax_anim')" },
       { id: "global_cities_full",   kind: "static", badge: "50城档案 · 对标 · 健康度", icon: "🏙", zh: "全球50城单城档案与中外对标海报", desc: "支持全50座国际城市独立2016–2026E经济档案海报、中外双城产业/普通人建议对标海报及中国36城健康度榜", action: "launchHubSingle('global_cities_full')" },
-      { id: "realestate_full",      kind: "static", badge: "13专题 · 3画幅 · 2×", icon: "🏠", zh: "全球与中国房地产全景专题海报", desc: "涵盖美国地产运行模式与中美同阶段30年对照预判、全球20国结构税制、23城现金流、中日30年周期、2016起基本面/土拍及Top10榜", action: "launchHubSingle('realestate_full')" },
+      { id: "realestate_full",      kind: "static", badge: "14专题 · 3画幅 · 2×", icon: "🏠", zh: "全球与中国房地产全景专题海报", desc: "涵盖11城分区域房价地图图鉴、美国地产30年对照、全球20国结构税制、中日30年周期、2016起基本面/土拍/法拍及Top10榜", action: "launchHubSingle('realestate_full')" },
+      { id: "realestate_anim",      kind: "anim",   badge: "MP4 / WebM / GIF", icon: "🎬", zh: "中国房产十年丝滑动态视频海报", desc: "60fps 连续插值：全国+11城房价竞速、单城分区域房价地图动态演进、开工/投资/销售/土拍/法拍全周期（2016起→自动更新）", action: "launchHubSingle('realestate_anim')" },
       { id: "mfg_quarterly_full",   kind: "static", badge: "微信3:4 / 2×全景", icon: "🏭", zh: "全球与中国制造业及中美季报图",desc: "国家统计局季报/PMI × 美联储FRED季度GDP与产能利用率，四维制造业兴旺度全景", action: "launchHubSingle('mfg_quarterly_full')" },
       { id: "p2_inclusive_card",    kind: "static", badge: "微信3:4 直传",    icon: "🗓", zh: "全球财经大事前瞻 / 家庭体检卡",desc: "一键生成1080×1440周日大事前瞻图或脱敏版普通家庭资产健康体检卡，直传公众号", action: "launchHubSingle('p2_inclusive_card')" },
       { id: "inclusive_radar_full", kind: "static", badge: "微信3:4 / 2×全景", icon: "🌡", zh: "全球宽基定投温度与红利比价图",desc: "7大宽基估值温度计(0–100°防追高) + 存款/国债/高股息红利/LPR闲钱比价与家庭配置建议", action: "launchHubSingle('inclusive_radar_full')" },
@@ -29457,6 +29478,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       // Sync unified hub visual style into Poster Studio before opening!
       state.posterStyle = state.posterHub.style || state.posterStyle;
       if (mode === "realestate_full") { if (window.FinHubRealEstate) window.FinHubRealEstate.openPoster("overview"); }
+      else if (mode === "realestate_anim") { if (window.FinHubRealEstate) window.FinHubRealEstate.openAnimPoster("price_race"); }
       else if (mode === "global_tax_full") { if (window.FinHubGlobalTax) window.FinHubGlobalTax.openPoster("tax_index_atlas"); }
       else if (mode === "global_brands_full") { if (window.FinHubGlobalBrands) window.FinHubGlobalBrands.openPoster("treemap"); }
       else if (mode === "global_security_full") { if (window.FinHubSecurityPoster) window.FinHubSecurityPoster.openPoster("diorama_3d"); }

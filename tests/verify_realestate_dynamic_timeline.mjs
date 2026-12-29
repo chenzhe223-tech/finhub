@@ -106,8 +106,19 @@ const priceHtml = trends.renderPriceDynamicSection({
   timelineMeta: tl2027Apr
 });
 assert.ok(priceHtml.includes('全国及 11 城房价动态演进（2016–2027YTD）'));
-assert.ok(priceHtml.includes('全国均值') && priceHtml.includes('苏州') && priceHtml.includes('上海'));
-assert.ok(priceHtml.includes('▶ 播放演进'));
+assert.ok(priceHtml.includes('<canvas') && priceHtml.includes('▶ 丝滑播放') && priceHtml.includes('导出动态视频海报'));
+const dynTexts = [];
+const mockDynCtx = {
+  save() {}, restore() {}, translate() {}, scale() {}, rotate() {},
+  setTransform() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {},
+  arc() {}, arcTo() {}, rect() {}, fillRect() {}, strokeRect() {},
+  setLineDash() {}, fill() {}, stroke() {}, strokeText() {},
+  fillText(t) { dynTexts.push(String(t)); },
+  measureText(t) { return { width: String(t).length * 9 }; },
+  createLinearGradient() { return { addColorStop() {} }; }
+};
+trends.drawPriceDynamicFrame(mockDynCtx, 920, 405, { years: tl2027Apr.years, national: china.national, cities: china.cities }, { metric: 'resale', group: 'all', progress: 0.6 });
+assert.ok(dynTexts.includes('全国均值') && dynTexts.includes('苏州') && dynTexts.includes('上海'));
 
 const indHtml = trends.renderIndicatorDynamicPlayer({
   id: 'test-fund-widget',

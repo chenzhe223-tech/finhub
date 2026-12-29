@@ -394,6 +394,9 @@
           <button class="fhcm-refresh-btn" onclick="FinHubRealEstate.refreshLive(true)" ${opts.loadingLive ? 'disabled' : ''}>
             ${opts.loadingLive ? '⏳' : '🔄'} ${zh ? '刷新实采' : 'Refresh'}
           </button>
+          <button class="fhdt-video-btn" onclick="FinHubRealEstate.openAnimPoster('city_map_evo','${esc(city.id)}')">
+            🎬 ${zh ? `导出${city.zh}动态视频` : `${city.en} Video`}
+          </button>
           <button class="fhcm-export-btn" onclick="FinHubRealEstate.openPoster('china_city_price_map','${esc(city.id)}')">
             📸 ${zh ? `导出${city.zh}房价地图海报` : `Export ${city.en} Map Poster`}
           </button>

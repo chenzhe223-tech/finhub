@@ -3513,6 +3513,7 @@
             <button class="btn-mini" style="border:none;border-radius:0;${reState.currency === 'CNY' ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}" onclick="FinHubRealEstate.setState({currency:'CNY'})">¥ RMB</button>
             <button class="btn-mini" style="border:none;border-radius:0;${reState.currency === 'USD' ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}" onclick="FinHubRealEstate.setState({currency:'USD'})">$ USD</button>
           </div>
+          <button class="btn-mini" style="background:linear-gradient(135deg,#b8862d,#9a6c1c);color:#fff;border-color:#b8862d;font-weight:700;" onclick="FinHubRealEstate.openAnimPoster()">🎬 ${zh ? '动态视频海报' : 'Video Poster'}</button>
           <button class="btn-mini" onclick="FinHubRealEstate.refreshLive(true)" ${reState.loadingLive ? 'disabled' : ''}>${reState.loadingLive ? '⏳' : '🔄'} ${zh ? '刷新官方接口' : 'Refresh Live'}</button>
         </div>
       </div>
@@ -3522,6 +3523,9 @@
       ? renderGlobalScope(zh)
       : (reState.scope === 'us' ? renderUsScope(zh) : renderChinaScope(zh));
     root.innerHTML = `<div class="fhre-root">${topbar}${content}</div>`;
+    if (window.FinHubRealEstateTrends && typeof window.FinHubRealEstateTrends.mountAllCanvases === 'function') {
+      window.FinHubRealEstateTrends.mountAllCanvases();
+    }
   }
 
   async function ensureBaselineLoaded() {
@@ -5783,6 +5787,32 @@
     if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas();
   }
 
+  function openAnimPoster(explicitTopic, explicitFocusCity) {
+    ensureBaselineLoaded();
+    let topic = explicitTopic;
+    let city = explicitFocusCity;
+    if (!topic) {
+      if (reState.chinaTab === 'citymap') {
+        topic = 'city_map_evo';
+        city = city || reState.mapCity || 'suzhou';
+      } else if (reState.chinaTab === 'fundamentals') {
+        topic = 'fundamentals_4d';
+        city = city || (reState.fundScope && reState.fundScope !== 'yrd' && reState.fundScope !== 'compare' ? reState.fundScope : 'national');
+      } else if (reState.chinaTab === 'land') {
+        topic = 'land_cycle';
+        city = city || (reState.landFocus && reState.landFocus !== 'yrd' ? reState.landFocus : 'national');
+      } else if (reState.chinaTab === 'foreclosure') {
+        topic = 'foreclosure_cycle';
+        city = city || (reState.foreclosureFocus && reState.foreclosureFocus !== 'yrd' ? reState.foreclosureFocus : 'national');
+      } else {
+        topic = 'price_race';
+      }
+    }
+    if (window.FinHubRealEstateAnimPoster) {
+      window.FinHubRealEstateAnimPoster.openAnimPoster(topic, city);
+    }
+  }
+
   function openPoster(explicitTopic, explicitFocusCity) {
     if (explicitTopic && POSTER_TOPICS[explicitTopic]) {
       reState.poster.topic = explicitTopic;
@@ -5957,6 +5987,7 @@
     toggleUsMetro,
     refreshLive,
     openPoster,
+    openAnimPoster,
     exportDataCsv,
     setRankSearch,
     onRankSearchCompStart,
