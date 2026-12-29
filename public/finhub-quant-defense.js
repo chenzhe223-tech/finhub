@@ -2345,24 +2345,50 @@
     else stopMotionLoop();
   }
 
-  function downloadStaticPng() {
+  async function downloadStaticPng() {
     if (!state.data) { toast('数据尚未就绪'); return; }
     const pages = planStudioPages(state.studio);
     const outCanvas = document.createElement('canvas');
     drawStudioFrameToCanvas(outCanvas, state.studio, state.studio.mode === 'dynamic' ? state.motionProgress : 1, state.studioPageIndex);
-    const a = document.createElement('a');
-    a.href = outCanvas.toDataURL('image/png');
     const tag = `${state.studio.audience || 'custom'}-${state.studio.format || '34'}`.toUpperCase();
     const pSuffix = pages.length > 1 ? `-P${state.studioPageIndex + 1}of${pages.length}` : '';
-    a.download = `FINHUB-QUANT-DEFENSE-${tag}${pSuffix}-2X.png`;
+    const fname = `FINHUB-QUANT-DEFENSE-${tag}${pSuffix}-2X.png`;
+    const okMsg = isZh() ? `已导出 2× 超清 PNG (${outCanvas.width}×${outCanvas.height})` : `Exported 2× HD PNG (${outCanvas.width}×${outCanvas.height})`;
+    if (typeof window !== 'undefined' && window.FinHubExport) {
+      await window.FinHubExport.saveCanvasPng(outCanvas, fname, { successMessage: okMsg, toast });
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = outCanvas.toDataURL('image/png');
+    a.download = fname;
+    document.body.appendChild(a);
     a.click();
-    toast(isZh() ? `已导出 2× 超清 PNG (${outCanvas.width}×${outCanvas.height})` : `Exported 2× HD PNG (${outCanvas.width}×${outCanvas.height})`);
+    document.body.removeChild(a);
+    toast(okMsg);
   }
 
-  function downloadAllStudioPages() {
+  async function downloadAllStudioPages() {
     if (!state.data) { toast('数据尚未就绪'); return; }
     const pages = planStudioPages(state.studio);
     const tag = `${state.studio.audience || 'custom'}-${state.studio.format || '34'}`.toUpperCase();
+    const okMsg = isZh() ? `已启动打包导出：共 ${pages.length} 张 2× 超清交付包 PNG！` : `Exporting ${pages.length} 2× HD slides!`;
+    if (typeof window !== 'undefined' && window.FinHubExport) {
+      const entries = pages.map((_, idx) => {
+        const outCanvas = document.createElement('canvas');
+        drawStudioFrameToCanvas(outCanvas, state.studio, 1, idx);
+        return {
+          canvas: outCanvas,
+          filename: `FINHUB-QUANT-DEFENSE-${tag}-P${idx + 1}of${pages.length}-2X.png`,
+          label: `第 ${idx + 1} / ${pages.length} 张`
+        };
+      });
+      await window.FinHubExport.saveMultipleCanvasPngs(entries, {
+        title: `量化防卫高清套图（共 ${pages.length} 张）`,
+        successMessage: okMsg,
+        toast
+      });
+      return;
+    }
     pages.forEach((_, idx) => {
       setTimeout(() => {
         const outCanvas = document.createElement('canvas');
@@ -2370,10 +2396,12 @@
         const a = document.createElement('a');
         a.href = outCanvas.toDataURL('image/png');
         a.download = `FINHUB-QUANT-DEFENSE-${tag}-P${idx + 1}of${pages.length}-2X.png`;
+        document.body.appendChild(a);
         a.click();
+        document.body.removeChild(a);
       }, idx * 260);
     });
-    toast(isZh() ? `已启动打包导出：共 ${pages.length} 张 2× 超清交付包 PNG！` : `Exporting ${pages.length} 2× HD slides!`);
+    toast(okMsg);
   }
 
   function launchDynamicExport() {

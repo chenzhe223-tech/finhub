@@ -1343,13 +1343,19 @@
   }
 
   function downloadCanvasPng(canvas, filename) {
+    if (typeof window !== "undefined" && window.FinHubExport) {
+      window.FinHubExport.saveCanvasPng(canvas, filename, { toast });
+      return;
+    }
     const a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
     a.download = filename;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
   }
 
-  function exportAllPackPages() {
+  async function exportAllPackPages() {
     const pages = getPackPages();
     const dim = ASPECTS[studioState.aspect] || ASPECTS["3:4"];
     const dpr = studioState.exportScale || 2;
@@ -1357,6 +1363,31 @@
     const baseTag = studioState.mode === "ranking_top20"
       ? `${studioState.rankYear}_Top20`
       : `${d?.city || "travel"}_${studioState.mode}`;
+
+    if (typeof window !== "undefined" && window.FinHubExport) {
+      const entries = pages.map((_, idx) => {
+        const off = document.createElement("canvas");
+        off.width = dim.w * dpr;
+        off.height = dim.h * dpr;
+        const octx = off.getContext("2d");
+        octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        octx.clearRect(0, 0, dim.w, dim.h);
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = "high";
+        renderCurrentFrame(octx, dim.w, dim.h, 1, idx);
+        return {
+          canvas: off,
+          filename: `DAVYLAB_${baseTag}_P${idx + 1}of${pages.length}_${dpr}x.png`,
+          label: `第 ${idx + 1} / ${pages.length} 张`
+        };
+      });
+      await window.FinHubExport.saveMultipleCanvasPngs(entries, {
+        title: `旅行档案高清套图（共 ${pages.length} 张）`,
+        successMessage: `已启动打包下载：共 ${pages.length} 张 ${dpr}× 超清交付包 PNG（${dim.w * dpr}×${dim.h * dpr}）！`,
+        toast
+      });
+      return;
+    }
 
     const off = document.createElement("canvas");
     off.width = dim.w * dpr;

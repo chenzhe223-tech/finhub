@@ -920,21 +920,28 @@
   }
 
   // ==================== EXPORT ACTIONS ====================
-  function downloadCurrentPng() {
+  async function downloadCurrentPng() {
     const d = getData();
     if (!d) { toast('数据尚未就绪'); return; }
     const out = document.createElement('canvas');
     const scale = studioState.format === 'single_long' ? 1.5 : 2;
     drawPageToCanvas(out, studioState, studioState.pageIdx, scale);
+    const tag = studioState.format === 'single_long' ? 'LONG-4LAYERS' : `P${studioState.pageIdx + 1}of4`;
+    const fname = `FINHUB-FINSEC-SUPPLY-CHAIN-${tag}-${studioState.theme.toUpperCase()}.png`;
+    if (typeof window !== 'undefined' && window.FinHubExport) {
+      await window.FinHubExport.saveCanvasPng(out, fname, { successMessage: `已导出高清 PNG（${tag}）`, toast });
+      return;
+    }
     const a = document.createElement('a');
     a.href = out.toDataURL('image/png');
-    const tag = studioState.format === 'single_long' ? 'LONG-4LAYERS' : `P${studioState.pageIdx + 1}of4`;
-    a.download = `FINHUB-FINSEC-SUPPLY-CHAIN-${tag}-${studioState.theme.toUpperCase()}.png`;
+    a.download = fname;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     toast(`已导出高清 PNG（${tag}）`);
   }
 
-  function downloadAllSlidesPng() {
+  async function downloadAllSlidesPng() {
     const d = getData();
     if (!d) { toast('数据尚未就绪'); return; }
     if (studioState.format === 'single_long') {
@@ -942,6 +949,23 @@
       return;
     }
     const pages = [0, 1, 2, 3];
+    if (typeof window !== 'undefined' && window.FinHubExport) {
+      const entries = pages.map((idx) => {
+        const out = document.createElement('canvas');
+        drawPageToCanvas(out, { ...studioState, format: 'social_34' }, idx, 2);
+        return {
+          canvas: out,
+          filename: `FINHUB-FINSEC-4LAYERS-P${idx + 1}of4-${studioState.theme.toUpperCase()}-2X.png`,
+          label: `第 ${idx + 1} / 4 张`
+        };
+      });
+      await window.FinHubExport.saveMultipleCanvasPngs(entries, {
+        title: '金融安全 4 张小绿书套图已生成',
+        successMessage: '已启动 4 张 2× 超清 3:4 小绿书套图打包下载！',
+        toast
+      });
+      return;
+    }
     pages.forEach((idx) => {
       setTimeout(() => {
         const out = document.createElement('canvas');
@@ -949,7 +973,9 @@
         const a = document.createElement('a');
         a.href = out.toDataURL('image/png');
         a.download = `FINHUB-FINSEC-4LAYERS-P${idx + 1}of4-${studioState.theme.toUpperCase()}-2X.png`;
+        document.body.appendChild(a);
         a.click();
+        document.body.removeChild(a);
       }, idx * 280);
     });
     toast('已启动 4 张 2× 超清 3:4 小绿书套图打包下载！');

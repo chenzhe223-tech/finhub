@@ -2647,6 +2647,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <link rel="stylesheet" href="/finhub-finsec-radar.css" />
   <link rel="stylesheet" href="/finhub-world-travel.css" />
   <link rel="stylesheet" href="/finhub-editorial.css" />
+  <script src="/finhub-export-helper.js"></script>
   <script src="/finhub-billing.js"></script>
   <script src="/finhub-history.js"></script>
   <script src="/finhub-user-center.js"></script>
@@ -8053,15 +8054,22 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       dState.rafId = requestAnimationFrame(tick);
     }
 
-    function exportFxDioramaPng() {
+    async function exportFxDioramaPng() {
       const canvas = document.getElementById("fx-diorama-canvas");
       if (!canvas) return;
       const dState = ensureFxDioramaState();
+      const fname = `finhub_travel_diorama_${dState.code}_${dState.theme}.png`;
+      if (window.FinHubExport) {
+        await window.FinHubExport.saveCanvasPng(canvas, fname, { successMessage: "已导出高清全景图鉴 (.png)！" });
+        return;
+      }
       const url = canvas.toDataURL("image/png");
       const a = document.createElement("a");
       a.href = url;
-      a.download = `finhub_travel_diorama_${dState.code}_${dState.theme}.png`;
+      a.download = fname;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       if (typeof showToast === "function") showToast("已导出高清全景图鉴 (.png)！");
     }
 
@@ -22646,47 +22654,58 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
     async function downloadPosterPNG() {
       const canvas = document.getElementById("poster-canvas");
-      const composed = await composeBrandedExportCanvas(canvas);
-      const link = document.createElement("a");
-      const slugMap = {
-        corp: state.selectedComp.ticker,
-        realestate_full: window.FinHubRealEstate ? window.FinHubRealEstate.getPosterFilenameSlug() : "REAL-ESTATE-PANORAMA",
-        global_tax_full: window.FinHubGlobalTax ? window.FinHubGlobalTax.getPosterFilenameSlug() : "GLOBAL-TAX-COMPASS",
-        global_brands_full: window.FinHubGlobalBrands ? window.FinHubGlobalBrands.getPosterFilenameSlug() : "GLOBAL-100-BRANDS",
-        global_security_full: window.FinHubSecurityPoster ? window.FinHubSecurityPoster.getPosterFilenameSlug() : "GLOBAL-SECURITY-RADAR",
-        macro: window.FinHubMacroPoster ? window.FinHubMacroPoster.getPosterFilenameSlug() : "WORLD-MACRO",
-        global_cities_full: window.FinHubGlobalCities ? window.FinHubGlobalCities.getPosterFilenameSlug() : "GLOBAL-50-CITIES",
-        edu_compass_full: window.FinHubEduCompass ? window.FinHubEduCompass.getPosterFilenameSlug() : "XUEFENG-AI-COMPASS",
-        mfg_quarterly_full: `MFG-US-CN-QUARTERLY-${state.mfgPoster.format.toUpperCase()}`,
-        p2_inclusive_card: `INCLUSIVE-${state.p2Poster.mode.toUpperCase()}-WECHAT-34`,
-        inclusive_radar_full: `INCLUSIVE-VALUATION-YIELD-${state.inclusivePoster.format.toUpperCase()}`,
-        cn_daily_flow_minimal: `CN-FLOW-MINIMAL-${getCnDailyFlowDataset().tradeDate}-${state.cnFlowMinimalPoster.ratio}`,
-        cn_daily_flow_full: `CN-DAILY-FLOW-${getCnDailyFlowDataset().tradeDate}-2X`,
-        ai_chain_full: `US-CN-AI-CHAIN-${state.aiChainPoster.mktFocus.toUpperCase()}-2X`,
-        fx_travel_full: "RMB-FX-TRAVEL-POWER-2X",
-        metals_full: `PRECIOUS-METALS-${state.metalsPoster.currency}-2X`,
-        stock_static: `STOCK-${(getStockPosterHolding("static")?.ticker || "STOCK").replace(/[^a-zA-Z0-9._-]/g, "")}-2X`,
-        stock_anim: `STOCK-1Y-ANIM-${(getStockPosterHolding("anim")?.ticker || "STOCK").replace(/[^a-zA-Z0-9._-]/g, "")}`,
-        trade: "WORLD-TRADE",
-        china_ownership_full: "CHINA-OWNERSHIP-GLOBAL-LISTINGS-2X",
-        china_static: `CHINA-STATIC-${state.chinaStaticPoster.entityType === "city" ? state.chinaStaticPoster.cityId : state.chinaStaticPoster.provCode}`,
-        macro_anim: `MACRO-ANIM-${state.animPoster.metric}`,
-        china_anim: `CHINA-ANIM-${state.chinaAnimPoster.entityType === "city" ? state.chinaAnimPoster.focusCityId : state.chinaAnimPoster.focusCode}`
-      };
-      const slug = slugMap[state.posterMode] || "WORLD-MACRO";
-      const tierTag = composed.tier === "free" ? "720P" : "HD";
-      link.download = `FinHub-Poster-${slug}-${state.posterStyle}-${tierTag}.png`;
-      link.href = composed.canvas.toDataURL("image/png");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast(composed.tier === "free"
-        ? (state.lang === "en"
-          ? `Exported 720P Free PNG (${composed.width}×${composed.height}). Upgrade to Pro for 4K & watermark-free export.`
-          : `已导出 720P 免费版 PNG（${composed.width}×${composed.height}），升级 Pro 解锁 2×/4K 原画无水印 + 品牌套件`)
-        : (state.lang === "en"
-          ? `HD PNG exported (${composed.width}×${composed.height}px)`
-          : `超清海报已导出为 PNG（${composed.width}×${composed.height}px）`));
+      if (!canvas) return;
+      try {
+        const composed = await composeBrandedExportCanvas(canvas);
+        const slugMap = {
+          corp: state.selectedComp.ticker,
+          realestate_full: window.FinHubRealEstate ? window.FinHubRealEstate.getPosterFilenameSlug() : "REAL-ESTATE-PANORAMA",
+          global_tax_full: window.FinHubGlobalTax ? window.FinHubGlobalTax.getPosterFilenameSlug() : "GLOBAL-TAX-COMPASS",
+          global_brands_full: window.FinHubGlobalBrands ? window.FinHubGlobalBrands.getPosterFilenameSlug() : "GLOBAL-100-BRANDS",
+          global_security_full: window.FinHubSecurityPoster ? window.FinHubSecurityPoster.getPosterFilenameSlug() : "GLOBAL-SECURITY-RADAR",
+          macro: window.FinHubMacroPoster ? window.FinHubMacroPoster.getPosterFilenameSlug() : "WORLD-MACRO",
+          global_cities_full: window.FinHubGlobalCities ? window.FinHubGlobalCities.getPosterFilenameSlug() : "GLOBAL-50-CITIES",
+          edu_compass_full: window.FinHubEduCompass ? window.FinHubEduCompass.getPosterFilenameSlug() : "XUEFENG-AI-COMPASS",
+          mfg_quarterly_full: `MFG-US-CN-QUARTERLY-${state.mfgPoster.format.toUpperCase()}`,
+          p2_inclusive_card: `INCLUSIVE-${state.p2Poster.mode.toUpperCase()}-WECHAT-34`,
+          inclusive_radar_full: `INCLUSIVE-VALUATION-YIELD-${state.inclusivePoster.format.toUpperCase()}`,
+          cn_daily_flow_minimal: `CN-FLOW-MINIMAL-${getCnDailyFlowDataset().tradeDate}-${state.cnFlowMinimalPoster.ratio}`,
+          cn_daily_flow_full: `CN-DAILY-FLOW-${getCnDailyFlowDataset().tradeDate}-2X`,
+          ai_chain_full: `US-CN-AI-CHAIN-${state.aiChainPoster.mktFocus.toUpperCase()}-2X`,
+          fx_travel_full: "RMB-FX-TRAVEL-POWER-2X",
+          metals_full: `PRECIOUS-METALS-${state.metalsPoster.currency}-2X`,
+          stock_static: `STOCK-${(getStockPosterHolding("static")?.ticker || "STOCK").replace(/[^a-zA-Z0-9._-]/g, "")}-2X`,
+          stock_anim: `STOCK-1Y-ANIM-${(getStockPosterHolding("anim")?.ticker || "STOCK").replace(/[^a-zA-Z0-9._-]/g, "")}`,
+          trade: "WORLD-TRADE",
+          china_ownership_full: "CHINA-OWNERSHIP-GLOBAL-LISTINGS-2X",
+          china_static: `CHINA-STATIC-${state.chinaStaticPoster.entityType === "city" ? state.chinaStaticPoster.cityId : state.chinaStaticPoster.provCode}`,
+          macro_anim: `MACRO-ANIM-${state.animPoster.metric}`,
+          china_anim: `CHINA-ANIM-${state.chinaAnimPoster.entityType === "city" ? state.chinaAnimPoster.focusCityId : state.chinaAnimPoster.focusCode}`
+        };
+        const slug = slugMap[state.posterMode] || "WORLD-MACRO";
+        const tierTag = composed.tier === "free" ? "720P" : "HD";
+        const filename = `FinHub-Poster-${slug}-${state.posterStyle}-${tierTag}.png`;
+        const okMsg = composed.tier === "free"
+          ? (state.lang === "en"
+            ? `Exported 720P Free PNG (${composed.width}×${composed.height}). Upgrade to Pro for 4K & watermark-free export.`
+            : `已导出 720P 免费版 PNG（${composed.width}×${composed.height}），升级 Pro 解锁 2×/4K 原画无水印 + 品牌套件`)
+          : (state.lang === "en"
+            ? `HD PNG exported (${composed.width}×${composed.height}px)`
+            : `超清海报已导出为 PNG（${composed.width}×${composed.height}px）`);
+        if (window.FinHubExport) {
+          await window.FinHubExport.saveCanvasPng(composed.canvas, filename, { successMessage: okMsg });
+          return;
+        }
+        const link = document.createElement("a");
+        link.download = filename;
+        link.href = composed.canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(okMsg);
+      } catch (err) {
+        showToast(err && err.message ? err.message : "海报导出失败，请重试");
+      }
     }
 
     /* =========================================================================
@@ -24683,14 +24702,21 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       if (typeof showToast === "function") showToast(`🎲 抽中下一站：${pick.name}（${pick.months} · 参考 ${pick.budget}）`);
     }
 
-    function exportWorldTravelStagePng() {
+    async function exportWorldTravelStagePng() {
       const canvas = document.getElementById("wt-papercut-canvas");
       if (!canvas) return;
+      const fname = `DAVYLAB_立体图鉴_${state.worldTravel.tab}_${state.worldTravel.stageSkin}.png`;
+      if (window.FinHubExport) {
+        await window.FinHubExport.saveCanvasPng(canvas, fname, { successMessage: "已导出 2× 高清立体图鉴！" });
+        return;
+      }
       const a = document.createElement("a");
       a.href = canvas.toDataURL("image/png");
-      a.download = `DAVYLAB_3D纸雕_${state.worldTravel.tab}_${state.worldTravel.stageSkin}.png`;
+      a.download = fname;
+      document.body.appendChild(a);
       a.click();
-      if (typeof showToast === "function") showToast("已导出 2× 高清 3D 纸雕立体图！");
+      document.body.removeChild(a);
+      if (typeof showToast === "function") showToast("已导出 2× 高清立体图鉴！");
     }
 
     function exportWorldTravelStageVideo() {
@@ -25967,11 +25993,18 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         backdrop.querySelector("#wt-style-sel").onchange = (e) => { state.worldTravel.posterStyle = e.target.value; renderPosterModal(); };
         backdrop.querySelector("#wt-topic-sel").onchange = (e) => { state.worldTravel.posterTopic = e.target.value; renderPosterModal(); };
         backdrop.querySelector("#wt-close").onclick = () => backdrop.remove();
-        backdrop.querySelector("#wt-dl-png").onclick = () => {
+        backdrop.querySelector("#wt-dl-png").onclick = async () => {
+          const fname = `DAVYLAB_世界旅游_${st}_${tp}_2x.png`;
+          if (window.FinHubExport) {
+            await window.FinHubExport.saveCanvasPng(canvas, fname, { successMessage: "已导出世界旅游高清海报！" });
+            return;
+          }
           const a = document.createElement("a");
           a.href = canvas.toDataURL("image/png");
-          a.download = `DAVYLAB_世界旅游_${st}_${tp}_2x.png`;
+          a.download = fname;
+          document.body.appendChild(a);
           a.click();
+          document.body.removeChild(a);
         };
         backdrop.querySelector("#wt-exp-vid").onclick = () => { backdrop.remove(); exportWorldTravelVideo(false); };
       };
@@ -26223,11 +26256,18 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
         backdrop.querySelector("#sv-country-sel").onchange = (e) => { state.worldTravel.singleVisaCode = e.target.value; renderModal(); };
         backdrop.querySelector("#sv-style-sel").onchange = (e) => { state.worldTravel.posterStyle = e.target.value; renderModal(); };
         backdrop.querySelector("#sv-close").onclick = () => backdrop.remove();
-        backdrop.querySelector("#sv-dl-png").onclick = () => {
+        backdrop.querySelector("#sv-dl-png").onclick = async () => {
+          const fname = `DAVYLAB_${v.country}签证攻略_${st}_2x.png`;
+          if (window.FinHubExport) {
+            await window.FinHubExport.saveCanvasPng(canvas, fname, { successMessage: `已导出${v.country}签证攻略高清海报！` });
+            return;
+          }
           const a = document.createElement("a");
           a.href = canvas.toDataURL("image/png");
-          a.download = `DAVYLAB_${v.country}签证攻略_${st}_2x.png`;
+          a.download = fname;
+          document.body.appendChild(a);
           a.click();
+          document.body.removeChild(a);
         };
         backdrop.querySelector("#sv-exp-vid").onclick = () => { backdrop.remove(); exportSingleVisaVideo(v.code); };
       };
@@ -28803,11 +28843,17 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
           fname = `${String(idx + 2).padStart(2, "0")}_${(m ? m.zh : s).replace(/[\\/:*?"<>|\s]/g, "")}_${wx.slideRatio || "1080x1440"}.png`;
         }
       }
-      const a = document.createElement("a");
-      a.download = `DAVYLAB-${sch.id}-${fname}`;
-      a.href = off.toDataURL("image/png");
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      showToast(`已导出高清贴图：${fname} (${off.width}×${off.height}px)`);
+      const wxFname = `DAVYLAB-${sch.id}-${fname}`;
+      const wxMsg = `已导出高清贴图：${fname} (${off.width}×${off.height}px)`;
+      if (window.FinHubExport) {
+        window.FinHubExport.saveCanvasPng(off, wxFname, { successMessage: wxMsg });
+      } else {
+        const a = document.createElement("a");
+        a.download = wxFname;
+        a.href = off.toDataURL("image/png");
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast(wxMsg);
+      }
     }
 
     function buildShotkitStoryboard() {
@@ -30315,17 +30361,27 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
     }
 
     async function downloadPosterHubCompositePNG() {
-      const off = document.createElement("canvas");
-      drawPosterHubCanvas(off);
-      const composed = await composeBrandedExportCanvas(off);
-      const a = document.createElement("a");
-      const tierTag = composed.tier === "free" ? "720P" : "2X";
-      a.download = `FinHub-Composite-Poster-${state.posterHub.style}-${tierTag}.png`;
-      a.href = composed.canvas.toDataURL("image/png");
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      showToast(composed.tier === "free"
-        ? `已导出 720P 免费版合体长图（${composed.width}×${composed.height}px），升级 Pro 解锁 2× 超清与无水印`
-        : `跨模块合体超清长图已导出（${composed.width}×${composed.height}px）`);
+      try {
+        const off = document.createElement("canvas");
+        drawPosterHubCanvas(off);
+        const composed = await composeBrandedExportCanvas(off);
+        const tierTag = composed.tier === "free" ? "720P" : "2X";
+        const fname = `FinHub-Composite-Poster-${state.posterHub.style}-${tierTag}.png`;
+        const okMsg = composed.tier === "free"
+          ? `已导出 720P 免费版合体长图（${composed.width}×${composed.height}px），升级 Pro 解锁 2× 超清与无水印`
+          : `跨模块合体超清长图已导出（${composed.width}×${composed.height}px）`;
+        if (window.FinHubExport) {
+          await window.FinHubExport.saveCanvasPng(composed.canvas, fname, { successMessage: okMsg });
+          return;
+        }
+        const a = document.createElement("a");
+        a.download = fname;
+        a.href = composed.canvas.toDataURL("image/png");
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast(okMsg);
+      } catch (err) {
+        showToast(err && err.message ? err.message : "合体长图导出失败，请重试");
+      }
     }
 
     function buildPosterHubMarkdown(activeIds) {

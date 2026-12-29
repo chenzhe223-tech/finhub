@@ -1261,13 +1261,24 @@
     if (c) drawPosterCanvas(c, null);
   }
 
-  function exportStaticHighResPng() {
+  async function exportStaticHighResPng() {
     const off = document.createElement('canvas');
-    drawPosterCanvas(off, null, { staticSnapshot: true, forceScale: state.scale === 3 ? 3 : 2, noLoopStart: true });
+    const isMobile = typeof window !== 'undefined' && window.FinHubExport && window.FinHubExport.isMobileEnv();
+    const targetScale = isMobile ? 2 : (state.scale === 3 ? 3 : 2);
+    drawPosterCanvas(off, null, { staticSnapshot: true, forceScale: targetScale, noLoopStart: true });
+    const filename = `FinHub-${getPosterFilenameSlug()}.png`;
+    if (typeof window !== 'undefined' && window.FinHubExport) {
+      await window.FinHubExport.saveCanvasPng(off, filename, {
+        successMessage: `已导出全球 100 品牌高清海报（${off.width}×${off.height}px）`
+      });
+      return;
+    }
     const a = document.createElement('a');
-    a.download = `FinHub-${getPosterFilenameSlug()}.png`;
+    a.download = filename;
     a.href = off.toDataURL('image/png');
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
   }
 
   async function exportBookSculptureVideo() {
@@ -1298,14 +1309,25 @@
     recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
 
     const donePromise = new Promise((resolve) => {
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
         const blob = new Blob(chunks, { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.download = `FinHub-3D-Book-Sculpture-${state.bookMaterial.toUpperCase()}-6s.${ext}`;
-        a.href = url;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        const vidName = `FinHub-3D-Book-Sculpture-${state.bookMaterial.toUpperCase()}-6s.${ext}`;
+        if (typeof window !== 'undefined' && window.FinHubExport) {
+          await window.FinHubExport.saveBlob(blob, vidName, {
+            kind: 'video',
+            title: '3D 书雕动态视频已生成 · 保存到手机',
+            successMessage: '已导出 6 秒 3D 书雕动态视频'
+          });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.download = vidName;
+          a.href = url;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        }
         resolve();
       };
     });

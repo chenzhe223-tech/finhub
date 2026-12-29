@@ -1670,6 +1670,11 @@
       : (posterState.region === "china" ? "中国双区" : "全球海外");
     const fileName = `DAVYLAB-三温暖地图-${namePart}-${posterState.aspect.replace(":", "x")}.png`;
 
+    if (typeof window !== "undefined" && window.FinHubExport) {
+      window.FinHubExport.saveCanvasPng(canvas, fileName, { successMessage: `已导出：${fileName}`, toast });
+      return;
+    }
+
     const finishDownload = (url, revoke) => {
       const a = document.createElement("a");
       a.href = url;
@@ -1677,7 +1682,7 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      if (revoke) setTimeout(() => URL.revokeObjectURL(url), 1500);
+      if (revoke) setTimeout(() => URL.revokeObjectURL(url), 60000);
       toast(`已导出：${fileName}`);
     };
 

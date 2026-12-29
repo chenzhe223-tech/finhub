@@ -2729,11 +2729,26 @@
     `;
   }
 
-  function exportPng() {
+  async function exportPng() {
     const off = document.createElement('canvas');
-    drawPosterCanvas(off, null, { staticSnapshot: true, forceScale: spState.scale === 3 ? 3 : 2, noLoopStart: true });
+    const isMobile = typeof window !== 'undefined' && window.FinHubExport && window.FinHubExport.isMobileEnv();
+    const targetScale = isMobile ? 2 : (spState.scale === 3 ? 3 : 2);
+    drawPosterCanvas(off, null, { staticSnapshot: true, forceScale: targetScale, noLoopStart: true });
+    const filename = `FinHub-${getPosterFilenameSlug()}.png`;
+    if (typeof window !== 'undefined' && window.FinHubExport) {
+      try {
+        await window.FinHubExport.saveCanvasPng(off, filename, {
+          successMessage: `已导出高清海报（${off.width}×${off.height}px）`
+        });
+      } catch (err) {
+        if (window.__finhubBridge && typeof window.__finhubBridge.showToast === 'function') {
+          window.__finhubBridge.showToast(err && err.message ? err.message : '海报导出失败，请重试');
+        }
+      }
+      return;
+    }
     const a = document.createElement('a');
-    a.download = `FinHub-${getPosterFilenameSlug()}.png`;
+    a.download = filename;
     a.href = off.toDataURL('image/png');
     document.body.appendChild(a);
     a.click();
@@ -2764,16 +2779,25 @@
           }
         }
       );
-      const url = URL.createObjectURL(result.blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `FinHub-${getPosterFilenameSlug()}-LOOP.${result.ext}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      if (window.__finhubBridge && typeof window.__finhubBridge.showToast === 'function') {
-        window.__finhubBridge.showToast('已导出 9 秒无缝循环动态态势视频');
+      const vidName = `FinHub-${getPosterFilenameSlug()}-LOOP.${result.ext}`;
+      if (typeof window !== 'undefined' && window.FinHubExport) {
+        await window.FinHubExport.saveBlob(result.blob, vidName, {
+          kind: 'video',
+          title: '动态态势视频已生成 · 保存到手机',
+          successMessage: '已导出 9 秒无缝循环动态态势视频'
+        });
+      } else {
+        const url = URL.createObjectURL(result.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = vidName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        if (window.__finhubBridge && typeof window.__finhubBridge.showToast === 'function') {
+          window.__finhubBridge.showToast('已导出 9 秒无缝循环动态态势视频');
+        }
       }
     } catch (err) {
       if (window.__finhubBridge && typeof window.__finhubBridge.showToast === 'function') {
