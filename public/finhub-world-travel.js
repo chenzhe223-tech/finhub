@@ -1302,7 +1302,7 @@
   }
 
   function renderRankingsDomain(ds, wt) {
-    const sub = atlasState.rankSub;
+    const sub = atlasState.rankSub === "lgbtq" ? "top10" : atlasState.rankSub;
     let content = "";
     if (sub === "top10") {
       const list = ds.top10Inbound || [];
@@ -1395,39 +1395,26 @@
       `;
     } else {
       content = `
-        <div style="background:linear-gradient(90deg,rgba(228,3,3,0.08),rgba(255,140,0,0.08),rgba(255,237,0,0.08),rgba(0,128,38,0.08),rgba(36,64,142,0.08),rgba(115,41,130,0.08));border:1px solid var(--border-hairline);border-radius:6px;padding:10px 13px;margin-bottom:12px;font-size:12px;line-height:1.55;">
-          <strong>🏳️‍🌈 全球多元友好旅行与骄傲月指南：</strong>基于 Spartacus Gay Travel Index 与 Equaldex 公开平权/安全指标整理，覆盖全球 Top 12 高安全包容目的地及全年 9 大标志性 Pride 大游行时间表。
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <strong style="font-size:13px;">🌐 全球入境游客 Top 10（UN Tourism / 旅游统计）</strong>
         </div>
-        <div style="margin-bottom:14px;">
-          <strong style="font-size:13.5px;display:block;margin-bottom:8px;">🌍 全球 LGBTQ+ 友好国家 / 地区 Top 12</strong>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">
-            ${(ds.lgbtqFriendly || []).map((g) => `
-              <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid #6D28D9;border-radius:5px;padding:9px 11px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong style="font-size:14px;">#${g.rank} ${esc(g.zh)}</strong>
-                  <span class="mono" style="font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;background:rgba(46,107,94,0.12);color:#2E6B5E;">友好 ${g.score}分 · 安全:${esc(g.safety)}</span>
-                </div>
-                <div style="font-size:11px;color:#24486E;font-weight:600;margin-top:4px;">⚖ ${esc(g.legal)}</div>
-                <div style="font-size:11px;color:var(--ink-secondary);margin-top:3px;">📍 地标街区：${esc(g.hub)}</div>
-                <div style="font-size:11px;color:var(--ink-muted);margin-top:3px;">${esc(g.note)}</div>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-        <div>
-          <strong style="font-size:13.5px;display:block;margin-bottom:8px;">🎉 全年全球骄傲月（Pride Month）大游行日历</strong>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;">
-            ${(ds.prideCalendar || []).map((p) => `
-              <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:5px;padding:9px 11px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-                  <span class="mono" style="background:#B64336;color:#fff;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:3px;">${esc(p.month)} · ${esc(p.city)}</span>
-                  <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${esc(p.scale)}</span>
-                </div>
-                <strong style="font-size:12.5px;">${esc(p.event)}</strong>
-                <div style="font-size:11px;color:var(--ink-secondary);margin-top:3px;line-height:1.45;">${esc(p.highlight)}</div>
-              </div>
-            `).join("")}
-          </div>
+        <div class="wt-table-wrap">
+          <table class="wt-table">
+            <thead>
+              <tr><th>#</th><th>国家</th><th>入境人次</th><th>增速</th><th>核心亮点</th></tr>
+            </thead>
+            <tbody>
+              ${(ds.top10Inbound || []).map((x) => `
+                <tr>
+                  <td class="mono"><strong>${x.rank}</strong></td>
+                  <td><strong>${esc(x.zh)}</strong></td>
+                  <td class="mono">${esc(x.visitors)}</td>
+                  <td class="mono">${esc(x.growth)}</td>
+                  <td>${esc(x.note)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
         </div>
       `;
     }
@@ -1437,7 +1424,6 @@
         <div class="wt-subtabs">
           <button class="wt-subtab-btn ${sub === "top10" ? "active" : ""}" onclick="window.FinHubWorldTravel.setRankSub('top10')">🌍 全球入境 Top 10</button>
           <button class="wt-subtab-btn ${sub === "records" ? "active" : ""}" onclick="window.FinHubWorldTravel.setRankSub('records')">🏆 世界之最 & UNESCO 遗产</button>
-          <button class="wt-subtab-btn ${sub === "lgbtq" ? "active" : ""}" onclick="window.FinHubWorldTravel.setRankSub('lgbtq')">🏳️‍🌈 多元友好 & 骄傲月日历</button>
         </div>
         <button class="btn-mini" style="background:#24486E;color:#fff;border-color:#24486E;font-weight:700;" onclick="window.FinHubWorldTravel.openCreatorStudio('macro_topic','${sub === "records" ? "unesco" : sub}')">🎨 导出当前榜单海报</button>
       </div>
@@ -1562,7 +1548,7 @@
           </button>
           <button class="wt-domain-btn ${atlasState.domain === "rankings" ? "active" : ""}" onclick="window.FinHubWorldTravel.setDomain('rankings')">
             <span class="wt-d-title">🏆 全球榜单与世界之最</span>
-            <span class="wt-d-sub">入境Top10 · 世界奇观与UNESCO · 多元友好</span>
+            <span class="wt-d-sub">入境Top10 · 世界奇观与 UNESCO 遗产</span>
           </button>
           <button class="wt-domain-btn ${atlasState.domain === "hotels" ? "active" : ""}" onclick="window.FinHubWorldTravel.setDomain('hotels')">
             <span class="wt-d-title">🏨 酒店商业生态</span>
@@ -1570,8 +1556,8 @@
           </button>
           ${showSaunaAdmin ? `
             <button class="wt-domain-btn wt-domain-btn-admin ${atlasState.domain === "sauna" ? "active" : ""}" onclick="window.FinHubWorldTravel.setDomain('sauna')">
-              <span class="wt-d-title">🔒 全球三温暖地图 <span class="wt-sauna-tab-badge">ADMIN</span></span>
-              <span class="wt-d-sub">世界海外版 · 中国(港澳台/大陆分色) · 私有KV</span>
+              <span class="wt-d-title">🔒 多元旅行档案 <span class="wt-sauna-tab-badge">ADMIN</span></span>
+              <span class="wt-d-sub">三温暖地图 · 友好Top12 · 2027骄傲月组图</span>
             </button>
           ` : ""}
         </div>

@@ -45,7 +45,10 @@ async function call(handler, reqPath, { method = 'GET', headers = {}, body = nul
 async function run() {
   // 0. Ensure sauna dataset is NOT exposed under public/data/
   const pubDataFiles = fs.readdirSync(path.resolve('public/data'));
-  assert.ok(!pubDataFiles.some((f) => /sauna|bathhouse|lgbt/i.test(f)), 'Sauna data must NOT reside in public/data/');
+  assert.ok(!pubDataFiles.some((f) => /sauna|bathhouse|lgbt|pride/i.test(f)), 'Sauna/pride data must NOT reside in public/data/');
+  const wtJson = JSON.parse(fs.readFileSync(path.resolve('public/data/world_travel.json'), 'utf8'));
+  assert.equal(wtJson.lgbtqFriendly, undefined, 'lgbtqFriendly must be removed from public world_travel.json');
+  assert.equal(wtJson.prideCalendar, undefined, 'prideCalendar must be removed from public world_travel.json');
 
   // 1. Unauthenticated requests rejected with 401
   const rUnauth = await call(handleTravelSaunaRequest, '/api/travel/sauna-atlas');
@@ -258,6 +261,38 @@ async function run() {
   assert.ok(saunaClientSrc.includes('oncompositionend'), 'Input must bind compositionend');
   assert.ok(saunaClientSrc.includes('forExport'), 'Map SVG builders must support static export mode');
   assert.ok(saunaClientSrc.includes('drawGlobalPoster') && saunaClientSrc.includes('drawCityPoster'), 'Must support both global and single-city posters');
+
+  // 11. Verify admin-only Pride 2027 poster endpoint & migrated LGBTQ+ datasets
+  assert.equal(rAtlas.json.lgbtqFriendly.length, 12, 'Expected 12 LGBTQ+ friendly entries in admin API');
+  assert.equal(rAtlas.json.prideCalendar.length, 9, 'Expected 9 classic Pride calendar entries in admin API');
+  assert.equal(rAtlas.json.pride2027Pack.posters.length, 6, 'Expected 6 posters in 2027 Pride pack');
+  assert.equal(rAtlas.json.pride2027Pack.schedule.length, 12, 'Expected 12 schedule rows in 2027 Pride pack');
+
+  const rPosterUnauth = await call(handleTravelSaunaRequest, '/api/travel/pride-poster/P1_PRIDE');
+  assert.equal(rPosterUnauth.status, 401, 'Unauthenticated poster request must return 401');
+
+  const rPosterPro = await call(handleTravelSaunaRequest, '/api/travel/pride-poster/P1_PRIDE', {
+    headers: { Authorization: `Bearer ${rAct.json.token}` }
+  });
+  assert.equal(rPosterPro.status, 401, 'Non-admin Pro user must not access Pride poster');
+
+  // Put binary mock into KV and fetch as admin
+  const fakeBytes = new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4]).buffer;
+  const origGet = env.MARKET_KV.get.bind(env.MARKET_KV);
+  env.MARKET_KV.get = async (k, opts) => {
+    if (k === 'admin:pride2027:P1_PRIDE' && opts?.type === 'arrayBuffer') return fakeBytes;
+    return origGet(k, opts);
+  };
+  const posterUrl = new URL('https://finhub.test/api/travel/pride-poster/P1_PRIDE');
+  const posterRes = await handleTravelSaunaRequest(
+    new Request(posterUrl.toString(), { headers: authHeader }),
+    env,
+    posterUrl
+  );
+  assert.equal(posterRes.status, 200);
+  assert.equal(posterRes.headers.get('Content-Type'), 'image/webp');
+  assert.equal(posterRes.headers.get('Cache-Control'), 'private, no-store');
+  env.MARKET_KV.get = origGet;
 
   console.log(
     `[OK] verify_travel_sauna_api passed: ${stats.worldCountries} world countries, ${stats.worldCities} world cities, ${stats.chinaHmtCities} HMT cities, ${stats.chinaMainlandCities} mainland cities, auth/KV CRUD/isolation verified.`

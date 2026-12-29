@@ -24972,42 +24972,7 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
           </div>
         `;
       } else if (wt.tab === "lgbtq") {
-        bodyHtml = `
-          <div style="background:linear-gradient(90deg,rgba(228,3,3,0.08),rgba(255,140,0,0.08),rgba(255,237,0,0.08),rgba(0,128,38,0.08),rgba(36,64,142,0.08),rgba(115,41,130,0.08));border:1px solid var(--border-hairline);border-radius:6px;padding:10px 13px;margin-bottom:12px;font-size:12px;line-height:1.55;">
-            <strong>🏳️‍🌈 全球同志友好旅行与骄傲月指南：</strong>基于 Spartacus Gay Travel Index 与 Equaldex 公开平权/安全指标整理，覆盖全球 Top 12 高安全包容目的地及全年 9 大标志性 Pride 大游行时间表。
-          </div>
-          <div style="margin-bottom:14px;">
-            <strong style="font-size:13.5px;display:block;margin-bottom:8px;">🌍 全球 LGBTQ+ 友好国家 / 地区 Top 12</strong>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">
-              ${(ds.lgbtqFriendly || []).map(g => `
-                <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid #6D28D9;border-radius:5px;padding:9px 11px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <strong style="font-size:14px;">#${g.rank} ${g.zh}</strong>
-                    <span class="mono" style="font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;background:rgba(46,107,94,0.12);color:#2E6B5E;">友好 ${g.score}分 · 安全:${g.safety}</span>
-                  </div>
-                  <div style="font-size:11px;color:#24486E;font-weight:600;margin-top:4px;">⚖ ${g.legal}</div>
-                  <div style="font-size:11px;color:var(--ink-secondary);margin-top:3px;">📍 地标街区：${g.hub}</div>
-                  <div style="font-size:11px;color:var(--ink-muted);margin-top:3px;">${g.note}</div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-          <div>
-            <strong style="font-size:13.5px;display:block;margin-bottom:8px;">🎉 全年全球骄傲月（Pride Month）大游行日历</strong>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;">
-              ${(ds.prideCalendar || []).map(p => `
-                <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:5px;padding:9px 11px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-                    <span class="mono" style="background:#B64336;color:#fff;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:3px;">${p.month} · ${p.city}</span>
-                    <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${p.scale}</span>
-                  </div>
-                  <strong style="font-size:12.5px;">${p.event}</strong>
-                  <div style="font-size:11px;color:var(--ink-secondary);margin-top:3px;line-height:1.45;">${p.highlight}</div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        `;
+        bodyHtml = `<div style="padding:20px;text-align:center;border:1px dashed var(--border-hairline);border-radius:6px;color:var(--ink-muted);font-size:12.5px;">🔒 该内容（全球同志友好城市与骄傲月日历）已升级为仅管理员可见，请解锁 ADMIN 模式后从旅行档案「多元旅行档案」进入。</div>`;
       } else if (wt.tab === "hotels") {
         const hs = wt.hotelSort || "rooms";
         const hList = (ds.top10Hotels || []).slice().sort((a, b) => hs === "rev" ? b.revBn - a.revBn : (hs === "hotels" ? b.hotels - a.hotels : b.rooms10k - a.rooms10k));
@@ -25365,6 +25330,9 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
           ],
           narration: "2026年度全球最佳旅行目的地：短途高性价比首选日本金泽、泰国清迈与云南腾冲，长途自然奇观聚焦冰岛极光与新西兰南岛。"
         };
+      }
+      if (topicKey === "lgbtq" && !(window.FinHubBilling && window.FinHubBilling.isAdmin && window.FinHubBilling.isAdmin())) {
+        topicKey = "top10";
       }
       if (topicKey === "lgbtq") {
         const list = (ds.lgbtqFriendly || []).slice(0, 10);

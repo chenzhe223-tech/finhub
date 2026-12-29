@@ -63,6 +63,7 @@
     data: null,
     worldMap: null,
     chinaMap: null,
+    viewTab: "map",        // "map" | "pride"
     region: "world",       // "world" | "china"
     chinaSub: "all",       // "all" | "hmt" | "mainland"
     continent: "all",
@@ -74,7 +75,11 @@
     selectedCityId: "",
     addFormOpen: false,
     editingNoteVenueId: "",
-    saving: false
+    saving: false,
+    prideBlobUrls: {},     // slug -> objectURL (admin-only authenticated fetch)
+    prideLoading: {},      // slug -> boolean
+    prideErrors: {},       // slug -> string
+    lightboxSlug: ""
   };
 
   let isSearchComposing = false;
@@ -126,6 +131,15 @@
   }
 
   function clearCache() {
+    if (typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
+      Object.values(saunaState.prideBlobUrls || {}).forEach((u) => {
+        try { URL.revokeObjectURL(u); } catch {}
+      });
+    }
+    saunaState.prideBlobUrls = {};
+    saunaState.prideLoading = {};
+    saunaState.prideErrors = {};
+    saunaState.lightboxSlug = "";
     saunaState.data = null;
     saunaState.loaded = false;
     saunaState.loading = false;
@@ -135,6 +149,7 @@
     saunaState.editingNoteVenueId = "";
     posterState.open = false;
     renderPosterModalDom();
+    renderLightboxDom();
   }
 
   function triggerParentRender() {
@@ -664,6 +679,191 @@
     if (clearBtn) clearBtn.style.display = saunaState.query.trim() ? "inline-flex" : "none";
   }
 
+  async function fetchPridePostersIfNeeded() {
+    if (!isAdminActive() || !saunaState.data?.pride2027Pack) return;
+    const token = getAuthToken();
+    const list = saunaState.data.pride2027Pack.posters || [];
+    for (const p of list) {
+      if (saunaState.prideBlobUrls[p.slug] || saunaState.prideLoading[p.slug] || saunaState.prideErrors[p.slug]) continue;
+      saunaState.prideLoading[p.slug] = true;
+      fetch(`/api/travel/pride-poster/${encodeURIComponent(p.slug)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store"
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          if (!isAdminActive()) return;
+          saunaState.prideBlobUrls[p.slug] = URL.createObjectURL(blob);
+        })
+        .catch((err) => {
+          saunaState.prideErrors[p.slug] = err?.message || "加载失败";
+        })
+        .finally(() => {
+          saunaState.prideLoading[p.slug] = false;
+          triggerParentRender();
+        });
+    }
+  }
+
+  function renderLightboxDom() {
+    if (typeof document === "undefined") return;
+    let lb = document.getElementById("wt-pride-lightbox");
+    const slug = saunaState.lightboxSlug;
+    if (!slug || !isAdminActive()) {
+      if (lb) lb.remove();
+      return;
+    }
+    const pack = saunaState.data?.pride2027Pack;
+    const item = (pack?.posters || []).find((x) => x.slug === slug);
+    const url = saunaState.prideBlobUrls[slug];
+    if (!item || !url) {
+      if (lb) lb.remove();
+      return;
+    }
+    if (!lb) {
+      lb = document.createElement("div");
+      lb.id = "wt-pride-lightbox";
+      lb.className = "wt-sauna-modal-backdrop";
+      document.body.appendChild(lb);
+    }
+    lb.innerHTML = `
+      <div class="wt-sauna-modal-box" style="max-width:760px;">
+        <div class="wt-sauna-modal-head">
+          <div>
+            <strong>${esc(item.title)}</strong>
+            <span class="mono" style="font-size:11px;color:var(--ink-muted);margin-left:8px;">P${item.page}/6 · 3:4 微信贴图标准版</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <a class="btn-mini" style="background:#B64336;color:#fff;border-color:#B64336;font-weight:700;text-decoration:none;" href="${esc(url)}" download="${esc(item.slug)}.webp">⬇ 下载图片</a>
+            <button class="btn-mini" onclick="window.FinHubTravelSauna.closeLightbox()">✕ 关闭</button>
+          </div>
+        </div>
+        <div style="padding:14px;display:flex;justify-content:center;background:var(--bg-canvas);">
+          <img src="${esc(url)}" alt="${esc(item.title)}" style="max-height:74vh;width:auto;border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,0.22);" />
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAdminSubtabsHtml() {
+    return `
+      <div class="wt-subtabs" style="margin-bottom:2px;">
+        <button class="wt-subtab-btn ${saunaState.viewTab === "map" ? "active" : ""}" style="${saunaState.viewTab === "map" ? "background:#6D28D9;color:#fff;border-color:#6D28D9;" : ""}" onclick="window.FinHubTravelSauna.setViewTab('map')">🗺 全球与中国三温暖地图</button>
+        <button class="wt-subtab-btn ${saunaState.viewTab === "pride" ? "active" : ""}" style="${saunaState.viewTab === "pride" ? "background:#B64336;color:#fff;border-color:#B64336;" : ""}" onclick="window.FinHubTravelSauna.setViewTab('pride')">🏳️‍🌈 友好国家 Top 12 & 2027 骄傲月日历（6张组图）</button>
+      </div>
+    `;
+  }
+
+  function renderPrideAndFriendlyTab() {
+    fetchPridePostersIfNeeded();
+    const pack = saunaState.data?.pride2027Pack || { posters: [], schedule: [] };
+    const friendly = saunaState.data?.lgbtqFriendly || [];
+    const classic = saunaState.data?.prideCalendar || [];
+
+    return `
+      <div class="wt-sauna-wrap">
+        <div class="wt-sauna-head" style="border-left-color:#B64336;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:15.5px;">🏳️‍🌈 《2027 全年全球骄傲月大游行日历》& 全球友好国家 Top 12</strong>
+              <span class="wt-sauna-admin-pill">ADMIN ONLY</span>
+            </div>
+            <div style="font-size:11px;color:var(--ink-secondary);margin-top:3px;">${esc(pack.subtitle || "已全部迁移至服务端鉴权下发，普通访客与 Pro 会员不可见。")}</div>
+          </div>
+          <button class="btn-mini" style="background:#24486E;color:#fff;border-color:#24486E;font-weight:700;" onclick="window.FinHubTravelSauna.copyPrideCaption()">📋 复制发布标题与标签</button>
+        </div>
+
+        ${renderAdminSubtabsHtml()}
+
+        <div class="wt-pride-gallery-grid">
+          ${(pack.posters || []).map((p) => {
+            const url = saunaState.prideBlobUrls[p.slug];
+            const err = saunaState.prideErrors[p.slug];
+            return `
+              <div class="wt-pride-card">
+                <div class="wt-pride-img-wrap" ${url ? `onclick="window.FinHubTravelSauna.openLightbox('${esc(p.slug)}')"` : ""}>
+                  ${url
+                    ? `<img src="${esc(url)}" alt="${esc(p.title)}" class="wt-pride-img" />`
+                    : (err
+                      ? `<div class="wt-pride-placeholder">⚠️ 图片未加载（${esc(err)}）</div>`
+                      : `<div class="wt-pride-placeholder">⏳ 鉴权读取中...</div>`)}
+                  <span class="wt-pride-page-badge">P${p.page} / 6</span>
+                </div>
+                <div class="wt-pride-meta">
+                  <strong>${esc(p.title)}</strong>
+                  <span>${esc(p.caption)}</span>
+                  ${url ? `<div style="display:flex;gap:5px;margin-top:4px;"><button class="btn-mini" onclick="window.FinHubTravelSauna.openLightbox('${esc(p.slug)}')">🔍 放大</button><a class="btn-mini" style="text-decoration:none;" href="${esc(url)}" download="${esc(p.slug)}.webp">⬇ 下载</a></div>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="wt-sauna-group-wrap">
+          <div class="wt-sauna-group-title" style="color:#B64336;border-bottom-color:rgba(182,67,54,0.28);">
+            📅 2027 全年全球骄傲月大游行日程核验表（区分已确认与按传统惯例预计）
+          </div>
+          <div class="wt-table-wrap">
+            <table class="wt-table">
+              <thead>
+                <tr><th>季度</th><th>城市</th><th>日期</th><th>状态</th><th>说明</th></tr>
+              </thead>
+              <tbody>
+                ${(pack.schedule || []).map((row) => `
+                  <tr>
+                    <td class="mono"><strong>${esc(row.quarter)}</strong></td>
+                    <td><strong>${esc(row.city)}</strong></td>
+                    <td class="mono">${esc(row.date)}</td>
+                    <td><span class="wt-sauna-badge" style="background:${row.status === "confirmed" ? "#15803D" : "#B45309"};">${row.status === "confirmed" ? "已确认" : "惯例预计"}</span></td>
+                    <td>${esc(row.note)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="wt-sauna-group-wrap">
+          <div class="wt-sauna-group-title" style="color:#6D28D9;border-bottom-color:rgba(109,40,217,0.28);">
+            🌍 全球同志友好国家 / 地区 Top 12（仅管理员可见）
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">
+            ${friendly.map((g) => `
+              <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-left:3px solid #6D28D9;border-radius:5px;padding:9px 11px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:14px;">#${g.rank} ${esc(g.zh)}</strong>
+                  <span class="mono" style="font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;background:rgba(46,107,94,0.12);color:#2E6B5E;">友好 ${g.score}分 · 安全:${esc(g.safety)}</span>
+                </div>
+                <div style="font-size:11px;color:#24486E;font-weight:600;margin-top:4px;">⚖ ${esc(g.legal)}</div>
+                <div style="font-size:11px;color:var(--ink-secondary);margin-top:3px;">📍 地标街区：${esc(g.hub)}</div>
+                <div style="font-size:11px;color:var(--ink-muted);margin-top:3px;">${esc(g.note)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        ${classic.length ? `
+          <div class="wt-sauna-group-wrap">
+            <div class="wt-sauna-group-title">🎉 经典骄傲月游行亮点速览</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;">
+              ${classic.map((p) => `
+                <div style="background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:5px;padding:9px 11px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                    <span class="mono" style="background:#B64336;color:#fff;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:3px;">${esc(p.month)} · ${esc(p.city)}</span>
+                    <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${esc(p.scale)}</span>
+                  </div>
+                  <strong style="font-size:12.5px;">${esc(p.event)}</strong>
+                  <div style="font-size:11px;color:var(--ink-secondary);margin-top:3px;line-height:1.45;">${esc(p.highlight)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
   function render() {
     if (!isAdminActive()) {
       clearCache();
@@ -671,7 +871,7 @@
     }
     if (!saunaState.loaded && !saunaState.error) {
       ensureLoaded();
-      return `<div class="wt-sauna-locked">⏳ 正在通过管理员令牌校验并加载全球三温暖档案...</div>`;
+      return `<div class="wt-sauna-locked">⏳ 正在通过管理员令牌校验并加载全球多元旅行档案...</div>`;
     }
     if (saunaState.error) {
       return `
@@ -680,6 +880,9 @@
           <button class="btn-mini" style="margin-top:8px;" onclick="window.FinHubTravelSauna.reload()">重新加载</button>
         </div>
       `;
+    }
+    if (saunaState.viewTab === "pride") {
+      return renderPrideAndFriendlyTab();
     }
 
     const stats = saunaState.data?.stats || {};
@@ -720,6 +923,8 @@
             </button>
           </div>
         </div>
+
+        ${renderAdminSubtabsHtml()}
 
         <div id="wt-sauna-kpi-bar" class="wt-sauna-kpi-bar">
           ${renderKpiBarHtml(stats, filteredCities, totalVisited)}
@@ -1772,6 +1977,28 @@
     closePoster,
     setPosterOpt,
     downloadPosterPng,
+    setViewTab: (tab) => {
+      saunaState.viewTab = tab === "pride" ? "pride" : "map";
+      triggerParentRender();
+    },
+    openLightbox: (slug) => {
+      saunaState.lightboxSlug = slug || "";
+      renderLightboxDom();
+    },
+    closeLightbox: () => {
+      saunaState.lightboxSlug = "";
+      renderLightboxDom();
+    },
+    copyPrideCaption: () => {
+      const pack = saunaState.data?.pride2027Pack;
+      if (!pack) return;
+      const txt = `${pack.title}\n\n${pack.hashtags || ""}`;
+      if (navigator?.clipboard?.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast("已复制 18 字标题与标签")).catch(() => toast("复制失败，请手动复制"));
+      } else {
+        toast("当前环境不支持一键复制");
+      }
+    },
     toggleFlag,
     setStatusOverride,
     openNoteEditor,

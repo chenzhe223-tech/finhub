@@ -9,10 +9,19 @@
  */
 
 import { verifyAdminSessionToken } from './billing-api.js';
-import { SAUNA_ATLAS_META, WORLD_SAUNA_COUNTRIES, CHINA_SAUNA_CITIES } from './travel-sauna-data.js';
+import {
+  SAUNA_ATLAS_META,
+  WORLD_SAUNA_COUNTRIES,
+  CHINA_SAUNA_CITIES,
+  LGBTQ_FRIENDLY_TOP12,
+  PRIDE_CALENDAR_CLASSIC,
+  PRIDE_2027_PACK
+} from './travel-sauna-data.js';
 
 const KV_OVERRIDES_KEY = 'admin:sauna_overrides_v1';
 const KV_CUSTOM_KEY = 'admin:sauna_custom_venues_v1';
+const KV_PRIDE_POSTER_PREFIX = 'admin:pride2027:';
+const VALID_PRIDE_SLUGS = new Set(PRIDE_2027_PACK.posters.map((p) => p.slug));
 const VALID_TYPES = new Set(['sauna', 'bathhouse', 'onsen', 'cruise', 'bear', 'spa', 'hub']);
 const VALID_STATUS_OVERRIDES = new Set(['', 'classic', 'active_known', 'verify_before_go', 'closed']);
 const MAX_NOTE_LEN = 600;
@@ -98,10 +107,12 @@ function cleanStr(val, maxLen = 120) {
 
 export async function handleTravelSaunaRequest(request, env, url) {
   const path = url.pathname;
+  const isPosterRoute = path.startsWith('/api/travel/pride-poster/');
   const isTarget =
     path === '/api/travel/sauna-atlas' ||
     path === '/api/travel/sauna-overrides' ||
-    path === '/api/travel/sauna-custom-venue';
+    path === '/api/travel/sauna-custom-venue' ||
+    isPosterRoute;
 
   if (!isTarget) return null;
 
@@ -114,6 +125,27 @@ export async function handleTravelSaunaRequest(request, env, url) {
     return jsonResponse({ ok: false, code: auth.code, error: auth.error }, auth.status);
   }
 
+  if (isPosterRoute && request.method === 'GET') {
+    const slug = path.replace('/api/travel/pride-poster/', '').trim();
+    if (!VALID_PRIDE_SLUGS.has(slug)) {
+      return jsonResponse({ ok: false, code: 'NOT_FOUND', error: 'Unknown poster slug' }, 404);
+    }
+    if (!env?.MARKET_KV) {
+      return jsonResponse({ ok: false, code: 'KV_UNAVAILABLE', error: 'MARKET_KV binding missing' }, 503);
+    }
+    const bytes = await env.MARKET_KV.get(`${KV_PRIDE_POSTER_PREFIX}${slug}`, { type: 'arrayBuffer' });
+    if (!bytes) {
+      return jsonResponse({ ok: false, code: 'POSTER_NOT_UPLOADED', error: 'Poster image not found in KV' }, 404);
+    }
+    return new Response(bytes, {
+      status: 200,
+      headers: corsHeaders({
+        'Content-Type': 'image/webp',
+        'Cache-Control': 'private, no-store'
+      })
+    });
+  }
+
   if (path === '/api/travel/sauna-atlas' && request.method === 'GET') {
     const { overrides, customVenues } = await loadKvState(env);
     return jsonResponse({
@@ -121,6 +153,9 @@ export async function handleTravelSaunaRequest(request, env, url) {
       meta: SAUNA_ATLAS_META,
       worldCountries: WORLD_SAUNA_COUNTRIES,
       chinaCities: CHINA_SAUNA_CITIES,
+      lgbtqFriendly: LGBTQ_FRIENDLY_TOP12,
+      prideCalendar: PRIDE_CALENDAR_CLASSIC,
+      pride2027Pack: PRIDE_2027_PACK,
       overrides,
       customVenues,
       kvAvailable: Boolean(env?.MARKET_KV),

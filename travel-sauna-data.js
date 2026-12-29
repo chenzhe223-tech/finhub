@@ -1706,3 +1706,60 @@ export const CHINA_SAUNA_CITIES = [
     ]
   }
 ];
+
+// ========================= 仅管理员可见：全球同志友好 Top 12 & 2027 骄傲月日历 =========================
+export const LGBTQ_FRIENDLY_TOP12 = [
+  { rank: 1, code: 'CA', zh: '加拿大', score: 96, legal: '同性婚姻合法 (2005) · 全面反歧视法', safety: '极高', hub: '多伦多 Church-Wellesley / 蒙特利尔 Village', note: '全球平权立法最完善，多元包容氛围深入日常' },
+  { rank: 2, code: 'ES', zh: '西班牙', score: 95, legal: '同性婚姻合法 (2005) · 欧盟友好标杆', safety: '极高', hub: '马德里 Chueca / 巴塞罗那 Sitges / 大加那利岛', note: '欧洲最具活力的酷儿海滩与艺术社交圣地' },
+  { rank: 3, code: 'PT', zh: '葡萄牙', score: 94, legal: '同性婚姻合法 (2010) · 宪法反歧视', safety: '极高', hub: '里斯本 Príncipe Real / 波尔图', note: '温和松弛的南欧氛围，安全感与性价比兼得' },
+  { rank: 4, code: 'DE', zh: '德国', score: 93, legal: '同性婚姻合法 (2017) · 性别自决法', safety: '极高', hub: '柏林 Schöneberg / 科隆', note: '柏林拥有百年酷儿历史与世界级先锋夜文化' },
+  { rank: 5, code: 'NL', zh: '荷兰', score: 93, legal: '全球首个同性婚姻合法国 (2001)', safety: '极高', hub: '阿姆斯特丹 Reguliersdwarsstraat', note: '全球平权先驱，8月运河大游行独一无二' },
+  { rank: 6, code: 'IS', zh: '冰岛', score: 94, legal: '同性婚姻合法 (2010) · 极高社会接纳', safety: '极高', hub: '雷克雅未克彩虹街 Skólavörðustígur', note: '城市主干道永久涂刷彩虹路面，全球最安全国度之一' },
+  { rank: 7, code: 'AU', zh: '澳大利亚', score: 92, legal: '同性婚姻合法 (2017) · 全面平权保护', safety: '极高', hub: '悉尼 Oxford Street / 墨尔本 Fitzroy', note: '南半球最具影响力的悉尼 Mardi Gras 嘉年华' },
+  { rank: 8, code: 'NZ', zh: '新西兰', score: 92, legal: '同性婚姻合法 (2013) · 亚太先驱', safety: '极高', hub: '奥克兰 K Road / 皇后镇冬季骄傲周', note: '自然户外与友善社区结合，皇后镇冬季 Pride 特色十足' },
+  { rank: 9, code: 'TW', zh: '中国台湾', score: 91, legal: '亚洲首个婚姻平权地区 (2019)', safety: '极高', hub: '台北西门红楼 · 东区 · 凯达格兰大道', note: '每年10月举办亚洲规模最大同志大游行，中文无障碍' },
+  { rank: 10, code: 'TH', zh: '泰国', score: 89, legal: '东南亚首个婚姻平权国 (2025正式生效)', safety: '高', hub: '曼谷 Silom 是隆路 / 普吉芭东 / 芭提雅', note: '免签直飞+极高包容度，亚洲多元友好旅行性价比之王' },
+  { rank: 11, code: 'SE', zh: '瑞典', score: 93, legal: '同性婚姻合法 (2009) · 北欧典范', safety: '极高', hub: '斯德哥尔摩 Södermalm', note: '北欧设计与平权文化典范，夏季斯德哥尔摩骄傲周极美' },
+  { rank: 12, code: 'JP', zh: '日本', score: 82, legal: '多地推行同性伴侣制度 · 治安极佳', safety: '极高', hub: '东京新宿二丁目 / 大阪堂山町', note: '新宿二丁目汇聚数百家主题小酒馆，安全有序礼貌克制' }
+];
+
+export const PRIDE_CALENDAR_CLASSIC = [
+  { month: '2–3月', city: '悉尼', event: 'Sydney Gay & Lesbian Mardi Gras', scale: '约 30 万人', highlight: '南半球盛夏夜间花车大游行，视觉华丽度全球前三' },
+  { month: '6月初', city: '曼谷', event: 'Bangkok Pride Festival', scale: '约 20 万人', highlight: '拉玛一世路巨幅彩虹旗巡游，东南亚最热烈的平权庆典' },
+  { month: '6月中', city: '旧金山', event: 'San Francisco Pride', scale: '超 100 万人', highlight: '彩虹旗诞生地与卡斯特罗街区，历史底蕴最深厚' },
+  { month: '6月底', city: '纽约', event: 'NYC Pride March (石墙纪念)', scale: '超 200 万人', highlight: '现代骄傲月发源地，第五大道至石墙酒吧盛大巡游' },
+  { month: '6月底', city: '马德里', event: 'MADO Madrid Orgullo', scale: '超 150 万人', highlight: '欧洲规模最大骄傲周，高跟鞋赛跑与全城露天音乐会' },
+  { month: '6月底', city: '伦敦', event: 'Pride in London', scale: '约 150 万人', highlight: '海德公园至特拉法加广场，Soho 区全天街头嘉年华' },
+  { month: '7月底', city: '柏林', event: 'Berlin CSD (Christopher Street Day)', scale: '约 50 万人', highlight: '电音花车穿过勃兰登堡门与胜利纪念柱，极具先锋感' },
+  { month: '8月初', city: '阿姆斯特丹', event: 'Amsterdam Canal Parade (运河游行)', scale: '约 50 万人', highlight: '全球唯一水上船队大游行，80 艘主题游船穿行百年运河' },
+  { month: '10月底', city: '台北', event: '台湾同志大游行 (Taiwan Pride)', scale: '约 18 万人', highlight: '亚洲最大规模平权游行，秋高气爽、美食夜市一站体验' }
+];
+
+export const PRIDE_2027_PACK = {
+  title: '2027全球骄傲游行日历，收藏这一套！',
+  subtitle: '6 张 3:4 微信贴图标准版（1080×1440 · Plan B V4.1 官方徽标 + 尾页二维码）',
+  hashtags: '#2027旅行计划 #骄傲月 #Pride2027 #全球旅行日历 #悉尼MardiGras #阿姆斯特丹运河游行 #台北同志游行 #DAVYLAB',
+  posters: [
+    { slug: 'P1_PRIDE',    page: 1, title: '封面 · PRIDE 2027',              caption: '2027 全球骄傲游行日历 · WORLD CALENDAR' },
+    { slug: 'P2_SYDNEY',   page: 2, title: 'Q1 · 悉尼 SYDNEY',               caption: '3.6 悉尼：南半球最燃夜游（已确认）' },
+    { slug: 'P3_JUNE',     page: 3, title: 'Q2 · 5-6月 PRIDE MONTH',         caption: '圣保罗 · 东京 · 都灵 · 旧金山 · 纽约' },
+    { slug: 'P4_CANAL',    page: 4, title: 'Q3 · 7-8月 EUROPEAN SUMMER',     caption: '伦敦 · 马德里 · 柏林 · 阿姆斯特丹运河游行' },
+    { slug: 'P5_AUTUMN',   page: 5, title: 'Q4 · 10-11月 AUTUMN FINALE',     caption: '台北 10.30 · 布宜诺斯艾利斯 11.06' },
+    { slug: 'P6_CALENDAR', page: 6, title: '尾页 · 全年日历清单 + 官方二维码', caption: '收藏 · 转发 · 关注 DAVYLAB（SAVE FOR 2027）' }
+  ],
+  schedule: [
+    { quarter: 'Q1', city: '悉尼 Sydney',             date: '2027-03-06',    status: 'confirmed', note: 'Sydney Gay & Lesbian Mardi Gras' },
+    { quarter: 'Q2', city: '圣保罗 São Paulo',        date: '2027-05-30',    status: 'estimated', note: '按圣体节周末惯例预计' },
+    { quarter: 'Q2', city: '东京 Tokyo',              date: '2027-06-06',    status: 'confirmed', note: 'Tokyo Pride / Rainbow Pride' },
+    { quarter: 'Q2', city: '都灵 Torino',             date: '2027-06-26',    status: 'confirmed', note: 'Torino Pride' },
+    { quarter: 'Q2', city: '旧金山 San Francisco',    date: '2027-06-26~27', status: 'confirmed', note: 'San Francisco Pride' },
+    { quarter: 'Q2', city: '纽约 New York',           date: '2027-06-27',    status: 'estimated', note: '按六月最后周日惯例预计' },
+    { quarter: 'Q3', city: '伦敦 London',             date: '2027-07-03',    status: 'confirmed', note: 'Pride in London' },
+    { quarter: 'Q3', city: '马德里 Madrid',           date: '2027-07-03',    status: 'estimated', note: '按七月初周六惯例预计' },
+    { quarter: 'Q3', city: '柏林 Berlin',             date: '2027-07-24',    status: 'estimated', note: '按七月下旬周六 CSD 惯例预计' },
+    { quarter: 'Q3', city: '阿姆斯特丹 Amsterdam',    date: '2027-08-07',    status: 'estimated', note: '按八月首个周六运河游行预计' },
+    { quarter: 'Q4', city: '台北 Taipei',             date: '2027-10-30',    status: 'estimated', note: '按十月最后周六惯例预计' },
+    { quarter: 'Q4', city: '布宜诺斯艾利斯 Buenos Aires', date: '2027-11-06', status: 'estimated', note: '按十一月初周六惯例预计' }
+  ]
+};
+
