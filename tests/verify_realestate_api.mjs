@@ -44,7 +44,8 @@ for (const reqId of requiredCities) {
 const yrdIds = chinaData.cities.filter((c) => c.inYrd).map((c) => c.id);
 assert.deepEqual(yrdIds.sort(), ['hangzhou', 'nanjing', 'shanghai', 'suzhou', 'wuxi'], 'YRD cities must match 5-city core');
 
-assert.equal(chinaData.national.foreclosure5y.years.length, 6, 'National foreclosure must cover 2021-2026YTD');
+assert.equal(chinaData.national.foreclosure5y.years.length, 11, 'National foreclosure must cover 2016-2026YTD (11 periods)');
+assert.equal(chinaData.national.foreclosure5y.years[0], '2016', 'National foreclosure must start at fixed 2016 baseline');
 assert.equal(chinaData.national.landAuction.length, 11, 'National land auction must cover 2016-2026YTD (11 periods)');
 assert.equal(chinaData.national.landAuction[0].period, '2016', 'National land auction must start at fixed 2016 baseline');
 assert.equal(chinaData.national.lpr5ySeries.length, 11, 'National LPR series must cover 2016-2026YTD (11 periods)');
@@ -131,7 +132,7 @@ for (const city of chinaData.cities) {
   assert.ok(city.policy.easingScore >= 0 && city.policy.easingScore <= 100, `${city.id} policy score valid`);
   assert.equal(city.price5y.newPrice.length, 11, `${city.id} newPrice must have 11 points (2016-2026YTD)`);
   assert.equal(city.price5y.resalePrice.length, 11, `${city.id} resalePrice must have 11 points (2016-2026YTD)`);
-  assert.equal(city.foreclosure5y.listedSets.length, 6, `${city.id} foreclosure listedSets must have 6 points`);
+  assert.equal(city.foreclosure5y.listedSets.length, 11, `${city.id} foreclosure listedSets must have 11 points (2016-2026YTD)`);
   assert.equal(city.fundamentals10y.years.length, 11, `${city.id} fundamentals10y must have 11 points`);
   assert.equal(city.fundamentals10y.newStartsWanSqm.length, 11, `${city.id} newStartsWanSqm must have 11 points`);
   assert.equal(city.fundamentals10y.reInvestmentYi.length, 11, `${city.id} reInvestmentYi must have 11 points`);

@@ -391,6 +391,9 @@
             <button class="${colorMode === 'price' ? 'active' : ''}" onclick="FinHubRealEstate.setState({mapColorMode:'price'})">${zh ? '按均价着色' : 'By Price'}</button>
             <button class="${colorMode === 'yoy' ? 'active' : ''}" onclick="FinHubRealEstate.setState({mapColorMode:'yoy'})">${zh ? '按涨跌着色' : 'By YoY'}</button>
           </div>
+          <button class="fhcm-refresh-btn" onclick="FinHubRealEstate.refreshLive(true)" ${opts.loadingLive ? 'disabled' : ''}>
+            ${opts.loadingLive ? '⏳' : '🔄'} ${zh ? '刷新实采' : 'Refresh'}
+          </button>
           <button class="fhcm-export-btn" onclick="FinHubRealEstate.openPoster('china_city_price_map','${esc(city.id)}')">
             📸 ${zh ? `导出${city.zh}房价地图海报` : `Export ${city.en} Map Poster`}
           </button>
@@ -534,6 +537,9 @@
           <div class="fhcm-foot-meta">
             <span>${esc(stats.mapNoteZh || '数据口径：FinHub 房产参考均价（元/㎡）× 近1年涨跌幅')}</span>
             <span>FinHub · By DAVYLAB</span>
+          </div>
+          <div class="fhcm-foot-meta">
+            <span>${zh ? '数据集采来源：' : 'Data Sources: '}${esc(opts.sourceNote || '国家统计局70城接口(/api/real-estate LIVE) · 财政部/自然资源部 · 阿里法拍/CRIC/中指基准')}${opts.updatedAt ? ` · ${zh ? '更新于' : 'Synced'} ${esc(opts.updatedAt)}` : ''}</span>
           </div>
           <div class="fhcm-foot-risk">${zh ? RISK_NOTICE_ZH : RISK_NOTICE_EN}</div>
         </div>
@@ -860,6 +866,8 @@
     const customTitle = String(opts.customTitle || '').trim();
     const customSub = String(opts.customSubtitle || '').trim();
     const customFooter = String(opts.footerNote || '').trim();
+    const sourceNote = String(opts.sourceNote || '国家统计局70城与开发投资接口(/api/real-estate LIVE) · 财政部/自然资源部 · CRIC/中指基准').trim();
+    const updatedAt = String(opts.updatedAt || '').trim();
 
     const W = isWechat34 ? 1080 : (isSquare ? 1080 : 1120);
     const padX = isWechat34 ? 42 : 48;
@@ -879,8 +887,8 @@
     const rowH = isWechat34 ? (half > 6 ? 34 : 38) : (half > 8 ? 42 : 48);
     const rankCardHeadH = isWechat34 ? 66 : 78;
     const rankCardH = rankCardHeadH + half * rowH + 18;
-    const qrFooterExtra = showQr ? 68 : 0;
-    const footerH = (isWechat34 ? 76 : 86) + qrFooterExtra;
+    const qrFooterExtra = showQr ? 74 : 0;
+    const footerH = (isWechat34 ? 94 : 104) + qrFooterExtra;
 
     const gap1 = isWechat34 ? 14 : 20;
     const gap2 = isWechat34 ? 14 : 22;
@@ -1355,8 +1363,10 @@
     ctx.lineTo(padX + innerW, y);
     ctx.stroke();
 
+    const provenanceLine = `集采来源：${sourceNote}${updatedAt ? ` · 同步 ${updatedAt}` : ''}`;
+
     if (showQr) {
-      const qrSize = 58;
+      const qrSize = 62;
       const qrX = padX + innerW - qrSize;
       const qrY = y + 10;
       cRoundRect(ctx, qrX - 3, qrY - 3, qrSize + 6, qrSize + 6, 6);
@@ -1378,34 +1388,44 @@
       ctx.textBaseline = 'middle';
       ctx.fillStyle = MAP_THEME.ink;
       ctx.font = '700 13px "PingFang SC", sans-serif';
-      ctx.fillText('收藏 · 转发 · 关注 DAVYLAB 公众号，获取更多城市房产图鉴', padX, y + 25);
+      ctx.fillText('收藏 · 转发 · 关注 DAVYLAB 公众号，获取更多城市房产图鉴', padX, y + 22);
 
       ctx.fillStyle = MAP_THEME.sub;
-      ctx.font = '500 11.5px "PingFang SC", sans-serif';
+      ctx.font = '500 11px "PingFang SC", sans-serif';
       const noteText = customFooter || `${stats.mapNoteZh || '参考均价（元/㎡）× 近1年涨跌'} · By DAVYLAB`;
-      ctx.fillText(noteText, padX, y + 48, innerW - qrSize - 24);
+      ctx.fillText(noteText, padX, y + 43, innerW - qrSize - 24);
+
+      ctx.fillStyle = '#7D766A';
+      ctx.font = '500 10.5px "PingFang SC", sans-serif';
+      ctx.fillText(provenanceLine, padX, y + 63, innerW - qrSize - 24);
 
       ctx.fillStyle = '#736C60';
       ctx.font = '500 11px "PingFang SC", sans-serif';
-      ctx.fillText(RISK_NOTICE_ZH, padX, y + 84, innerW);
+      ctx.fillText(RISK_NOTICE_ZH, padX, y + 92, innerW);
     } else {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = MAP_THEME.sub;
       ctx.font = '500 11.5px "PingFang SC", sans-serif';
       const leftNote = customFooter || `数据口径：${stats.mapNoteZh || '参考成交/挂牌均价（元/㎡）× 近1年涨跌幅'}`;
-      ctx.fillText(leftNote, padX, y + 22, innerW - 190);
+      ctx.fillText(leftNote, padX, y + 20, innerW - 190);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = MAP_THEME.navyText;
       ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillText('FinHub · By DAVYLAB', padX + innerW, y + 22);
+      ctx.fillText('FinHub · By DAVYLAB', padX + innerW, y + 20);
+
+      // Data collection provenance line
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#7C7569';
+      ctx.font = '500 10.8px "PingFang SC", sans-serif';
+      ctx.fillText(provenanceLine, padX, y + 42, innerW);
 
       // Mandatory Investment Risk Notice (full-width, legible)
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#746D61';
+      ctx.fillStyle = '#6D665A';
       ctx.font = '500 11px "PingFang SC", sans-serif';
-      ctx.fillText(RISK_NOTICE_ZH, padX, y + 46, innerW);
+      ctx.fillText(RISK_NOTICE_ZH, padX, y + 64, innerW);
     }
 
     return { width: W, height: H };

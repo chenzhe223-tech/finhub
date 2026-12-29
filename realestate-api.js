@@ -109,21 +109,26 @@ export async function fetchFredCsvSeries(seriesId, startDate = '2016-01-01', fet
   return rows;
 }
 
-export function normalizeAnnualRebased(rows, years = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]) {
+export function normalizeAnnualRebased(rows, years = null) {
   if (!Array.isArray(rows) || !rows.length) return null;
   const byYear = new Map();
+  let maxRowYear = 2026;
   for (const r of rows) {
     if (!Number.isFinite(r.year) || !Number.isFinite(r.value)) continue;
+    if (r.year > maxRowYear) maxRowYear = r.year;
     const bucket = byYear.get(r.year) || [];
     bucket.push(r.value);
     byYear.set(r.year, bucket);
   }
-  const baseBucket = byYear.get(years[0]);
+  const targetYears = Array.isArray(years) && years.length
+    ? years
+    : Array.from({ length: Math.max(1, maxRowYear - 2016 + 1) }, (_, idx) => 2016 + idx);
+  const baseBucket = byYear.get(targetYears[0]);
   if (!baseBucket || !baseBucket.length) return null;
   const baseVal = baseBucket.reduce((a, b) => a + b, 0) / baseBucket.length;
   if (!Number.isFinite(baseVal) || baseVal <= 0) return null;
 
-  const series = years.map((yr) => {
+  const series = targetYears.map((yr) => {
     const b = byYear.get(yr);
     if (!b || !b.length) return null;
     const avg = b.reduce((a, c) => a + c, 0) / b.length;
@@ -131,6 +136,7 @@ export function normalizeAnnualRebased(rows, years = [2016, 2017, 2018, 2019, 20
   });
   const latestRow = rows[rows.length - 1];
   return {
+    years: targetYears,
     series,
     latestDate: latestRow?.date || null,
     latestRaw: round2(latestRow?.value)
@@ -228,52 +234,79 @@ export function parseEastmoneyLpr(rows) {
 
 export function parseEastmoneyHouseInvest(rows) {
   if (!Array.isArray(rows) || !rows.length) return null;
-  const r = rows.find((item) => item && (item.REPORT_DATE || item.TIME)) || rows[0];
-  const rawDate = String(r.REPORT_DATE || r.TIME || '').trim();
-  const reportDate = /^\d{4}-\d{2}/.test(rawDate) ? rawDate.slice(0, 7) : rawDate.slice(0, 10);
 
-  const pickNum = (keys) => {
-    for (const k of keys) {
-      if (r[k] != null && r[k] !== '') {
-        const n = Number(r[k]);
-        if (Number.isFinite(n)) return n;
+  const parseRow = (r) => {
+    if (!r) return null;
+    const rawDate = String(r.REPORT_DATE || r.TIME || '').trim();
+    const reportDate = /^\d{4}-\d{2}/.test(rawDate) ? rawDate.slice(0, 7) : rawDate.slice(0, 10);
+    const pickNum = (keys) => {
+      for (const k of keys) {
+        if (r[k] != null && r[k] !== '') {
+          const n = Number(r[k]);
+          if (Number.isFinite(n)) return n;
+        }
       }
+      return null;
+    };
+    // Eastmoney RPT_ECONOMY_HOUSE_INVEST reports cumulative values in 亿元 (money) and 万㎡ (area)
+    const normWanYi = (val) => {
+      if (!Number.isFinite(val) || val <= 0) return null;
+      return val > 200 ? round2(val / 10000) : round2(val);
+    };
+    const normYiSqm = (val) => {
+      if (!Number.isFinite(val) || val <= 0) return null;
+      return val > 200 ? round2(val / 10000) : round2(val);
+    };
+    const reInvestmentWanYi = normWanYi(pickNum(['INVEST_ACCUMULATE', 'DEVELOP_INVEST', 'RE_INVEST_ACCUMULATE', 'INVEST_AMOUNT']));
+    const reInvestmentYoyPct = round1(pickNum(['INVEST_ACCUMULATE_SAME', 'DEVELOP_INVEST_YOY', 'INVEST_SAME']));
+    const newStartsYiSqm = normYiSqm(pickNum(['NEW_START_AREA_ACCUMULATE', 'NEW_START_AREA', 'START_AREA_ACCUMULATE']));
+    const newStartsYoyPct = round1(pickNum(['NEW_START_AREA_ACCUMULATE_SAME', 'NEW_START_AREA_YOY', 'START_AREA_SAME']));
+    const salesAreaYiSqm = normYiSqm(pickNum(['SALES_AREA_ACCUMULATE', 'SALE_AREA_ACCUMULATE', 'COMHOUSE_SALE_AREA']));
+    const salesAreaYoyPct = round1(pickNum(['SALES_AREA_ACCUMULATE_SAME', 'SALE_AREA_YOY', 'COMHOUSE_SALE_AREA_SAME']));
+    const salesValueWanYi = normWanYi(pickNum(['SALES_AMOUNT_ACCUMULATE', 'SALE_AMOUNT_ACCUMULATE', 'COMHOUSE_SALE_MONEY']));
+    const salesValueYoyPct = round1(pickNum(['SALES_AMOUNT_ACCUMULATE_SAME', 'SALE_AMOUNT_YOY', 'COMHOUSE_SALE_MONEY_SAME']));
+    const hasAny = [reInvestmentWanYi, newStartsYiSqm, salesAreaYiSqm, salesValueWanYi].some((v) => v != null);
+    if (!hasAny) return null;
+    return {
+      reportDate: reportDate || null,
+      year: /^\d{4}/.test(reportDate) ? Number(reportDate.slice(0, 4)) : null,
+      month: /^\d{4}-\d{2}/.test(reportDate) ? Number(reportDate.slice(5, 7)) : null,
+      reInvestmentWanYi,
+      reInvestmentYoyPct,
+      newStartsYiSqm,
+      newStartsYoyPct,
+      salesAreaYiSqm,
+      salesAreaYoyPct,
+      salesValueWanYi,
+      salesValueYoyPct
+    };
+  };
+
+  const parsedList = rows.map(parseRow).filter(Boolean);
+  if (!parsedList.length) return null;
+  const latest = parsedList[0];
+
+  // Collect latest observation per year (2016+) so multi-year auto-rollover stays exact
+  const annualByYear = {};
+  for (const item of parsedList) {
+    if (!item.year || item.year < 2016) continue;
+    const prev = annualByYear[item.year];
+    if (!prev || (item.month || 0) > (prev.month || 0)) {
+      annualByYear[item.year] = item;
     }
-    return null;
-  };
-
-  // Eastmoney RPT_ECONOMY_HOUSE_INVEST reports cumulative values in 亿元 (money) and 万㎡ (area)
-  const normWanYi = (val) => {
-    if (!Number.isFinite(val) || val <= 0) return null;
-    return val > 200 ? round2(val / 10000) : round2(val);
-  };
-  const normYiSqm = (val) => {
-    if (!Number.isFinite(val) || val <= 0) return null;
-    return val > 200 ? round2(val / 10000) : round2(val);
-  };
-
-  const reInvestmentWanYi = normWanYi(pickNum(['INVEST_ACCUMULATE', 'DEVELOP_INVEST', 'RE_INVEST_ACCUMULATE', 'INVEST_AMOUNT']));
-  const reInvestmentYoyPct = round1(pickNum(['INVEST_ACCUMULATE_SAME', 'DEVELOP_INVEST_YOY', 'INVEST_SAME']));
-  const newStartsYiSqm = normYiSqm(pickNum(['NEW_START_AREA_ACCUMULATE', 'NEW_START_AREA', 'START_AREA_ACCUMULATE']));
-  const newStartsYoyPct = round1(pickNum(['NEW_START_AREA_ACCUMULATE_SAME', 'NEW_START_AREA_YOY', 'START_AREA_SAME']));
-  const salesAreaYiSqm = normYiSqm(pickNum(['SALES_AREA_ACCUMULATE', 'SALE_AREA_ACCUMULATE', 'COMHOUSE_SALE_AREA']));
-  const salesAreaYoyPct = round1(pickNum(['SALES_AREA_ACCUMULATE_SAME', 'SALE_AREA_YOY', 'COMHOUSE_SALE_AREA_SAME']));
-  const salesValueWanYi = normWanYi(pickNum(['SALES_AMOUNT_ACCUMULATE', 'SALE_AMOUNT_ACCUMULATE', 'COMHOUSE_SALE_MONEY']));
-  const salesValueYoyPct = round1(pickNum(['SALES_AMOUNT_ACCUMULATE_SAME', 'SALE_AMOUNT_YOY', 'COMHOUSE_SALE_MONEY_SAME']));
-
-  const hasAny = [reInvestmentWanYi, newStartsYiSqm, salesAreaYiSqm, salesValueWanYi].some((v) => v != null);
-  if (!hasAny) return null;
+  }
 
   return {
-    reportDate: reportDate || null,
-    reInvestmentWanYi,
-    reInvestmentYoyPct,
-    newStartsYiSqm,
-    newStartsYoyPct,
-    salesAreaYiSqm,
-    salesAreaYoyPct,
-    salesValueWanYi,
-    salesValueYoyPct
+    reportDate: latest.reportDate,
+    reInvestmentWanYi: latest.reInvestmentWanYi,
+    reInvestmentYoyPct: latest.reInvestmentYoyPct,
+    newStartsYiSqm: latest.newStartsYiSqm,
+    newStartsYoyPct: latest.newStartsYoyPct,
+    salesAreaYiSqm: latest.salesAreaYiSqm,
+    salesAreaYoyPct: latest.salesAreaYoyPct,
+    salesValueWanYi: latest.salesValueWanYi,
+    salesValueYoyPct: latest.salesValueYoyPct,
+    annualByYear
   };
 }
 
@@ -635,6 +668,7 @@ export async function refreshRealEstateLiveData(env, fetchImpl = fetchWithTimeou
         if (norm) {
           bisRealByCountry[item.code] = {
             seriesId: item.series,
+            years: norm.years,
             real10y: norm.series,
             latestDate: norm.latestDate
           };
@@ -648,7 +682,7 @@ export async function refreshRealEstateLiveData(env, fetchImpl = fetchWithTimeou
     fetchUsHousingPulse(fetchImpl),
     fetchEastmoneyReport('RPT_ECONOMY_HOUSE_PRICE', 140, 'REPORT_DATE', fetchImpl).then(parseEastmoney70City),
     fetchEastmoneyReport('RPT_ECONOMY_LPR', 12, 'TRADE_DATE', fetchImpl).then(parseEastmoneyLpr),
-    fetchEastmoneyReport('RPT_ECONOMY_HOUSE_INVEST', 12, 'REPORT_DATE', fetchImpl).then(parseEastmoneyHouseInvest)
+    fetchEastmoneyReport('RPT_ECONOMY_HOUSE_INVEST', 140, 'REPORT_DATE', fetchImpl).then(parseEastmoneyHouseInvest)
   ]);
 
   const usPulse = usPulseRes.status === 'fulfilled' ? usPulseRes.value : { okCount: 0, data: {} };
@@ -681,8 +715,14 @@ export async function refreshRealEstateLiveData(env, fetchImpl = fetchWithTimeou
     ok: true,
     updatedAt: bj.fullStr,
     fetchedAtMs: Date.now(),
+    baselineStartYear: 2016,
+    latestReportPeriod: chinaInvest?.reportDate || china70City?.latestMonth || bj.dateStr.slice(0, 7),
     liveFeedCount,
     bisLiveCountries: bisLiveCount,
+    sourcesMeta: {
+      zh: '国家统计局 70 城房价 & 全国开发投资/开工/销售（东财数据中心实采）· 人民银行 LPR · BIS/FRED 全球住宅指数 · 上市房企月度公告 · 财政部/自然资源部土拍与阿里法拍基准（2016固定起点→自动滚动至当前）',
+      en: 'China NBS 70-City & RE Invest/Starts/Sales (Eastmoney Live) · PBOC LPR · BIS/FRED · Listed Developer Filings · MOF/MNR Land & Ali-Auction (2016 Fixed Base → Auto-Rolling Current)'
+    },
     sourcesStatus: {
       bisFred: bisLiveCount > 0 ? 'live' : 'benchmark',
       usFred: usPulse.okCount > 0 ? 'live' : 'benchmark',
