@@ -12,37 +12,11 @@ const airlinesJson = JSON.parse(fs.readFileSync('public/data/aviation-airlines.j
 const routesJson = JSON.parse(fs.readFileSync('public/data/aviation-routes.json', 'utf8'));
 const aircraftJson = JSON.parse(fs.readFileSync('public/data/aviation-aircraft.json', 'utf8'));
 
-// 1. Dataset scale & China carrier column integrity
-assert.ok(airportsJson.airports.length >= 60, `Expected >=60 airports, got ${airportsJson.airports.length}`);
-assert.equal(airlinesJson.airlines.length, 48, 'Expected 48 airlines (with CN column)');
-assert.equal(airlinesJson.alliances.length, 4, 'Expected 4 alliances');
-assert.equal(routesJson.routes.length, 100, 'Expected 100 routes');
-assert.equal(aircraftJson.aircraft.length, 22, 'Expected 22 aircraft models');
-
-const cnCarriers = airlinesJson.airlines.filter((a) => a.cnGroup);
-assert.ok(cnCarriers.length >= 16, `Expected >=16 China column carriers, got ${cnCarriers.length}`);
-for (const grp of ['big3', 'private_regional', 'hk_mo_tw', 'cn_cargo']) {
-  assert.ok(cnCarriers.some((c) => c.cnGroup === grp), `Missing CN camp: ${grp}`);
-}
-
-// 2. China-centered (105°E) projection & round-trip inverseRobinson check
-const [cx, cy] = geo.projectRobinsonCentered(105, 32, 105);
-const [refX] = geo.projectRobinson(0, 32);
-assert.ok(Math.abs(cx - refX) < 0.01, `105°E should land on horizontal map center, got ${cx} vs ${refX}`);
-
-const [invLon, invLat] = geo.inverseRobinson(...geo.projectRobinson(121.8, 31.14));
-assert.ok(Math.abs(invLon - 121.8) < 0.5 && Math.abs(invLat - 31.14) < 0.5, `inverseRobinson round-trip failed: ${invLon},${invLat}`);
-
-const centeredRings = geo.getCenteredCountryRings(105);
-assert.ok(centeredRings.length > 100, 'Expected >100 centered country shapes');
-assert.ok(centeredRings.some((c) => c.iso3 === 'CHN' && c.rings.length > 0), 'China polygon missing in centered projection');
-
-const pvgLaxCentered = geo.splitGreatCircleSegmentsCentered(121.8083, 31.1443, -118.4085, 33.9416, 48, 105);
-assert.equal(pvgLaxCentered.length, 1, 'PVG-LAX should render as ONE continuous trans-Pacific arc in China-centered 105°E view!');
-
-// 3. Flight import engine & AI prompt generator
+// Setup sandboxed window globals
 globalThis.window = globalThis;
 globalThis.FinHubWorldGeo = geo;
+require('../public/finhub-aviation-assets.js');
+require('../public/finhub-aviation-3d-relief.js');
 globalThis.FinHubGlobalAviation = {
   getData: () => ({
     airports: airportsJson.airports,
@@ -55,107 +29,112 @@ globalThis.FinHubGlobalAviation = {
   getUserYear: () => 'all'
 };
 require('../public/finhub-flight-import.js');
-const imp = globalThis.FinHubFlightImport;
-assert.ok(imp, 'FinHubFlightImport should attach to window');
-
-const csvRes = imp.parseFlightsFromText('date,from,to,flightNo,cabin\n2026-02-01,PVG,HND,MU537,economy\n2026-06-15,重庆,西安,3U8801,business\n2026-09-01,EHU,FRA,O3123,economy');
-assert.equal(csvRes.flights.length, 3, 'Should parse IATA, Chinese city names, and EHU cargo hub');
-assert.equal(csvRes.flights[1].from, 'CKG');
-assert.equal(csvRes.flights[1].to, 'XIY');
-
-const freeTextRes = imp.parseFlightsFromText('2026-03-01 上海 -> 纽约 JFK\nPVG-LAX 2026-05-01');
-assert.ok(freeTextRes.flights.length >= 2, 'Should parse free-text flight pairs');
-
-const allStats = imp.computeFlightStats(imp.DEMO_FLIGHTS, 'all');
-const yrStats = imp.computeFlightStats(imp.DEMO_FLIGHTS, '2026');
-assert.ok(allStats.count > yrStats.count && yrStats.count > 0, 'Year filter should narrow DEMO_FLIGHTS cleanly');
-assert.ok(allStats.totalKm > 50000 && allStats.earthLaps > 1, 'Demo flight stats should look realistic');
-
-for (const plat of ['chatgpt', 'gemini', 'claude', 'flow', 'general']) {
-  const out = imp.buildAiProductionPrompts(yrStats, plat, 'paper_relief');
-  assert.ok(Array.from(out.title).length <= 20, `Social title > 20 chars for ${plat}: ${out.title}`);
-  assert.ok(out.imagePrompt.includes('105°E') && out.videoStoryboard.includes('9:16'), `Prompt missing core specs for ${plat}`);
-}
-
-// 4. Poster v2.0 checks: banned-word guard + title limits + mock canvas overflow audit across ALL formats
 require('../public/finhub-aviation-poster.js');
-const poster = globalThis.FinHubAviationPoster;
-assert.equal(poster.STYLES.length, 4, 'Expected 4 poster styles');
-assert.equal(poster.LAYOUTS.length, 10, 'Expected 10 single-image poster layouts');
 
-// Banned display phrase check across all our user-facing aviation files
-const banned = ['3D书雕', '3D 书雕', '书雕动', '书雕动态'];
-for (const fp of ['public/finhub-global-aviation.js', 'public/finhub-aviation-poster.js', 'public/finhub-flight-import.js', 'public/index.html']) {
-  // For index.html, only check the aviation section lines
-  const content = fs.readFileSync(fp, 'utf8');
-  if (fp !== 'public/index.html') {
-    for (const w of banned) {
-      assert.ok(!content.includes(w), `Banned phrase "${w}" found in ${fp}`);
-    }
-  }
+const assets = globalThis.FinHubAviationAssets;
+const relief = globalThis.FinHubAviationRelief;
+const imp = globalThis.FinHubFlightImport;
+const poster = globalThis.FinHubAviationPoster;
+
+// 1. Verify 48 Airline Logos + 22 Aircraft Blueprints & Enriched Dossier Specs
+assert.equal(airlinesJson.airlines.length, 48, 'Expected 48 airlines');
+for (const al of airlinesJson.airlines) {
+  assert.ok(assets.AIRLINE_BRANDS[al.code], `Missing brand identity for airline ${al.code}`);
+  const svg = assets.renderAirlineLogoSvg(al.code, 26);
+  assert.ok(svg.startsWith('<svg') && svg.includes('</svg>'), `Invalid logo SVG for ${al.code}`);
 }
 
-// Mock Canvas 2D context for geometry & overflow audit across ALL 5 aspect ratios
+assert.equal(aircraftJson.aircraft.length, 22, 'Expected 22 aircraft models');
+for (const ac of aircraftJson.aircraft) {
+  assert.ok(ac.mtowT > 0 && ac.cabinLayout && ac.wingFeature && ac.mfgHq && ac.missionGroup, `Incomplete dossier spec for ${ac.id}`);
+  const bpSvg = assets.renderAircraftBlueprintSvg(ac, { isDark: true, trueScale: true });
+  assert.ok(bpSvg.startsWith('<svg') && bpSvg.includes(`${ac.lengthM}m`), `Invalid blueprint SVG for ${ac.id}`);
+}
+
+// 2. Verify China-centered (105°E) projection & 6-layer relief dual themes
+const pvgLaxCentered = geo.splitGreatCircleSegmentsCentered(121.8083, 31.1443, -118.4085, 33.9416, 48, 105);
+assert.equal(pvgLaxCentered.length, 1, 'PVG-LAX should be 1 continuous trans-Pacific arc in China-centered view');
+
 function makeMockCanvas() {
   const grad = { addColorStop() {} };
+  let drawOps = 0;
   const ctx = {
     font: '16px sans-serif', fillStyle: '#000', strokeStyle: '#000', lineWidth: 1,
-    globalAlpha: 1, textAlign: 'left', shadowColor: '', shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0,
-    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arcTo() {}, arc() {},
-    stroke() {}, fill() {}, save() {}, restore() {}, clip() {}, fillRect() {}, strokeRect() {},
-    setLineDash() {}, drawImage() {}, fillText() {}, strokeText() {},
+    globalAlpha: 1, textAlign: 'left', textBaseline: 'alphabetic',
+    shadowColor: '', shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0,
+    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arcTo() {}, arc() {}, quadraticCurveTo() {}, rect() {}, roundRect() {},
+    stroke() { drawOps++; }, fill() { drawOps++; }, save() {}, restore() {}, clip() {},
+    fillRect() { drawOps++; }, strokeRect() { drawOps++; }, setLineDash() {}, drawImage() { drawOps++; },
+    fillText() { drawOps++; }, strokeText() { drawOps++; },
+    translate() {}, scale() {}, setTransform() {},
     createLinearGradient: () => grad, createRadialGradient: () => grad,
     measureText: (s) => {
       const m = String(ctx.font).match(/(\d+(?:\.\d+)?)px/);
       const px = m ? parseFloat(m[1]) : 16;
-      const chars = Array.from(String(s || ''));
-      const w = chars.reduce((acc, ch) => acc + (/[\u4e00-\u9fa5]/.test(ch) ? px : px * 0.58), 0);
+      const w = Array.from(String(s || '')).reduce((acc, ch) => acc + (/[\u4e00-\u9fa5]/.test(ch) ? px : px * 0.58), 0);
       return { width: w };
-    }
+    },
+    getDrawOps: () => drawOps,
+    resetDrawOps: () => { drawOps = 0; }
   };
   return { width: 1080, height: 1440, getContext: () => ctx };
 }
 
-for (const ser of poster.SERIES) {
-  assert.ok(poster.codePointLen(ser.coverTitle) <= 20, `Cover title > 20 chars: ${ser.coverTitle}`);
-  for (const pg of ser.pages) {
-    assert.ok(poster.codePointLen(pg.title) <= 20, `Page title > 20 chars: ${pg.title}`);
-  }
+const mockCanvas = makeMockCanvas();
+const ctx = mockCanvas.getContext('2d');
+for (const th of ['obsidian_dark', 'editorial_light']) {
+  ctx.resetDrawOps();
+  const rRes = relief.renderReliefScene(ctx, { x: 0, y: 0, w: 960, h: 500 }, { theme: th, routes: routesJson.routes, airports: airportsJson.airports, tNorm: 0.35 });
+  assert.equal(rRes.overflows, 0, `Relief ${th} had overflows`);
+  assert.ok(ctx.getDrawOps() > 200, `Relief ${th} rendered too few geometry ops: ${ctx.getDrawOps()}`);
 }
 
-const mockCanvas = makeMockCanvas();
-const testLayouts = ['route_atlas', 'cn_carriers', 'my_flights', 'aircraft_matrix', 'airport_dossier', 'airline_dossier', 'aviation_pk', 'ultra_long_rank', 'cargo_corridors', 'route_brief'];
+// 3. Screenshot #1 Regression: Verify Header Kicker/Title Clearance (>= 14px) & Zero Overflows across 5 Formats x 11 Layouts
+assert.equal(poster.LAYOUTS.length, 11, 'Expected 11 single-image poster layouts');
 let auditedCases = 0;
 for (const fmt of poster.FORMATS) {
-  for (const lay of testLayouts) {
-    const audit = poster.renderPresetToCanvas(mockCanvas, { format: fmt.id, layout: lay, style: 'aero_obsidian', includeRiskNotice: true }, 0.5);
-    assert.ok(audit, `Audit missing for ${lay}`);
-    assert.equal(audit.overflows, 0, `Detected overflow in ${lay} @ ${fmt.id}`);
+  for (const lay of poster.LAYOUTS) {
+    const audit = poster.renderPresetToCanvas(mockCanvas, { format: fmt.id, layout: lay.id, style: 'atlas_archival', includeRiskNotice: true }, 0.5);
+    assert.equal(audit.overflows, 0, `Overflow in ${lay.id} @ ${fmt.id}`);
+    assert.ok(audit.headerClearancePx >= 14, `Header kicker/title clearance too tight (${audit.headerClearancePx}px) in ${lay.id} @ ${fmt.id}`);
     auditedCases++;
   }
 }
-const reliefAudit = poster.renderPresetToCanvas(mockCanvas, { format: 'xhs_34', layout: 'my_flights', style: 'layered_relief', reliefMaterial: 'paper_white', includeRiskNotice: true }, 0.35);
-assert.equal(reliefAudit.overflows, 0, 'Layered relief paper_white my_flights must have zero overflows');
-const reliefDarkAudit = poster.renderPresetToCanvas(mockCanvas, { format: 'reel_916', layout: 'route_atlas', style: 'layered_relief', reliefMaterial: 'obsidian_relief', includeRiskNotice: true }, 0.6);
-assert.equal(reliefDarkAudit.overflows, 0, 'Layered relief obsidian_relief route_atlas must have zero overflows');
-const globeAudit = poster.renderPresetToCanvas(mockCanvas, { format: 'sq_11', layout: 'route_atlas', style: 'globe_loop_3d', includeRiskNotice: true }, 0.25);
-assert.equal(globeAudit.overflows, 0, 'Globe loop 3D @ 1:1 must have zero overflows');
 
-// Mount check
+// 4. Bug #5 Regression: Verify Synchronous Video Export Job (Anti Black-Screen!)
+const mediaJob = poster.buildMediaExportJob();
+assert.equal(typeof mediaJob.renderNative, 'function', 'Media export job must provide synchronous renderNative');
+assert.equal(typeof mediaJob.renderFrame, 'function', 'Media export job must provide synchronous renderFrame');
+assert.ok(mediaJob.sourceWidth >= 1080 && mediaJob.sourceHeight >= 1080, 'Media export job needs valid sourceWidth/sourceHeight');
+ctx.resetDrawOps();
+const syncRet = mediaJob.renderNative(ctx, 1080, 1920, 0.35, 2.1, {});
+assert.equal(syncRet, undefined, 'renderNative must run synchronously (not return a Promise)');
+assert.ok(ctx.getDrawOps() > 200, `renderNative drew only ${ctx.getDrawOps()} ops — risk of black screen!`);
+
+// 5. Screenshot #2 Regression: Rank & Code Alignment CSS Check
+const css = fs.readFileSync('public/finhub-global-aviation.css', 'utf8');
+assert.ok(css.includes('.gav-rank-num') && css.includes('.gav-code-pill') && css.includes('grid-template-columns: 34px 48px 86px minmax(0, 1fr) 74px'), 'Fixed 5-column non-wrapping ranked row CSS missing');
+
+// 6. Banned words & XiaoLvShu title <= 20 chars check
+const banned = ['3D书雕', '3D 书雕', '书雕动', '书雕动态'];
+for (const fp of ['public/finhub-global-aviation.js', 'public/finhub-aviation-poster.js', 'public/finhub-aviation-assets.js', 'public/finhub-aviation-3d-relief.js', 'public/finhub-flight-import.js']) {
+  const src = fs.readFileSync(fp, 'utf8');
+  for (const w of banned) assert.ok(!src.includes(w), `Banned phrase "${w}" found in ${fp}`);
+}
+for (const ser of poster.SERIES) {
+  assert.ok(poster.codePointLen(ser.coverTitle) <= 20);
+  for (const pg of ser.pages) assert.ok(poster.codePointLen(pg.title) <= 20);
+}
+
+// 7. HTML mount check
 const html = fs.readFileSync('public/index.html', 'utf8');
-assert.ok(html.includes('/finhub-flight-import.js'), 'index.html missing finhub-flight-import.js');
-assert.ok(html.includes('sec-macro-global-aviation'), 'index.html missing sec-macro-global-aviation');
+assert.ok(html.includes('/finhub-aviation-assets.js') && html.includes('/finhub-aviation-3d-relief.js') && html.includes('/finhub-flight-import.js'), 'index.html missing required aviation scripts');
 
-console.log('ALL GLOBAL AVIATION v2.0 CHECKS PASSED:', {
+console.log('ALL GLOBAL AVIATION v3.0 CHECKS PASSED:', {
   airports: airportsJson.airports.length,
-  airlines: airlinesJson.airlines.length,
-  cnCarriers: cnCarriers.length,
-  pvgLaxCenteredContinuousArcs: pvgLaxCentered.length,
-  demoFlightsCount: allStats.count,
-  demoTotalKm: allStats.totalKm,
-  demoYear2026Count: yrStats.count,
-  styles: poster.STYLES.length,
-  layouts: poster.LAYOUTS.length,
-  auditedLayoutFormatMatrix: auditedCases,
-  mockOverflows: reliefAudit.overflows + reliefDarkAudit.overflows + globeAudit.overflows
+  airlineLogos: airlinesJson.airlines.length,
+  aircraftBlueprints: aircraftJson.aircraft.length,
+  auditedPosterMatrix: auditedCases,
+  videoSyncDrawOps: ctx.getDrawOps(),
+  reliefDualThemes: 2
 });

@@ -29,7 +29,15 @@
         "CZ"
       ],
       "note": "中国首款自主大型干线客机，主攻国内及周边中短程市场",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 78.9,
+      "ceilingFt": 39800,
+      "cabinLayout": "单通道 3-3",
+      "wingFeature": "融合式上翘小翼",
+      "mfgHq": "中国上海",
+      "firstFlight": 2017,
+      "missionGroup": "narrow",
+      "typicalRoutes": "SHA-PEK / SHA-CTU / PVG-HKG"
     },
     {
       "id": "a220-300",
@@ -52,7 +60,15 @@
         "AC"
       ],
       "note": "原庞巴迪 CSeries，5 排布局安静舒适、航程媲美窄体",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 70.9,
+      "ceilingFt": 41000,
+      "cabinLayout": "单通道 2-3",
+      "wingFeature": "碳纤维超临界翼",
+      "mfgHq": "加拿大/法国",
+      "firstFlight": 2015,
+      "missionGroup": "narrow",
+      "typicalRoutes": "ZRH-LHR / YYZ-EWR / ATL-BOS"
     },
     {
       "id": "e195-e2",
@@ -74,7 +90,15 @@
         "PD"
       ],
       "note": "新一代支线喷气旗舰，大幅降低薄航线单位油耗",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 62.5,
+      "ceilingFt": 41000,
+      "cabinLayout": "单通道 2-2",
+      "wingFeature": "大展弦比掠翼尖",
+      "mfgHq": "巴西圣若泽",
+      "firstFlight": 2017,
+      "missionGroup": "narrow",
+      "typicalRoutes": "AMS-ZRH / AMS-FCO"
     },
     {
       "id": "b737-8",
@@ -98,7 +122,15 @@
         "FR"
       ],
       "note": "高周转 LCC 与北美主力干线标配",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 82.6,
+      "ceilingFt": 41000,
+      "cabinLayout": "单通道 3-3",
+      "wingFeature": "双叉弯刀小翼",
+      "mfgHq": "美国西雅图",
+      "firstFlight": 2016,
+      "missionGroup": "narrow",
+      "typicalRoutes": "DEN-LAX / ATL-ORD / DUB-BCN"
     },
     {
       "id": "b737-9",
@@ -121,7 +153,15 @@
         "AS"
       ],
       "note": "巴拿马航空撑起跨南北美窄体枢纽",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 88.3,
+      "ceilingFt": 41000,
+      "cabinLayout": "单通道 3-3",
+      "wingFeature": "双叉弯刀小翼",
+      "mfgHq": "美国西雅图",
+      "firstFlight": 2017,
+      "missionGroup": "narrow",
+      "typicalRoutes": "PTY-MIA / PTY-GRU / ORD-SEA"
     },
     {
       "id": "a320neo",
@@ -145,7 +185,15 @@
         "MU"
       ],
       "note": "单通道订单历史纪录创造者",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 79,
+      "ceilingFt": 39800,
+      "cabinLayout": "单通道 3-3",
+      "wingFeature": "2.4米鲨鳍小翼",
+      "mfgHq": "法国图卢兹",
+      "firstFlight": 2014,
+      "missionGroup": "narrow",
+      "typicalRoutes": "KUL-SIN / DEL-BOM / SHA-SZX"
     },
     {
       "id": "a321neo",
@@ -169,7 +217,15 @@
         "CZ"
       ],
       "note": "以单通道成本承接传统中程宽体航线",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 97,
+      "ceilingFt": 39800,
+      "cabinLayout": "单通道 3-3",
+      "wingFeature": "2.4米鲨鳍小翼",
+      "mfgHq": "法国图卢兹",
+      "firstFlight": 2016,
+      "missionGroup": "narrow",
+      "typicalRoutes": "LAX-JFK / CAN-BKK / SZX-SIN"
     },
     {
       "id": "a321xlr",
@@ -193,7 +249,15 @@
         "6E"
       ],
       "note": "单通道直飞 11 小时，改写跨大西洋二线直飞格局",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 101,
+      "ceilingFt": 39800,
+      "cabinLayout": "单通道 3-3 / 平躺",
+      "wingFeature": "一体化中央后油箱",
+      "mfgHq": "法国图卢兹",
+      "firstFlight": 2022,
+      "missionGroup": "narrow",
+      "typicalRoutes": "MAD-JFK / DUB-BOS"
     },
     {
       "id": "b787-8",
@@ -217,7 +281,15 @@
         "ET"
       ],
       "note": "复合材料机身先锋，开辟大量中型城市直飞",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 227.9,
+      "ceilingFt": 43000,
+      "cabinLayout": "双通道 3-3-3",
+      "wingFeature": "锯齿短舱 + 斜削翼梢",
+      "mfgHq": "美国查尔斯顿",
+      "firstFlight": 2009,
+      "missionGroup": "wide_mid",
+      "typicalRoutes": "HND-SEA / ADD-PEK"
     },
     {
       "id": "b787-9",
@@ -241,7 +313,15 @@
         "EY"
       ],
       "note": "经济性与航程平衡最佳的远程主力宽体机",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 254,
+      "ceilingFt": 43000,
+      "cabinLayout": "双通道 3-3-3",
+      "wingFeature": "50%复材机身 + 斜削翼",
+      "mfgHq": "美国查尔斯顿",
+      "firstFlight": 2013,
+      "missionGroup": "wide_mid",
+      "typicalRoutes": "PER-LHR / JFK-AKL / DFW-MEL"
     },
     {
       "id": "b787-10",
@@ -265,7 +345,15 @@
         "UA"
       ],
       "note": "加长机身降低单座油耗，主攻区域与跨洋高客流线",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 254,
+      "ceilingFt": 43000,
+      "cabinLayout": "双通道 3-3-3",
+      "wingFeature": "加长高密度复材机身",
+      "mfgHq": "美国查尔斯顿",
+      "firstFlight": 2017,
+      "missionGroup": "wide_mid",
+      "typicalRoutes": "SIN-CGK / AMS-JFK / NRT-SIN"
     },
     {
       "id": "a330-900",
@@ -288,7 +376,15 @@
         "MH"
       ],
       "note": "低采购与成熟维护成本的中大型洲际主力",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 251,
+      "ceilingFt": 41450,
+      "cabinLayout": "双通道 2-4-2",
+      "wingFeature": "64米展弦比弯刀小翼",
+      "mfgHq": "法国图卢兹",
+      "firstFlight": 2017,
+      "missionGroup": "wide_mid",
+      "typicalRoutes": "HKG-TPE / HKG-PVG / PEK-CTU"
     },
     {
       "id": "a350-900",
@@ -313,7 +409,15 @@
         "CX"
       ],
       "note": "高海拔湿度客舱与超低油耗，洲际主力标杆",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 280,
+      "ceilingFt": 43100,
+      "cabinLayout": "双通道 3-3-3",
+      "wingFeature": "墨镜风挡 + 弯月翼梢",
+      "mfgHq": "法国图卢兹",
+      "firstFlight": 2013,
+      "missionGroup": "wide_ulr",
+      "typicalRoutes": "SIN-LAX / CDG-JFK / CAN-SYD"
     },
     {
       "id": "a350-900ulr",
@@ -334,7 +438,15 @@
         "SQ"
       ],
       "note": "加大油箱至 16.5 万升，执飞新加坡—纽约近 19 小时",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 280,
+      "ceilingFt": 43100,
+      "cabinLayout": "全两舱 (67J+94W)",
+      "wingFeature": "16.5万升扩容油箱",
+      "mfgHq": "法国图卢兹",
+      "firstFlight": 2018,
+      "missionGroup": "wide_ulr",
+      "typicalRoutes": "SIN-JFK / SIN-EWR"
     },
     {
       "id": "a350-1000",
@@ -359,7 +471,15 @@
         "QF"
       ],
       "note": "澳航“日出计划”改装版将挑战悉尼直飞伦敦/纽约",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 322,
+      "ceilingFt": 43100,
+      "cabinLayout": "双通道 3-3-3",
+      "wingFeature": "六轮主起落架 + XWB-97",
+      "mfgHq": "法国图卢兹",
+      "firstFlight": 2016,
+      "missionGroup": "wide_ulr",
+      "typicalRoutes": "HND-JFK / DOH-AKL / LHR-HKG"
     },
     {
       "id": "b777-300er",
@@ -384,7 +504,15 @@
         "NH"
       ],
       "note": "全球双发宽体机皇，腹舱货运能力极其恐怖",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 351.5,
+      "ceilingFt": 43100,
+      "cabinLayout": "双通道 3-4-3",
+      "wingFeature": "GE90-115B 巨型双发",
+      "mfgHq": "美国埃弗雷特",
+      "firstFlight": 2003,
+      "missionGroup": "wide_ulr",
+      "typicalRoutes": "JFK-LHR / PVG-LAX / NRT-LAX"
     },
     {
       "id": "b777-9",
@@ -409,7 +537,15 @@
         "SQ"
       ],
       "note": "世界最长客机之一，配备可折叠翼尖兼容既有停机位",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 351.5,
+      "ceilingFt": 43100,
+      "cabinLayout": "双通道 3-4-3",
+      "wingFeature": "3.5米可折叠碳纤维翼尖",
+      "mfgHq": "美国埃弗雷特",
+      "firstFlight": 2020,
+      "missionGroup": "wide_ulr",
+      "typicalRoutes": "DXB-LHR / FRA-JFK（待服役）"
     },
     {
       "id": "a380-800",
@@ -434,7 +570,15 @@
         "LH"
       ],
       "note": "受限于时刻稀缺大枢纽，2021 年已停产但仍霸屏旗舰线",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 575,
+      "ceilingFt": 43000,
+      "cabinLayout": "全双层 (3-4-3 / 2-4-2)",
+      "wingFeature": "79.8米世界最宽民航翼展",
+      "mfgHq": "法国图卢兹",
+      "firstFlight": 2005,
+      "missionGroup": "wide_ulr",
+      "typicalRoutes": "DXB-LHR / DXB-AKL / LAX-DXB"
     },
     {
       "id": "b747-8i",
@@ -457,7 +601,15 @@
         "KE"
       ],
       "note": "客运 747 最后一代，仅剩少数航司保留体验传奇",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 447.7,
+      "ceilingFt": 43100,
+      "cabinLayout": "标志性双层驼峰",
+      "wingFeature": "斜削翼尖 + 四发 GEnx",
+      "mfgHq": "美国埃弗雷特",
+      "firstFlight": 2011,
+      "missionGroup": "wide_ulr",
+      "typicalRoutes": "FRA-JFK / PEK-FRA / ICN-JFK"
     },
     {
       "id": "b777f",
@@ -482,7 +634,15 @@
         "EK"
       ],
       "note": "最大业载约 102 吨，全球半导体/电商长航线主力",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 347.8,
+      "ceilingFt": 43100,
+      "cabinLayout": "全货舱 · 最大业载 102t",
+      "wingFeature": "远程高效双发全货机",
+      "mfgHq": "美国埃弗雷特",
+      "firstFlight": 2008,
+      "missionGroup": "cargo",
+      "typicalRoutes": "PVG-ANC / ANC-MEM / PVG-FRA"
     },
     {
       "id": "b747-8f",
@@ -506,7 +666,15 @@
         "KZ"
       ],
       "note": "最大业载约 134 吨，独特机头舱门可装载超长工业件",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 447.7,
+      "ceilingFt": 43100,
+      "cabinLayout": "机头掀开 · 最大业载 134t",
+      "wingFeature": "可掀开机头巨型货舱门",
+      "mfgHq": "美国埃弗雷特",
+      "firstFlight": 2010,
+      "missionGroup": "cargo",
+      "typicalRoutes": "HKG-ANC / ICN-ANC / TPE-ANC"
     },
     {
       "id": "a350f",
@@ -530,7 +698,15 @@
         "KL"
       ],
       "note": "复合材料新一代货机，最大业载约 111 吨对标 777F",
-      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格"
+      "source": "Airbus / Boeing / COMAC / Embraer 公开技术规格",
+      "mtowT": 319,
+      "ceilingFt": 43100,
+      "cabinLayout": "全货舱 · 最大业载 111t",
+      "wingFeature": "超宽4.3米主货舱门",
+      "mfgHq": "法国图卢兹",
+      "firstFlight": 2026,
+      "missionGroup": "cargo",
+      "typicalRoutes": "SIN-AMS / HKG-CDG（待交付）"
     }
   ]
 }
