@@ -33,6 +33,7 @@
     globalBase: null,
     chinaBase: null,
     usBase: null,
+    cityMaps: null,
     liveData: null,
     scope: 'global',           // 'global' | 'us' | 'china'
     currency: 'CNY',           // 'CNY' | 'USD'
@@ -61,16 +62,21 @@
     sdMode: 'city',            // 'city' | 'cross'
     sdCity: 'shanghai',
     sdTag: 'all',
+    mapCity: 'suzhou',
+    mapColorMode: 'price',     // 'price' | 'yoy'
+    mapSelectedAdcode: '',
     foreclosureFocus: 'national', // 'national' | 'yrd' | cityId
     landFocus: 'national',        // 'national' | 'yrd' | cityId
     landMetric: 'revenueYi',      // 'revenueYi' | 'gfaWanSqm' | 'parcels'
     poster: {
-      topic: 'overview',          // 'overview' | 'global_10y' | 'china_policy_prices' | 'yrd_subdistricts' | 'china_foreclosure' | 'china_land'
+      topic: 'overview',          // 'overview' | 'china_city_price_map' | 'global_10y' | 'china_policy_prices' | 'yrd_subdistricts' | 'china_foreclosure' | 'china_land'
       format: 'long_2x',          // 'long_2x' | 'wechat_34' | 'square_11'
-      focusCity: 'shanghai',
+      focusCity: 'suzhou',
+      mapColorMode: 'price',
+      showQr: false,
       customTitle: '',
       customSubtitle: '',
-      footerNote: 'DAVYLAB · FinHub 全球与中国房地产全景投研（仅供参考，不构成投资建议）',
+      footerNote: '',
       showTimestamp: true,
       showWatermark: true
     }
@@ -1319,7 +1325,8 @@
         <button class="fhre-subtab is-cn ${reState.chinaTab === 'fundamentals' ? 'active' : ''}" onclick="FinHubRealEstate.setState({chinaTab:'fundamentals'})">📈 ${zh ? '近10年基本面(2016起)' : '10Y Fundamentals'}</button>
         <button class="fhre-subtab is-cn ${reState.chinaTab === 'jpcompare' ? 'active' : ''}" onclick="FinHubRealEstate.setState({chinaTab:'jpcompare'})">🇯🇵🇨🇳 ${zh ? '中日30年周期对照组' : 'CN vs JP 30Y Cycle'}</button>
         <button class="fhre-subtab is-cn ${reState.chinaTab === 'prices' ? 'active' : ''}" onclick="FinHubRealEstate.setState({chinaTab:'prices'})">📊 ${zh ? '11城+江浙沪 10年均价(2016起)' : '10Y City Prices (2016+)'}</button>
-        <button class="fhre-subtab is-cn ${reState.chinaTab === 'subdistricts' ? 'active' : ''}" onclick="FinHubRealEstate.setState({chinaTab:'subdistricts'})">🗺 ${zh ? '城市细分板块(2016起)' : 'Sub-Districts (66)'}</button>
+        <button class="fhre-subtab is-cn ${reState.chinaTab === 'citymap' ? 'active' : ''}" onclick="FinHubRealEstate.setState({chinaTab:'citymap'})">🗺 ${zh ? '11城房价地图(分区域)' : 'City Price Maps (11)'}</button>
+        <button class="fhre-subtab is-cn ${reState.chinaTab === 'subdistricts' ? 'active' : ''}" onclick="FinHubRealEstate.setState({chinaTab:'subdistricts'})">🧭 ${zh ? '城市细分板块(2016起)' : 'Sub-Districts (66)'}</button>
         <button class="fhre-subtab is-cn ${reState.chinaTab === 'rankings' ? 'active' : ''}" onclick="FinHubRealEstate.setState({chinaTab:'rankings'})">🏆 ${zh ? '热销项目 & 开发商Top10' : 'Top 10 Projects & Devs'}</button>
         <button class="fhre-subtab is-cn ${reState.chinaTab === 'foreclosure' ? 'active' : ''}" onclick="FinHubRealEstate.setState({chinaTab:'foreclosure'})">⚖ ${zh ? '全国及城市法拍房(5年)' : 'Foreclosures (5Y)'}</button>
         <button class="fhre-subtab is-cn ${reState.chinaTab === 'land' ? 'active' : ''}" onclick="FinHubRealEstate.setState({chinaTab:'land'})">🏗 ${zh ? '土拍10年周期·用地(2016起)' : 'Land Auctions (2016+)'}</button>
@@ -1335,6 +1342,8 @@
       body = renderChinaJapanCompareTab(cities, nat, zh);
     } else if (reState.chinaTab === 'prices') {
       body = renderChinaPricesTab(cities, nat, zh);
+    } else if (reState.chinaTab === 'citymap') {
+      body = renderChinaCityMapTab(cities, zh);
     } else if (reState.chinaTab === 'subdistricts') {
       body = renderChinaSubDistrictsTab(cities, zh);
     } else if (reState.chinaTab === 'rankings') {
@@ -1606,6 +1615,29 @@
         </div>
       </div>
     `;
+  }
+
+  function renderChinaCityMapTab(cities, zh) {
+    const city = cities.find((c) => c.id === reState.mapCity) || cities.find((c) => c.id === 'suzhou') || cities[0];
+    const cityMap = reState.cityMaps?.cities?.[city?.id];
+    if (!window.FinHubCityPriceMap || !cityMap) {
+      return `<div class="fhre-panel" style="padding:36px;text-align:center;color:var(--ink-muted);">${zh ? '正在加载 11 城行政区划房价地图矢量底图...' : 'Loading city housing price maps...'}</div>`;
+    }
+    return window.FinHubCityPriceMap.renderCityPriceMapSection(city, cityMap, {
+      zh,
+      cities,
+      colorMode: reState.mapColorMode,
+      selectedAdcode: reState.mapSelectedAdcode
+    });
+  }
+
+  function selectMapDistrict(adcode) {
+    reState.mapSelectedAdcode = String(adcode || '');
+    render();
+  }
+
+  function hoverMapDistrict(_adcode) {
+    // Visual hover state handled smoothly via CSS; click locks inspector card
   }
 
   function renderChinaSubDistrictsTab(cities, zh) {
@@ -3313,18 +3345,20 @@
   }
 
   async function ensureBaselineLoaded() {
-    if (reState.globalBase && reState.chinaBase && reState.usBase) return;
+    if (reState.globalBase && reState.chinaBase && reState.usBase && reState.cityMaps) return;
     if (reState.loadingBase) return;
     reState.loadingBase = true;
     try {
-      const [gRes, cRes, uRes] = await Promise.all([
+      const [gRes, cRes, uRes, mRes] = await Promise.all([
         fetch('/data/realestate-global.json'),
         fetch('/data/realestate-china.json'),
-        fetch('/data/realestate-us.json')
+        fetch('/data/realestate-us.json'),
+        fetch('/data/realestate-city-maps.json')
       ]);
       if (gRes.ok) reState.globalBase = await gRes.json();
       if (cRes.ok) reState.chinaBase = await cRes.json();
       if (uRes.ok) reState.usBase = await uRes.json();
+      if (mRes.ok) reState.cityMaps = await mRes.json();
     } catch (e) {
       console.error('Failed to load real-estate baseline datasets:', e);
     } finally {
@@ -3448,6 +3482,12 @@
       en: 'US-CN 30Y Stage & Outlook',
       titleZh: '中美楼市同发展阶段 30 年对照与核心城市走向预判',
       subZh: '中国1998–2026 vs 美国1950–1980/1996–2026双锚对照 · 美国8大都市圈分化映射中国5–10年分层预判'
+    },
+    china_city_price_map: {
+      zh: '🗺 城市房价地图图鉴(11城)',
+      en: 'City Housing Price Map (11)',
+      titleZh: '中国重点城市分区域房价地图图鉴',
+      subZh: '按城市导出行政区划渐变热力地图 + 双列房价排行 + 近1年涨跌幅全景'
     },
     china_city_top10: {
       zh: '全国/32城热销×房企Top10',
@@ -5343,7 +5383,7 @@
     const cfg = reState.poster;
     const dpr = 2;
 
-    if (!reState.globalBase || !reState.chinaBase || !reState.usBase) {
+    if (!reState.globalBase || !reState.chinaBase || !reState.usBase || (cfg.topic === 'china_city_price_map' && !reState.cityMaps)) {
       const W = 1080, H = 640;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
@@ -5359,6 +5399,39 @@
         if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas();
       });
       return;
+    }
+
+    if (cfg.topic === 'china_city_price_map' && window.FinHubCityPriceMap) {
+      const cnCities = getMergedChinaCities();
+      const focusC = cnCities.find((c) => c.id === cfg.focusCity) || cnCities.find((c) => c.id === 'suzhou') || cnCities[0];
+      const cityMap = reState.cityMaps?.cities?.[focusC?.id];
+      if (focusC && cityMap) {
+        if (cfg.showQr && typeof window.FinHubCityPriceMap.loadQrImage === 'function') {
+          window.FinHubCityPriceMap.loadQrImage().then((img) => {
+            if (img && document.getElementById('poster-modal')?.classList?.contains('open') && reState.poster.topic === 'china_city_price_map') {
+              window.FinHubCityPriceMap.renderCityPriceMapPoster(canvas, focusC, cityMap, {
+                format: cfg.format,
+                colorMode: cfg.mapColorMode || 'price',
+                showWatermark: cfg.showWatermark,
+                showQr: Boolean(cfg.showQr),
+                customTitle: cfg.customTitle,
+                customSubtitle: cfg.customSubtitle,
+                footerNote: cfg.footerNote
+              });
+            }
+          });
+        }
+        window.FinHubCityPriceMap.renderCityPriceMapPoster(canvas, focusC, cityMap, {
+          format: cfg.format,
+          colorMode: cfg.mapColorMode || 'price',
+          showWatermark: cfg.showWatermark,
+          showQr: Boolean(cfg.showQr),
+          customTitle: cfg.customTitle,
+          customSubtitle: cfg.customSubtitle,
+          footerNote: cfg.footerNote
+        });
+        return;
+      }
     }
 
     const W = cfg.format === 'long_2x' ? 1100 : 1080;
@@ -5414,7 +5487,7 @@
       </div>
 
       <div class="poster-cfg-group">
-        <div class="poster-cfg-title"><span>${zh ? '1. 专题版式模板（13选1）' : '1. Topic Template (13)'}</span></div>
+        <div class="poster-cfg-title"><span>${zh ? '1. 专题版式模板（14选1）' : '1. Topic Template (14)'}</span></div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">${topicBtns}</div>
       </div>
 
@@ -5423,10 +5496,22 @@
         <div style="display:flex;gap:5px;flex-wrap:wrap;">${fmtBtns}</div>
       </div>
 
-      ${(cfg.topic === 'yrd_subdistricts' || cfg.topic === 'china_city_top10') ? `
+      ${(cfg.topic === 'china_city_price_map' || cfg.topic === 'yrd_subdistricts' || cfg.topic === 'china_city_top10') ? `
         <div class="poster-cfg-group">
-          <div class="poster-cfg-title"><span>${zh ? (cfg.topic === 'china_city_top10' ? `3. Top10 榜单范围（支持全国 / ${allRankCities.length}城）` : '3. 细分板块焦点城市') : '3. Focus Scope'}</span></div>
+          <div class="poster-cfg-title"><span>${zh ? (cfg.topic === 'china_city_price_map' ? '3. 选择导出城市（11城真实行政区划图鉴）' : (cfg.topic === 'china_city_top10' ? `3. Top10 榜单范围（支持全国 / ${allRankCities.length}城）` : '3. 细分板块焦点城市')) : '3. Focus Scope'}</span></div>
           <select class="inp poster-field-inp" onchange="FinHubRealEstate.updatePosterField('focusCity', this.value, true)">${cfg.topic === 'china_city_top10' ? top10ScopeOpts : cityOpts}</select>
+          ${cfg.topic === 'china_city_price_map' ? `
+            <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+              <button class="btn-mini" style="${(cfg.mapColorMode || 'price') === 'price' ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}" onclick="FinHubRealEstate.updatePosterField('mapColorMode','price',true)">${zh ? '按均价蓝阶着色' : 'Color by Price'}</button>
+              <button class="btn-mini" style="${cfg.mapColorMode === 'yoy' ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}" onclick="FinHubRealEstate.updatePosterField('mapColorMode','yoy',true)">${zh ? '按近1年涨跌着色' : 'Color by 1Y YoY'}</button>
+            </div>
+            <div class="poster-chk-grid" style="margin-top:6px;">
+              <label class="poster-chk-pill ${cfg.showQr ? 'checked' : ''}">
+                <input type="checkbox" ${cfg.showQr ? 'checked' : ''} onchange="FinHubRealEstate.updatePosterField('showQr', this.checked, true)" />
+                <span>${zh ? '底部附 DAVYLAB 官方二维码' : 'Include Official QR'}</span>
+              </label>
+            </div>
+          ` : ''}
           ${cfg.topic === 'china_city_top10' ? `
             <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
               <button class="btn-mini" onclick="FinHubRealEstate.exportDataCsv('${esc(cfg.focusCity === 'national' ? 'national' : (cfg.focusCity || 'shanghai'))}')">⬇ ${zh ? (cfg.focusCity === 'national' ? '导出全国数据 (CSV)' : '导出当前城市数据 (CSV)') : 'Export Scope CSV'}</button>
@@ -5480,10 +5565,12 @@
     reState.poster = {
       topic: 'overview',
       format: 'long_2x',
-      focusCity: 'shanghai',
+      focusCity: 'suzhou',
+      mapColorMode: 'price',
+      showQr: false,
       customTitle: '',
       customSubtitle: '',
-      footerNote: 'DAVYLAB · FinHub 全球与中国房地产全景投研（仅供参考，不构成投资建议）',
+      footerNote: '',
       showTimestamp: true,
       showWatermark: true
     };
@@ -5494,7 +5581,10 @@
   function openPoster(explicitTopic, explicitFocusCity) {
     if (explicitTopic && POSTER_TOPICS[explicitTopic]) {
       reState.poster.topic = explicitTopic;
-      if (explicitFocusCity) {
+      if (explicitTopic === 'china_city_price_map') {
+        reState.poster.focusCity = explicitFocusCity || reState.mapCity || 'suzhou';
+        reState.poster.mapColorMode = reState.mapColorMode || 'price';
+      } else if (explicitFocusCity) {
         reState.poster.focusCity = explicitFocusCity;
       } else if (explicitTopic === 'china_city_top10' && reState.rankCity) {
         reState.poster.focusCity = reState.rankCity;
@@ -5518,6 +5608,10 @@
       reState.poster.topic = 'china_foreclosure';
     } else if (reState.chinaTab === 'land') {
       reState.poster.topic = 'china_land';
+    } else if (reState.chinaTab === 'citymap') {
+      reState.poster.topic = 'china_city_price_map';
+      reState.poster.focusCity = reState.mapCity || 'suzhou';
+      reState.poster.mapColorMode = reState.mapColorMode || 'price';
     } else if (reState.chinaTab === 'subdistricts') {
       reState.poster.topic = 'yrd_subdistricts';
       reState.poster.focusCity = reState.sdCity || 'shanghai';
@@ -5630,7 +5724,7 @@
 
   function getPosterFilenameSlug() {
     const cfg = reState.poster;
-    const scopePart = (cfg.topic === 'china_city_top10' && cfg.focusCity)
+    const scopePart = ((cfg.topic === 'china_city_top10' || cfg.topic === 'china_city_price_map' || cfg.topic === 'yrd_subdistricts') && cfg.focusCity)
       ? `-${String(cfg.focusCity).toUpperCase()}`
       : '';
     return `REAL-ESTATE-${String(cfg.topic || 'overview').toUpperCase()}${scopePart}-${String(cfg.format || 'long_2x').toUpperCase()}`;
@@ -5650,6 +5744,8 @@
     init,
     render,
     setState,
+    selectMapDistrict,
+    hoverMapDistrict,
     applyPreset,
     toggleCountry,
     toggleFundCity,

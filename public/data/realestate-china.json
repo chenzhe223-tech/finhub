@@ -7203,6 +7203,189 @@
           "marketSharePct": 4.5,
           "repProjects": "建发观宸 · 建发璟院"
         }
+      ],
+      "districtMapMeta": {
+        "asOf": "2026-12",
+        "unitZh": "元/㎡",
+        "mapNoteZh": "参考成交/挂牌均价（元/㎡）× 近1年涨跌幅；东西城及丰台石景山核心区以引线标注"
+      },
+      "districtPrices": [
+        {
+          "adcode": "110102",
+          "name": "西城区",
+          "shortName": "西城",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 108600,
+          "yoyPct": -1.4,
+          "tag": "金融学区",
+          "noteZh": "金融街与德胜学区双锚定，全市价格天花板"
+        },
+        {
+          "adcode": "110101",
+          "name": "东城区",
+          "shortName": "东城",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 96400,
+          "yoyPct": -1.9,
+          "tag": "首都核心",
+          "noteZh": "核心政务与老牌学区片区，次新改善供应稀缺"
+        },
+        {
+          "adcode": "110108",
+          "name": "海淀区",
+          "shortName": "海淀",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 84200,
+          "yoyPct": 0.6,
+          "tag": "科创学区",
+          "noteZh": "中关村与海淀北科技产业支撑，次新盘率先企稳"
+        },
+        {
+          "adcode": "110105",
+          "name": "朝阳区",
+          "shortName": "朝阳",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 66800,
+          "yoyPct": -1.1,
+          "tag": "CBD涉外",
+          "noteZh": "CBD与望京高端改善成交活跃，去化稳健"
+        },
+        {
+          "adcode": "110106",
+          "name": "丰台区",
+          "shortName": "丰台",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 53500,
+          "yoyPct": -2.6,
+          "tag": "丽泽改善",
+          "noteZh": "丽泽商务区带动新盘升级，老旧小区价格承压"
+        },
+        {
+          "adcode": "110107",
+          "name": "石景山区",
+          "shortName": "石景山",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 49200,
+          "yoyPct": -3.2,
+          "tag": "京西刚改",
+          "noteZh": "首钢园更新与长安街西延支撑基本盘"
+        },
+        {
+          "adcode": "110112",
+          "name": "通州区",
+          "shortName": "通州",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 38600,
+          "yoyPct": -2.8,
+          "tag": "副中心",
+          "noteZh": "取消双限后刚需回流，运河商务区领跑全区"
+        },
+        {
+          "adcode": "110114",
+          "name": "昌平区",
+          "shortName": "昌平",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 36900,
+          "yoyPct": -2.4,
+          "tag": "码农承接",
+          "noteZh": "朱辛庄与未来科学城承接海淀外溢需求"
+        },
+        {
+          "adcode": "110115",
+          "name": "大兴区",
+          "shortName": "大兴",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 35400,
+          "yoyPct": -2.1,
+          "tag": "亦庄外溢",
+          "noteZh": "亦庄经开区高精尖产业带动周边次新坚挺"
+        },
+        {
+          "adcode": "110113",
+          "name": "顺义区",
+          "shortName": "顺义",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 33200,
+          "yoyPct": -3.8,
+          "tag": "临空别墅",
+          "noteZh": "后沙峪低密改善分化明显，老城板块偏弱"
+        },
+        {
+          "adcode": "110109",
+          "name": "门头沟区",
+          "shortName": "门头沟",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 31800,
+          "yoyPct": -4.5,
+          "tag": "京西近郊",
+          "noteZh": "S1线沿线刚需主导，去化周期偏长"
+        },
+        {
+          "adcode": "110111",
+          "name": "房山区",
+          "shortName": "房山",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 24600,
+          "yoyPct": -5.4,
+          "tag": "远郊刚需",
+          "noteZh": "长阳良乡供给充足，以价换量特征显著"
+        },
+        {
+          "adcode": "110116",
+          "name": "怀柔区",
+          "shortName": "怀柔",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 22400,
+          "yoyPct": -4.9,
+          "tag": "科学城",
+          "noteZh": "怀柔科学城配套渐熟，整体流动性偏低"
+        },
+        {
+          "adcode": "110118",
+          "name": "密云区",
+          "shortName": "密云",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 18900,
+          "yoyPct": -5.8,
+          "tag": "生态涵养",
+          "noteZh": "本地自住为主，价格贴近京津冀远郊底线"
+        },
+        {
+          "adcode": "110117",
+          "name": "平谷区",
+          "shortName": "平谷",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 18200,
+          "yoyPct": -6.1,
+          "tag": "京东远郊",
+          "noteZh": "轨交平谷线建设预期托底，短期偏弱"
+        },
+        {
+          "adcode": "110119",
+          "name": "延庆区",
+          "shortName": "延庆",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 17500,
+          "yoyPct": -5.6,
+          "tag": "生态文旅",
+          "noteZh": "全市均价洼地，文旅度假与本地自住并存"
+        }
       ]
     },
     {
@@ -8227,6 +8410,189 @@
           "areaWanSqm": 28.9,
           "marketSharePct": 3.7,
           "repProjects": "张江金茂府 · 中环金茂府"
+        }
+      ],
+      "districtMapMeta": {
+        "asOf": "2026-12",
+        "unitZh": "元/㎡",
+        "mapNoteZh": "参考成交/挂牌均价（元/㎡）× 近1年涨跌幅；浦西七个中心城区以左右引线标注"
+      },
+      "districtPrices": [
+        {
+          "adcode": "310101",
+          "name": "黄浦区",
+          "shortName": "黄浦",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 112800,
+          "yoyPct": 2.8,
+          "tag": "顶豪核心",
+          "noteZh": "新天地、董家渡风貌豪宅持续创价，抗跌第一"
+        },
+        {
+          "adcode": "310104",
+          "name": "徐汇区",
+          "shortName": "徐汇",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 94500,
+          "yoyPct": 2.1,
+          "tag": "滨江衡复",
+          "noteZh": "徐汇滨江AI产业与衡复历史风貌双轮驱动"
+        },
+        {
+          "adcode": "310106",
+          "name": "静安区",
+          "shortName": "静安",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 92400,
+          "yoyPct": 1.5,
+          "tag": "内环核心",
+          "noteZh": "苏河湾与南京西路高端改善成交放量"
+        },
+        {
+          "adcode": "310105",
+          "name": "长宁区",
+          "shortName": "长宁",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 82600,
+          "yoyPct": 0.4,
+          "tag": "涉外改善",
+          "noteZh": "古北、中山公园次新稀缺，老破小温和补跌"
+        },
+        {
+          "adcode": "310109",
+          "name": "虹口区",
+          "shortName": "虹口",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 74200,
+          "yoyPct": 0.9,
+          "tag": "北外滩",
+          "noteZh": "北外滩城市更新兑现，滨江新盘拉升均价"
+        },
+        {
+          "adcode": "310110",
+          "name": "杨浦区",
+          "shortName": "杨浦",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 71800,
+          "yoyPct": 1.2,
+          "tag": "滨江科创",
+          "noteZh": "东外滩互联网总部集聚，改善需求强劲"
+        },
+        {
+          "adcode": "310107",
+          "name": "普陀区",
+          "shortName": "普陀",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 66500,
+          "yoyPct": -0.8,
+          "tag": "内中环改",
+          "noteZh": "真如副中心与武宁板块承接内环外溢"
+        },
+        {
+          "adcode": "310115",
+          "name": "浦东新区",
+          "shortName": "浦东",
+          "suffix": "新区",
+          "isFunctionalZone": false,
+          "price": 61200,
+          "yoyPct": 0.5,
+          "tag": "金融科创",
+          "noteZh": "陆家嘴、前滩与张江表现亮眼，外环外分化"
+        },
+        {
+          "adcode": "310112",
+          "name": "闵行区",
+          "shortName": "闵行",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 53800,
+          "yoyPct": -1.4,
+          "tag": "大虹桥/莘庄",
+          "noteZh": "梅陇、紫竹与大虹桥核心承接主城刚改"
+        },
+        {
+          "adcode": "310113",
+          "name": "宝山区",
+          "shortName": "宝山",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 41200,
+          "yoyPct": -3.1,
+          "tag": "北上海刚改",
+          "noteZh": "大场、淞宝板块刚需承压，南大智慧城较稳"
+        },
+        {
+          "adcode": "310114",
+          "name": "嘉定区",
+          "shortName": "嘉定",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 36800,
+          "yoyPct": -3.4,
+          "tag": "新城产业",
+          "noteZh": "南翔、江桥近虹桥坚挺，嘉定新城以价换量"
+        },
+        {
+          "adcode": "310117",
+          "name": "松江区",
+          "shortName": "松江",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 35400,
+          "yoyPct": -3.9,
+          "tag": "西南新城",
+          "noteZh": "泗泾、九亭通勤刚需活跃，松江新城供应充裕"
+        },
+        {
+          "adcode": "310118",
+          "name": "青浦区",
+          "shortName": "青浦",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 34900,
+          "yoyPct": -2.7,
+          "tag": "大虹桥西",
+          "noteZh": "徐泾与华为练秋湖带动局部企稳"
+        },
+        {
+          "adcode": "310120",
+          "name": "奉贤区",
+          "shortName": "奉贤",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 24800,
+          "yoyPct": -5.2,
+          "tag": "南上海新城",
+          "noteZh": "奉贤新城挂牌量高，短期以去库存为主"
+        },
+        {
+          "adcode": "310151",
+          "name": "崇明区",
+          "shortName": "崇明",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 18600,
+          "yoyPct": -5.6,
+          "tag": "生态岛",
+          "noteZh": "轨交崇明线推进，现阶段仍以本地刚需为主"
+        },
+        {
+          "adcode": "310116",
+          "name": "金山区",
+          "shortName": "金山",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 17900,
+          "yoyPct": -6.1,
+          "tag": "远郊洼地",
+          "noteZh": "全市价格洼地，化工与产业园区自住主导"
         }
       ]
     },
@@ -9253,6 +9619,134 @@
           "marketSharePct": 3.1,
           "repProjects": "龙湖御湖境 · 龙湖金地天峯"
         }
+      ],
+      "districtMapMeta": {
+        "asOf": "2026-12",
+        "unitZh": "元/㎡",
+        "mapNoteZh": "参考成交/挂牌均价（元/㎡）× 近1年涨跌幅；越秀荔湾海珠天河以引线标注"
+      },
+      "districtPrices": [
+        {
+          "adcode": "440106",
+          "name": "天河区",
+          "shortName": "天河",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 52400,
+          "yoyPct": 0.8,
+          "tag": "CBD豪宅",
+          "noteZh": "珠江新城与金融城核心资产率先止跌回稳"
+        },
+        {
+          "adcode": "440104",
+          "name": "越秀区",
+          "shortName": "越秀",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 49800,
+          "yoyPct": -1.6,
+          "tag": "核心学位",
+          "noteZh": "老牌名校片区需求稳固，楼梯老房折价明显"
+        },
+        {
+          "adcode": "440105",
+          "name": "海珠区",
+          "shortName": "海珠",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 42600,
+          "yoyPct": 1.4,
+          "tag": "琶洲科创",
+          "noteZh": "琶洲数字经济总部兑现，江景改善逆势走强"
+        },
+        {
+          "adcode": "440103",
+          "name": "荔湾区",
+          "shortName": "荔湾",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 35800,
+          "yoyPct": -2.2,
+          "tag": "白鹅潭",
+          "noteZh": "白鹅潭高端商业落地，广钢新城去化提速"
+        },
+        {
+          "adcode": "440111",
+          "name": "白云区",
+          "shortName": "白云",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 28900,
+          "yoyPct": -3.4,
+          "tag": "白云新城",
+          "noteZh": "白云新城与设计之都表现较佳，北部偏弱"
+        },
+        {
+          "adcode": "440113",
+          "name": "番禺区",
+          "shortName": "番禺",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 26400,
+          "yoyPct": -2.5,
+          "tag": "万博长隆",
+          "noteZh": "万博CBD高密度次新换手率居全市前列"
+        },
+        {
+          "adcode": "440112",
+          "name": "黄埔区",
+          "shortName": "黄埔",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 25200,
+          "yoyPct": -3.8,
+          "tag": "科学城",
+          "noteZh": "老黄埔临天河企稳，科学城与知识城去库存"
+        },
+        {
+          "adcode": "440115",
+          "name": "南沙区",
+          "shortName": "南沙",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 16800,
+          "yoyPct": -5.9,
+          "tag": "湾区新城",
+          "noteZh": "明珠湾配套持续完善，但存量挂牌仍需消化"
+        },
+        {
+          "adcode": "440114",
+          "name": "花都区",
+          "shortName": "花都",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 14500,
+          "yoyPct": -4.8,
+          "tag": "临空刚需",
+          "noteZh": "机场枢纽与汽车产业支撑，刚需总价友好"
+        },
+        {
+          "adcode": "440118",
+          "name": "增城区",
+          "shortName": "增城",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 12400,
+          "yoyPct": -6.4,
+          "tag": "广州东进",
+          "noteZh": "新塘与朱村供应量大，价格充分回调"
+        },
+        {
+          "adcode": "440117",
+          "name": "从化区",
+          "shortName": "从化",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 10800,
+          "yoyPct": -5.7,
+          "tag": "生态远郊",
+          "noteZh": "地铁14号线沿线自住为主，全市单价最低"
+        }
       ]
     },
     {
@@ -10277,6 +10771,123 @@
           "areaWanSqm": 18.6,
           "marketSharePct": 3.9,
           "repProjects": "越秀和樾府 · 瑞樾府"
+        }
+      ],
+      "districtMapMeta": {
+        "asOf": "2026-12",
+        "unitZh": "元/㎡",
+        "mapNoteZh": "参考成交/挂牌均价（元/㎡）× 近1年涨跌幅；福田罗湖盐田及大鹏新区以引线标注"
+      },
+      "districtPrices": [
+        {
+          "adcode": "440305",
+          "name": "南山区",
+          "shortName": "南山",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 88600,
+          "yoyPct": 1.8,
+          "tag": "科技顶豪",
+          "noteZh": "深圳湾、后海与前海核心资产企稳领涨全市"
+        },
+        {
+          "adcode": "440304",
+          "name": "福田区",
+          "shortName": "福田",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 76400,
+          "yoyPct": 0.4,
+          "tag": "金融中心",
+          "noteZh": "香蜜湖、河套深港合作区支撑高端改善"
+        },
+        {
+          "adcode": "440306",
+          "name": "宝安区",
+          "shortName": "宝安",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 58200,
+          "yoyPct": 0.9,
+          "tag": "前海扩容",
+          "noteZh": "宝中、碧海承接南山外溢，二手成交活跃"
+        },
+        {
+          "adcode": "440309",
+          "name": "龙华区",
+          "shortName": "龙华",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 51600,
+          "yoyPct": -1.8,
+          "tag": "北站刚改",
+          "noteZh": "红山、深圳北站次新密集，换手率高"
+        },
+        {
+          "adcode": "440303",
+          "name": "罗湖区",
+          "shortName": "罗湖",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 48900,
+          "yoyPct": -2.9,
+          "tag": "口岸老城",
+          "noteZh": "深港通关带动商住回暖，老旧小区偏弱"
+        },
+        {
+          "adcode": "440311",
+          "name": "光明区",
+          "shortName": "光明",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 41500,
+          "yoyPct": -2.1,
+          "tag": "科学城",
+          "noteZh": "凤凰城与光明科学城产业人口导入稳健"
+        },
+        {
+          "adcode": "440308",
+          "name": "盐田区",
+          "shortName": "盐田",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 39800,
+          "yoyPct": -3.4,
+          "tag": "山海宜居",
+          "noteZh": "地铁8号线改善通勤，海景改善小众稳定"
+        },
+        {
+          "adcode": "440307",
+          "name": "龙岗区",
+          "shortName": "龙岗",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 36400,
+          "yoyPct": -3.9,
+          "tag": "大运坂田",
+          "noteZh": "坂田临福田/华为较稳，龙岗中心城以价换量"
+        },
+        {
+          "adcode": "440310",
+          "name": "坪山区",
+          "shortName": "坪山",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 29200,
+          "yoyPct": -4.6,
+          "tag": "新能源造",
+          "noteZh": "比亚迪等先进制造集聚，刚需上车门槛低"
+        },
+        {
+          "adcode": "440399",
+          "name": "大鹏新区",
+          "shortName": "大鹏",
+          "suffix": "新区",
+          "isFunctionalZone": true,
+          "price": 25800,
+          "yoyPct": -5.2,
+          "tag": "滨海生态",
+          "noteZh": "大鹏新区以生态文旅与度假居住为主"
         }
       ]
     },
@@ -11303,6 +11914,156 @@
           "marketSharePct": 3.1,
           "repProjects": "越秀如沐清晖 · 听翠轩"
         }
+      ],
+      "districtMapMeta": {
+        "asOf": "2026-12",
+        "unitZh": "元/㎡",
+        "mapNoteZh": "参考成交/挂牌均价（元/㎡）× 近1年涨跌幅；主城六区以右侧引线标注"
+      },
+      "districtPrices": [
+        {
+          "adcode": "330102",
+          "name": "上城区",
+          "shortName": "上城",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 45600,
+          "yoyPct": 2.4,
+          "tag": "拥江核心",
+          "noteZh": "钱江新城与南星桥豪宅稀缺，领跑杭州主城"
+        },
+        {
+          "adcode": "330108",
+          "name": "滨江区",
+          "shortName": "滨江",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 44200,
+          "yoyPct": 1.9,
+          "tag": "数字高地",
+          "noteZh": "区政府与物联网小镇高薪产业买盘扎实"
+        },
+        {
+          "adcode": "330106",
+          "name": "西湖区",
+          "shortName": "西湖",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 42800,
+          "yoyPct": 1.1,
+          "tag": "文教品质",
+          "noteZh": "文教区、申花西与云谷改善客群粘性强"
+        },
+        {
+          "adcode": "330105",
+          "name": "拱墅区",
+          "shortName": "拱墅",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 39500,
+          "yoyPct": 0.7,
+          "tag": "申花运河",
+          "noteZh": "申花板块高端改善集聚，次新成交亮眼"
+        },
+        {
+          "adcode": "330110",
+          "name": "余杭区",
+          "shortName": "余杭",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 31400,
+          "yoyPct": 0.3,
+          "tag": "未来科技城",
+          "noteZh": "未来科技城与云城人口净流入稳居全市前列"
+        },
+        {
+          "adcode": "330109",
+          "name": "萧山区",
+          "shortName": "萧山",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 29800,
+          "yoyPct": 1.2,
+          "tag": "奥体世纪城",
+          "noteZh": "钱江世纪城强势拉动，南部远郊相对平缓"
+        },
+        {
+          "adcode": "330114",
+          "name": "钱塘区",
+          "shortName": "钱塘",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 24200,
+          "yoyPct": -2.4,
+          "tag": "金沙湖/下沙",
+          "noteZh": "金沙湖沿线改善稳健，大江东以刚需为主"
+        },
+        {
+          "adcode": "330113",
+          "name": "临平区",
+          "shortName": "临平",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 22600,
+          "yoyPct": -3.1,
+          "tag": "城北刚需",
+          "noteZh": "临平新城与崇贤去化提速，总价门槛低"
+        },
+        {
+          "adcode": "330111",
+          "name": "富阳区",
+          "shortName": "富阳",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 18400,
+          "yoyPct": -4.2,
+          "tag": "富春江畔",
+          "noteZh": "银湖科技城承接滨江之江外溢，库存待消化"
+        },
+        {
+          "adcode": "330112",
+          "name": "临安区",
+          "shortName": "临安",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 15200,
+          "yoyPct": -5.4,
+          "tag": "城西科创",
+          "noteZh": "青山湖科技城地铁直达未来科技城，价格筑底"
+        },
+        {
+          "adcode": "330122",
+          "name": "桐庐县",
+          "shortName": "桐庐",
+          "suffix": "县",
+          "isFunctionalZone": false,
+          "price": 13800,
+          "yoyPct": -3.8,
+          "tag": "县域宜居",
+          "noteZh": "富春江沿线县域品质改善，本地自住稳健"
+        },
+        {
+          "adcode": "330182",
+          "name": "建德市",
+          "shortName": "建德",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 11400,
+          "yoyPct": -4.6,
+          "tag": "西部县市",
+          "noteZh": "本地居住需求为主，价格波动幅度较小"
+        },
+        {
+          "adcode": "330127",
+          "name": "淳安县",
+          "shortName": "淳安",
+          "suffix": "县",
+          "isFunctionalZone": false,
+          "price": 10900,
+          "yoyPct": -4.1,
+          "tag": "千岛湖",
+          "noteZh": "生态文旅名城，全市均价最低区域"
+        }
       ]
     },
     {
@@ -12327,6 +13088,123 @@
           "areaWanSqm": 34.8,
           "marketSharePct": 4.2,
           "repProjects": "万科左岸花园 · 东方雅苑"
+        }
+      ],
+      "districtMapMeta": {
+        "asOf": "2026-12",
+        "unitZh": "元/㎡",
+        "mapNoteZh": "工业园区为功能区（点位示意）· 高新区即虎丘区 · 参考均价（元/㎡）× 近1年涨跌幅"
+      },
+      "districtPrices": [
+        {
+          "adcode": "320599",
+          "name": "工业园区",
+          "shortName": "工业园区",
+          "suffix": "",
+          "isFunctionalZone": true,
+          "price": 35600,
+          "yoyPct": -1.6,
+          "tag": "顶配园区",
+          "noteZh": "湖东/湖西与奥体稳居全市第一，高端改善坚挺"
+        },
+        {
+          "adcode": "320505",
+          "name": "高新区",
+          "shortName": "高新",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 24800,
+          "yoyPct": 0.4,
+          "tag": "狮山科技城",
+          "noteZh": "狮山核心学区与改善盘抗跌，科技城筑底回暖"
+        },
+        {
+          "adcode": "320508",
+          "name": "姑苏区",
+          "shortName": "姑苏",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 23500,
+          "yoyPct": 1.8,
+          "tag": "古城核心",
+          "noteZh": "平江新城与古城低密改善成交回升，均价上行"
+        },
+        {
+          "adcode": "320507",
+          "name": "相城区",
+          "shortName": "相城",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 19200,
+          "yoyPct": 0.9,
+          "tag": "高铁新城",
+          "noteZh": "苏州北站枢纽升级，次新刚改性价比突出"
+        },
+        {
+          "adcode": "320506",
+          "name": "吴中区",
+          "shortName": "吴中",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 18600,
+          "yoyPct": 0.3,
+          "tag": "太湖新城",
+          "noteZh": "木渎、太湖新城与独墅湖西板块梯次承接"
+        },
+        {
+          "adcode": "320509",
+          "name": "吴江区",
+          "shortName": "吴江",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 16400,
+          "yoyPct": 1.4,
+          "tag": "东太湖/示范区",
+          "noteZh": "苏州湾生态改善与长三角示范区红利兑现"
+        },
+        {
+          "adcode": "320583",
+          "name": "昆山市",
+          "shortName": "昆山",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 15800,
+          "yoyPct": 2.6,
+          "tag": "环沪第一县",
+          "noteZh": "轨交11号线直连上海，花桥与城西回暖显著"
+        },
+        {
+          "adcode": "320585",
+          "name": "太仓市",
+          "shortName": "太仓",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 14200,
+          "yoyPct": 3.1,
+          "tag": "德企环沪",
+          "noteZh": "德企产业集群+沪苏通铁路带动区域走强"
+        },
+        {
+          "adcode": "320581",
+          "name": "常熟市",
+          "shortName": "常熟",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 11800,
+          "yoyPct": -4.8,
+          "tag": "县域制造",
+          "noteZh": "虞山主城相对稳健，乡镇存量房源调整较大"
+        },
+        {
+          "adcode": "320582",
+          "name": "张家港市",
+          "shortName": "张家港",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 10600,
+          "yoyPct": -2.5,
+          "tag": "沿江港城",
+          "noteZh": "全市均价洼地，本地工业就业支撑刚需"
         }
       ]
     },
@@ -13353,6 +14231,101 @@
           "marketSharePct": 4.4,
           "repProjects": "朗诗太湖绿郡 · 新郡"
         }
+      ],
+      "districtMapMeta": {
+        "asOf": "2026-12",
+        "unitZh": "元/㎡",
+        "mapNoteZh": "经开区为功能区（太湖新城点位示意）· 参考均价（元/㎡）× 近1年涨跌幅"
+      },
+      "districtPrices": [
+        {
+          "adcode": "320299",
+          "name": "经开区",
+          "shortName": "经开区",
+          "suffix": "",
+          "isFunctionalZone": true,
+          "price": 24200,
+          "yoyPct": 1.6,
+          "tag": "太湖新城",
+          "noteZh": "无锡城市界面与高端改善标杆，逆势领涨全市"
+        },
+        {
+          "adcode": "320211",
+          "name": "滨湖区",
+          "shortName": "滨湖",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 18600,
+          "yoyPct": 0.4,
+          "tag": "蠡湖山水",
+          "noteZh": "蠡湖湾与河埒口山湖资源稀缺，改善客群稳定"
+        },
+        {
+          "adcode": "320213",
+          "name": "梁溪区",
+          "shortName": "梁溪",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 15800,
+          "yoyPct": -1.8,
+          "tag": "崇安主城",
+          "noteZh": "传统商业与学区底蕴深厚，老旧小区略有回调"
+        },
+        {
+          "adcode": "320214",
+          "name": "新吴区",
+          "shortName": "新吴",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 14900,
+          "yoyPct": -1.2,
+          "tag": "高新产业",
+          "noteZh": "物联网与集成电路产业人口导入扎实"
+        },
+        {
+          "adcode": "320205",
+          "name": "锡山区",
+          "shortName": "锡山",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 14200,
+          "yoyPct": -2.4,
+          "tag": "锡东新城",
+          "noteZh": "无锡东站高铁门户，次新改善供应充足"
+        },
+        {
+          "adcode": "320206",
+          "name": "惠山区",
+          "shortName": "惠山",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 12400,
+          "yoyPct": -3.5,
+          "tag": "锡北刚需",
+          "noteZh": "惠山新城地铁1号线沿线，刚需去化平稳"
+        },
+        {
+          "adcode": "320281",
+          "name": "江阴市",
+          "shortName": "江阴",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 10800,
+          "yoyPct": -3.1,
+          "tag": "百强县城",
+          "noteZh": "S1锡澄线通车拉近同城化，民间产业厚实"
+        },
+        {
+          "adcode": "320282",
+          "name": "宜兴市",
+          "shortName": "宜兴",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 9600,
+          "yoyPct": -4.2,
+          "tag": "陶都宜居",
+          "noteZh": "东氿新城品质改善独立行情，全县均价最低"
+        }
       ]
     },
     {
@@ -14377,6 +15350,134 @@
           "areaWanSqm": 21.4,
           "marketSharePct": 4.7,
           "repProjects": "越秀天萃 · 和樾府"
+        }
+      ],
+      "districtMapMeta": {
+        "asOf": "2026-12",
+        "unitZh": "元/㎡",
+        "mapNoteZh": "参考成交/挂牌均价（元/㎡）× 近1年涨跌幅；主城六区以左右引线标注"
+      },
+      "districtPrices": [
+        {
+          "adcode": "320105",
+          "name": "建邺区",
+          "shortName": "建邺",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 41800,
+          "yoyPct": 0.8,
+          "tag": "河西金融",
+          "noteZh": "河西中与河西南大平层稳居南京第一梯队"
+        },
+        {
+          "adcode": "320106",
+          "name": "鼓楼区",
+          "shortName": "鼓楼",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 38400,
+          "yoyPct": -1.5,
+          "tag": "学区老城",
+          "noteZh": "龙江与老牌名校片区价格坚挺，老房分化"
+        },
+        {
+          "adcode": "320102",
+          "name": "玄武区",
+          "shortName": "玄武",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 35600,
+          "yoyPct": -0.9,
+          "tag": "紫金山麓",
+          "noteZh": "玄武湖与新街口周边低密改善资产稀缺"
+        },
+        {
+          "adcode": "320104",
+          "name": "秦淮区",
+          "shortName": "秦淮",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 33200,
+          "yoyPct": 0.5,
+          "tag": "南部新城",
+          "noteZh": "大校场南部新城高品质新盘集中交付拉动均价"
+        },
+        {
+          "adcode": "320114",
+          "name": "雨花台区",
+          "shortName": "雨花台",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 27800,
+          "yoyPct": -1.8,
+          "tag": "软件谷",
+          "noteZh": "中国软件谷产业刚改需求旺盛，雨核加速兑现"
+        },
+        {
+          "adcode": "320113",
+          "name": "栖霞区",
+          "shortName": "栖霞",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 24600,
+          "yoyPct": -2.6,
+          "tag": "仙林大学城",
+          "noteZh": "仙林湖与燕子矶改善承压后逐步筑底"
+        },
+        {
+          "adcode": "320115",
+          "name": "江宁区",
+          "shortName": "江宁",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 21400,
+          "yoyPct": -2.2,
+          "tag": "百家湖/九龙湖",
+          "noteZh": "百家湖核心坚挺，青龙山与禄口仍在消化库存"
+        },
+        {
+          "adcode": "320111",
+          "name": "浦口区",
+          "shortName": "浦口",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 20200,
+          "yoyPct": -4.1,
+          "tag": "江北核心区",
+          "noteZh": "江核配套逐步完善，前期高库存持续出清"
+        },
+        {
+          "adcode": "320116",
+          "name": "六合区",
+          "shortName": "六合",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 12600,
+          "yoyPct": -5.2,
+          "tag": "江北远郊",
+          "noteZh": "雄州主城自住为主，价格门槛较低"
+        },
+        {
+          "adcode": "320117",
+          "name": "溧水区",
+          "shortName": "溧水",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 11200,
+          "yoyPct": -4.9,
+          "tag": "空港新城",
+          "noteZh": "S7沿线制造业人口支撑，流动性相对有限"
+        },
+        {
+          "adcode": "320118",
+          "name": "高淳区",
+          "shortName": "高淳",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 9400,
+          "yoyPct": -5.4,
+          "tag": "生态慢城",
+          "noteZh": "全市均价洼地，本地自住需求主导"
         }
       ]
     },
@@ -15403,6 +16504,244 @@
           "marketSharePct": 3.5,
           "repProjects": "越秀天悦云萃 · 湖与白"
         }
+      ],
+      "districtMapMeta": {
+        "asOf": "2026-12",
+        "unitZh": "元/㎡",
+        "mapNoteZh": "高新区为重点功能区（点位示意）· 参考均价（元/㎡）× 近1年涨跌幅"
+      },
+      "districtPrices": [
+        {
+          "adcode": "510199",
+          "name": "高新区",
+          "shortName": "高新区",
+          "suffix": "",
+          "isFunctionalZone": true,
+          "price": 26800,
+          "yoyPct": 2.6,
+          "tag": "金融城/大源",
+          "noteZh": "金融城、锦城湖与新川产业高地，全市领涨"
+        },
+        {
+          "adcode": "510104",
+          "name": "锦江区",
+          "shortName": "锦江",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 24200,
+          "yoyPct": 2.1,
+          "tag": "攀成钢/白鹭湾",
+          "noteZh": "金融城东与林家坝高端改善持续热销"
+        },
+        {
+          "adcode": "510105",
+          "name": "青羊区",
+          "shortName": "青羊",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 22600,
+          "yoyPct": 0.9,
+          "tag": "浣花溪/青羊新",
+          "noteZh": "文教底蕴与主城改善共振，价格韧性突出"
+        },
+        {
+          "adcode": "510107",
+          "name": "武侯区",
+          "shortName": "武侯",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 20400,
+          "yoyPct": 0.4,
+          "tag": "武侯新城",
+          "noteZh": "桐梓林与武侯新城品质改善需求稳定"
+        },
+        {
+          "adcode": "510108",
+          "name": "成华区",
+          "shortName": "成华",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 18200,
+          "yoyPct": -0.6,
+          "tag": "东郊/二仙桥",
+          "noteZh": "主城供地大区，次新改善换手活跃"
+        },
+        {
+          "adcode": "510106",
+          "name": "金牛区",
+          "shortName": "金牛",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 17400,
+          "yoyPct": -1.1,
+          "tag": "国宾板块",
+          "noteZh": "国宾与茶花板块更新提速，刚改友好"
+        },
+        {
+          "adcode": "510116",
+          "name": "双流区",
+          "shortName": "双流",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 15800,
+          "yoyPct": 0.8,
+          "tag": "天府麓湖/怡心",
+          "noteZh": "天府新区直管片区与怡心湖拉升整体均价"
+        },
+        {
+          "adcode": "510112",
+          "name": "龙泉驿区",
+          "shortName": "龙泉驿",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 13600,
+          "yoyPct": -2.2,
+          "tag": "大面/东安湖",
+          "noteZh": "东安湖公园兑现，大面承接主城刚需"
+        },
+        {
+          "adcode": "510115",
+          "name": "温江区",
+          "shortName": "温江",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 12400,
+          "yoyPct": -2.8,
+          "tag": "光华新城",
+          "noteZh": "城西宜居二圈层，地铁通勤便利"
+        },
+        {
+          "adcode": "510117",
+          "name": "郫都区",
+          "shortName": "郫都",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 11800,
+          "yoyPct": -2.5,
+          "tag": "犀浦高新西",
+          "noteZh": "承接高新西区电子信息产业买盘"
+        },
+        {
+          "adcode": "510114",
+          "name": "新都区",
+          "shortName": "新都",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 11200,
+          "yoyPct": -3.2,
+          "tag": "大丰廖家湾",
+          "noteZh": "城北刚需主力，总价可控去化稳健"
+        },
+        {
+          "adcode": "510118",
+          "name": "新津区",
+          "shortName": "新津",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 10600,
+          "yoyPct": -3.6,
+          "tag": "南拓门户",
+          "noteZh": "天府牧山数字新城推进，性价比突出"
+        },
+        {
+          "adcode": "510113",
+          "name": "青白江区",
+          "shortName": "青白江",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 8600,
+          "yoyPct": -4.4,
+          "tag": "国际铁路港",
+          "noteZh": "中欧班列枢纽，二圈层价格洼地"
+        },
+        {
+          "adcode": "510181",
+          "name": "都江堰市",
+          "shortName": "都江堰",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 8200,
+          "yoyPct": -4.1,
+          "tag": "青城文旅",
+          "noteZh": "文旅度假与康养客群并存，价格平稳"
+        },
+        {
+          "adcode": "510184",
+          "name": "崇州市",
+          "shortName": "崇州",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 7900,
+          "yoyPct": -3.9,
+          "tag": "城西三圈层",
+          "noteZh": "本地县域改善为主，价格低位企稳"
+        },
+        {
+          "adcode": "510182",
+          "name": "彭州市",
+          "shortName": "彭州",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 7400,
+          "yoyPct": -4.6,
+          "tag": "城北三圈层",
+          "noteZh": "工业与农产品集散地，本地自住主导"
+        },
+        {
+          "adcode": "510185",
+          "name": "简阳市",
+          "shortName": "简阳",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 7200,
+          "yoyPct": -5.1,
+          "tag": "天府国际机场",
+          "noteZh": "临空经济区长期培育中，库存充裕"
+        },
+        {
+          "adcode": "510183",
+          "name": "邛崃市",
+          "shortName": "邛崃",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 6900,
+          "yoyPct": -4.5,
+          "tag": "西南三圈层",
+          "noteZh": "川西文旅与酒业产区，房价温和整理"
+        },
+        {
+          "adcode": "510129",
+          "name": "大邑县",
+          "shortName": "大邑",
+          "suffix": "县",
+          "isFunctionalZone": false,
+          "price": 6800,
+          "yoyPct": -4.8,
+          "tag": "西岭雪山",
+          "noteZh": "文旅与县域自住需求为主"
+        },
+        {
+          "adcode": "510131",
+          "name": "蒲江县",
+          "shortName": "蒲江",
+          "suffix": "县",
+          "isFunctionalZone": false,
+          "price": 6500,
+          "yoyPct": -4.3,
+          "tag": "生态果乡",
+          "noteZh": "生态宜居县域，交易节奏平缓"
+        },
+        {
+          "adcode": "510121",
+          "name": "金堂县",
+          "shortName": "金堂",
+          "suffix": "县",
+          "isFunctionalZone": false,
+          "price": 6200,
+          "yoyPct": -5.3,
+          "tag": "淮州新城",
+          "noteZh": "全市均价最低，产业配套持续导入"
+        }
       ]
     },
     {
@@ -16428,6 +17767,167 @@
           "marketSharePct": 4.2,
           "repProjects": "高科云天 · 紫薇云峰里"
         }
+      ],
+      "districtMapMeta": {
+        "asOf": "2026-12",
+        "unitZh": "元/㎡",
+        "mapNoteZh": "高新区为重点功能区（点位示意）· 参考均价（元/㎡）× 近1年涨跌幅"
+      },
+      "districtPrices": [
+        {
+          "adcode": "610199",
+          "name": "高新区",
+          "shortName": "高新",
+          "suffix": "区",
+          "isFunctionalZone": true,
+          "price": 19800,
+          "yoyPct": 1.4,
+          "tag": "丝路软件城",
+          "noteZh": "高新二期/三期科技产业聚集，稳居全市第一"
+        },
+        {
+          "adcode": "610113",
+          "name": "雁塔区",
+          "shortName": "雁塔",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 16400,
+          "yoyPct": 0.6,
+          "tag": "曲江/城南",
+          "noteZh": "曲江一期/二期与高新联动，高端改善标杆"
+        },
+        {
+          "adcode": "610103",
+          "name": "碑林区",
+          "shortName": "碑林",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 15200,
+          "yoyPct": -1.4,
+          "tag": "学区老城",
+          "noteZh": "高校与传统名校密集，抗跌属性较强"
+        },
+        {
+          "adcode": "610112",
+          "name": "未央区",
+          "shortName": "未央",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 13800,
+          "yoyPct": -1.8,
+          "tag": "经开市府",
+          "noteZh": "行政中心与高铁北站板块次新承压后趋稳"
+        },
+        {
+          "adcode": "610104",
+          "name": "莲湖区",
+          "shortName": "莲湖",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 13400,
+          "yoyPct": -2.3,
+          "tag": "城西主城",
+          "noteZh": "成熟生活圈刚需换手稳定，老房折价较多"
+        },
+        {
+          "adcode": "610102",
+          "name": "新城区",
+          "shortName": "新城",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 13100,
+          "yoyPct": -2.5,
+          "tag": "城东主城",
+          "noteZh": "幸福林带城市更新提速，主城性价比之选"
+        },
+        {
+          "adcode": "610111",
+          "name": "灞桥区",
+          "shortName": "灞桥",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 12600,
+          "yoyPct": -1.2,
+          "tag": "浐灞国际港",
+          "noteZh": "奥体与陆港板块配套兑现，改善热度回升"
+        },
+        {
+          "adcode": "610116",
+          "name": "长安区",
+          "shortName": "长安",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 12200,
+          "yoyPct": -1.6,
+          "tag": "航天大学城",
+          "noteZh": "航天基地与大学城承接高新南溢需求"
+        },
+        {
+          "adcode": "610115",
+          "name": "临潼区",
+          "shortName": "临潼",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 9400,
+          "yoyPct": -4.2,
+          "tag": "文旅临潼",
+          "noteZh": "兵马俑文旅名片与地铁9号线，库存待消化"
+        },
+        {
+          "adcode": "610117",
+          "name": "高陵区",
+          "shortName": "高陵",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 8600,
+          "yoyPct": -4.6,
+          "tag": "北跨制造",
+          "noteZh": "汽车等先进制造业集聚，刚需价格友好"
+        },
+        {
+          "adcode": "610118",
+          "name": "鄠邑区",
+          "shortName": "鄠邑",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 8200,
+          "yoyPct": -4.1,
+          "tag": "秦岭北麓",
+          "noteZh": "临近高新三期西扩，低位温和筑底"
+        },
+        {
+          "adcode": "610114",
+          "name": "阎良区",
+          "shortName": "阎良",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 7400,
+          "yoyPct": -4.9,
+          "tag": "航空城",
+          "noteZh": "航空工业基地自住为主，市场体量较小"
+        },
+        {
+          "adcode": "610122",
+          "name": "蓝田县",
+          "shortName": "蓝田",
+          "suffix": "县",
+          "isFunctionalZone": false,
+          "price": 6900,
+          "yoyPct": -5.1,
+          "tag": "关中东郊",
+          "noteZh": "本地县域刚需主导，波动平缓"
+        },
+        {
+          "adcode": "610124",
+          "name": "周至县",
+          "shortName": "周至",
+          "suffix": "县",
+          "isFunctionalZone": false,
+          "price": 6400,
+          "yoyPct": -5.5,
+          "tag": "秦岭生态",
+          "noteZh": "全市价格洼地，以本地自住需求为主"
+        }
       ]
     },
     {
@@ -17452,6 +18952,123 @@
           "areaWanSqm": 32.4,
           "marketSharePct": 4.3,
           "repProjects": "万科紫郡 · 海岸万科城"
+        }
+      ],
+      "districtMapMeta": {
+        "asOf": "2026-12",
+        "unitZh": "元/㎡",
+        "mapNoteZh": "参考成交/挂牌均价（元/㎡）× 近1年涨跌幅；东岸四区以右侧引线标注"
+      },
+      "districtPrices": [
+        {
+          "adcode": "370212",
+          "name": "崂山区",
+          "shortName": "崂山",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 26400,
+          "yoyPct": 1.5,
+          "tag": "金家岭豪宅",
+          "noteZh": "麦岛、石老人与金家岭金融区海景改善领涨"
+        },
+        {
+          "adcode": "370202",
+          "name": "市南区",
+          "shortName": "市南",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 24800,
+          "yoyPct": -1.1,
+          "tag": "浮山湾核心",
+          "noteZh": "沿海一线与传统学区稀缺，老小区温和回调"
+        },
+        {
+          "adcode": "370203",
+          "name": "市北区",
+          "shortName": "市北",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 17200,
+          "yoyPct": -2.4,
+          "tag": "浮山后/新都心",
+          "noteZh": "主城改善与刚改成交主力，换手率居前"
+        },
+        {
+          "adcode": "370213",
+          "name": "李沧区",
+          "shortName": "李沧",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 15600,
+          "yoyPct": -3.2,
+          "tag": "东李世博园",
+          "noteZh": "东李生态低密与李村商圈承接主城刚需"
+        },
+        {
+          "adcode": "370211",
+          "name": "黄岛区",
+          "shortName": "黄岛",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 12400,
+          "yoyPct": -3.6,
+          "tag": "西海岸新区",
+          "noteZh": "唐岛湾与灵山湾分化明显，临海次新较稳"
+        },
+        {
+          "adcode": "370214",
+          "name": "城阳区",
+          "shortName": "城阳",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 11600,
+          "yoyPct": -4.1,
+          "tag": "北岸红岛",
+          "noteZh": "白云山与高新区刚需总价低，去化提速"
+        },
+        {
+          "adcode": "370215",
+          "name": "即墨区",
+          "shortName": "即墨",
+          "suffix": "区",
+          "isFunctionalZone": false,
+          "price": 9800,
+          "yoyPct": -5.2,
+          "tag": "蓝色硅谷",
+          "noteZh": "创智新区与蓝谷库存偏高，以价换量"
+        },
+        {
+          "adcode": "370281",
+          "name": "胶州市",
+          "shortName": "胶州",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 7800,
+          "yoyPct": -5.4,
+          "tag": "上合示范区",
+          "noteZh": "临空经济与上合示范区长期培育，价格筑底"
+        },
+        {
+          "adcode": "370283",
+          "name": "平度市",
+          "shortName": "平度",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 6400,
+          "yoyPct": -4.8,
+          "tag": "胶东县市",
+          "noteZh": "本地自住为主，市场走势平稳"
+        },
+        {
+          "adcode": "370285",
+          "name": "莱西市",
+          "shortName": "莱西",
+          "suffix": "市",
+          "isFunctionalZone": false,
+          "price": 6100,
+          "yoyPct": -5.1,
+          "tag": "半岛北翼",
+          "noteZh": "全市均价洼地，本地县域刚需主导"
         }
       ]
     }

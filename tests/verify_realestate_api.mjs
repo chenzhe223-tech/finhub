@@ -542,7 +542,7 @@ for (const topic of posterTopics) {
     if (topic === 'china_city_top10') mod.updatePosterField('focusCity', 'hangzhou', false);
     mod.updatePosterField('format', fmt, true);
     assert.ok(customPanelEl.innerHTML.includes('房地产专题海报配置'), `Poster controls failed for ${topic}`);
-    assert.ok(customPanelEl.innerHTML.includes('13选1'), 'Poster controls must list 13 topics');
+    assert.ok(customPanelEl.innerHTML.includes('14选1'), 'Poster controls must list 14 topics');
     if (topic === 'china_city_top10') {
       assert.ok(customPanelEl.innerHTML.includes('Top10 榜单范围（支持全国 / 32城）'), 'Top10 poster must expose national + 32-city scope selector');
       assert.ok(customPanelEl.innerHTML.includes('全国总榜') && customPanelEl.innerHTML.includes('珠海') && customPanelEl.innerHTML.includes('三亚'), 'Top10 poster dropdown must include national, Zhuhai and Sanya');
