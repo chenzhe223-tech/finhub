@@ -1,114 +1,154 @@
 /* ==========================================================================
-   FinHub Flight Archive — 2D Magazine Poster Studio (3:4 1080x1440, 2x Local)
-   - Giant foreground-occluded display mileage bound to active filter
-   - 5 curated magazine visual presets + custom user photo background blending
-   - Pure local great-circle mini route topology + minimalist data capsules
-   - Crisp bottom signature: By DAVYLAB (left) + dynamic Chinese/English tagline (right)
-   - Zero CORS, zero debug labels, zero internal terminology
+   FinHub Flight Archive — 2D Magazine Poster Studio v2.0 (3:4 1080x1440)
+   - Photorealistic local WebP aerial cloud/sky photography (5 presets, zero CORS)
+   - Real photorealistic Airbus A350 transparent cutout foreground whose winglet
+     physically occludes the giant condensed mileage typography
+   - Anti-clutter great-circle route constellation (co-located hub deduplication
+     + strict AABB label collision avoidance)
+   - Crisp bottom signature: By DAVYLAB + dynamic Chinese/English tagline
+   - Zero debug overlays, zero internal terminology
    ========================================================================== */
 (function (root) {
   'use strict';
 
   const POSTER_W = 1080;
   const POSTER_H = 1440;
+  const FOOTER_H = 104;
+  const HERO_H = POSTER_H - FOOTER_H;
 
   const PRESETS = [
     {
       id: 'cobalt_clouds',
       name: '钴蓝云海',
+      bgUrl: '/assets/flight-archive/bg-cobalt.webp',
+      fgUrl: '/assets/flight-archive/fg-airliner-day.webp',
       skyStops: ['#052E7A', '#0E4FB5', '#3B82DC', '#A6C8EE'],
-      cloudColor: 'rgba(255,255,255,0.92)',
-      cloudShadow: 'rgba(130,165,212,0.45)',
       heroText: '#FBE884',
       heroShadow: 'rgba(4,24,66,0.28)',
       routeColor: 'rgba(255,255,255,0.88)',
       routeDash: 'rgba(255,255,255,0.52)',
       nodeColor: '#FFFFFF',
-      capsuleBg: 'rgba(248,249,250,0.86)',
+      capsuleBg: 'rgba(248,249,250,0.88)',
       capsuleInk: '#111827',
       footerBg: '#F8F9FA',
       footerInk: '#111827',
       footerSub: '#4B5563',
-      aircraftMode: 'daylight',
       isDark: false
     },
     {
       id: 'midnight_window',
       name: '暗夜舷窗',
+      bgUrl: '/assets/flight-archive/bg-midnight.webp',
+      fgUrl: '/assets/flight-archive/fg-airliner-night.webp',
       skyStops: ['#050811', '#0B1426', '#122645', '#1C3B63'],
-      cloudColor: 'rgba(148,186,232,0.22)',
-      cloudShadow: 'rgba(7,12,24,0.65)',
       heroText: '#F3CB6E',
       heroShadow: 'rgba(0,0,0,0.52)',
-      routeColor: 'rgba(243,203,110,0.90)',
-      routeDash: 'rgba(125,211,252,0.55)',
+      routeColor: 'rgba(243,203,110,0.92)',
+      routeDash: 'rgba(125,211,252,0.56)',
       nodeColor: '#FDE68A',
-      capsuleBg: 'rgba(15,23,42,0.78)',
+      capsuleBg: 'rgba(15,23,42,0.80)',
       capsuleInk: '#F8FAFC',
       footerBg: '#0B0D12',
       footerInk: '#F8FAFC',
       footerSub: '#94A3B8',
-      aircraftMode: 'night',
       isDark: true
     },
     {
       id: 'minimal_gallery',
       name: '极简画廊',
+      bgUrl: '/assets/flight-archive/bg-gallery.webp',
+      fgUrl: '/assets/flight-archive/fg-airliner-day.webp',
       skyStops: ['#E8EDF4', '#F1F4F8', '#F8F9FA', '#DCE4EE'],
-      cloudColor: 'rgba(255,255,255,0.78)',
-      cloudShadow: 'rgba(148,163,184,0.25)',
       heroText: '#0F172A',
-      heroShadow: 'rgba(15,23,42,0.08)',
+      heroShadow: 'rgba(15,23,42,0.10)',
       routeColor: 'rgba(29,78,216,0.82)',
       routeDash: 'rgba(185,28,28,0.56)',
       nodeColor: '#1D4ED8',
-      capsuleBg: 'rgba(15,23,42,0.08)',
+      capsuleBg: 'rgba(255,255,255,0.86)',
       capsuleInk: '#0F172A',
       footerBg: '#FFFFFF',
       footerInk: '#0F172A',
       footerSub: '#475569',
-      aircraftMode: 'silver',
       isDark: false
     },
     {
       id: 'teal_film',
       name: '青绿胶片',
+      bgUrl: '/assets/flight-archive/bg-teal.webp',
+      fgUrl: '/assets/flight-archive/fg-airliner-day.webp',
       skyStops: ['#092D36', '#14535E', '#2A7F85', '#92C7C4'],
-      cloudColor: 'rgba(244,248,246,0.82)',
-      cloudShadow: 'rgba(20,76,84,0.38)',
       heroText: '#F5E1B5',
-      heroShadow: 'rgba(5,28,34,0.32)',
-      routeColor: 'rgba(255,250,235,0.88)',
+      heroShadow: 'rgba(5,28,34,0.34)',
+      routeColor: 'rgba(255,250,235,0.90)',
       routeDash: 'rgba(245,225,181,0.55)',
       nodeColor: '#FFFBEB',
-      capsuleBg: 'rgba(248,249,250,0.86)',
+      capsuleBg: 'rgba(248,249,250,0.88)',
       capsuleInk: '#0F2A30',
       footerBg: '#F8F9FA',
       footerInk: '#0F2A30',
       footerSub: '#3D5F66',
-      aircraftMode: 'film',
       isDark: false
     },
     {
       id: 'pop_contrast',
       name: '高对比撞色',
+      bgUrl: '/assets/flight-archive/bg-contrast.webp',
+      fgUrl: '/assets/flight-archive/fg-airliner-night.webp',
       skyStops: ['#0B0D12', '#171C28', '#B82E1C', '#E0482A'],
-      cloudColor: 'rgba(255,232,218,0.26)',
-      cloudShadow: 'rgba(11,13,18,0.55)',
       heroText: '#F8FAFC',
-      heroShadow: 'rgba(0,0,0,0.45)',
+      heroShadow: 'rgba(0,0,0,0.48)',
       routeColor: 'rgba(253,224,71,0.92)',
-      routeDash: 'rgba(255,255,255,0.55)',
+      routeDash: 'rgba(255,255,255,0.58)',
       nodeColor: '#FDE047',
       capsuleBg: 'rgba(11,13,18,0.82)',
       capsuleInk: '#F8FAFC',
       footerBg: '#0B0D12',
       footerInk: '#F8FAFC',
       footerSub: '#9CA3AF',
-      aircraftMode: 'contrast',
       isDark: true
     }
   ];
+
+  // Same-origin local image cache (zero CORS)
+  const imageCache = new Map();
+  const pendingCallbacks = new Map();
+
+  function getCachedImage(url, onReady) {
+    if (!url || typeof Image === 'undefined') return null;
+    const hit = imageCache.get(url);
+    if (hit) {
+      if (hit.complete && hit.naturalWidth > 0) return hit;
+      if (onReady && pendingCallbacks.has(url)) pendingCallbacks.get(url).add(onReady);
+      return null;
+    }
+    const img = new Image();
+    img.decoding = 'async';
+    const cbs = new Set();
+    if (onReady) cbs.add(onReady);
+    pendingCallbacks.set(url, cbs);
+    imageCache.set(url, img);
+    img.onload = () => {
+      const list = pendingCallbacks.get(url);
+      pendingCallbacks.delete(url);
+      if (list) list.forEach((fn) => { try { fn(); } catch (_) {} });
+    };
+    img.onerror = () => {
+      pendingCallbacks.delete(url);
+    };
+    img.src = url;
+    return null;
+  }
+
+  function ensureAssetsLoaded(presetId) {
+    const preset = getPreset(presetId);
+    if (typeof Image === 'undefined') return Promise.resolve();
+    const urls = [preset.bgUrl, preset.fgUrl].filter(Boolean);
+    return Promise.all(urls.map((u) => new Promise((resolve) => {
+      const ready = getCachedImage(u, resolve);
+      if (ready) resolve();
+      else setTimeout(resolve, 2500);
+    })));
+  }
 
   function getPreset(id) {
     return PRESETS.find((p) => p.id === id) || PRESETS[0];
@@ -176,56 +216,10 @@
     ctx.closePath();
   }
 
-  function drawCloudLayer(ctx, W, H, preset) {
-    // Soft cumulus cloud banks across lower half and horizon
-    const banks = [
-      { x: 160, y: 1020, r: 170 }, { x: 320, y: 1070, r: 195 }, { x: 80, y: 1150, r: 210 },
-      { x: 520, y: 920, r: 155 }, { x: 640, y: 990, r: 210 }, { x: 960, y: 810, r: 180 },
-      { x: 1010, y: 960, r: 220 }, { x: 450, y: 1210, r: 240 }, { x: 790, y: 1180, r: 230 },
-      { x: 220, y: 1290, r: 220 }
-    ];
-    ctx.save();
-    for (let i = 0; i < banks.length; i++) {
-      const b = banks[i];
-      // Shadow base
-      const sg = ctx.createRadialGradient(b.x, b.y + b.r * 0.28, b.r * 0.1, b.x, b.y + b.r * 0.28, b.r * 1.12);
-      sg.addColorStop(0, preset.cloudShadow);
-      sg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y + b.r * 0.28, b.r * 1.12, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Sunlit crest
-      const cg = ctx.createRadialGradient(b.x - b.r * 0.16, b.y - b.r * 0.18, b.r * 0.12, b.x, b.y, b.r);
-      cg.addColorStop(0, preset.cloudColor);
-      cg.addColorStop(0.62, preset.cloudColor);
-      cg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = cg;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    if (preset.id === 'midnight_window') {
-      // Subtle high-altitude stars
-      ctx.fillStyle = 'rgba(255,255,255,0.55)';
-      for (let s = 0; s < 55; s++) {
-        const sx = ((s * 197 + 43) % (W - 40)) + 20;
-        const sy = ((s * 131 + 29) % 720) + 20;
-        const sr = (s % 3 === 0) ? 2.1 : 1.1;
-        ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-  }
-
   function drawGiantHeroNumber(ctx, W, kmText, preset) {
     ctx.save();
     const targetW = W * 0.90;
-    const compressX = 0.62; // Ultra-tall editorial condensed proportion
+    const compressX = 0.62;
     const fontFamily = '"Impact", "Arial Narrow", "DIN Condensed", "Helvetica Neue", sans-serif';
     let fontSize = 370;
     ctx.font = `900 ${fontSize}px ${fontFamily}`;
@@ -233,18 +227,14 @@
     if (measured > targetW) {
       fontSize = Math.floor(fontSize * (targetW / measured));
       ctx.font = `900 ${fontSize}px ${fontFamily}`;
-      measured = ctx.measureText(kmText).width * compressX;
     }
 
-    const xCenter = W / 2;
-    const yTop = 44;
-
-    ctx.translate(xCenter, yTop);
-    ctx.scale(compressX, 1.06);
+    ctx.translate(W / 2, 42);
+    ctx.scale(compressX, 1.07);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.shadowColor = preset.heroShadow;
-    ctx.shadowBlur = 22;
+    ctx.shadowBlur = 24;
     ctx.shadowOffsetY = 8;
     ctx.fillStyle = preset.heroText;
     ctx.fillText(kmText, 0, 0);
@@ -265,86 +255,86 @@
     ctx.restore();
   }
 
-  function drawMiniRouteTopology(ctx, W, H, analytics, preset) {
-    const routes = (analytics && analytics.routes) || [];
-    const airports = (analytics && analytics.airports) || [];
-    if (!airports.length) return;
-
-    // Pick top 6 most-visited hubs with valid coordinates for clean editorial constellation
-    const topHubs = airports.filter((a) => Number.isFinite(a.lat) && Number.isFinite(a.lon)).slice(0, 6);
-    if (!topHubs.length) return;
-
-    // Project onto an airy left-to-mid sky box (x: 80..620, y: 520..950)
-    const box = { x: 88, y: 540, w: 500, h: 370 };
-    const pts = topHubs.map((ap, idx) => {
-      // Shift lon around 105°E so China hubs sit upper-left-center cleanly
-      let dLon = ap.lon - 105;
-      while (dLon > 180) dLon -= 360;
-      while (dLon < -180) dLon += 360;
-      // Spread out tightly clustered hubs gracefully using deterministic editorial spacing
-      let px = box.x + ((dLon + 140) / 280) * box.w;
-      let py = box.y + ((65 - ap.lat) / 115) * box.h;
-      px = Math.max(box.x, Math.min(box.x + box.w, px));
-      py = Math.max(box.y, Math.min(box.y + box.h, py));
-      return { ap, x: px, y: py, idx };
-    });
-
-    // Simple repulsion pass so IATA labels never collide
-    for (let iter = 0; iter < 18; iter++) {
-      for (let i = 0; i < pts.length; i++) {
-        for (let j = i + 1; j < pts.length; j++) {
-          const dx = pts[j].x - pts[i].x;
-          const dy = pts[j].y - pts[i].y;
-          const dist = Math.hypot(dx, dy) || 1;
-          const minDist = 76;
-          if (dist < minDist) {
-            const push = (minDist - dist) * 0.5;
-            const ux = dx / dist;
-            const uy = dy / dist;
-            pts[i].x -= ux * push;
-            pts[i].y -= uy * push;
-            pts[j].x += ux * push;
-            pts[j].y += uy * push;
-          }
-        }
+  // Pick 5 spatially distinct signature hubs (prevents SHA+PVG+WUX+HGH piling on top of each other)
+  function pickDistinctPosterHubs(airports) {
+    const valid = (airports || []).filter((a) => Number.isFinite(a.lat) && Number.isFinite(a.lon));
+    const picked = [];
+    for (let i = 0; i < valid.length && picked.length < 5; i++) {
+      const cand = valid[i];
+      const tooClose = picked.some((p) => {
+        const dLat = Math.abs(p.lat - cand.lat);
+        const dLon = Math.abs(p.lon - cand.lon);
+        return Math.hypot(dLat, dLon) < 5.5; // ~550km minimum geographic separation on mini poster map
+      });
+      if (!tooClose) picked.push(cand);
+    }
+    // If all flights are in one tight region, fill up to 4 hubs with relaxed spacing
+    if (picked.length < 3) {
+      for (let i = 0; i < valid.length && picked.length < 4; i++) {
+        if (!picked.includes(valid[i])) picked.push(valid[i]);
       }
     }
+    return picked;
+  }
 
-    const ptByIata = new Map(pts.map((p) => [p.ap.iata, p]));
+  function drawMiniRouteTopology(ctx, W, H, analytics, preset) {
+    const airports = (analytics && analytics.airports) || [];
+    const hubs = pickDistinctPosterHubs(airports);
+    if (!hubs.length) return;
+
+    // Curated airy editorial constellation slots on the open left-center sky (never overlapping the A350 fuselage!)
+    const slots = [
+      { x: 246, y: 565 }, // Primary home hub
+      { x: 162, y: 710 }, // Regional / SW hub
+      { x: 342, y: 845 }, // Southern / Oceania hub
+      { x: 520, y: 590 }, // Western / Europe hub
+      { x: 138, y: 520 }  // Secondary distant hub
+    ];
+
+    const pts = hubs.map((ap, i) => ({
+      ap,
+      x: slots[i % slots.length].x,
+      y: slots[i % slots.length].y,
+      idx: i
+    }));
     const primary = pts[0];
 
     ctx.save();
-    // Draw graceful sweeping arcs between top hubs + horizon extensions
-    const drawnPairs = new Set();
-    const topRouteList = routes.slice(0, 12);
-    for (let i = 0; i < topRouteList.length; i++) {
-      const r = topRouteList[i];
-      const p1 = ptByIata.get(r.a.iata);
-      const p2 = ptByIata.get(r.b.iata);
-      if (!p1 || !p2 || p1 === p2) continue;
-      const key = p1.idx < p2.idx ? `${p1.idx}-${p2.idx}` : `${p2.idx}-${p1.idx}`;
-      if (drawnPairs.has(key)) continue;
-      drawnPairs.add(key);
-
-      const mx = (p1.x + p2.x) / 2;
-      const my = (p1.y + p2.y) / 2 - Math.min(130, Math.hypot(p2.x - p1.x, p2.y - p1.y) * 0.36);
+    // Draw graceful great-circle style sweeping arcs from primary hub to each constellation point
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i];
+      const dist = Math.hypot(p.x - primary.x, p.y - primary.y);
+      const mx = (primary.x + p.x) / 2;
+      const my = (primary.y + p.y) / 2 - Math.min(115, dist * 0.34);
 
       ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.quadraticCurveTo(mx, my, p2.x, p2.y);
-      ctx.strokeStyle = i % 2 === 0 ? preset.routeColor : preset.routeDash;
-      ctx.lineWidth = i < 3 ? 2.1 : 1.5;
-      ctx.setLineDash(i % 2 === 1 ? [6, 6] : []);
+      ctx.moveTo(primary.x, primary.y);
+      ctx.quadraticCurveTo(mx, my, p.x, p.y);
+      ctx.strokeStyle = i % 2 === 1 ? preset.routeColor : preset.routeDash;
+      ctx.lineWidth = i <= 2 ? 2.1 : 1.6;
+      ctx.setLineDash(i % 2 === 0 ? [6, 6] : []);
       ctx.stroke();
+
+      // Secondary inter-hub connecting curve for balanced editorial rhythm
+      if (i >= 2) {
+        const prev = pts[i - 1];
+        ctx.beginPath();
+        ctx.moveTo(prev.x, prev.y);
+        ctx.quadraticCurveTo((prev.x + p.x) / 2 - 22, (prev.y + p.y) / 2 - 58, p.x, p.y);
+        ctx.strokeStyle = preset.routeDash;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 6]);
+        ctx.stroke();
+      }
     }
 
-    // Add 3 graceful off-frame global flight arcs emanating from primary hub (like reference image 1)
-    const sweepTargets = [
-      { tx: -30, ty: 560, lift: 90, dash: false },
-      { tx: -30, ty: 685, lift: 75, dash: false },
-      { tx: W + 20, ty: 575, lift: 145, dash: true }
+    // 3 sweeping horizon extensions passing behind the real A350 winglet
+    const sweeps = [
+      { tx: -25, ty: 525, lift: 76, dash: false },
+      { tx: -25, ty: 650, lift: 68, dash: false },
+      { tx: W + 20, ty: 530, lift: 135, dash: true }
     ];
-    sweepTargets.forEach((sw) => {
+    sweeps.forEach((sw) => {
       ctx.beginPath();
       ctx.moveTo(primary.x, primary.y);
       ctx.quadraticCurveTo((primary.x + sw.tx) / 2, Math.min(primary.y, sw.ty) - sw.lift, sw.tx, sw.ty);
@@ -355,188 +345,60 @@
     });
     ctx.setLineDash([]);
 
-    // Draw diamond star pins and crisp non-overlapping IATA codes
-    ctx.font = '600 22px "Inter", "SF Pro Display", "Segoe UI", sans-serif';
+    // Draw 4-point star pins + strict AABB collision-free IATA labels
+    ctx.font = '700 22px "Inter", "SF Pro Display", "Segoe UI", sans-serif';
     ctx.textBaseline = 'middle';
+    const placedBoxes = pts.map((p) => ({ x: p.x - 14, y: p.y - 14, w: 28, h: 28 }));
+
     pts.forEach((p, idx) => {
-      drawStarPin(ctx, p.x, p.y, idx === 0 ? 11 : 9, preset.nodeColor);
+      drawStarPin(ctx, p.x, p.y, idx === 0 ? 11.5 : 9.5, preset.nodeColor);
+      const label = p.ap.iata || '';
+      const tw = ctx.measureText(label).width;
+      const th = 22;
+      const candidates = [
+        { cx: p.x, cy: p.y - 28 },
+        { cx: p.x, cy: p.y + 30 },
+        { cx: p.x - tw / 2 - 20, cy: p.y },
+        { cx: p.x + tw / 2 + 20, cy: p.y }
+      ];
+      let chosen = candidates[0];
+      for (let c = 0; c < candidates.length; c++) {
+        const cand = candidates[c];
+        const bx = cand.cx - tw / 2 - 4;
+        const by = cand.cy - th / 2 - 4;
+        const bw = tw + 8;
+        const bh = th + 8;
+        const hit = placedBoxes.some((b) => !(bx + bw < b.x || bx > b.x + b.w || by + bh < b.y || by > b.y + b.h));
+        if (!hit && bx > 18 && bx + bw < W - 18) {
+          chosen = cand;
+          placedBoxes.push({ x: bx, y: by, w: bw, h: bh });
+          break;
+        }
+      }
+      ctx.save();
+      ctx.shadowColor = preset.isDark ? 'rgba(0,0,0,0.65)' : 'rgba(4,24,66,0.35)';
+      ctx.shadowBlur = 8;
       ctx.fillStyle = preset.nodeColor;
-      ctx.textAlign = idx === 0 ? 'center' : (p.x < primary.x ? 'right' : 'center');
-      const ox = idx === 0 ? 0 : (p.x < primary.x ? -16 : 0);
-      const oy = idx === 0 ? -24 : (p.y > primary.y + 40 ? 24 : -22);
-      ctx.fillText(p.ap.iata, p.x + ox, p.y + oy);
+      ctx.textAlign = 'center';
+      ctx.fillText(label, chosen.cx, chosen.cy);
+      ctx.restore();
     });
     ctx.restore();
   }
 
-  // Procedural high-craft foreground widebody airliner (nose + fuselage + tall swept sharklet winglet)
-  // Positioned so the tall swept winglet rises up to y=310 and physically occludes the giant KM digits!
-  function drawForegroundAirliner(ctx, W, H, preset) {
+  function drawCoverImage(ctx, W, H, img) {
+    const iw = img.naturalWidth || img.width || 1;
+    const ih = img.naturalHeight || img.height || 1;
+    const scale = Math.max(W / iw, H / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = (W - dw) / 2;
+    const dy = (H - dh) / 2;
     ctx.save();
-    const isNight = preset.aircraftMode === 'night';
-    const isContrast = preset.aircraftMode === 'contrast';
-
-    const bodyLight = isNight ? '#CBD5E1' : (isContrast ? '#F8FAFC' : '#FFFFFF');
-    const bodyMid = isNight ? '#64748B' : (isContrast ? '#CBD5E1' : '#DCE4EE');
-    const bodyDark = isNight ? '#1E293B' : (isContrast ? '#475569' : '#7E91A8');
-    const cockpitGlass = '#0B1320';
-
-    // 1. Far turbofan engine nacelle behind fuselage
-    ctx.save();
-    ctx.translate(645, 905);
-    ctx.rotate(-0.18);
-    const engGrad = ctx.createLinearGradient(0, -68, 0, 68);
-    engGrad.addColorStop(0, bodyLight);
-    engGrad.addColorStop(0.55, bodyMid);
-    engGrad.addColorStop(1, bodyDark);
-    ctx.fillStyle = engGrad;
     ctx.beginPath();
-    ctx.ellipse(38, 0, 108, 66, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Intake fan dark ring
-    ctx.fillStyle = '#0F172A';
-    ctx.beginPath();
-    ctx.ellipse(-46, 0, 32, 54, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = bodyLight;
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.restore();
-
-    // 2. Tall swept starboard wing + sharklet winglet rising up into the giant KM title (occlusion!)
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.28)';
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetX = -10;
-    ctx.shadowOffsetY = 8;
-
-    const wingGrad = ctx.createLinearGradient(680, 310, 960, 860);
-    wingGrad.addColorStop(0, bodyLight);
-    wingGrad.addColorStop(0.55, bodyMid);
-    wingGrad.addColorStop(1, bodyDark);
-
-    ctx.fillStyle = wingGrad;
-    ctx.beginPath();
-    // Wing root at fuselage back -> sweeps sharply up-left to graceful curved sharklet tip at (735, 312)
-    ctx.moveTo(765, 865);
-    ctx.lineTo(682, 465);
-    ctx.quadraticCurveTo(674, 412, 718, 344);
-    ctx.quadraticCurveTo(732, 322, 742, 312); // Winglet apex occluding the giant number!
-    ctx.quadraticCurveTo(734, 368, 742, 422);
-    ctx.lineTo(962, 835);
-    ctx.closePath();
-    ctx.fill();
-
-    // Wing leading-edge highlight rim
-    ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(766, 862);
-    ctx.lineTo(683, 465);
-    ctx.quadraticCurveTo(676, 412, 742, 312);
-    ctx.stroke();
-
-    // Subtle flap/panel line on wing
-    ctx.strokeStyle = 'rgba(15,23,42,0.18)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(718, 495);
-    ctx.lineTo(895, 822);
-    ctx.stroke();
-    ctx.restore();
-
-    // 3. Main widebody fuselage nose & forward cabin entering from right edge
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.30)';
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetY = 14;
-
-    const fuseGrad = ctx.createLinearGradient(680, 820, 740, 1185);
-    fuseGrad.addColorStop(0, bodyLight);
-    fuseGrad.addColorStop(0.48, bodyLight);
-    fuseGrad.addColorStop(0.72, bodyMid);
-    fuseGrad.addColorStop(1, bodyDark);
-
-    ctx.fillStyle = fuseGrad;
-    ctx.beginPath();
-    // Radome nose around (452, 1135), sweeping smoothly back-right past W=1080
-    ctx.moveTo(W + 30, 800);
-    ctx.lineTo(755, 892);
-    ctx.quadraticCurveTo(605, 938, 520, 1022);
-    ctx.quadraticCurveTo(458, 1084, 452, 1138); // Nose tip
-    ctx.quadraticCurveTo(456, 1184, 540, 1192);
-    ctx.quadraticCurveTo(670, 1198, W + 30, 1110);
-    ctx.closePath();
-    ctx.fill();
-
-    // Cockpit wrap-around A350-style black mask & 4-pane windshield
-    ctx.shadowColor = 'transparent';
-    ctx.fillStyle = cockpitGlass;
-    ctx.beginPath();
-    ctx.moveTo(506, 1046);
-    ctx.quadraticCurveTo(558, 1018, 622, 1030);
-    ctx.quadraticCurveTo(632, 1045, 620, 1068);
-    ctx.quadraticCurveTo(558, 1084, 504, 1072);
-    ctx.quadraticCurveTo(498, 1058, 506, 1046);
-    ctx.closePath();
-    ctx.fill();
-
-    // Cockpit glazing reflections & mullions
-    ctx.strokeStyle = 'rgba(186,230,253,0.45)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(525, 1046);
-    ctx.lineTo(548, 1071);
-    ctx.moveTo(568, 1031);
-    ctx.lineTo(576, 1072);
-    ctx.moveTo(602, 1034);
-    ctx.lineTo(606, 1068);
-    ctx.stroke();
-
-    // Forward L1 cabin door outline
-    ctx.strokeStyle = 'rgba(15,23,42,0.32)';
-    ctx.lineWidth = 2;
-    ctx.save();
-    ctx.translate(722, 1062);
-    ctx.rotate(-0.18);
-    drawRoundedRect(ctx, -22, -46, 44, 92, 12);
-    ctx.stroke();
-    ctx.fillStyle = cockpitGlass;
-    ctx.beginPath();
-    ctx.ellipse(0, -18, 6, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Row of passenger cabin windows
-    for (let w = 0; w < 14; w++) {
-      const wx = 786 + w * 23;
-      const wy = 1046 - w * 4.6;
-      if (wx > W + 10) break;
-      ctx.fillStyle = isNight ? '#FDE68A' : '#1E293B';
-      ctx.beginPath();
-      ctx.ellipse(wx, wy, 5.2, 8.2, -0.15, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Near lower turbofan engine entering bottom-right corner
-    ctx.save();
-    ctx.translate(1045, 1235);
-    ctx.rotate(-0.14);
-    ctx.fillStyle = engGrad;
-    ctx.beginPath();
-    ctx.ellipse(18, 0, 88, 62, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#0B1320';
-    ctx.beginPath();
-    ctx.ellipse(-42, 0, 26, 46, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = bodyLight;
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.restore();
+    ctx.rect(0, 0, W, H);
+    ctx.clip();
+    ctx.drawImage(img, dx, dy, dw, dh);
     ctx.restore();
   }
 
@@ -548,7 +410,7 @@
     ctx.textAlign = 'left';
 
     let x = 44;
-    const y = H - 186;
+    const y = H - FOOTER_H - 76;
     const h = 44;
     for (let i = 0; i < items.length; i++) {
       const label = items[i];
@@ -569,27 +431,23 @@
   }
 
   function drawEditorialFooter(ctx, W, H, meta, preset) {
-    const footH = 104;
-    const footY = H - footH;
+    const footY = H - FOOTER_H;
     ctx.save();
     ctx.fillStyle = preset.footerBg;
-    ctx.fillRect(0, footY, W, footH);
+    ctx.fillRect(0, footY, W, FOOTER_H);
 
-    // Subtle hairline divider
     ctx.fillStyle = preset.isDark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.08)';
     ctx.fillRect(0, footY, W, 1);
 
-    // Left: restrained brand endorsement
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.fillStyle = preset.footerInk;
     ctx.font = '500 26px "Inter", "Helvetica Neue", sans-serif';
-    ctx.fillText('By ', 44, footY + footH / 2 + 1);
+    ctx.fillText('By ', 44, footY + FOOTER_H / 2 + 1);
     const byW = ctx.measureText('By ').width;
     ctx.font = '800 26px "Inter", "Helvetica Neue", sans-serif';
-    ctx.fillText('DAVYLAB', 44 + byW, footY + footH / 2 + 1);
+    ctx.fillText('DAVYLAB', 44 + byW, footY + FOOTER_H / 2 + 1);
 
-    // Right: dynamic Chinese tagline + English subtitle
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
     ctx.fillStyle = preset.footerInk;
@@ -602,30 +460,6 @@
     ctx.restore();
   }
 
-  function drawCustomBgPhoto(ctx, W, H, img, preset) {
-    const coverH = H - 104;
-    const iw = img.naturalWidth || img.width || 1;
-    const ih = img.naturalHeight || img.height || 1;
-    const scale = Math.max(W / iw, coverH / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    const dx = (W - dw) / 2;
-    const dy = (coverH - dh) / 2;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, W, coverH);
-    ctx.clip();
-    ctx.drawImage(img, dx, dy, dw, dh);
-    // Editorial tonal scrim so giant typography & route arcs remain razor sharp
-    const scrim = ctx.createLinearGradient(0, 0, 0, coverH);
-    scrim.addColorStop(0, preset.isDark ? 'rgba(5,8,17,0.48)' : 'rgba(6,36,92,0.34)');
-    scrim.addColorStop(0.55, 'rgba(0,0,0,0.12)');
-    scrim.addColorStop(1, preset.isDark ? 'rgba(5,8,17,0.58)' : 'rgba(6,24,58,0.32)');
-    ctx.fillStyle = scrim;
-    ctx.fillRect(0, 0, W, coverH);
-    ctx.restore();
-  }
-
   function renderPoster(canvas, analytics, options) {
     const opts = options || {};
     const preset = getPreset(opts.presetId);
@@ -635,27 +469,42 @@
     if (canvas.height !== POSTER_H) canvas.height = POSTER_H;
     const ctx = canvas.getContext('2d');
 
-    // 1. Background sky or user-uploaded custom photo
-    if (opts.customBgImage) {
-      drawCustomBgPhoto(ctx, POSTER_W, POSTER_H, opts.customBgImage, preset);
+    // 1. Real photorealistic sky/cloud backdrop or user-uploaded custom photo
+    const bgImg = opts.customBgImage || getCachedImage(preset.bgUrl, opts.onAssetReady);
+    if (bgImg) {
+      drawCoverImage(ctx, POSTER_W, HERO_H, bgImg);
+      if (opts.customBgImage) {
+        const scrim = ctx.createLinearGradient(0, 0, 0, HERO_H);
+        scrim.addColorStop(0, preset.isDark ? 'rgba(5,8,17,0.46)' : 'rgba(6,36,92,0.28)');
+        scrim.addColorStop(0.55, 'rgba(0,0,0,0.08)');
+        scrim.addColorStop(1, preset.isDark ? 'rgba(5,8,17,0.52)' : 'rgba(6,24,58,0.26)');
+        ctx.fillStyle = scrim;
+        ctx.fillRect(0, 0, POSTER_W, HERO_H);
+      }
     } else {
-      const grad = ctx.createLinearGradient(0, 0, 0, POSTER_H - 104);
-      const stops = preset.skyStops;
-      stops.forEach((col, i) => grad.addColorStop(i / Math.max(1, stops.length - 1), col));
+      const grad = ctx.createLinearGradient(0, 0, 0, HERO_H);
+      preset.skyStops.forEach((col, i) => grad.addColorStop(i / Math.max(1, preset.skyStops.length - 1), col));
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, POSTER_W, POSTER_H - 104);
-      drawCloudLayer(ctx, POSTER_W, POSTER_H - 104, preset);
+      ctx.fillRect(0, 0, POSTER_W, HERO_H);
     }
 
     // 2. Giant foreground-occluded display mileage
     drawGiantHeroNumber(ctx, POSTER_W, meta.kmText, preset);
 
-    // 3. Pure local great-circle route mini-topology
+    // 3. Pure local anti-collision great-circle route constellation
     drawMiniRouteTopology(ctx, POSTER_W, POSTER_H, analytics, preset);
 
-    // 4. Foreground occluding aircraft layer (winglet cuts across giant KM text!)
-    if (!opts.customBgImage || opts.keepForegroundAircraft !== false) {
-      drawForegroundAirliner(ctx, POSTER_W, POSTER_H, preset);
+    // 4. Real photorealistic Airbus A350 transparent foreground layer (winglet cuts across giant KM text!)
+    if (opts.keepForegroundAircraft !== false) {
+      const fgImg = getCachedImage(preset.fgUrl, opts.onAssetReady);
+      if (fgImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, POSTER_W, HERO_H);
+        ctx.clip();
+        ctx.drawImage(fgImg, 0, 0, POSTER_W, HERO_H);
+        ctx.restore();
+      }
     }
 
     // 5. Minimalist data capsules
@@ -669,20 +518,23 @@
       height: POSTER_H,
       presetId: preset.id,
       meta,
+      usesRealPhotoAssets: Boolean(preset.bgUrl && preset.fgUrl),
       renderedTexts: [meta.kmText, meta.flightsLabel, meta.airportsLabel, meta.regionsLabel, 'By DAVYLAB', meta.cnTagline, meta.enSub]
     };
   }
 
-  function exportPosterPng(analytics, options) {
+  async function exportPosterPng(analytics, options) {
     if (typeof document === 'undefined') return null;
+    const opts = options || {};
+    await ensureAssetsLoaded(opts.presetId);
     const off = document.createElement('canvas');
     off.width = POSTER_W;
     off.height = POSTER_H;
-    const result = renderPoster(off, analytics, options);
+    const result = renderPoster(off, analytics, opts);
     const url = off.toDataURL('image/png');
     const a = document.createElement('a');
-    const yrTag = (options && options.filters && options.filters.years && options.filters.years.length)
-      ? options.filters.years.join('-')
+    const yrTag = (opts.filters && opts.filters.years && opts.filters.years.length)
+      ? opts.filters.years.join('-')
       : 'all';
     a.download = `finhub-flight-archive-poster-${yrTag}.png`;
     a.href = url;
@@ -697,6 +549,7 @@
     POSTER_H,
     PRESETS,
     getPreset,
+    ensureAssetsLoaded,
     buildDynamicMeta,
     renderPoster,
     exportPosterPng

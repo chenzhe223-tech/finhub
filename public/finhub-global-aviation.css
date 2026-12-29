@@ -1,17 +1,42 @@
-/* FinHub Global Aviation Atlas v3.0 — Dual-Theme High-Craft Editorial & Tactical UI */
-.gav-root {
+/* FinHub Global Aviation Atlas v3.2 — Dual-Theme High-Craft Editorial & Tactical UI */
+:root,
+.gav-root,
+#gav-poster-modal,
+#gav-ac-modal {
   --gav-bg: #F6F3EC;
   --gav-card: #FFFFFF;
-  --gav-surface: #FBF9F4;
-  --gav-subtle: #EDE8DC;
-  --gav-border: rgba(15, 23, 42, 0.11);
+  --gav-surface: #F3F4F6;
+  --gav-subtle: #E5E7EB;
+  --gav-border: rgba(15, 23, 42, 0.18);
   --gav-ink: #0F172A;
   --gav-sub: #475569;
   --gav-accent: #B5442C;
   --gav-accent-2: #1D4ED8;
   --gav-accent-soft: rgba(181, 68, 44, 0.11);
   --gav-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
 
+body[data-theme="evening"] #gav-poster-modal,
+body[data-theme="wallstreet"] #gav-poster-modal,
+body[data-theme="obsidian"] #gav-poster-modal,
+body[data-theme="evening"] #gav-ac-modal,
+body[data-theme="wallstreet"] #gav-ac-modal,
+body[data-theme="obsidian"] #gav-ac-modal,
+.gav-root[data-gav-theme="dark"] {
+  --gav-bg: #0A111B;
+  --gav-card: #121D2E;
+  --gav-surface: #162235;
+  --gav-subtle: #1E2E47;
+  --gav-border: rgba(148, 163, 184, 0.28);
+  --gav-ink: #F1F5F9;
+  --gav-sub: #94A3B8;
+  --gav-accent: #E6B85C;
+  --gav-accent-2: #38BDF8;
+  --gav-accent-soft: rgba(230, 184, 92, 0.15);
+  --gav-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+}
+
+.gav-root {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -21,20 +46,6 @@
   border-radius: 10px;
   border: 1px solid var(--gav-border);
   transition: background 0.2s ease, color 0.2s ease;
-}
-
-.gav-root[data-gav-theme="dark"] {
-  --gav-bg: #0A111B;
-  --gav-card: #121D2E;
-  --gav-surface: #0E1725;
-  --gav-subtle: #1A2940;
-  --gav-border: rgba(148, 163, 184, 0.18);
-  --gav-ink: #F1F5F9;
-  --gav-sub: #94A3B8;
-  --gav-accent: #E6B85C;
-  --gav-accent-2: #38BDF8;
-  --gav-accent-soft: rgba(230, 184, 92, 0.15);
-  --gav-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
 }
 
 .gav-toolbar {
@@ -73,22 +84,47 @@
 
 .gav-btn {
   appearance: none;
-  border: 1px solid var(--gav-border);
-  background: var(--gav-surface);
-  color: var(--gav-ink);
+  border: 1px solid var(--gav-border, rgba(15, 23, 42, 0.22));
+  background: var(--gav-surface, #F3F4F6);
+  color: var(--gav-ink, #0F172A);
   padding: 7px 12px;
-  border-radius: 5px;
+  border-radius: 6px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.14s ease;
 }
 
-.gav-btn:hover { border-color: var(--gav-accent); background: var(--gav-subtle); }
-.gav-btn-primary { background: var(--gav-accent); color: #FFFFFF; border-color: var(--gav-accent); }
-.gav-root[data-gav-theme="dark"] .gav-btn-primary { color: #0B121B; }
-.gav-btn-primary:hover { filter: brightness(1.06); background: var(--gav-accent); }
+.gav-btn:hover { border-color: var(--gav-accent, #B5442C); background: var(--gav-subtle, #E5E7EB); }
+.gav-btn-primary {
+  background: var(--gav-accent, #B5442C);
+  color: #FFFFFF;
+  border-color: var(--gav-accent, #B5442C);
+}
+.gav-root[data-gav-theme="dark"] .gav-btn-primary,
+body[data-theme="evening"] #gav-poster-modal .gav-btn-primary,
+body[data-theme="wallstreet"] #gav-poster-modal .gav-btn-primary,
+body[data-theme="obsidian"] #gav-poster-modal .gav-btn-primary {
+  color: #0B121B;
+}
+.gav-btn-primary:hover { filter: brightness(1.06); background: var(--gav-accent, #B5442C); }
+
+#gav-poster-modal .gav-select,
+#gav-poster-modal .gav-input {
+  border: 1px solid var(--gav-border, rgba(15, 23, 42, 0.24));
+  background: var(--gav-card, #FFFFFF);
+  color: var(--gav-ink, #0F172A);
+  padding: 7px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+#gav-poster-modal .gav-select:focus,
+#gav-poster-modal .gav-input:focus {
+  outline: 2px solid var(--gav-accent, #B5442C);
+  outline-offset: 1px;
+}
 
 .gav-kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 

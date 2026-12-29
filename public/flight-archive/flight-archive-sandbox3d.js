@@ -1,78 +1,93 @@
 /* ==========================================================================
-   FinHub Flight Archive — 3D Layered Relief Flight Track Sandbox
+   FinHub Flight Archive — 3D Layered Relief Flight Track Sandbox (v2.0)
    - Local world-map.json (Natural Earth 110m simplified topology, zero CORS)
-   - Strict 180° International Date Line / map-seam segmentation (zero cross-Eurasia straight lines)
-   - 38°–42° oblique gallery pedestal with 16px layered front/side thickness cutaway
-     and soft ambient shadow
-   - 5-tier stepped matte continental terrain relief + layered ocean bathymetry contours
-   - Dual-color 3D great-circle luminous flight arcs + cruising miniature aircraft with ground shadows
-   - Interactive drag-to-orbit, scroll-to-zoom, clickable airport pins, chronological timeline replay
-   - Clean static PNG export & 8–10s seamless loop WebM/MP4 export via DAVYLABMediaExporter
+   - Strict 180° International Date Line / map-seam segmentation
+   - Museum gallery oblique pedestal (yaw +11°, pitch 48°, 18px laminated cutaway)
+   - 3-tier ocean bathymetry contours + 5-tier multi-tone topographic land relief
+   - Sleek metallic gold / cobalt 3D great-circle arcs + 3D shaded cruising airliners
+   - Clean micro-pins & anti-clutter hub beacons + interactive orbit / zoom / replay
    ========================================================================== */
 (function (root) {
   'use strict';
+
+  const DEFAULT_CAMERA = { yaw: 11, pitch: 48, zoom: 1.24 };
 
   const THEMES = {
     dark: {
       id: 'dark',
       bgTop: '#0B0D12',
-      bgBot: '#111622',
+      bgBot: '#121826',
       studioGlow: 'rgba(56,189,248,0.08)',
-      frameTop: '#1E2534',
-      frameSide: '#121722',
-      frameSideDeep: '#090C12',
-      frameRim: 'rgba(148,163,184,0.32)',
-      oceanDeep: '#0D1726',
-      oceanMid: '#122238',
-      oceanShelf: 'rgba(56,189,248,0.14)',
-      oceanShelf2: 'rgba(56,189,248,0.08)',
-      graticule: 'rgba(148,163,184,0.09)',
-      strata: ['#161F2E', '#1D293D', '#25354E', '#2F4362', '#3B5275'],
-      visitedCap: '#4A658E',
-      landStroke: 'rgba(148,163,184,0.28)',
+      frameTop: '#1E2636',
+      frameInner: '#0C1320',
+      frameSideFront: '#151B28',
+      frameSideRight: '#0D121C',
+      frameRim: 'rgba(148,163,184,0.34)',
+      striation: 'rgba(255,255,255,0.09)',
+      oceanDeep: '#0B1726',
+      oceanMid: '#11243B',
+      oceanShelf1: 'rgba(56,189,248,0.16)',
+      oceanShelf2: 'rgba(56,189,248,0.09)',
+      oceanShelf3: 'rgba(56,189,248,0.04)',
+      graticule: 'rgba(148,163,184,0.07)',
+      strata: ['#142030', '#1B2C42', '#233854', '#2D4769', '#38587E'],
+      visitedCap: '#466A94',
+      landStroke: 'rgba(186,214,244,0.22)',
       intlArc: '#F5B942',
-      intlGlow: 'rgba(245,185,66,0.42)',
+      intlArcSoft: 'rgba(245,185,66,0.72)',
+      intlGlow: 'rgba(245,185,66,0.34)',
       domArc: '#38BDF8',
-      domGlow: 'rgba(56,189,248,0.38)',
+      domArcSoft: 'rgba(56,189,248,0.74)',
+      domGlow: 'rgba(56,189,248,0.30)',
       upcomingArc: '#C084FC',
-      planeFill: '#F8FAFC',
+      planeTop: '#FFFFFF',
+      planeShade: '#94A3B8',
       planeStroke: '#0F172A',
-      planeShadow: 'rgba(0,0,0,0.42)',
+      planeShadow: 'rgba(0,0,0,0.44)',
       pinFill: '#F5B942',
+      pinCore: '#FFFBEB',
       pinStroke: '#0B0D12',
-      labelBg: 'rgba(11,13,18,0.84)',
+      labelBg: 'rgba(11,13,18,0.78)',
       labelInk: '#F8FAFC',
-      footerInk: '#E2E8F0',
+      footerInk: '#F1F5F9',
       footerSub: '#94A3B8'
     },
     light: {
       id: 'light',
       bgTop: '#F8F9FA',
-      bgBot: '#ECEFF3',
-      studioGlow: 'rgba(37,99,235,0.05)',
-      frameTop: '#FFFFFF',
-      frameSide: '#D5DCE4',
-      frameSideDeep: '#B5C0CC',
+      bgBot: '#EAECEF',
+      studioGlow: 'rgba(255,255,255,0.75)',
+      frameTop: '#F4F5F6',
+      frameInner: '#7B98AC',
+      frameSideFront: '#D2D6DC',
+      frameSideRight: '#B8BEC7',
       frameRim: 'rgba(15,23,42,0.14)',
-      oceanDeep: '#9FB8C8',
-      oceanMid: '#8BA8BC',
-      oceanShelf: 'rgba(255,255,255,0.34)',
-      oceanShelf2: 'rgba(255,255,255,0.18)',
-      graticule: 'rgba(15,23,42,0.07)',
-      strata: ['#C8D1C4', '#D5D9C8', '#DFDEC9', '#E6E2CC', '#EDE7D4'],
-      visitedCap: '#DCE6D5',
-      landStroke: 'rgba(51,65,85,0.28)',
-      intlArc: '#B87A18',
-      intlGlow: 'rgba(184,122,24,0.18)',
-      domArc: '#1D5FD1',
-      domGlow: 'rgba(29,95,209,0.16)',
+      striation: 'rgba(71,85,105,0.16)',
+      oceanDeep: '#7C9DB2',
+      oceanMid: '#8FAEC1',
+      oceanShelf1: 'rgba(236,243,248,0.52)',
+      oceanShelf2: 'rgba(220,234,242,0.30)',
+      oceanShelf3: 'rgba(205,224,235,0.16)',
+      graticule: 'rgba(15,23,42,0.05)',
+      // Multi-tone gallery relief: sage coastal shelf -> soft sand -> warm plateau -> subtle ochre ridge
+      strata: ['#AFC2AE', '#C4D1BC', '#D6D8C2', '#E2D9C2', '#D8C39E'],
+      visitedCap: '#CFDDC6',
+      landStroke: 'rgba(51,65,85,0.26)',
+      intlArc: '#B37B1C',
+      intlArcSoft: 'rgba(179,123,28,0.76)',
+      intlGlow: 'rgba(179,123,28,0.16)',
+      domArc: '#2563EB',
+      domArcSoft: 'rgba(37,99,235,0.72)',
+      domGlow: 'rgba(37,99,235,0.14)',
       upcomingArc: '#7C3AED',
-      planeFill: '#FFFFFF',
-      planeStroke: '#334155',
-      planeShadow: 'rgba(15,23,42,0.24)',
-      pinFill: '#B87A18',
+      planeTop: '#FFFFFF',
+      planeShade: '#CBD5E1',
+      planeStroke: '#475569',
+      planeShadow: 'rgba(15,23,42,0.22)',
+      pinFill: '#B88322',
+      pinCore: '#FFFDF5',
       pinStroke: '#FFFFFF',
-      labelBg: 'rgba(255,255,255,0.92)',
+      labelBg: 'rgba(255,255,255,0.82)',
       labelInk: '#0F172A',
       footerInk: '#0F172A',
       footerSub: '#475569'
@@ -95,9 +110,6 @@
     return x;
   }
 
-  // Strict 180° antimeridian / map-seam segmentation for great-circle paths
-  // Guarantees trans-Pacific arcs (CAN->LAX, YYZ->PEK, PVG->SFO) exit/enter edges cleanly
-  // and NEVER draw a straight line backwards across Eurasia.
   function computeSegmentedGreatCircle(lat1, lon1, lat2, lon2, centerLon, steps) {
     const geo = getGeo();
     const n = steps || 44;
@@ -131,7 +143,6 @@
         const lonJump = Math.abs(shiftedLon - prev.shiftedLon);
         const xJump = Math.abs(pt.x - prev.x);
         if (lonJump > 165 || xJump > 260) {
-          // Interpolate clean exit/entry points at the ±180° seam boundary
           const edgeSign = prev.shiftedLon >= 0 ? 1 : -1;
           const prevDistToEdge = 180 - Math.abs(prev.shiftedLon);
           const nextDistToEdge = 180 - Math.abs(pt.shiftedLon);
@@ -155,11 +166,10 @@
     return segments;
   }
 
-  // 3D oblique perspective projector (centered 40° tilt + interactive yaw & zoom)
   function makeCamera(W, H, camState) {
-    const yawDeg = clamp(Number(camState && camState.yaw != null ? camState.yaw : -10), -34, 34);
-    const pitchDeg = clamp(Number(camState && camState.pitch != null ? camState.pitch : 40), 24, 58);
-    const zoom = clamp(Number(camState && camState.zoom != null ? camState.zoom : 1.0), 0.72, 2.25);
+    const yawDeg = clamp(Number(camState && camState.yaw != null ? camState.yaw : DEFAULT_CAMERA.yaw), -34, 34);
+    const pitchDeg = clamp(Number(camState && camState.pitch != null ? camState.pitch : DEFAULT_CAMERA.pitch), 28, 60);
+    const zoom = clamp(Number(camState && camState.zoom != null ? camState.zoom : DEFAULT_CAMERA.zoom), 0.78, 2.25);
 
     const yaw = (yawDeg * Math.PI) / 180;
     const pitch = (pitchDeg * Math.PI) / 180;
@@ -168,25 +178,23 @@
     const cosP = Math.cos(pitch);
     const sinP = Math.sin(pitch);
 
-    const baseScale = Math.min(W / 1060, H / 640) * zoom;
-    const cx = W * 0.5;
-    const cy = H * 0.54;
-    const persp = 1520 * baseScale;
+    const baseScale = Math.min(W / 1040, H / 560) * zoom;
+    const cx = W * 0.50;
+    const cy = H * 0.55;
+    const persp = 1680 * baseScale;
 
     function project(mapX, mapY, zLift) {
       const lx = (mapX - 480) * baseScale;
       const ly = (mapY - 235) * baseScale;
       const lz = (zLift || 0) * baseScale;
 
-      // Rotate around Z (yaw)
       const rx = lx * cosY - ly * sinY;
       const ry = lx * sinY + ly * cosY;
 
-      // Tilt around X (oblique pitch)
       const screenY = ry * cosP - lz * sinP;
       const depth = ry * sinP + lz * cosP;
 
-      const k = persp / Math.max(420, persp + depth * 0.42);
+      const k = persp / Math.max(460, persp + depth * 0.36);
       return [cx + rx * k, cy + screenY * k, k, depth];
     }
 
@@ -204,11 +212,11 @@
   }
 
   function drawPedestalBoard(ctx, cam, theme) {
-    const padX = 24;
-    const padY = 22;
+    const padX = 28;
+    const padY = 24;
     const x0 = -padX, x1 = 960 + padX;
     const y0 = -padY, y1 = 470 + padY;
-    const thick = 22; // Renders visually ~15-18px front/side cutaway thickness
+    const thick = 24; // Renders visually ~16-18px laminated front & side thickness
 
     const topTL = cam.project(x0, y0, 0);
     const topTR = cam.project(x1, y0, 0);
@@ -220,13 +228,13 @@
     const botBR = cam.project(x1, y1, -thick);
     const botBL = cam.project(x0, y1, -thick);
 
-    // Soft gallery ambient shadow underneath pedestal
+    // 1. Soft directional gallery drop shadow
     ctx.save();
-    ctx.shadowColor = theme.id === 'dark' ? 'rgba(0,0,0,0.68)' : 'rgba(15,23,42,0.22)';
-    ctx.shadowBlur = 46;
-    ctx.shadowOffsetX = 10;
-    ctx.shadowOffsetY = 28;
-    ctx.fillStyle = theme.frameSideDeep;
+    ctx.shadowColor = theme.id === 'dark' ? 'rgba(0,0,0,0.72)' : 'rgba(15,23,42,0.18)';
+    ctx.shadowBlur = 42;
+    ctx.shadowOffsetX = -8;
+    ctx.shadowOffsetY = 24;
+    ctx.fillStyle = theme.frameSideRight;
     ctx.beginPath();
     ctx.moveTo(botTL[0], botTL[1]);
     ctx.lineTo(botTR[0], botTR[1]);
@@ -236,12 +244,12 @@
     ctx.fill();
     ctx.restore();
 
-    // Visible front cutaway face (bottom edge of board)
+    // 2. Front laminated cutaway edge (bottom face)
     ctx.save();
-    const frontGrad = ctx.createLinearGradient(topBL[0], topBL[1], botBR[0], botBR[1]);
-    frontGrad.addColorStop(0, theme.frameSide);
-    frontGrad.addColorStop(1, theme.frameSideDeep);
-    ctx.fillStyle = frontGrad;
+    const fGrad = ctx.createLinearGradient(topBL[0], topBL[1], botBR[0], botBR[1]);
+    fGrad.addColorStop(0, theme.frameSideFront);
+    fGrad.addColorStop(1, theme.frameSideRight);
+    ctx.fillStyle = fGrad;
     ctx.beginPath();
     ctx.moveTo(topBL[0], topBL[1]);
     ctx.lineTo(topBR[0], topBR[1]);
@@ -250,32 +258,29 @@
     ctx.closePath();
     ctx.fill();
 
-    // Visible side cutaway face (right or left depending on yaw)
-    if (cam.yawDeg <= 0) {
-      ctx.fillStyle = theme.frameSideDeep;
-      ctx.beginPath();
+    // 3. Side laminated cutaway edge (right side when yaw > 0, left side when yaw < 0)
+    const showRightSide = cam.yawDeg >= 0;
+    ctx.fillStyle = theme.frameSideRight;
+    ctx.beginPath();
+    if (showRightSide) {
       ctx.moveTo(topTR[0], topTR[1]);
       ctx.lineTo(topBR[0], topBR[1]);
       ctx.lineTo(botBR[0], botBR[1]);
       ctx.lineTo(botTR[0], botTR[1]);
-      ctx.closePath();
-      ctx.fill();
     } else {
-      ctx.fillStyle = theme.frameSideDeep;
-      ctx.beginPath();
       ctx.moveTo(topTL[0], topTL[1]);
       ctx.lineTo(topBL[0], topBL[1]);
       ctx.lineTo(botBL[0], botBL[1]);
       ctx.lineTo(botTL[0], botTL[1]);
-      ctx.closePath();
-      ctx.fill();
     }
+    ctx.closePath();
+    ctx.fill();
 
-    // Laminated horizontal relief layer striations along the 16px visible cutaway thickness
-    ctx.strokeStyle = theme.id === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.12)';
-    ctx.lineWidth = 0.9;
-    for (let s = 1; s <= 4; s++) {
-      const z = -(thick * s) / 5;
+    // 4. Laminated horizontal sheet striations along visible cutaway
+    ctx.strokeStyle = theme.striation;
+    ctx.lineWidth = 0.85;
+    for (let s = 1; s <= 5; s++) {
+      const z = -(thick * s) / 6;
       const fl = cam.project(x0, y1, z);
       const fr = cam.project(x1, y1, z);
       ctx.beginPath();
@@ -283,7 +288,7 @@
       ctx.lineTo(fr[0], fr[1]);
       ctx.stroke();
 
-      if (cam.yawDeg <= 0) {
+      if (showRightSide) {
         const sr = cam.project(x1, y0, z);
         ctx.beginPath();
         ctx.moveTo(fr[0], fr[1]);
@@ -298,7 +303,7 @@
       }
     }
 
-    // Top gallery frame surface
+    // 5. Matte top frame bevel
     ctx.fillStyle = theme.frameTop;
     ctx.beginPath();
     ctx.moveTo(topTL[0], topTL[1]);
@@ -308,18 +313,18 @@
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = theme.frameRim;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // Inner recessed ocean well
-    const inTL = cam.project(0, 0, -1);
-    const inTR = cam.project(960, 0, -1);
-    const inBR = cam.project(960, 470, -1);
-    const inBL = cam.project(0, 470, -1);
+    // 6. Recessed ocean basin with inner wall shadow
+    const inTL = cam.project(0, 0, -2);
+    const inTR = cam.project(960, 0, -2);
+    const inBR = cam.project(960, 470, -2);
+    const inBL = cam.project(0, 470, -2);
 
     const oceanGrad = ctx.createLinearGradient(inTL[0], inTL[1], inBR[0], inBR[1]);
     oceanGrad.addColorStop(0, theme.oceanDeep);
-    oceanGrad.addColorStop(0.55, theme.oceanMid);
+    oceanGrad.addColorStop(0.5, theme.oceanMid);
     oceanGrad.addColorStop(1, theme.oceanDeep);
     ctx.fillStyle = oceanGrad;
     ctx.beginPath();
@@ -329,8 +334,21 @@
     ctx.lineTo(inBL[0], inBL[1]);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = theme.id === 'dark' ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.18)';
-    ctx.lineWidth = 1.5;
+
+    // Inner recessed bevel shadow along top & left frame lips
+    ctx.strokeStyle = theme.id === 'dark' ? 'rgba(0,0,0,0.55)' : 'rgba(15,23,42,0.22)';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(inBL[0], inBL[1]);
+    ctx.lineTo(inTL[0], inTL[1]);
+    ctx.lineTo(inTR[0], inTR[1]);
+    ctx.stroke();
+    ctx.strokeStyle = theme.id === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(inTR[0], inTR[1]);
+    ctx.lineTo(inBR[0], inBR[1]);
+    ctx.lineTo(inBL[0], inBL[1]);
     ctx.stroke();
     ctx.restore();
   }
@@ -340,13 +358,12 @@
     if (!geo || typeof geo.projectRobinson !== 'function') return;
     ctx.save();
     ctx.strokeStyle = theme.graticule;
-    ctx.lineWidth = 0.8;
-
+    ctx.lineWidth = 0.7;
     for (let lat = -60; lat <= 60; lat += 30) {
       ctx.beginPath();
       for (let lon = -180; lon <= 180; lon += 12) {
         const r = geo.projectRobinson(lon, lat);
-        const p = cam.project(r[0], r[1], 0);
+        const p = cam.project(r[0], r[1], -1);
         if (lon === -180) ctx.moveTo(p[0], p[1]);
         else ctx.lineTo(p[0], p[1]);
       }
@@ -356,7 +373,7 @@
       ctx.beginPath();
       for (let lat = -75; lat <= 75; lat += 10) {
         const r = geo.projectRobinson(lon, lat);
-        const p = cam.project(r[0], r[1], 0);
+        const p = cam.project(r[0], r[1], -1);
         if (lat === -75) ctx.moveTo(p[0], p[1]);
         else ctx.lineTo(p[0], p[1]);
       }
@@ -372,29 +389,31 @@
     const countries = (centerLon !== 0 && typeof geo.getCenteredCountryRings === 'function')
       ? geo.getCenteredCountryRings(centerLon)
       : geo.getCountries();
-
     if (!countries || !countries.length) return;
 
-    // 1. Layered ocean bathymetry ripples around shorelines (2 soft stepped contours)
+    // 1. 3-tier ocean bathymetry contours stepping outward from every shoreline
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.beginPath();
     for (let c = 0; c < countries.length; c++) {
       const rings = countries[c].rings || [];
-      for (let r = 0; r < rings.length; r++) traceRing(ctx, rings[r], cam, 0.2);
+      for (let r = 0; r < rings.length; r++) traceRing(ctx, rings[r], cam, -0.5);
     }
-    ctx.strokeStyle = theme.oceanShelf2;
-    ctx.lineWidth = 13 * cam.baseScale;
+    ctx.strokeStyle = theme.oceanShelf3;
+    ctx.lineWidth = 18 * cam.baseScale;
     ctx.stroke();
-    ctx.strokeStyle = theme.oceanShelf;
-    ctx.lineWidth = 6 * cam.baseScale;
+    ctx.strokeStyle = theme.oceanShelf2;
+    ctx.lineWidth = 10 * cam.baseScale;
+    ctx.stroke();
+    ctx.strokeStyle = theme.oceanShelf1;
+    ctx.lineWidth = 4.2 * cam.baseScale;
     ctx.stroke();
     ctx.restore();
 
-    // 2. Five stepped matte terrain relief strata (z = 1.5, 4.5, 7.5, 10.5, 13.5)
+    // 2. Five stepped multi-tone terrain relief layers (z = 1.5 .. 13.5)
     const layers = theme.strata;
     for (let li = 0; li < layers.length; li++) {
-      const z = 1.6 + li * 3.0;
+      const z = 1.4 + li * 2.8;
       ctx.save();
       ctx.beginPath();
       for (let c = 0; c < countries.length; c++) {
@@ -403,20 +422,21 @@
       }
       ctx.fillStyle = layers[li];
       if (li === 0) {
-        ctx.shadowColor = theme.id === 'dark' ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.18)';
-        ctx.shadowBlur = 8;
+        ctx.shadowColor = theme.id === 'dark' ? 'rgba(0,0,0,0.48)' : 'rgba(15,23,42,0.20)';
+        ctx.shadowBlur = 7;
+        ctx.shadowOffsetX = -2;
         ctx.shadowOffsetY = 3;
       }
       ctx.fill();
       if (li === layers.length - 1) {
         ctx.strokeStyle = theme.landStroke;
-        ctx.lineWidth = 0.7;
+        ctx.lineWidth = 0.65;
         ctx.stroke();
       }
       ctx.restore();
     }
 
-    // 3. Elevated cap for visited countries/regions (subtle tactile highlight)
+    // 3. Elevated cap for visited regions
     if (visitedRegionsSet && visitedRegionsSet.size > 0) {
       ctx.save();
       ctx.beginPath();
@@ -426,48 +446,82 @@
         const isVisited = visitedRegionsSet.has(zh) || (zh === '中国' && visitedRegionsSet.has('中国内地'));
         if (!isVisited) continue;
         const rings = co.rings || [];
-        for (let r = 0; r < rings.length; r++) traceRing(ctx, rings[r], cam, 16.0);
+        for (let r = 0; r < rings.length; r++) traceRing(ctx, rings[r], cam, 14.8);
       }
       ctx.fillStyle = theme.visitedCap;
       ctx.fill();
-      ctx.strokeStyle = theme.id === 'dark' ? 'rgba(245,185,66,0.34)' : 'rgba(184,122,24,0.36)';
-      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = theme.landStroke;
+      ctx.lineWidth = 0.7;
       ctx.stroke();
       ctx.restore();
     }
   }
 
+  // Sculpted 3D-shaded miniature commercial airliner (wings + twin engines + fuselage ridge + tailplane)
   function drawMiniatureAircraft(ctx, x, y, angle, scale, theme) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.scale(scale, scale);
 
-    ctx.fillStyle = theme.planeFill;
-    ctx.strokeStyle = theme.planeStroke;
-    ctx.lineWidth = 0.9;
-
-    // Swept-wing jet airliner top silhouette (nose pointing +X)
+    // Subtle underside / wing shadow
+    ctx.fillStyle = theme.planeShade;
     ctx.beginPath();
-    ctx.moveTo(11, 0);          // Nose
-    ctx.lineTo(4, -1.7);
-    ctx.lineTo(-2.5, -10.5);    // Left wingtip
-    ctx.lineTo(-5.0, -10.2);
-    ctx.lineTo(-1.8, -1.7);
-    ctx.lineTo(-7.8, -1.3);
-    ctx.lineTo(-10.5, -4.8);    // Left tailplane
-    ctx.lineTo(-12.0, -4.4);
-    ctx.lineTo(-10.0, 0);
-    ctx.lineTo(-12.0, 4.4);     // Right tailplane
-    ctx.lineTo(-10.5, 4.8);
-    ctx.lineTo(-7.8, 1.3);
-    ctx.lineTo(-1.8, 1.7);
-    ctx.lineTo(-5.0, 10.2);
-    ctx.lineTo(-2.5, 10.5);     // Right wingtip
-    ctx.lineTo(4, 1.7);
+    ctx.moveTo(12, 0.8);
+    ctx.lineTo(4.2, -1.6);
+    ctx.lineTo(-2.8, -11.5);
+    ctx.lineTo(-5.4, -11.0);
+    ctx.lineTo(-1.8, -1.6);
+    ctx.lineTo(-8.4, -1.2);
+    ctx.lineTo(-11.2, -5.0);
+    ctx.lineTo(-12.8, -4.6);
+    ctx.lineTo(-10.4, 0.8);
+    ctx.lineTo(-12.8, 5.2);
+    ctx.lineTo(-11.2, 5.6);
+    ctx.lineTo(-8.4, 1.8);
+    ctx.lineTo(-1.8, 2.2);
+    ctx.lineTo(-5.4, 11.6);
+    ctx.lineTo(-2.8, 12.0);
+    ctx.lineTo(4.2, 2.2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sunlit top fuselage & swept wings
+    ctx.fillStyle = theme.planeTop;
+    ctx.strokeStyle = theme.planeStroke;
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(12.2, 0);
+    ctx.lineTo(4.5, -1.8);
+    ctx.lineTo(-2.6, -11.4);
+    ctx.lineTo(-5.0, -11.0);
+    ctx.lineTo(-1.6, -1.8);
+    ctx.lineTo(-8.2, -1.3);
+    ctx.lineTo(-11.0, -4.9);
+    ctx.lineTo(-12.4, -4.5);
+    ctx.lineTo(-10.2, 0);
+    ctx.lineTo(-12.4, 4.5);
+    ctx.lineTo(-11.0, 4.9);
+    ctx.lineTo(-8.2, 1.3);
+    ctx.lineTo(-1.6, 1.8);
+    ctx.lineTo(-5.0, 11.0);
+    ctx.lineTo(-2.6, 11.4);
+    ctx.lineTo(4.5, 1.8);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Twin turbofan engine pods under wings
+    ctx.fillStyle = theme.planeStroke;
+    ctx.fillRect(0.2, -5.2, 3.2, 1.4);
+    ctx.fillRect(0.2, 3.8, 3.2, 1.4);
+
+    // Cockpit visor glint
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.ellipse(9.2, 0, 1.4, 0.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.restore();
   }
 
@@ -479,14 +533,14 @@
     const replayActive = Boolean(opts.replayActive);
     const replayProgress = clamp(Number(opts.replayProgress != null ? opts.replayProgress : 1), 0, 1);
 
-    // 1. Studio backdrop
+    // 1. Clean studio backdrop
     const bg = ctx.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, theme.bgTop);
     bg.addColorStop(1, theme.bgBot);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    const glow = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, W * 0.58);
+    const glow = ctx.createRadialGradient(W * 0.46, H * 0.38, 10, W * 0.46, H * 0.38, W * 0.62);
     glow.addColorStop(0, theme.studioGlow);
     glow.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = glow;
@@ -494,11 +548,11 @@
 
     const cam = makeCamera(W, H, opts.camera);
 
-    // 2. Gallery pedestal + recessed ocean
+    // 2. Gallery pedestal + recessed ocean basin
     drawPedestalBoard(ctx, cam, theme);
     drawGraticule(ctx, cam, theme);
 
-    // 3. Stepped terrain relief
+    // 3. Stepped multi-tone terrain relief
     const visitedRegions = new Set();
     const airports = (analytics && analytics.airports) || [];
     airports.forEach((a) => {
@@ -507,7 +561,7 @@
     });
     drawLayeredReliefContinents(ctx, cam, centerLon, theme, visitedRegions);
 
-    // 4. Determine active routes (supports chronological timeline replay!)
+    // 4. Determine active routes (supports chronological timeline replay)
     const allRoutes = (analytics && analytics.routes) || [];
     let activeRoutes = allRoutes;
     let replayDateLabel = '';
@@ -521,29 +575,32 @@
       if (slice.length) replayDateLabel = slice[slice.length - 1].date || '';
       const activeKeys = new Set();
       slice.forEach((f) => {
-        const k1 = `${f.departure.iata}__${f.arrival.iata}`;
-        const k2 = `${f.arrival.iata}__${f.departure.iata}`;
-        activeKeys.add(k1);
-        activeKeys.add(k2);
+        activeKeys.add(`${f.departure.iata}__${f.arrival.iata}`);
+        activeKeys.add(`${f.arrival.iata}__${f.departure.iata}`);
       });
       activeRoutes = allRoutes.filter((r) => activeKeys.has(`${r.a.iata}__${r.b.iata}`) || activeKeys.has(`${r.b.iata}__${r.a.iata}`));
     }
 
-    // 5. Draw 3D parabolic luminous great-circle arcs + record segments for cruising aircraft
+    // 5. Sleek metallic gold / cobalt 3D great-circle arcs (de-cluttered height & finesse)
     const renderedSegments = [];
-    const baseTerrainZ = 16.5;
+    const baseTerrainZ = 15.2;
+    const denseMode = activeRoutes.length > 35;
 
     for (let i = 0; i < activeRoutes.length; i++) {
       const r = activeRoutes[i];
       if (!r.a || !r.b || !Number.isFinite(r.a.lat) || !Number.isFinite(r.b.lat)) continue;
 
-      const segs = computeSegmentedGreatCircle(r.a.lat, r.a.lon, r.b.lat, r.b.lon, centerLon, 38);
+      const segs = computeSegmentedGreatCircle(r.a.lat, r.a.lon, r.b.lat, r.b.lon, centerLon, 40);
       const km = r.distanceKm || 1500;
-      const arcPeak = clamp(24 + km * 0.0115, 28, 162);
+      const arcPeak = clamp(16 + km * 0.0078, 20, 108);
       const isDomestic = r.scope === 'domestic';
-      const strokeColor = r.hasUpcoming ? theme.upcomingArc : (isDomestic ? theme.domArc : theme.intlArc);
-      const glowColor = isDomestic ? theme.domGlow : theme.intlGlow;
-      const lineW = clamp(1.1 + Math.log2(1 + (r.count || 1)) * 0.65, 1.15, 3.0);
+      const isMajor = i < 16 || (r.count || 1) >= 2;
+      const strokeColor = r.hasUpcoming
+        ? theme.upcomingArc
+        : (isDomestic ? (isMajor ? theme.domArc : theme.domArcSoft) : (isMajor ? theme.intlArc : theme.intlArcSoft));
+      const lineW = denseMode
+        ? clamp(0.8 + Math.log2(1 + (r.count || 1)) * 0.36, 0.85, 1.95)
+        : clamp(1.1 + Math.log2(1 + (r.count || 1)) * 0.48, 1.1, 2.3);
 
       for (let s = 0; s < segs.length; s++) {
         const seg = segs[s];
@@ -556,18 +613,22 @@
           groundPts.push(cam.project(pt.x, pt.y, baseTerrainZ));
         }
 
-        // Soft cast shadow of arc on terrain
-        ctx.save();
-        ctx.beginPath();
-        for (let k = 0; k < groundPts.length; k++) {
-          if (k === 0) ctx.moveTo(groundPts[k][0], groundPts[k][1]);
-          else ctx.lineTo(groundPts[k][0], groundPts[k][1]);
+        // Subtle cast shadow on relief terrain for major arcs
+        if (isMajor) {
+          ctx.save();
+          ctx.beginPath();
+          for (let k = 0; k < groundPts.length; k++) {
+            if (k === 0) ctx.moveTo(groundPts[k][0], groundPts[k][1]);
+            else ctx.lineTo(groundPts[k][0], groundPts[k][1]);
+          }
+          ctx.strokeStyle = theme.id === 'dark' ? 'rgba(0,0,0,0.20)' : 'rgba(15,23,42,0.06)';
+          ctx.lineWidth = lineW * 1.15;
+          ctx.stroke();
+          ctx.restore();
         }
-        ctx.strokeStyle = theme.id === 'dark' ? 'rgba(0,0,0,0.22)' : 'rgba(15,23,42,0.08)';
-        ctx.lineWidth = lineW * 1.1;
-        ctx.stroke();
 
-        // Luminous 3D arc
+        // Crisp 3D flight thread
+        ctx.save();
         ctx.beginPath();
         for (let k = 0; k < screenPts.length; k++) {
           if (k === 0) ctx.moveTo(screenPts[k][0], screenPts[k][1]);
@@ -575,10 +636,10 @@
         }
         ctx.strokeStyle = strokeColor;
         ctx.lineWidth = lineW;
-        if (r.hasUpcoming) ctx.setLineDash([6, 5]);
-        if (theme.id === 'dark') {
-          ctx.shadowColor = glowColor;
-          ctx.shadowBlur = 9;
+        if (r.hasUpcoming) ctx.setLineDash([5, 4]);
+        if (theme.id === 'dark' && isMajor) {
+          ctx.shadowColor = isDomestic ? theme.domGlow : theme.intlGlow;
+          ctx.shadowBlur = 7;
         }
         ctx.stroke();
         ctx.restore();
@@ -587,17 +648,102 @@
       }
     }
 
-    // 6. Cruising miniature aircraft along top active routes with projected ground shadows
-    const maxPlanes = Math.min(10, activeRoutes.length);
+    // 6. Clean Airport Micro-Pins + Glowing Primary Hub Beacon (NO muddy pile!)
+    const hitPins = [];
+    const geo = getGeo();
+    const placedLabels = [];
+    let labelCount = 0;
+
+    for (let i = 0; i < airports.length; i++) {
+      const ap = airports[i];
+      if (!Number.isFinite(ap.lat) || !Number.isFinite(ap.lon)) continue;
+      const shiftedLon = wrapLon(ap.lon - centerLon);
+      const rob = (geo && geo.projectRobinson) ? geo.projectRobinson(shiftedLon, ap.lat) : [480, 235];
+      const basePt = cam.project(rob[0], rob[1], baseTerrainZ);
+      const isPrimary = i === 0;
+      const isMajorHub = i < 6;
+      const pinH = isPrimary ? 10 : (isMajorHub ? 5.5 : 1.5);
+      const topPt = cam.project(rob[0], rob[1], baseTerrainZ + pinH);
+      const rad = isPrimary ? 4.4 : (isMajorHub ? 3.0 : 1.9);
+
+      // Luminous golden hub halo at #1 home hub (like reference image 2)
+      if (isPrimary) {
+        ctx.save();
+        const hg = ctx.createRadialGradient(basePt[0], basePt[1], 1, basePt[0], basePt[1], 24);
+        hg.addColorStop(0, theme.id === 'dark' ? 'rgba(245,185,66,0.65)' : 'rgba(217,155,38,0.52)');
+        hg.addColorStop(1, 'rgba(245,185,66,0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(basePt[0], basePt[1], 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (isMajorHub) {
+        ctx.save();
+        ctx.strokeStyle = ap.retired ? '#DC2626' : theme.pinFill;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(basePt[0], basePt[1]);
+        ctx.lineTo(topPt[0], topPt[1]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.fillStyle = ap.retired ? '#DC2626' : theme.pinFill;
+      ctx.beginPath();
+      ctx.arc(topPt[0], topPt[1], rad, 0, Math.PI * 2);
+      ctx.fill();
+      if (isMajorHub) {
+        ctx.fillStyle = theme.pinCore;
+        ctx.beginPath();
+        ctx.arc(topPt[0] - rad * 0.25, topPt[1] - rad * 0.25, rad * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      hitPins.push({ x: topPt[0], y: topPt[1], r: Math.max(10, rad + 6), airport: ap });
+
+      // Minimalist translucent micro-tags (max 5 globally spaced hubs, zero clutter)
+      if (i < 8 && labelCount < 5) {
+        const text = `${ap.iata}`;
+        ctx.save();
+        ctx.font = '700 10px "Inter", "SF Pro Display", sans-serif';
+        const tw = ctx.measureText(text).width + 10;
+        const th = 16;
+        const lx = topPt[0] - tw / 2;
+        const ly = topPt[1] - th - 6;
+        const collides = placedLabels.some((b) => !(lx + tw + 44 < b.x || lx > b.x + b.w + 44 || ly + th + 24 < b.y || ly > b.y + b.h + 24));
+        if (!collides && lx > 14 && lx + tw < W - 14 && ly > 14) {
+          placedLabels.push({ x: lx, y: ly, w: tw, h: th });
+          labelCount += 1;
+          ctx.fillStyle = theme.labelBg;
+          ctx.fillRect(lx, ly, tw, th);
+          ctx.strokeStyle = theme.frameRim;
+          ctx.lineWidth = 0.7;
+          ctx.strokeRect(lx, ly, tw, th);
+          ctx.fillStyle = theme.labelInk;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, lx + tw / 2, ly + th / 2 + 0.5);
+        }
+        ctx.restore();
+      }
+    }
+
+    // 7. Cruising 3D Shaded Miniature Airliners along top long-haul & trunk arcs
+    const sortedSegs = renderedSegments.slice().sort((a, b) => (b.route.distanceKm || 0) - (a.route.distanceKm || 0));
+    const maxPlanes = Math.min(8, sortedSegs.length);
     const seenRoutesForPlanes = new Set();
     let planeIdx = 0;
-    for (let i = 0; i < renderedSegments.length && planeIdx < maxPlanes; i++) {
-      const item = renderedSegments[i];
+    for (let i = 0; i < sortedSegs.length && planeIdx < maxPlanes; i++) {
+      const item = sortedSegs[i];
       if (seenRoutesForPlanes.has(item.route.key)) continue;
-      if (item.screenPts.length < 4) continue;
+      if (item.screenPts.length < 5) continue;
       seenRoutesForPlanes.add(item.route.key);
 
-      const phase = (tNorm + planeIdx * 0.137) % 1;
+      const phase = (tNorm + planeIdx * 0.143) % 1;
       const fIdx = phase * (item.screenPts.length - 1);
       const i0 = Math.min(item.screenPts.length - 2, Math.floor(fIdx));
       const frac = fIdx - i0;
@@ -613,93 +759,26 @@
       const gx = g0[0] + (g1[0] - g0[0]) * frac;
       const gy = g0[1] + (g1[1] - g0[1]) * frac;
 
-      // Ground shadow directly beneath airplane
       ctx.save();
       ctx.fillStyle = theme.planeShadow;
       ctx.beginPath();
-      ctx.ellipse(gx, gy, 7.5 * cam.baseScale, 3.2 * cam.baseScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(gx, gy, 7.2 * cam.baseScale, 2.8 * cam.baseScale, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Cruising miniature 3D airliner
-      drawMiniatureAircraft(ctx, px, py, ang, clamp(0.86 * cam.baseScale, 0.72, 1.35), theme);
+      drawMiniatureAircraft(ctx, px, py, ang, clamp(0.95 * cam.baseScale, 0.80, 1.32), theme);
       planeIdx += 1;
     }
 
-    // 7. Clickable Airport Pins & AABB Non-Overlapping Hub Labels
-    const hitPins = [];
-    const geo = getGeo();
-    const placedLabels = [];
-
-    for (let i = 0; i < airports.length; i++) {
-      const ap = airports[i];
-      if (!Number.isFinite(ap.lat) || !Number.isFinite(ap.lon)) continue;
-      const shiftedLon = wrapLon(ap.lon - centerLon);
-      const rob = (geo && geo.projectRobinson) ? geo.projectRobinson(shiftedLon, ap.lat) : [480, 235];
-      const basePt = cam.project(rob[0], rob[1], baseTerrainZ);
-      const pinH = i < 8 ? 11 : 6;
-      const topPt = cam.project(rob[0], rob[1], baseTerrainZ + pinH);
-      const rad = i < 5 ? 5.2 : (i < 15 ? 3.8 : 2.7);
-
-      // Pin stem for top hubs
-      if (i < 12) {
-        ctx.save();
-        ctx.strokeStyle = ap.retired ? '#EF4444' : theme.pinFill;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(basePt[0], basePt[1]);
-        ctx.lineTo(topPt[0], topPt[1]);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      ctx.save();
-      ctx.fillStyle = ap.retired ? '#EF4444' : theme.pinFill;
-      ctx.strokeStyle = theme.pinStroke;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(topPt[0], topPt[1], rad, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      hitPins.push({ x: topPt[0], y: topPt[1], r: Math.max(11, rad + 7), airport: ap });
-
-      // Label top 10 hubs with strict AABB collision avoidance
-      if (i < 10) {
-        const text = `${ap.iata} ${ap.city || ap.name}`;
-        ctx.save();
-        ctx.font = '600 11.5px "Inter", "PingFang SC", sans-serif';
-        const tw = ctx.measureText(text).width + 12;
-        const th = 20;
-        const lx = topPt[0] - tw / 2;
-        const ly = topPt[1] - th - 7;
-        const collides = placedLabels.some((b) => !(lx + tw + 4 < b.x || lx > b.x + b.w + 4 || ly + th + 4 < b.y || ly > b.y + b.h + 4));
-        if (!collides && lx > 10 && lx + tw < W - 10 && ly > 10) {
-          placedLabels.push({ x: lx, y: ly, w: tw, h: th });
-          ctx.fillStyle = theme.labelBg;
-          ctx.fillRect(lx, ly, tw, th);
-          ctx.strokeStyle = theme.frameRim;
-          ctx.lineWidth = 0.8;
-          ctx.strokeRect(lx, ly, tw, th);
-          ctx.fillStyle = theme.labelInk;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(text, lx + tw / 2, ly + th / 2 + 0.5);
-        }
-        ctx.restore();
-      }
-    }
-
-    // 8. Clean restrained export overlay (no debug info, only clean title/stats + By DAVYLAB)
+    // 8. Clean restrained export overlay
     if (opts.exportMode) {
       const kpi = (analytics && analytics.kpi) || {};
       ctx.save();
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillStyle = theme.footerInk;
-      ctx.font = '800 28px "Inter", "PingFang SC", sans-serif';
-      ctx.fillText(`${Math.round(kpi.totalDistanceKm || 0).toLocaleString('en-US')} KM`, 36, 28);
+      ctx.font = '800 30px "Inter", "PingFang SC", sans-serif';
+      ctx.fillText(`${Math.round(kpi.totalDistanceKm || 0).toLocaleString('en-US')} KM`, 36, 26);
       ctx.fillStyle = theme.footerSub;
       ctx.font = '600 14px "Inter", "PingFang SC", sans-serif';
       ctx.fillText(
@@ -707,7 +786,6 @@
         36, 64
       );
 
-      // Clean bottom brand signature
       ctx.textBaseline = 'bottom';
       ctx.fillStyle = theme.footerInk;
       ctx.font = '700 16px "Inter", sans-serif';
@@ -737,7 +815,7 @@
     const ctx = off.getContext('2d');
     const res = drawScene(ctx, W, H, analytics, { ...(options || {}), exportMode: true });
     const a = document.createElement('a');
-    a.download = `finhub-flight-archive-3d-sandbox.png`;
+    a.download = 'finhub-flight-archive-3d-sandbox.png';
     a.href = off.toDataURL('image/png');
     document.body.appendChild(a);
     a.click();
@@ -745,19 +823,17 @@
     return res;
   }
 
-  // Synchronous DAVYLABMediaExporter job builder (8–10s seamless loop, zero black frames)
   function buildLoopVideoJob(analytics, options) {
     const opts = options || {};
     const durationSec = clamp(Number(opts.durationSec || 9), 8, 10);
     const fps = 30;
-    const baseCam = { ...(opts.camera || { yaw: -10, pitch: 40, zoom: 1.0 }) };
+    const baseCam = { ...(opts.camera || DEFAULT_CAMERA) };
 
     function renderSync(ctx, W, H, progress) {
       const p = ((Number(progress) || 0) % 1 + 1) % 1;
-      // Seamless subtle camera breathing oscillation (sin(2πp) starts & ends at exact same angle!)
       const animatedCam = {
-        yaw: baseCam.yaw + Math.sin(p * Math.PI * 2) * 5.5,
-        pitch: baseCam.pitch + Math.cos(p * Math.PI * 2) * 1.4 - 1.4,
+        yaw: baseCam.yaw + Math.sin(p * Math.PI * 2) * 5.0,
+        pitch: baseCam.pitch + Math.cos(p * Math.PI * 2) * 1.2 - 1.2,
         zoom: baseCam.zoom
       };
       drawScene(ctx, W, H, analytics, {
@@ -782,6 +858,7 @@
   }
 
   const api = {
+    DEFAULT_CAMERA,
     THEMES,
     computeSegmentedGreatCircle,
     makeCamera,

@@ -678,8 +678,9 @@
   justify-content: center;
 }
 .fa-poster-canvas {
-  width: 100%;
-  max-width: 390px;
+  width: auto;
+  max-width: 100%;
+  max-height: 74vh;
   height: auto;
   aspect-ratio: 3 / 4;
   border-radius: 8px;

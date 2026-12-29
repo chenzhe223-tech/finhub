@@ -145,15 +145,43 @@ for (const centerLon of [105, 0]) {
   }
 }
 
-// 6. Render 2D Magazine Poster (all 5 presets) & 3D Relief Sandbox (both themes + sync video loop)
+// 6. Verify all 7 local photographic 2D poster WebP assets (zero CORS, real A350 cutout + 5 real sky backdrops)
+const requiredPosterWebps = [
+  'public/assets/flight-archive/bg-cobalt.webp',
+  'public/assets/flight-archive/bg-midnight.webp',
+  'public/assets/flight-archive/bg-gallery.webp',
+  'public/assets/flight-archive/bg-teal.webp',
+  'public/assets/flight-archive/bg-contrast.webp',
+  'public/assets/flight-archive/fg-airliner-day.webp',
+  'public/assets/flight-archive/fg-airliner-night.webp'
+];
+for (const rel of requiredPosterWebps) {
+  const full = path.join(ROOT, rel);
+  assert.ok(fs.existsSync(full), `Missing local photorealistic poster asset: ${rel}`);
+  const header = fs.readFileSync(full);
+  assert.ok(header.length > 10000, `Poster asset unexpectedly small: ${rel} (${header.length}B)`);
+  assert.equal(header.subarray(0, 4).toString('ascii'), 'RIFF', `Invalid WebP RIFF header: ${rel}`);
+  assert.equal(header.subarray(8, 12).toString('ascii'), 'WEBP', `Invalid WebP signature: ${rel}`);
+}
+
+// Verify aviation poster modal CSS variable scope (prevents white-on-white invisible buttons)
+const gavCss = fs.readFileSync(path.join(ROOT, 'public/finhub-global-aviation.css'), 'utf8');
+assert.ok(gavCss.includes('#gav-poster-modal'), 'finhub-global-aviation.css must scope CSS vars to #gav-poster-modal');
+assert.ok(gavCss.includes('var(--gav-accent, #B5442C)'), 'Primary modal buttons must have high-contrast fallback');
+
+// 6b. Render 2D Magazine Poster (all 5 presets) & 3D Relief Sandbox (both themes + sync video loop)
 for (const preset of poster2d.PRESETS) {
   const c2 = createMockCanvas(1080, 1440);
   const res = poster2d.renderPoster(c2, seedStats, { presetId: preset.id, filters: { years: [], includeUpcoming: false, scope: 'all' } });
-  assert.ok(c2._getOps() > 60, `2D poster preset ${preset.id} must execute rich draw ops`);
+  assert.ok(res.usesRealPhotoAssets, `2D poster preset ${preset.id} must bind real local photo assets`);
+  assert.ok(c2._getOps() > 40, `2D poster preset ${preset.id} must execute rich draw ops`);
   assert.ok(res.renderedTexts.includes('By DAVYLAB'), '2D poster must include By DAVYLAB');
   const joined = c2._texts.join(' ');
   assert.ok(!/RETINA|DEBUG|FPS|3D纸雕|editorial-pop-poster/i.test(joined), `Debug/internal text found in 2D poster: ${joined}`);
 }
+
+assert.equal(sandbox3d.DEFAULT_CAMERA.yaw, 11, '3D sandbox default yaw must be +11° gallery angle');
+assert.equal(sandbox3d.DEFAULT_CAMERA.pitch, 48, '3D sandbox default pitch must be 48° oblique view');
 
 for (const th of ['dark', 'light']) {
   const c3 = createMockCanvas(1280, 720);

@@ -33,12 +33,12 @@
     // 3D Sandbox state
     sandbox: {
       centerLon: 105,
-      camera: { yaw: -10, pitch: 40, zoom: 1.0 },
+      camera: { yaw: 11, pitch: 48, zoom: 1.24 },
       dragging: false,
       dragStartX: 0,
       dragStartY: 0,
-      startYaw: -10,
-      startPitch: 40,
+      startYaw: 11,
+      startPitch: 48,
       replayActive: false,
       replayProgress: 1,
       tNorm: 0,
@@ -877,7 +877,10 @@
       presetId: state.posterPreset,
       filters: state.filters,
       customBgImage: state.customBgImage,
-      keepForegroundAircraft: state.keepForegroundAircraft
+      keepForegroundAircraft: state.keepForegroundAircraft,
+      onAssetReady: () => {
+        if (state.activeView === 'poster2d') paintPoster2D();
+      }
     });
   }
 
@@ -1111,8 +1114,8 @@
       reader.readAsDataURL(file);
     },
     clearPosterBg() { state.customBgImage = null; state.customBgName = ''; render(); },
-    exportPoster2DPng() {
-      root.FinHubFlightPoster2D.exportPosterPng(getAnalytics(), {
+    async exportPoster2DPng() {
+      await root.FinHubFlightPoster2D.exportPosterPng(getAnalytics(), {
         presetId: state.posterPreset,
         filters: state.filters,
         customBgImage: state.customBgImage,
@@ -1123,7 +1126,7 @@
 
     // 3D Sandbox actions
     setSandboxCenter(lon) { state.sandbox.centerLon = Number(lon); render(); },
-    resetSandboxCamera() { state.sandbox.camera = { yaw: -10, pitch: 40, zoom: 1.0 }; paintSandboxFrame(); },
+    resetSandboxCamera() { state.sandbox.camera = { yaw: 11, pitch: 48, zoom: 1.24 }; paintSandboxFrame(); },
     toggleReplay() {
       state.sandbox.replayActive = !state.sandbox.replayActive;
       state.sandbox.replayProgress = state.sandbox.replayActive ? 0.05 : 1;
@@ -1141,20 +1144,24 @@
     },
     async exportSandboxVideo() {
       const exporter = root.DAVYLABMediaExporter;
-      if (!exporter || typeof exporter.exportVideo !== 'function') {
+      if (!exporter || (typeof exporter.openExportModal !== 'function' && typeof exporter.exportMedia !== 'function')) {
         showToast('未检测到本地视频导出引擎，请先导出高清静图 PNG');
+        return;
+      }
+      const job = root.FinHubFlightSandbox3D.buildLoopVideoJob(getAnalytics(), {
+        theme: state.theme,
+        centerLon: state.sandbox.centerLon,
+        camera: state.sandbox.camera,
+        durationSec: 9
+      });
+      if (typeof exporter.openExportModal === 'function') {
+        exporter.openExportModal(job);
         return;
       }
       state.sandbox.exportingVideo = true;
       render();
       try {
-        const job = root.FinHubFlightSandbox3D.buildLoopVideoJob(getAnalytics(), {
-          theme: state.theme,
-          centerLon: state.sandbox.centerLon,
-          camera: state.sandbox.camera,
-          durationSec: 9
-        });
-        await exporter.exportVideo(job);
+        await exporter.exportMedia(job);
         showToast('已导出 9 秒无缝循环 3D 立体航迹沙盘视频');
       } catch (e) {
         showToast(`视频导出提示：${e && e.message ? e.message : '请重试'}`);
