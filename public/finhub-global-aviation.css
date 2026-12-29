@@ -526,3 +526,135 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== China Carrier Column & Personal Flight Import Studio ===== */
+.gav-dropzone {
+  border: 1.5px dashed var(--border-hairline);
+  border-radius: 6px;
+  padding: 14px;
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.gav-dropzone:hover,
+.gav-dropzone.dragover {
+  border-color: var(--accent-gold);
+  background: var(--accent-gold-soft, rgba(212, 168, 79, 0.1));
+}
+
+.gav-img-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gav-img-thumb {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  background: #0d1520;
+}
+
+.gav-img-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gav-img-thumb button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  line-height: 18px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.gav-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  border-radius: 5px;
+  padding: 8px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.gav-prompt-box {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gav-prompt-box pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-primary);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.gav-import-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.gav-cn-camps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gav-badge-c919 {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(181, 68, 44, 0.16);
+  color: #e06b50;
+}
+
+@media (max-width: 1020px) {
+  .gav-import-grid {
+    grid-template-columns: 1fr;
+  }
+  .gav-cn-camps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .gav-cn-camps {
+    grid-template-columns: 1fr;
+  }
+}

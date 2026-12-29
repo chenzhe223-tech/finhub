@@ -552,6 +552,95 @@
     return [cx + r * Math.sin(theta), cy - r * Math.cos(theta)];
   }
 
+  // ===== Inverse Robinson & Shifted-Center (China 105°E) Projection =====
+  function wrapLon(lon) {
+    let v = Number(lon) || 0;
+    while (v > 180) v -= 360;
+    while (v < -180) v += 360;
+    return v;
+  }
+
+  function inverseRobinson(x, y) {
+    const absYFrac = clamp(Math.abs((Number(y) - ROB_OY) / ROB_SY), 0, 1);
+    let idx = 0;
+    for (let i = 0; i < 18; i++) {
+      if (absYFrac >= ROBINSON_TABLE[i][1] && absYFrac <= ROBINSON_TABLE[i + 1][1]) {
+        idx = i;
+        break;
+      }
+      if (absYFrac > ROBINSON_TABLE[i + 1][1]) idx = i;
+    }
+    const y0 = ROBINSON_TABLE[idx][1];
+    const y1 = ROBINSON_TABLE[idx + 1][1];
+    const frac = y1 > y0 ? clamp((absYFrac - y0) / (y1 - y0), 0, 1) : 0;
+    const absLat = (idx + frac) * 5;
+    const lat = (Number(y) <= ROB_OY ? 1 : -1) * absLat;
+    const xlen = Math.max(0.001, ROBINSON_TABLE[idx][0] + (ROBINSON_TABLE[idx + 1][0] - ROBINSON_TABLE[idx][0]) * frac);
+    const lon = clamp(((Number(x) - ROB_OX) / (ROB_SX * xlen)) * 180, -180, 180);
+    return [lon, clamp(lat, -85, 85)];
+  }
+
+  function projectRobinsonCentered(lon, lat, centerLon) {
+    const c = typeof centerLon === 'number' ? centerLon : 105;
+    return projectRobinson(wrapLon(Number(lon) - c), lat);
+  }
+
+  function splitGreatCircleSegmentsCentered(lon1, lat1, lon2, lat2, steps, centerLon) {
+    const c = typeof centerLon === 'number' ? centerLon : 105;
+    const gc = interpolateGreatCircle(lon1, lat1, lon2, lat2, steps);
+    const shifted = gc.map((p) => [wrapLon(p[0] - c), p[1]]);
+    return splitRouteAtAntimeridian(shifted);
+  }
+
+  let cachedCenteredMapKey = null;
+  let cachedCenteredRings = null;
+
+  function getCenteredCountryRings(centerLon) {
+    const c = typeof centerLon === 'number' ? centerLon : 105;
+    const countries = getCountries();
+    if (!countries.length) return [];
+    const cacheKey = `${c}_${countries.length}`;
+    if (cachedCenteredMapKey === cacheKey && cachedCenteredRings) return cachedCenteredRings;
+
+    const out = [];
+    for (const country of countries) {
+      const rings = [];
+      for (const ring of country.rings) {
+        if (ring.length < 3) continue;
+        // Inverse-project to lon/lat, shift by centerLon, then split any seam jump (>180°)
+        const shiftedLonLat = ring.map((pt) => {
+          const [lon, lat] = inverseRobinson(pt[0], pt[1]);
+          return [wrapLon(lon - c), lat];
+        });
+        // Check if ring crosses the new antimeridian seam (e.g. -75°E in Americas/Atlantic)
+        let crossesSeam = false;
+        for (let i = 1; i < shiftedLonLat.length; i++) {
+          if (Math.abs(shiftedLonLat[i][0] - shiftedLonLat[i - 1][0]) > 180) {
+            crossesSeam = true;
+            break;
+          }
+        }
+        if (!crossesSeam) {
+          rings.push(shiftedLonLat.map((p) => projectRobinson(p[0], p[1])));
+        } else {
+          // Split polygons cleanly into left/right hemispheres so no horizontal tear stripes occur
+          const posPts = [];
+          const negPts = [];
+          for (const p of shiftedLonLat) {
+            if (p[0] >= 0) posPts.push(projectRobinson(p[0], p[1]));
+            else negPts.push(projectRobinson(p[0], p[1]));
+          }
+          if (posPts.length >= 3) rings.push(posPts);
+          if (negPts.length >= 3) rings.push(negPts);
+        }
+      }
+      out.push({ iso3: country.iso3, iso2: country.iso2, zh: country.zh, en: country.en, rings });
+    }
+    cachedCenteredMapKey = cacheKey;
+    cachedCenteredRings = out;
+    return out;
+  }
+
   // Simplified flight duration (jet stream bias), distance & per-pax CO2 estimate
   function estimateFlightMetrics(lon1, lat1, lon2, lat2, opts) {
     const o = opts || {};
@@ -603,6 +692,10 @@
     VIEW_W,
     VIEW_H,
     projectRobinson,
+    projectRobinsonCentered,
+    inverseRobinson,
+    wrapLon,
+    getCenteredCountryRings,
     projectToBox,
     projectAzimuthalNorthPole,
     getFitTransform,
@@ -619,6 +712,7 @@
     computeBearing,
     interpolateGreatCircle,
     splitGreatCircleSegments,
+    splitGreatCircleSegmentsCentered,
     estimateFlightMetrics,
     REAL_TRADE_ROUTES,
     SAFE_HAVEN_HUBS,
