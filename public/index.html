@@ -2642,6 +2642,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <link rel="stylesheet" href="/finhub-global-tax.css" />
   <link rel="stylesheet" href="/finhub-global-security.css" />
   <link rel="stylesheet" href="/finhub-global-aviation.css" />
+  <link rel="stylesheet" href="/flight-archive/flight-archive.css" />
   <link rel="stylesheet" href="/finhub-global-cities.css" />
   <link rel="stylesheet" href="/finhub-edu-compass.css" />
   <link rel="stylesheet" href="/finhub-quant-defense.css" />
@@ -2672,6 +2673,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <script src="/finhub-flight-import.js"></script>
   <script src="/finhub-aviation-poster.js"></script>
   <script src="/finhub-global-aviation.js"></script>
+  <script src="/flight-archive/flight-sample-seed.js"></script>
+  <script src="/flight-archive/flight-archive-store.js"></script>
+  <script src="/flight-archive/flight-archive-importer.js"></script>
+  <script src="/flight-archive/flight-archive-poster2d.js"></script>
+  <script src="/flight-archive/flight-archive-sandbox3d.js"></script>
+  <script src="/flight-archive/flight-archive-ui.js"></script>
   <script src="/finhub-global-cities.js"></script>
   <script src="/finhub-edu-compass.js"></script>
   <script src="/finhub-quant-defense.js"></script>
@@ -2829,6 +2836,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
                 <a class="nav-link" href="#sec-macro-global-aviation" onclick="state.activeNav='sec-macro-global-aviation';toggleDrawer(false)">
                   <span>全球航线与航空全景</span>
+                  <span class="nav-badge">NEW</span>
+                </a>
+
+                <a class="nav-link" href="#sec-flight-archive" onclick="state.activeNav='sec-flight-archive';toggleDrawer(false)">
+                  <span>我的飞行足迹</span>
                   <span class="nav-badge">NEW</span>
                 </a>
               
@@ -4735,6 +4747,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       { id: "sec-macro-global-brands", group: "macro", zh: "全球100知名品牌大赏", en: "Global 100 Iconic Brands", visible: true },
       { id: "sec-macro-global-security", group: "macro", zh: "全球安全AI四流监测", en: "Global Security AI Radar", visible: true },
       { id: "sec-macro-global-aviation", group: "macro", zh: "全球航线与航空全景", en: "Global Aviation Atlas", visible: true },
+      { id: "sec-flight-archive", group: "macro", zh: "我的飞行足迹", en: "FLIGHT ARCHIVE", visible: true },
       { id: "sec-macro-china", group: "macro",   zh: "中国区域经济全景",   en: "China Regional Econ",visible: true },
       { id: "sec-macro-global-cities", group: "macro", zh: "全球50城经济与对标", en: "Global 50 Cities", visible: true },
       { id: "sec-macro-realestate", group: "macro", zh: "全球与中国房地产全景", en: "Global & China Real Estate", visible: true },
@@ -6570,6 +6583,21 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
             <div id="gav-app-root"></div>
           </section>`,
+        "sec-flight-archive": `
+          <section class="section" id="sec-flight-archive">
+            <div class="section-head macro" style="border-bottom-color:#0B0D12;">
+              <div class="sec-title-box">
+                <span class="sec-tag" style="background:#0B0D12;color:#F5B942;">FLIGHT ARCHIVE</span>
+                <h2 class="sec-title">${isZh ? "我的飞行足迹" : "FLIGHT ARCHIVE"}</h2>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="sec-sub mono mobile-hide">FLIGHT ARCHIVE · 2D 杂志海报 · 3D 立体航迹沙盘</span>
+                <button class="btn" onclick="if(window.FinHubFlightArchive) FinHubFlightArchive.setView('poster2d')">2D 杂志海报</button>
+                <button class="btn primary" onclick="if(window.FinHubFlightArchive) FinHubFlightArchive.setView('sandbox3d')">3D 立体航迹沙盘</button>
+              </div>
+            </div>
+            <div id="fa-app-root"></div>
+          </section>`,
         "sec-macro-global-security": `
           <section class="section" id="sec-macro-global-security">
             <div class="section-head macro" style="border-bottom-color:#1D4ED8;">
@@ -6722,6 +6750,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       }
       if (window.FinHubGlobalAviation && typeof window.FinHubGlobalAviation.init === 'function') {
         window.FinHubGlobalAviation.init();
+      }
+      if (window.FinHubFlightArchive && typeof window.FinHubFlightArchive.init === 'function') {
+        window.FinHubFlightArchive.init();
       }
     }
 
