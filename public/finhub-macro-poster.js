@@ -16,8 +16,17 @@
     { id: 'wide_169',  zh: '16:9 横版头图 / PPT', en: '16:9 Wide',    w: 1920, h: 1080 }
   ];
 
+  const REGIONS = [
+    { id: 'all',      zh: '全球',     en: 'Global',        titleZh: '全球经济GDP与人均全景' },
+    { id: 'apac',     zh: '亚太地区', en: 'Asia-Pacific',  titleZh: '亚太地区GDP与人均全景' },
+    { id: 'europe',   zh: '欧洲地区', en: 'Europe',        titleZh: '欧洲地区GDP与人均全景' },
+    { id: 'americas', zh: '美洲地区', en: 'Americas',      titleZh: '美洲地区GDP与人均全景' },
+    { id: 'mea',      zh: '中东非洲', en: 'MEA',           titleZh: '中东非洲GDP与人均全景' }
+  ];
+
   const LAYOUTS = [
     { id: 'macro_panorama',       zh: '🌐 宏观全景总览',       defaultTitle: '世界经济十年全景图',     defaultSub: 'IMF WEO · World Bank · 2016–2026E 权威口径' },
+    { id: 'region_country_gdp',   zh: '🗺 国家/地区GDP专卡',   defaultTitle: '地区GDP与人均全景图',    defaultSub: '支持单国十年走势与大区 GDP 总盘 + 人均双轨对比' },
     { id: 'per_capita_ppp',       zh: '💵 人均GDP与PPP双榜',   defaultTitle: '全球人均GDP与购买力榜',  defaultSub: '名义汇率 vs 购买力平价 (PPP) · 含中国坐标定位' },
     { id: 'core_cities_top20',    zh: '🏙 核心城市GDP排名',    defaultTitle: '全球核心城市GDP排行',    defaultSub: '市域同口径横向对标 · 全球经济超级引擎分布' },
     { id: 'developed_industry',   zh: '🏭 发达经济体产业结构', defaultTitle: '发达体三大产业结构图',   defaultSub: '农业 / 工业(含制造业) / 服务业 100% 堆叠对比' },
@@ -35,9 +44,14 @@
   const mpState = {
     layout: 'macro_panorama',
     format: 'xhs_34',
+    scopeType: 'region',      // 'region' | 'country'
+    scopeRegion: 'apac',      // 'all' | 'apac' | 'europe' | 'americas' | 'mea'
+    scopeIso3: 'LUX',         // ISO3 key in macro-dashboard.json
+    scopeYearIdx: 10,         // 0..10 (2016..2026E)
+    scopeSortBy: 'pcNom',     // 'pcNom' | 'pcPpp' | 'gdp'
     customTitle: '',
     customSubtitle: '',
-    footerNote: '数据口径：IMF WEO / World Bank / 各地统计局 · 仅供参考',
+    footerNote: '风险提示：市场有风险，投资需谨慎；仅供研究参考，不构成投资建议。',
     showChinaBenchmark: true,
     industrySort: 'mfg_desc', // mfg_desc | svc_desc | ind_desc | gdp_desc
     pppMode: 'pc',            // pc | tot
@@ -47,6 +61,47 @@
 
   let qrImg = null;
   let qrLoaded = false;
+  let macroDashCache = null;
+  let macroDashPromise = null;
+  let rafDrawId = null;
+  let debounceTimer = null;
+
+  function scheduleRedraw(delayMs) {
+    if (typeof window === 'undefined' || typeof window.drawPosterCanvas !== 'function') return;
+    if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
+    const trigger = () => {
+      if (typeof window.requestAnimationFrame === 'function') {
+        if (rafDrawId) window.cancelAnimationFrame(rafDrawId);
+        rafDrawId = window.requestAnimationFrame(() => {
+          rafDrawId = null;
+          window.drawPosterCanvas();
+        });
+      } else {
+        window.drawPosterCanvas();
+      }
+    };
+    if (delayMs && delayMs > 0) debounceTimer = setTimeout(trigger, delayMs);
+    else trigger();
+  }
+
+  function ensureMacroDashLoaded() {
+    if (macroDashCache || macroDashPromise || typeof fetch !== 'function') return macroDashPromise;
+    macroDashPromise = fetch('/data/macro-dashboard.json')
+      .then((res) => (res && res.ok ? res.json() : null))
+      .then((json) => {
+        if (json && json.countries) {
+          macroDashCache = json;
+          if (typeof window !== 'undefined' && window.state && window.state.posterMode === 'macro') {
+            scheduleRedraw(0);
+            renderPosterControls();
+          }
+        }
+        return json;
+      })
+      .catch(() => null)
+      .finally(() => { macroDashPromise = null; });
+    return macroDashPromise;
+  }
 
   function ensureQrImage() {
     if (qrImg || typeof Image === 'undefined') return;
@@ -113,12 +168,21 @@
         });
       }
     }
+    let dashData = b.macroDashboard || macroDashCache || null;
+    if (!dashData && typeof window !== 'undefined' && window.macroDynamicStore && window.macroDynamicStore.data && window.macroDynamicStore.data.countries) {
+      dashData = window.macroDynamicStore.data;
+      macroDashCache = dashData;
+    }
+    if (!dashData && mpState.layout === 'region_country_gdp') {
+      ensureMacroDashLoaded();
+    }
     return {
       GLOBAL_GDP_TOTAL: Array.isArray(b.GLOBAL_GDP_TOTAL) ? b.GLOBAL_GDP_TOTAL : [76.5, 81.4, 86.5, 87.8, 85.2, 97.1, 100.9, 105.4, 110.1, 115.2, 120.5],
       MACRO_GDP_10Y: Array.isArray(b.MACRO_GDP_10Y) ? b.MACRO_GDP_10Y : [],
       MACRO_PPP_DATA: Array.isArray(b.MACRO_PPP_DATA) ? b.MACRO_PPP_DATA : [],
       GLOBAL_CITIES: Array.isArray(b.GLOBAL_CITIES) ? b.GLOBAL_CITIES : [],
-      developedData: devData
+      developedData: devData,
+      macroDashboard: dashData
     };
   }
 
@@ -344,8 +408,8 @@
     drawTextSafe(ctx, auditor, '★ 觉得有启发？欢迎 收藏 · 转发 · 关注「DAVYLAB」公众号', padX + 18, footerTop + 38, leftMaxW, { size: 18, zone: 'footer', label: 'cta' });
 
     ctx.fillStyle = pal.sub;
-    ctx.font = `500 ${isWide ? 15 : 13.5}px "Segoe UI", "PingFang SC", sans-serif`;
-    drawTextSafe(ctx, auditor, mpState.footerNote || '数据口径：IMF WEO / World Bank / 各地统计局 · 仅供参考', padX + 18, footerTop + 68, leftMaxW, { size: 14, zone: 'footer', label: 'note' });
+    ctx.font = `500 ${isWide ? 14 : 12.5}px "Segoe UI", "PingFang SC", sans-serif`;
+    drawTextSafe(ctx, auditor, mpState.footerNote || '风险提示：市场有风险，投资需谨慎；仅供研究参考，不构成投资建议。', padX + 18, footerTop + 68, leftMaxW, { size: 13.5, zone: 'footer', label: 'note' });
 
     ctx.fillStyle = pal.accent;
     ctx.font = '700 14px monospace';
@@ -1040,11 +1104,559 @@
 
   let H_REF = 1080;
 
+  function getRegionMeta(id) {
+    return REGIONS.find((r) => r.id === id) || REGIONS[0];
+  }
+
+  function buildScopeDict(data) {
+    const dash = data && data.macroDashboard;
+    if (dash && dash.countries && Object.keys(dash.countries).length) {
+      return {
+        years: Array.isArray(dash.years) && dash.years.length ? dash.years : [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+        yearLabels: Array.isArray(dash.yearLabels) && dash.yearLabels.length ? dash.yearLabels : ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026E'],
+        globalGdp: Array.isArray(dash.globalGdp) && dash.globalGdp.length ? dash.globalGdp : data.GLOBAL_GDP_TOTAL,
+        countries: dash.countries
+      };
+    }
+    const iso2To3 = {
+      LU: 'LUX', CH: 'CHE', IE: 'IRL', NO: 'NOR', SG: 'SGP', US: 'USA', IS: 'ISL', QA: 'QAT', DK: 'DNK', AU: 'AUS',
+      NL: 'NLD', SE: 'SWE', BE: 'BEL', AT: 'AUT', DE: 'DEU', CA: 'CAN', FI: 'FIN', IL: 'ISR', UK: 'GBR', AE: 'ARE',
+      FR: 'FRA', NZ: 'NZL', IT: 'ITA', KR: 'KOR', ES: 'ESP', JP: 'JPN', SA: 'SAU', PL: 'POL', CL: 'CHL', RU: 'RUS',
+      MX: 'MEX', AR: 'ARG', MY: 'MYS', CN: 'CHN', TR: 'TUR', BR: 'BRA', TH: 'THA', ZA: 'ZAF', ID: 'IDN', VN: 'VNM',
+      PH: 'PHL', EG: 'EGY', IN: 'IND', NG: 'NGA'
+    };
+    const countries = {};
+    (data.MACRO_PPP_DATA || []).forEach((p) => {
+      const iso3 = iso2To3[p.code] || p.code;
+      const hist = (data.MACRO_GDP_10Y || []).find((g) => g.id === p.code.toLowerCase() || (p.code === 'UK' && g.id === 'uk'));
+      const ratio = p.pcNom > 0 ? p.pcPpp / p.pcNom : 1.25;
+      const pcArr = hist ? hist.pc10y.slice() : Array(11).fill(p.pcNom);
+      const gdpArr = hist ? hist.nom.slice() : Array(11).fill(p.totNom);
+      const grArr = hist ? hist.gr.slice() : Array(11).fill(2.0);
+      countries[iso3] = {
+        iso3,
+        iso2: p.code,
+        zh: p.zh,
+        en: p.en,
+        region: p.region || 'apac',
+        imfClass: p.imfClass || 'adv',
+        color: (hist && hist.color) || '#2B4C7E',
+        gdp: gdpArr,
+        gdpPerCapita: pcArr,
+        growth: grArr,
+        pppPerCapita: pcArr.map((v) => Math.round(v * ratio))
+      };
+    });
+    return {
+      years: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+      yearLabels: ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026E'],
+      globalGdp: data.GLOBAL_GDP_TOTAL,
+      countries
+    };
+  }
+
+  function resolveDynamicTitleSub(data) {
+    const lay = getLayoutMeta(mpState.layout);
+    if (mpState.layout !== 'region_country_gdp') {
+      return {
+        title: (mpState.customTitle || '').trim() || lay.defaultTitle,
+        subtitle: (mpState.customSubtitle || '').trim() || lay.defaultSub
+      };
+    }
+    const store = buildScopeDict(data);
+    const yIdx = Math.max(0, Math.min(store.yearLabels.length - 1, mpState.scopeYearIdx | 0));
+    const yLbl = store.yearLabels[yIdx] || '2026E';
+    let autoTitle = lay.defaultTitle;
+    let autoSub = lay.defaultSub;
+    if (mpState.scopeType === 'country') {
+      const c = store.countries[mpState.scopeIso3] || store.countries.LUX || Object.values(store.countries)[0];
+      if (c) {
+        const reg = getRegionMeta(c.region);
+        const candidate = `${c.zh}人均GDP与十年走势`;
+        autoTitle = unicodeLen(candidate) <= 20 ? candidate : `${c.zh}人均GDP专卡`;
+        autoSub = `${c.en} (${c.iso3}) · ${reg.zh} · ${yLbl} 名义与 PPP 双轨及同区对标`;
+      }
+    } else {
+      const reg = getRegionMeta(mpState.scopeRegion);
+      const count = Object.values(store.countries).filter((c) => reg.id === 'all' || c.region === reg.id).length;
+      autoTitle = reg.titleZh;
+      autoSub = `${reg.en} · ${yLbl} · 覆盖 ${count} 个主要经济体 GDP 总盘与人均双轨`;
+    }
+    return {
+      title: (mpState.customTitle || '').trim() || autoTitle,
+      subtitle: (mpState.customSubtitle || '').trim() || autoSub
+    };
+  }
+
+  function fmtGdpT(val) {
+    const v = Number(val) || 0;
+    if (v >= 10) return `$${v.toFixed(1)}T`;
+    if (v >= 1) return `$${v.toFixed(2)}T`;
+    if (v >= 0.1) return `$${(v * 1000).toFixed(0)}B`;
+    return `$${(v * 1000).toFixed(1)}B`;
+  }
+
+  function fmtPc(val) {
+    const v = Math.round(Number(val) || 0);
+    return `$${v.toLocaleString('en-US')}`;
+  }
+
+  function fmtPcK(val) {
+    const v = Number(val) || 0;
+    if (v >= 10000) return `$${(v / 1000).toFixed(1)}k`;
+    return `$${Math.round(v).toLocaleString('en-US')}`;
+  }
+
+  function drawCountryGdpCard(ctx, pal, W, bodyTop, bodyBottom, padX, store, yIdx, auditor) {
+    const innerW = W - padX * 2;
+    const availH = bodyBottom - bodyTop;
+    const isWide = W > H_REF;
+    const allList = Object.values(store.countries);
+    const c = store.countries[mpState.scopeIso3] || store.countries.LUX || allList[0];
+    if (!c) return;
+
+    const yLbl = store.yearLabels[yIdx] || '2026E';
+    const pcNom = Number(c.gdpPerCapita?.[yIdx] || 0);
+    const pcPpp = Number(c.pppPerCapita?.[yIdx] || 0);
+    const gdpVal = Number(c.gdp?.[yIdx] || 0);
+    const grVal = Number(c.growth?.[yIdx] || 0);
+    const globalTot = Number(store.globalGdp?.[yIdx] || 120.5);
+    const sharePct = globalTot > 0 ? (gdpVal / globalTot) * 100 : 0;
+    const pppRatio = pcNom > 0 ? pcPpp / pcNom : 1;
+
+    const globalPcRank = allList.slice().sort((a, b) => (b.gdpPerCapita?.[yIdx] || 0) - (a.gdpPerCapita?.[yIdx] || 0)).findIndex((x) => x.iso3 === c.iso3) + 1;
+    const globalPppRank = allList.slice().sort((a, b) => (b.pppPerCapita?.[yIdx] || 0) - (a.pppPerCapita?.[yIdx] || 0)).findIndex((x) => x.iso3 === c.iso3) + 1;
+    const regPeersAll = allList.filter((x) => x.region === c.region).sort((a, b) => (b.gdpPerCapita?.[yIdx] || 0) - (a.gdpPerCapita?.[yIdx] || 0));
+    const regPcRank = regPeersAll.findIndex((x) => x.iso3 === c.iso3) + 1;
+    const regMeta = getRegionMeta(c.region);
+
+    const kpis = [
+      { label: `人均名义 GDP (${yLbl})`, val: fmtPc(pcNom), sub: `全球 #${globalPcRank} · ${regMeta.zh} #${regPcRank}` },
+      { label: `人均 PPP 购买力 (${yLbl})`, val: fmtPc(pcPpp), sub: `全球 #${globalPppRank} · 倍率 ${pppRatio.toFixed(2)}×` },
+      { label: `名义 GDP 总盘 (${yLbl})`, val: fmtGdpT(gdpVal), sub: `占全球经济总盘 ${sharePct >= 0.1 ? sharePct.toFixed(2) : sharePct.toFixed(3)}%` },
+      { label: `实际 GDP 增速 (${yLbl})`, val: `${grVal >= 0 ? '+' : ''}${grVal.toFixed(1)}%`, sub: c.imfClass === 'adv' ? 'IMF 发达经济体' : 'IMF 新兴与发展中' }
+    ];
+
+    const kpiCols = isWide ? 4 : 2;
+    const kpiGap = 14;
+    const kpiW = (innerW - kpiGap * (kpiCols - 1)) / kpiCols;
+    const kpiH = isWide ? 102 : (availH < 820 ? 84 : 96);
+
+    kpis.forEach((kp, idx) => {
+      const col = idx % kpiCols;
+      const row = Math.floor(idx / kpiCols);
+      const x = padX + col * (kpiW + kpiGap);
+      const y = bodyTop + row * (kpiH + 12);
+      ctx.fillStyle = pal.card;
+      roundRect(ctx, x, y, kpiW, kpiH, 10);
+      ctx.fill();
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = idx === 1 ? pal.blue : pal.accent;
+      ctx.fillRect(x, y + 12, 4, kpiH - 24);
+
+      ctx.fillStyle = pal.muted;
+      ctx.font = '600 13px "Segoe UI", "PingFang SC", sans-serif';
+      drawTextSafe(ctx, auditor, kp.label, x + 16, y + 27, kpiW - 26, { size: 13, group: 'ckpi', label: `ckl_${idx}` });
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = `800 ${kpiH < 90 ? 23 : 26}px monospace`;
+      drawTextSafe(ctx, auditor, kp.val, x + 16, y + (kpiH < 90 ? 56 : 62), kpiW - 26, { size: 25, group: 'ckpi', label: `ckv_${idx}` });
+
+      ctx.fillStyle = pal.sub;
+      ctx.font = '500 12.5px "Segoe UI", "PingFang SC", sans-serif';
+      drawTextSafe(ctx, auditor, kp.sub, x + 16, y + kpiH - 12, kpiW - 26, { size: 12.5, group: 'ckpi', label: `cks_${idx}` });
+    });
+
+    const kpiRows = Math.ceil(kpis.length / kpiCols);
+    const mainTop = bodyTop + kpiRows * (kpiH + 12) + 8;
+    const restH = bodyBottom - mainTop;
+
+    // Trend box (Left on wide, Top on portrait)
+    const trW = isWide ? innerW * 0.56 : innerW;
+    const trH = isWide ? restH : Math.min(restH * 0.49, 410);
+
+    ctx.fillStyle = pal.card;
+    roundRect(ctx, padX, mainTop, trW, trH, 12);
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.stroke();
+
+    ctx.fillStyle = pal.ink;
+    ctx.font = '700 17px "Segoe UI", "PingFang SC", sans-serif';
+    drawTextSafe(ctx, auditor, `${c.zh} 人均 GDP 十年走势 (2016–2026E · 美元/国际元)`, padX + 20, mainTop + 32, trW - 190, { size: 17, group: 'ctr', label: 'ctr_t' });
+
+    // Legend top-right of trend card
+    const lgX = padX + trW - 166;
+    ctx.fillStyle = pal.blue;
+    ctx.beginPath(); ctx.arc(lgX, mainTop + 26, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pal.sub;
+    ctx.font = '600 12px "Segoe UI", "PingFang SC", sans-serif';
+    drawTextSafe(ctx, auditor, '名义人均', lgX + 8, mainTop + 31, 60, { size: 12, group: 'ctr_lg', label: 'clg_1' });
+
+    ctx.fillStyle = pal.accent;
+    ctx.beginPath(); ctx.arc(lgX + 76, mainTop + 26, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pal.sub;
+    drawTextSafe(ctx, auditor, 'PPP人均', lgX + 84, mainTop + 31, 66, { size: 12, group: 'ctr_lg', label: 'clg_2' });
+
+    const nomArr = Array.isArray(c.gdpPerCapita) ? c.gdpPerCapita : [];
+    const pppArr = Array.isArray(c.pppPerCapita) ? c.pppPerCapita : [];
+    const maxV = Math.max(1000, ...nomArr, ...pppArr) * 1.12;
+    const minV = Math.max(0, Math.min(...nomArr, ...pppArr) * 0.72);
+    const spanV = Math.max(1, maxV - minV);
+
+    const pL = padX + 66;
+    const pR = padX + trW - 96;
+    const pT = mainTop + 56;
+    const pB = mainTop + trH - 42;
+    const pW = Math.max(120, pR - pL);
+    const pH = Math.max(80, pB - pT);
+
+    for (let g = 0; g <= 3; g++) {
+      const val = minV + (spanV * g) / 3;
+      const yy = pB - ((val - minV) / spanV) * pH;
+      ctx.strokeStyle = pal.border;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(pL, yy); ctx.lineTo(pR, yy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = pal.muted;
+      ctx.font = '600 11.5px monospace';
+      drawTextSafe(ctx, auditor, fmtPcK(val), pL - 8, yy + 4, 56, { align: 'right', size: 11.5, group: 'ctr_y', label: `cy_${g}` });
+    }
+
+    const totalPts = Math.max(1, store.yearLabels.length - 1);
+    [0, 2, 4, 6, 8, 10].forEach((ti, li) => {
+      if (ti >= store.yearLabels.length) return;
+      const xx = pL + (ti / totalPts) * pW;
+      const al = li === 0 ? 'left' : (ti === totalPts ? 'right' : 'center');
+      ctx.fillStyle = ti === yIdx ? pal.accent : pal.muted;
+      ctx.font = `${ti === yIdx ? '800' : '600'} 11.5px monospace`;
+      drawTextSafe(ctx, auditor, store.yearLabels[ti], xx, pB + 22, 54, { align: al, size: 11.5, group: 'ctr_x', label: `cx_${ti}` });
+    });
+
+    // Vertical guide for selected year
+    const selX = pL + (yIdx / totalPts) * pW;
+    ctx.strokeStyle = pal.accentSoft;
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(selX, pT); ctx.lineTo(selX, pB); ctx.stroke();
+    ctx.lineWidth = 1;
+
+    const plotLine = (arr, color) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      arr.forEach((v, i) => {
+        const px = pL + (i / totalPts) * pW;
+        const py = pB - ((v - minV) / spanV) * pH;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      arr.forEach((v, i) => {
+        const px = pL + (i / totalPts) * pW;
+        const py = pB - ((v - minV) / spanV) * pH;
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(px, py, i === yIdx ? 5.5 : 2.8, 0, Math.PI * 2); ctx.fill();
+      });
+    };
+    plotLine(nomArr, pal.blue);
+    plotLine(pppArr, pal.accent);
+
+    // Anti-collision end labels (Nom & PPP at last year)
+    const lastIdx = store.yearLabels.length - 1;
+    const endNom = nomArr[lastIdx] || 0;
+    const endPpp = pppArr[lastIdx] || 0;
+    let yNomLbl = Math.max(pT + 8, Math.min(pB - 6, pB - ((endNom - minV) / spanV) * pH));
+    let yPppLbl = Math.max(pT + 8, Math.min(pB - 6, pB - ((endPpp - minV) / spanV) * pH));
+    if (Math.abs(yNomLbl - yPppLbl) < 22) {
+      const mid = (yNomLbl + yPppLbl) / 2;
+      if (endPpp >= endNom) { yPppLbl = Math.max(pT + 8, mid - 12); yNomLbl = Math.min(pB - 6, mid + 12); }
+      else { yNomLbl = Math.max(pT + 8, mid - 12); yPppLbl = Math.min(pB - 6, mid + 12); }
+    }
+    ctx.fillStyle = pal.blue;
+    ctx.font = '700 12px monospace';
+    drawTextSafe(ctx, auditor, fmtPcK(endNom), pR + 10, yNomLbl + 4, 80, { size: 12, group: 'ctr_el', label: 'cel_nom' });
+    ctx.fillStyle = pal.accent;
+    drawTextSafe(ctx, auditor, fmtPcK(endPpp), pR + 10, yPppLbl + 4, 80, { size: 12, group: 'ctr_el', label: 'cel_ppp' });
+
+    // Peer comparison panel
+    const px0 = isWide ? padX + trW + 16 : padX;
+    const py0 = isWide ? mainTop : mainTop + trH + 14;
+    const pw0 = isWide ? innerW - trW - 16 : innerW;
+    const ph0 = isWide ? restH : bodyBottom - py0;
+
+    ctx.fillStyle = pal.card;
+    roundRect(ctx, px0, py0, pw0, ph0, 12);
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.stroke();
+
+    ctx.fillStyle = pal.ink;
+    ctx.font = '700 16.5px "Segoe UI", "PingFang SC", sans-serif';
+    drawTextSafe(ctx, auditor, `${regMeta.zh}标杆对照（人均名义 / PPP / GDP总盘）`, px0 + 18, py0 + 30, pw0 - 36, { size: 16.5, group: 'cpeer', label: 'cpeer_t' });
+
+    const maxPeerRows = Math.max(5, Math.min(8, Math.floor((ph0 - 52) / 42)));
+    let peers = regPeersAll.slice(0, maxPeerRows);
+    if (!peers.some((x) => x.iso3 === c.iso3)) {
+      peers = peers.slice(0, maxPeerRows - 1).concat([c]);
+    }
+    if (mpState.showChinaBenchmark && c.iso3 !== 'CHN' && store.countries.CHN && !peers.some((x) => x.iso3 === 'CHN')) {
+      peers = peers.slice(0, maxPeerRows - 1).concat([store.countries.CHN]);
+    }
+    peers.sort((a, b) => (b.gdpPerCapita?.[yIdx] || 0) - (a.gdpPerCapita?.[yIdx] || 0));
+
+    const peerMax = Math.max(1, ...peers.map((p) => Math.max(p.gdpPerCapita?.[yIdx] || 0, p.pppPerCapita?.[yIdx] || 0)));
+    const pStep = (ph0 - 54) / Math.max(1, peers.length);
+    const nmW = Math.min(130, pw0 * 0.25);
+    const valW = Math.min(188, pw0 * 0.34);
+    const bX = px0 + 18 + nmW + 8;
+    const bMaxW = Math.max(50, pw0 - 36 - nmW - valW - 16);
+
+    peers.forEach((p, idx) => {
+      const ry0 = py0 + 46 + idx * pStep;
+      const midY = ry0 + pStep / 2;
+      const isSelf = p.iso3 === c.iso3;
+      const isCn = p.iso3 === 'CHN' && !isSelf;
+      if (isSelf || isCn) {
+        ctx.fillStyle = isSelf ? pal.accentSoft : pal.bmBg;
+        roundRect(ctx, px0 + 10, ry0 + 2, pw0 - 20, pStep - 4, 6);
+        ctx.fill();
+        ctx.fillStyle = isSelf ? pal.accent : pal.bmLine;
+        ctx.fillRect(px0 + 10, ry0 + 2, 4, pStep - 4);
+      }
+
+      ctx.fillStyle = isSelf ? pal.accent : (isCn ? pal.accent : pal.ink);
+      ctx.font = `${isSelf || isCn ? '800' : '600'} 13.5px "Segoe UI", "PingFang SC", sans-serif`;
+      const tag = isSelf ? `★ ${p.zh}` : (isCn ? `${p.zh}(对照)` : p.zh);
+      drawTextSafe(ctx, auditor, tag, px0 + 20, midY + 4.5, nmW - 8, { size: 13.5, group: 'cp_n', label: `cpn_${idx}` });
+
+      const pNom = Number(p.gdpPerCapita?.[yIdx] || 0);
+      const pPpp = Number(p.pppPerCapita?.[yIdx] || 0);
+      const pGdp = Number(p.gdp?.[yIdx] || 0);
+
+      ctx.fillStyle = pal.soft;
+      roundRect(ctx, bX, midY - 9, bMaxW, 7, 3); ctx.fill();
+      roundRect(ctx, bX, midY + 1, bMaxW, 7, 3); ctx.fill();
+
+      ctx.fillStyle = isSelf ? pal.blue : pal.blue;
+      roundRect(ctx, bX, midY - 9, Math.max(5, (pNom / peerMax) * bMaxW), 7, 3); ctx.fill();
+      ctx.fillStyle = pal.accent;
+      roundRect(ctx, bX, midY + 1, Math.max(5, (pPpp / peerMax) * bMaxW), 7, 3); ctx.fill();
+
+      ctx.fillStyle = isSelf ? pal.ink : pal.sub;
+      ctx.font = `${isSelf ? '800' : '600'} 11.5px monospace`;
+      drawTextSafe(ctx, auditor, `${fmtPcK(pNom)}/${fmtPcK(pPpp)} · ${fmtGdpT(pGdp)}`, px0 + pw0 - 18, midY + 4.5, valW, { align: 'right', size: 11.5, group: 'cp_v', label: `cpv_${idx}` });
+    });
+  }
+
+  function drawRegionGdpPanel(ctx, pal, W, bodyTop, bodyBottom, padX, store, yIdx, auditor) {
+    const innerW = W - padX * 2;
+    const availH = bodyBottom - bodyTop;
+    const isWide = W > H_REF;
+    const regMeta = getRegionMeta(mpState.scopeRegion);
+    const yLbl = store.yearLabels[yIdx] || '2026E';
+    const allList = Object.values(store.countries);
+    const list = allList.filter((c) => regMeta.id === 'all' || c.region === regMeta.id);
+    if (!list.length) return;
+
+    const totalGdp = list.reduce((s, c) => s + Number(c.gdp?.[yIdx] || 0), 0);
+    const globalTot = Math.max(totalGdp, Number(store.globalGdp?.[yIdx] || 120.5));
+    const sharePct = globalTot > 0 ? (totalGdp / globalTot) * 100 : 0;
+
+    const byGdp = list.slice().sort((a, b) => (b.gdp?.[yIdx] || 0) - (a.gdp?.[yIdx] || 0));
+    const byPc = list.slice().sort((a, b) => (b.gdpPerCapita?.[yIdx] || 0) - (a.gdpPerCapita?.[yIdx] || 0));
+    const pcVals = byPc.map((c) => Number(c.gdpPerCapita?.[yIdx] || 0));
+    const medianPc = pcVals[Math.floor(pcVals.length / 2)] || 0;
+    const topGdp = byGdp[0];
+    const topPc = byPc[0];
+
+    const kpis = [
+      { label: `${regMeta.zh} GDP 总盘 (${yLbl})`, val: fmtGdpT(totalGdp), sub: `汇总 ${list.length} 个主要样本经济体` },
+      { label: '占全球经济比重', val: `${sharePct.toFixed(1)}%`, sub: `全球参考总盘 ${fmtGdpT(globalTot)}` },
+      { label: '样本人均 GDP 中位数', val: fmtPc(medianPc), sub: `最高 ${topPc.zh} ${fmtPcK(topPc.gdpPerCapita?.[yIdx])}` },
+      { label: '总盘 / 人均领跑', val: `${topGdp.zh} / ${topPc.zh}`, sub: `${fmtGdpT(topGdp.gdp?.[yIdx])} · ${fmtPcK(topPc.gdpPerCapita?.[yIdx])}` }
+    ];
+
+    const kpiCols = isWide ? 4 : 2;
+    const kpiGap = 14;
+    const kpiW = (innerW - kpiGap * (kpiCols - 1)) / kpiCols;
+    const kpiH = isWide ? 100 : (availH < 820 ? 82 : 94);
+
+    kpis.forEach((kp, idx) => {
+      const col = idx % kpiCols;
+      const row = Math.floor(idx / kpiCols);
+      const x = padX + col * (kpiW + kpiGap);
+      const y = bodyTop + row * (kpiH + 12);
+      ctx.fillStyle = pal.card;
+      roundRect(ctx, x, y, kpiW, kpiH, 10);
+      ctx.fill();
+      ctx.strokeStyle = pal.border;
+      ctx.stroke();
+      ctx.fillStyle = idx % 2 === 0 ? pal.accent : pal.blue;
+      ctx.fillRect(x, y + 12, 4, kpiH - 24);
+
+      ctx.fillStyle = pal.muted;
+      ctx.font = '600 13px "Segoe UI", "PingFang SC", sans-serif';
+      drawTextSafe(ctx, auditor, kp.label, x + 16, y + 26, kpiW - 26, { size: 13, group: 'rkpi', label: `rkl_${idx}` });
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = `800 ${kpiH < 88 ? 22 : 24}px monospace`;
+      drawTextSafe(ctx, auditor, kp.val, x + 16, y + (kpiH < 88 ? 55 : 60), kpiW - 26, { size: 23, group: 'rkpi', label: `rkv_${idx}` });
+
+      ctx.fillStyle = pal.sub;
+      ctx.font = '500 12px "Segoe UI", "PingFang SC", sans-serif';
+      drawTextSafe(ctx, auditor, kp.sub, x + 16, y + kpiH - 12, kpiW - 26, { size: 12, group: 'rkpi', label: `rks_${idx}` });
+    });
+
+    const kpiRows = Math.ceil(kpis.length / kpiCols);
+    const mainTop = bodyTop + kpiRows * (kpiH + 12) + 8;
+    const restH = bodyBottom - mainTop;
+
+    // Two side-by-side panels on wide; stacked on portrait/square
+    const panelGap = 14;
+    const gdpX = padX;
+    const gdpY = mainTop;
+    const gdpW = isWide ? (innerW - panelGap) * 0.46 : innerW;
+    const gdpH = isWide ? restH : Math.floor((restH - panelGap) * 0.47);
+
+    const pcX = isWide ? padX + gdpW + panelGap : padX;
+    const pcY = isWide ? mainTop : mainTop + gdpH + panelGap;
+    const pcW = isWide ? innerW - gdpW - panelGap : innerW;
+    const pcH = isWide ? restH : bodyBottom - pcY;
+
+    // Panel A: GDP Total ranking
+    ctx.fillStyle = pal.card;
+    roundRect(ctx, gdpX, gdpY, gdpW, gdpH, 12);
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.stroke();
+
+    ctx.fillStyle = pal.ink;
+    ctx.font = '700 16px "Segoe UI", "PingFang SC", sans-serif';
+    drawTextSafe(ctx, auditor, `① ${regMeta.zh} GDP 总盘排行 (${yLbl})`, gdpX + 18, gdpY + 30, gdpW - 120, { size: 16, group: 'rgdp', label: 'rgdp_t' });
+    ctx.fillStyle = pal.muted;
+    ctx.font = '600 11.5px monospace';
+    drawTextSafe(ctx, auditor, '总盘 / 区域占比', gdpX + gdpW - 18, gdpY + 30, 110, { align: 'right', size: 11.5, group: 'rgdp', label: 'rgdp_u' });
+
+    const maxGdpRows = Math.max(5, Math.min(10, Math.floor((gdpH - 46) / 31)));
+    const gdpRows = byGdp.slice(0, maxGdpRows);
+    const maxGdpVal = Math.max(0.01, Number(gdpRows[0]?.gdp?.[yIdx] || 1));
+    const gStep = (gdpH - 48) / Math.max(1, gdpRows.length);
+    const gNameW = Math.min(126, gdpW * 0.25);
+    const gValW = Math.min(144, gdpW * 0.28);
+    const gBarX = gdpX + 18 + gNameW + 8;
+    const gBarW = Math.max(50, gdpW - 36 - gNameW - gValW - 16);
+
+    gdpRows.forEach((c, idx) => {
+      const ry0 = gdpY + 42 + idx * gStep;
+      const midY = ry0 + gStep / 2;
+      const isCn = c.iso3 === 'CHN';
+      if (isCn) {
+        ctx.fillStyle = pal.bmBg;
+        roundRect(ctx, gdpX + 10, ry0 + 1, gdpW - 20, gStep - 2, 5);
+        ctx.fill();
+      }
+      ctx.fillStyle = isCn ? pal.accent : pal.ink;
+      ctx.font = `${isCn ? '800' : '600'} 13px "Segoe UI", "PingFang SC", sans-serif`;
+      drawTextSafe(ctx, auditor, `${String(idx + 1).padStart(2, '0')} ${c.zh}`, gdpX + 18, midY + 4, gNameW - 4, { size: 13, group: 'rgn', label: `rgn_${idx}` });
+
+      const v = Number(c.gdp?.[yIdx] || 0);
+      const pct = totalGdp > 0 ? (v / totalGdp) * 100 : 0;
+      ctx.fillStyle = pal.soft;
+      roundRect(ctx, gBarX, midY - 6, gBarW, 12, 4); ctx.fill();
+      ctx.fillStyle = isCn ? pal.coral : pal.blue;
+      roundRect(ctx, gBarX, midY - 6, Math.max(6, (v / maxGdpVal) * gBarW), 12, 4); ctx.fill();
+
+      ctx.fillStyle = isCn ? pal.accent : pal.sub;
+      ctx.font = `${isCn ? '800' : '600'} 12px monospace`;
+      drawTextSafe(ctx, auditor, `${fmtGdpT(v)} (${pct.toFixed(1)}%)`, gdpX + gdpW - 18, midY + 4, gValW, { align: 'right', size: 12, group: 'rgv', label: `rgv_${idx}` });
+    });
+
+    // Panel B: GDP Per Capita (Nominal + PPP) ranking
+    ctx.fillStyle = pal.card;
+    roundRect(ctx, pcX, pcY, pcW, pcH, 12);
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.stroke();
+
+    ctx.fillStyle = pal.ink;
+    ctx.font = '700 16px "Segoe UI", "PingFang SC", sans-serif';
+    drawTextSafe(ctx, auditor, `② ${regMeta.zh} 人均 GDP 双轨 (${yLbl})`, pcX + 18, pcY + 30, pcW - 190, { size: 16, group: 'rpc', label: 'rpc_t' });
+
+    const lgX = pcX + pcW - 166;
+    ctx.fillStyle = pal.blue;
+    ctx.beginPath(); ctx.arc(lgX, pcY + 24, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pal.sub;
+    ctx.font = '600 11.5px "Segoe UI", "PingFang SC", sans-serif';
+    drawTextSafe(ctx, auditor, '名义', lgX + 8, pcY + 29, 36, { size: 11.5, group: 'rpc_lg', label: 'rlg_1' });
+    ctx.fillStyle = pal.accent;
+    ctx.beginPath(); ctx.arc(lgX + 54, pcY + 24, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pal.sub;
+    drawTextSafe(ctx, auditor, 'PPP购买力', lgX + 62, pcY + 29, 86, { size: 11.5, group: 'rpc_lg', label: 'rlg_2' });
+
+    const maxPcRows = Math.max(5, Math.min(10, Math.floor((pcH - 46) / 34)));
+    let pcPool = byPc.slice();
+    if (mpState.scopeSortBy === 'pcPpp') {
+      pcPool = list.slice().sort((a, b) => (b.pppPerCapita?.[yIdx] || 0) - (a.pppPerCapita?.[yIdx] || 0));
+    }
+    let pcRows = pcPool.slice(0, maxPcRows);
+    const cnRow = pcPool.find((x) => x.iso3 === 'CHN');
+    if (mpState.showChinaBenchmark && cnRow && !pcRows.some((x) => x.iso3 === 'CHN')) {
+      pcRows = pcRows.slice(0, maxPcRows - 1).concat([cnRow]);
+    }
+    const maxPcVal = Math.max(1000, ...pcRows.map((c) => Math.max(c.gdpPerCapita?.[yIdx] || 0, c.pppPerCapita?.[yIdx] || 0)));
+    const pStep = (pcH - 48) / Math.max(1, pcRows.length);
+    const pNameW = Math.min(126, pcW * 0.25);
+    const pValW = Math.min(176, pcW * 0.34);
+    const pBarX = pcX + 18 + pNameW + 8;
+    const pBarW = Math.max(50, pcW - 36 - pNameW - pValW - 16);
+
+    pcRows.forEach((c, idx) => {
+      const ry0 = pcY + 42 + idx * pStep;
+      const midY = ry0 + pStep / 2;
+      const isCn = c.iso3 === 'CHN';
+      if (isCn) {
+        ctx.fillStyle = pal.bmBg;
+        roundRect(ctx, pcX + 10, ry0 + 1, pcW - 20, pStep - 2, 5);
+        ctx.fill();
+      }
+      ctx.fillStyle = isCn ? pal.accent : pal.ink;
+      ctx.font = `${isCn ? '800' : '600'} 13px "Segoe UI", "PingFang SC", sans-serif`;
+      drawTextSafe(ctx, auditor, `${isCn ? '★ ' : ''}${c.zh}`, pcX + 18, midY + 4, pNameW - 4, { size: 13, group: 'rpn', label: `rpn_${idx}` });
+
+      const vNom = Number(c.gdpPerCapita?.[yIdx] || 0);
+      const vPpp = Number(c.pppPerCapita?.[yIdx] || 0);
+      const ratio = vNom > 0 ? (vPpp / vNom).toFixed(1) : '1.0';
+
+      ctx.fillStyle = pal.soft;
+      roundRect(ctx, pBarX, midY - 8, pBarW, 6.5, 3); ctx.fill();
+      roundRect(ctx, pBarX, midY + 1.5, pBarW, 6.5, 3); ctx.fill();
+      ctx.fillStyle = pal.blue;
+      roundRect(ctx, pBarX, midY - 8, Math.max(5, (vNom / maxPcVal) * pBarW), 6.5, 3); ctx.fill();
+      ctx.fillStyle = pal.accent;
+      roundRect(ctx, pBarX, midY + 1.5, Math.max(5, (vPpp / maxPcVal) * pBarW), 6.5, 3); ctx.fill();
+
+      ctx.fillStyle = isCn ? pal.accent : pal.sub;
+      ctx.font = `${isCn ? '800' : '600'} 11.5px monospace`;
+      drawTextSafe(ctx, auditor, `${fmtPcK(vNom)} / ${fmtPcK(vPpp)} (${ratio}×)`, pcX + pcW - 18, midY + 4, pValW, { align: 'right', size: 11.5, group: 'rpv', label: `rpv_${idx}` });
+    });
+  }
+
+  function drawRegionCountryGdp(ctx, pal, W, bodyTop, bodyBottom, padX, data, auditor) {
+    const store = buildScopeDict(data);
+    const yIdx = Math.max(0, Math.min(store.yearLabels.length - 1, mpState.scopeYearIdx | 0));
+    if (mpState.scopeType === 'country') {
+      drawCountryGdpCard(ctx, pal, W, bodyTop, bodyBottom, padX, store, yIdx, auditor);
+    } else {
+      drawRegionGdpPanel(ctx, pal, W, bodyTop, bodyBottom, padX, store, yIdx, auditor);
+    }
+  }
+
   function drawPosterCanvas(canvas, st, dataOverride) {
     if (!canvas) return null;
     ensureQrImage();
     const fmt = getFormatMeta(mpState.format);
-    const lay = getLayoutMeta(mpState.layout);
     const W = fmt.w;
     const H = fmt.h;
     H_REF = H;
@@ -1057,14 +1669,15 @@
 
     const pal = resolvePalette(st);
     const padX = W >= 1600 ? 64 : 46;
-    const title = (mpState.customTitle || '').trim() || lay.defaultTitle;
-    const subtitle = (mpState.customSubtitle || '').trim() || lay.defaultSub;
+    const data = getDataSources(dataOverride);
+    const { title, subtitle } = resolveDynamicTitleSub(data);
 
     const auditor = createAuditor(W, H, padX, H - (W > H ? 128 : (H <= 1120 ? 122 : 138)) - 28);
     const { bodyTop, bodyBottom } = drawHeaderAndFooter(ctx, pal, W, H, padX, title, subtitle, auditor);
-    const data = getDataSources(dataOverride);
 
-    if (mpState.layout === 'per_capita_ppp') {
+    if (mpState.layout === 'region_country_gdp') {
+      drawRegionCountryGdp(ctx, pal, W, bodyTop, bodyBottom, padX, data, auditor);
+    } else if (mpState.layout === 'per_capita_ppp') {
       drawPerCapitaPpp(ctx, pal, W, bodyTop, bodyBottom, padX, data, auditor);
     } else if (mpState.layout === 'core_cities_top20') {
       drawCoreCities(ctx, pal, W, bodyTop, bodyBottom, padX, data, auditor);
@@ -1101,16 +1714,20 @@
   function renderPosterControls() {
     const panel = typeof document !== 'undefined' ? document.getElementById('poster-custom-panel') : null;
     if (!panel) return;
-    const lay = getLayoutMeta(mpState.layout);
-    const effTitle = (mpState.customTitle || '').trim() || lay.defaultTitle;
+    const data = getDataSources();
+    const { title: effTitle, subtitle: effSub } = resolveDynamicTitleSub(data);
     const tLen = unicodeLen(effTitle);
     const lenOk = tLen <= 20;
     const audit = mpState.lastAudit;
+    const store = buildScopeDict(data);
+    const countryOpts = Object.values(store.countries)
+      .slice()
+      .sort((a, b) => (b.gdpPerCapita?.[mpState.scopeYearIdx] || 0) - (a.gdpPerCapita?.[mpState.scopeYearIdx] || 0));
 
     panel.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div>
-          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">1. 选择世界宏观子模块版式 (6 套)</div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">1. 选择世界宏观子模块版式 (7 套)</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
             ${LAYOUTS.map((l) => `
               <button type="button" class="btn-mini ${mpState.layout === l.id ? 'active' : ''}"
@@ -1119,6 +1736,44 @@
             `).join('')}
           </div>
         </div>
+
+        ${mpState.layout === 'region_country_gdp' ? `
+          <div style="display:flex;flex-direction:column;gap:8px;padding:9px;border:1px solid var(--border-hairline);border-radius:6px;background:var(--bg-soft,rgba(0,0,0,0.02));">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12px;font-weight:700;">范围：单国家专卡 / 大区 GDP+人均</span>
+              <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${countryOpts.length} 国库</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-mini" style="flex:1;${mpState.scopeType === 'region' ? 'background:#2B4C7E;color:#fff;border-color:#2B4C7E;font-weight:700;' : ''}"
+                onclick="FinHubMacroPoster.updateField('scopeType','region')">按地区（GDP + 人均）</button>
+              <button type="button" class="btn-mini" style="flex:1;${mpState.scopeType === 'country' ? 'background:#2B4C7E;color:#fff;border-color:#2B4C7E;font-weight:700;' : ''}"
+                onclick="FinHubMacroPoster.updateField('scopeType','country')">按单国（如卢森堡）</button>
+            </div>
+            ${mpState.scopeType === 'region' ? `
+              <select class="inp" style="width:100%;box-sizing:border-box;" onchange="FinHubMacroPoster.updateField('scopeRegion', this.value)">
+                ${REGIONS.map((r) => `<option value="${r.id}" ${mpState.scopeRegion === r.id ? 'selected' : ''}>${esc(r.zh)} (${esc(r.en)})</option>`).join('')}
+              </select>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" class="btn-mini" style="${mpState.scopeSortBy !== 'pcPpp' ? 'background:var(--border-strong);color:var(--bg-card);' : ''}" onclick="FinHubMacroPoster.updateField('scopeSortBy','pcNom')">人均按名义排</button>
+                <button type="button" class="btn-mini" style="${mpState.scopeSortBy === 'pcPpp' ? 'background:var(--border-strong);color:var(--bg-card);' : ''}" onclick="FinHubMacroPoster.updateField('scopeSortBy','pcPpp')">人均按PPP排</button>
+              </div>
+            ` : `
+              <select class="inp" style="width:100%;box-sizing:border-box;" onchange="FinHubMacroPoster.updateField('scopeIso3', this.value)">
+                ${countryOpts.map((c) => `<option value="${c.iso3}" ${mpState.scopeIso3 === c.iso3 ? 'selected' : ''}>${esc(c.zh)} (${esc(c.iso3)} · ${fmtPcK(c.gdpPerCapita?.[mpState.scopeYearIdx])})</option>`).join('')}
+              </select>
+            `}
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label style="font-size:11.5px;white-space:nowrap;">年份：</label>
+              <select class="inp" style="flex:1;" onchange="FinHubMacroPoster.updateField('scopeYearIdx', Number(this.value))">
+                ${store.yearLabels.map((yl, i) => `<option value="${i}" ${mpState.scopeYearIdx === i ? 'selected' : ''}>${esc(yl)}</option>`).join('')}
+              </select>
+            </div>
+            <label style="font-size:11.5px;display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" ${mpState.showChinaBenchmark ? 'checked' : ''} onchange="FinHubMacroPoster.updateField('showChinaBenchmark', this.checked)" />
+              保留「中国」坐标对照高亮
+            </label>
+          </div>
+        ` : ''}
 
         <div>
           <div style="font-size:12px;font-weight:700;margin-bottom:6px;">2. 画幅与平台尺寸（默认适配小绿书 / 小红书）</div>
@@ -1160,13 +1815,13 @@
             <span id="fhmp-title-count" class="mono" style="font-size:11px;color:${lenOk ? '#2A7B76' : '#C84B4B'};">${tLen}/20 字</span>
           </div>
           <input class="inp" style="width:100%;box-sizing:border-box;margin-bottom:6px;" value="${esc(mpState.customTitle)}"
-            placeholder="留空默认：${esc(lay.defaultTitle)}"
+            placeholder="留空默认：${esc(effTitle)}"
             oninput="FinHubMacroPoster.updateField('customTitle', this.value, true)" />
           <input class="inp" style="width:100%;box-sizing:border-box;margin-bottom:6px;" value="${esc(mpState.customSubtitle)}"
-            placeholder="留空默认：${esc(lay.defaultSub)}"
+            placeholder="留空默认：${esc(effSub)}"
             oninput="FinHubMacroPoster.updateField('customSubtitle', this.value, true)" />
           <input class="inp" style="width:100%;box-sizing:border-box;" value="${esc(mpState.footerNote)}"
-            placeholder="底部数据口径说明"
+            placeholder="底部风险提示与数据口径"
             oninput="FinHubMacroPoster.updateField('footerNote', this.value, true)" />
         </div>
 
@@ -1184,19 +1839,55 @@
   window.FinHubMacroPoster = {
     FORMATS,
     LAYOUTS,
+    REGIONS,
     openPoster(layoutId, formatId) {
       if (layoutId && LAYOUTS.some((l) => l.id === layoutId)) mpState.layout = layoutId;
       if (formatId && FORMATS.some((f) => f.id === formatId)) mpState.format = formatId;
+      if (mpState.layout === 'region_country_gdp') ensureMacroDashLoaded();
+      if (typeof window.openPosterModal === 'function') window.openPosterModal('macro');
+    },
+    openScopePoster(opts) {
+      const o = opts || {};
+      mpState.layout = 'region_country_gdp';
+      mpState.customTitle = '';
+      mpState.customSubtitle = '';
+      if (o.format && FORMATS.some((f) => f.id === o.format)) mpState.format = o.format;
+      if (o.scopeType === 'country' || o.iso3) {
+        mpState.scopeType = 'country';
+        mpState.scopeIso3 = String(o.iso3 || o.scopeValue || 'LUX').toUpperCase();
+      } else {
+        mpState.scopeType = 'region';
+        const reg = o.region || o.scopeValue || 'apac';
+        mpState.scopeRegion = REGIONS.some((r) => r.id === reg) ? reg : 'apac';
+      }
+      if (Number.isFinite(o.yearIdx)) mpState.scopeYearIdx = Math.max(0, Math.min(10, o.yearIdx | 0));
+      if (o.sortBy === 'pcPpp' || o.sortBy === 'pcNom') mpState.scopeSortBy = o.sortBy;
+      ensureMacroDashLoaded();
       if (typeof window.openPosterModal === 'function') window.openPosterModal('macro');
     },
     updateField(key, val, quietPanel) {
       mpState[key] = val;
-      if (typeof window.drawPosterCanvas === 'function') window.drawPosterCanvas();
-      if (!quietPanel) renderPosterControls();
+      if (key === 'scopeType' || key === 'scopeRegion' || key === 'scopeIso3') {
+        mpState.customTitle = '';
+        mpState.customSubtitle = '';
+      }
+      if (key === 'layout' && val === 'region_country_gdp') {
+        ensureMacroDashLoaded();
+      }
+      if (quietPanel) {
+        scheduleRedraw(120);
+      } else {
+        scheduleRedraw(0);
+        renderPosterControls();
+      }
     },
     renderPosterControls,
     drawPosterCanvas,
     getPosterFilenameSlug() {
+      if (mpState.layout === 'region_country_gdp') {
+        const tag = mpState.scopeType === 'country' ? mpState.scopeIso3 : `REG-${mpState.scopeRegion.toUpperCase()}`;
+        return `WORLD-MACRO-${tag}-${mpState.format.toUpperCase()}`;
+      }
       return `WORLD-MACRO-${mpState.layout.toUpperCase()}-${mpState.format.toUpperCase()}`;
     },
     getState: () => mpState

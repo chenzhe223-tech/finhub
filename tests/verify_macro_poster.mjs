@@ -4,6 +4,7 @@ import vm from 'node:vm';
 
 const src = fs.readFileSync('public/finhub-macro-poster.js', 'utf8');
 const devData = JSON.parse(fs.readFileSync('public/data/developed-economies.json', 'utf8'));
+const macroDashboard = JSON.parse(fs.readFileSync('public/data/macro-dashboard.json', 'utf8'));
 
 // Extract real GLOBAL_GDP_TOTAL, MACRO_GDP_10Y, MACRO_PPP_DATA, GLOBAL_CITIES from index.html
 const html = fs.readFileSync('public/index.html', 'utf8');
@@ -15,7 +16,7 @@ assert.ok(mGdpTot && mGdp10y && mPpp && mCities, 'Failed to extract macro consta
 
 const dataCtx = vm.createContext({});
 vm.runInContext(`${mGdpTot[0]}\n${mGdp10y[0]}\n${mPpp[0]}\n${mCities[0]}\nthis.bundle = { GLOBAL_GDP_TOTAL, MACRO_GDP_10Y, MACRO_PPP_DATA, GLOBAL_CITIES };`, dataCtx);
-const bundle = Object.assign({}, dataCtx.bundle, { developedData: devData });
+const bundle = Object.assign({}, dataCtx.bundle, { developedData: devData, macroDashboard });
 
 function createMockCanvas() {
   const ctx = {
@@ -71,7 +72,7 @@ vm.runInContext(src, sandbox);
 
 const MP = sandbox.window.FinHubMacroPoster;
 assert.ok(MP, 'FinHubMacroPoster must attach to window');
-assert.equal(MP.LAYOUTS.length, 6, 'Must define 6 macro layouts');
+assert.equal(MP.LAYOUTS.length, 7, 'Must define 7 macro layouts');
 assert.equal(MP.FORMATS.length, 5, 'Must define 5 poster formats');
 
 const failures = [];
@@ -100,9 +101,45 @@ for (const lay of MP.LAYOUTS) {
   }
 }
 
-if (failures.length) {
-  console.error('LAYOUT AUDIT FAILURES:', JSON.stringify(failures, null, 2));
-  assert.fail(`Found ${failures.length} layout audit failures across 30 combinations`);
+// Audit region_country_gdp across Luxembourg, China, APAC, Europe, Americas, MEA, and Global x 5 formats
+const scopeCases = [
+  { label: 'country:LUX', scopeType: 'country', scopeIso3: 'LUX', expectSlug: 'WORLD-MACRO-LUX-' },
+  { label: 'country:CHN', scopeType: 'country', scopeIso3: 'CHN', expectSlug: 'WORLD-MACRO-CHN-' },
+  { label: 'region:apac', scopeType: 'region', scopeRegion: 'apac', expectSlug: 'WORLD-MACRO-REG-APAC-' },
+  { label: 'region:europe', scopeType: 'region', scopeRegion: 'europe', expectSlug: 'WORLD-MACRO-REG-EUROPE-' },
+  { label: 'region:americas', scopeType: 'region', scopeRegion: 'americas', expectSlug: 'WORLD-MACRO-REG-AMERICAS-' },
+  { label: 'region:mea', scopeType: 'region', scopeRegion: 'mea', expectSlug: 'WORLD-MACRO-REG-MEA-' },
+  { label: 'region:all', scopeType: 'region', scopeRegion: 'all', expectSlug: 'WORLD-MACRO-REG-ALL-' }
+];
+
+let scopeCombos = 0;
+for (const sc of scopeCases) {
+  MP.updateField('layout', 'region_country_gdp', true);
+  MP.updateField('scopeType', sc.scopeType, true);
+  if (sc.scopeIso3) MP.updateField('scopeIso3', sc.scopeIso3, true);
+  if (sc.scopeRegion) MP.updateField('scopeRegion', sc.scopeRegion, true);
+  MP.updateField('scopeYearIdx', 10, true);
+  for (const fmt of MP.FORMATS) {
+    MP.updateField('format', fmt.id, true);
+    const canvas = createMockCanvas();
+    const audit = MP.drawPosterCanvas(canvas, null, bundle);
+    scopeCombos += 1;
+    assert.ok(MP.getPosterFilenameSlug().startsWith(sc.expectSlug), `Unexpected slug for ${sc.label}: ${MP.getPosterFilenameSlug()}`);
+    assert.ok(audit.titleWithin20, `${sc.label}/${fmt.id} title exceeds 20 chars: ${audit.titleChars}`);
+    if (!audit.ok) {
+      failures.push({
+        combo: `region_country_gdp(${sc.label})@${fmt.id}`,
+        hOverflows: audit.hOverflows,
+        footerOverlaps: audit.footerOverlaps,
+        textCollisions: audit.textCollisions
+      });
+    }
+  }
 }
 
-console.log('verify_macro_poster PASS', { combosAudited: combos, layouts: MP.LAYOUTS.length, formats: MP.FORMATS.length, zeroDefects: true });
+if (failures.length) {
+  console.error('LAYOUT AUDIT FAILURES:', JSON.stringify(failures, null, 2));
+  assert.fail(`Found ${failures.length} layout audit failures across ${combos + scopeCombos} combinations`);
+}
+
+console.log('verify_macro_poster PASS', { combosAudited: combos, scopeCombosAudited: scopeCombos, layouts: MP.LAYOUTS.length, formats: MP.FORMATS.length, zeroDefects: true });

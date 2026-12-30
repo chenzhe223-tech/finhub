@@ -6509,6 +6509,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <span class="sec-sub mono mobile-hide">${state.macroSource}</span>
                 <button class="btn" onclick="openPosterModal('macro')">🖼 ${isZh ? "静态宏观海报" : "Static Poster"}</button>
+                <button class="btn" onclick="openMacroScopePosterFromMap()">🗺 ${isZh ? "国家/地区GDP海报" : "Country/Region Poster"}</button>
                 <button class="btn primary" onclick="openAnimatedMacroPosterFromMap()">🎬 ${isZh ? "生成动态海报" : "Animated Poster"}</button>
               </div>
             </div>
@@ -11172,6 +11173,78 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       openPosterModal("macro_anim");
     }
 
+    function openMacroScopePosterFromMap(mode) {
+      ensureMacroDynamicAssets();
+      window.__finhubMacroData = {
+        GLOBAL_GDP_TOTAL, MACRO_GDP_10Y, MACRO_PPP_DATA, GLOBAL_CITIES,
+        macroDashboard: macroDynamicStore.data
+      };
+      if (!window.FinHubMacroPoster || typeof window.FinHubMacroPoster.openScopePoster !== "function") {
+        openPosterModal("macro");
+        return;
+      }
+      const reg = state.macroMapRegion || "all";
+      const yearIdx = Number.isFinite(state.macroMapYearIdx) ? state.macroMapYearIdx : 10;
+      if (mode === "country" || (mode !== "region" && reg === "all")) {
+        window.FinHubMacroPoster.openScopePoster({
+          scopeType: "country",
+          iso3: state.macroMapSelectedIso3 || "LUX",
+          yearIdx
+        });
+      } else {
+        window.FinHubMacroPoster.openScopePoster({
+          scopeType: "region",
+          region: reg,
+          yearIdx
+        });
+      }
+    }
+
+    function openMacroScopePosterFromPpp(filteredList) {
+      ensureMacroDynamicAssets();
+      window.__finhubMacroData = {
+        GLOBAL_GDP_TOTAL, MACRO_GDP_10Y, MACRO_PPP_DATA, GLOBAL_CITIES,
+        macroDashboard: macroDynamicStore.data
+      };
+      if (!window.FinHubMacroPoster || typeof window.FinHubMacroPoster.openScopePoster !== "function") {
+        openPosterModal("macro");
+        return;
+      }
+      const iso2To3 = {
+        LU:"LUX", CH:"CHE", IE:"IRL", NO:"NOR", SG:"SGP", US:"USA", IS:"ISL", QA:"QAT", DK:"DNK", AU:"AUS",
+        NL:"NLD", SE:"SWE", BE:"BEL", AT:"AUT", DE:"DEU", CA:"CAN", FI:"FIN", IL:"ISR", UK:"GBR", AE:"ARE",
+        FR:"FRA", NZ:"NZL", IT:"ITA", KR:"KOR", ES:"ESP", JP:"JPN", SA:"SAU", PL:"POL", CL:"CHL", RU:"RUS",
+        MX:"MEX", AR:"ARG", MY:"MYS", CN:"CHN", TR:"TUR", BR:"BRA", TH:"THA", ZA:"ZAF", ID:"IDN", VN:"VNM",
+        PH:"PHL", EG:"EGY", IN:"IND", NG:"NGA"
+      };
+      const reg = state.pppRegionFilter || "all";
+      const sortBy = state.pppSortBy === "pcPpp" ? "pcPpp" : "pcNom";
+      const q = (state.pppSearch || "").trim().toLowerCase();
+      let matched = null;
+      if (q) {
+        matched = MACRO_PPP_DATA.find(d => d.zh.toLowerCase() === q || d.en.toLowerCase() === q || d.code.toLowerCase() === q);
+        if (!matched && Array.isArray(filteredList) && filteredList.length === 1) matched = filteredList[0];
+        if (!matched) {
+          const hits = MACRO_PPP_DATA.filter(d => d.zh.toLowerCase().includes(q) || d.en.toLowerCase().includes(q) || d.code.toLowerCase().includes(q));
+          if (hits.length === 1) matched = hits[0];
+        }
+      }
+      if (matched) {
+        window.FinHubMacroPoster.openScopePoster({
+          scopeType: "country",
+          iso3: iso2To3[matched.code] || matched.code,
+          yearIdx: 10
+        });
+      } else {
+        window.FinHubMacroPoster.openScopePoster({
+          scopeType: "region",
+          region: reg,
+          yearIdx: 10,
+          sortBy
+        });
+      }
+    }
+
     function renderMacroMapTab() {
       const box = document.getElementById("macro-tab-content");
       if (!box) return;
@@ -11324,6 +11397,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <option value="americas" ${state.macroMapRegion === "americas" ? "selected" : ""}>${isZh ? "美洲地区" : "Americas"}</option>
               <option value="mea" ${state.macroMapRegion === "mea" ? "selected" : ""}>${isZh ? "中东与非洲" : "MEA"}</option>
             </select>
+            <button class="btn" onclick="openMacroScopePosterFromMap()">🖼 ${isZh ? (state.macroMapRegion && state.macroMapRegion !== "all" ? "导出地区海报" : `导出${selC ? selC.zh : "国家"}海报`) : "Export Scope Poster"}</button>
             <button class="btn primary" onclick="openAnimatedMacroPosterFromMap()">🎬 ${isZh ? "生成动态海报" : "Animated Poster"}</button>
           </div>
         </div>
@@ -11777,9 +11851,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <button class="btn ${isPc ? "active" : ""}" onclick="state.pppMode='pc';renderMacroPppTab()">${isZh ? "人均口径 ($/人)" : "Per Capita ($/Person)"}</button>
             <button class="btn ${!isPc ? "active" : ""}" onclick="state.pppMode='tot';renderMacroPppTab()">${isZh ? "国家总盘子 ($T)" : "Total Economy ($T)"}</button>
           </div>
-          <div class="mono" style="font-size:11.5px;">
-            <span style="color:#24486E;">● ${isZh ? "名义汇率值 (Nominal)" : "Nominal"}</span> &nbsp;
-            <span style="color:var(--accent-gold);">● ${isZh ? "购买力平价 (PPP)" : "PPP Adjusted"}</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="mono" style="font-size:11.5px;">
+              <span style="color:#24486E;">● ${isZh ? "名义汇率值 (Nominal)" : "Nominal"}</span> &nbsp;
+              <span style="color:var(--accent-gold);">● ${isZh ? "购买力平价 (PPP)" : "PPP Adjusted"}</span>
+            </div>
+            <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="openMacroScopePosterFromPpp()">🖼 ${isZh ? (state.pppRegionFilter && state.pppRegionFilter !== "all" ? `导出${regLabels[state.pppRegionFilter] || "地区"}海报` : "导出国家/地区海报") : "Export GDP Poster"}</button>
           </div>
         </div>
 
@@ -22436,7 +22513,10 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
       }
 
       if (state.posterMode === "macro" && window.FinHubMacroPoster) {
-        window.__finhubMacroData = { GLOBAL_GDP_TOTAL, MACRO_GDP_10Y, MACRO_PPP_DATA, GLOBAL_CITIES };
+        window.__finhubMacroData = {
+          GLOBAL_GDP_TOTAL, MACRO_GDP_10Y, MACRO_PPP_DATA, GLOBAL_CITIES,
+          macroDashboard: macroDynamicStore.data
+        };
         window.FinHubMacroPoster.drawPosterCanvas(canvas, st, window.__finhubMacroData);
         return;
       }
