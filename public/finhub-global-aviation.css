@@ -1,39 +1,57 @@
-/* FinHub Global Aviation Atlas v3.2 — Dual-Theme High-Craft Editorial & Tactical UI */
+/* FinHub Global Aviation Atlas v3.2 — Theme-Synced Editorial & Tactical UI */
 :root,
 .gav-root,
 #gav-poster-modal,
 #gav-ac-modal {
-  --gav-bg: #F6F3EC;
-  --gav-card: #FFFFFF;
-  --gav-surface: #F3F4F6;
-  --gav-subtle: #E5E7EB;
-  --gav-border: rgba(15, 23, 42, 0.18);
-  --gav-ink: #0F172A;
-  --gav-sub: #475569;
-  --gav-accent: #B5442C;
-  --gav-accent-2: #1D4ED8;
-  --gav-accent-soft: rgba(181, 68, 44, 0.11);
-  --gav-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --gav-bg: var(--bg-canvas, #F6F3EC);
+  --gav-card: var(--bg-card, #FFFFFF);
+  --gav-surface: var(--bg-subtle, #F3F4F6);
+  --gav-subtle: var(--bg-subtle, #E5E7EB);
+  --gav-border: var(--border-hairline, rgba(15, 23, 42, 0.18));
+  --gav-ink: var(--ink-primary, #0F172A);
+  --gav-sub: var(--ink-secondary, #475569);
+  --gav-accent: var(--accent-us, #B5442C);
+  --gav-accent-2: var(--accent-gold, #1D4ED8);
+  --gav-accent-soft: var(--accent-gold-soft, rgba(181, 68, 44, 0.11));
+  --gav-shadow: var(--shadow-card, 0 4px 16px rgba(15, 23, 42, 0.06));
 }
 
+/* Manual dark override inside light global themes */
+.gav-root[data-gav-theme="dark"] {
+  --gav-bg: #121417;
+  --gav-card: #1B1F26;
+  --gav-surface: #242933;
+  --gav-subtle: #2B313E;
+  --gav-border: #2D323D;
+  --gav-ink: #ECEAE4;
+  --gav-sub: #A9A49B;
+  --gav-accent: #D4A243;
+  --gav-accent-2: #6899CC;
+  --gav-accent-soft: rgba(212, 162, 67, 0.15);
+  --gav-shadow: none;
+}
+
+/* When site itself is on a dark palette, inherit exact site tokens */
 body[data-theme="evening"] #gav-poster-modal,
 body[data-theme="wallstreet"] #gav-poster-modal,
 body[data-theme="obsidian"] #gav-poster-modal,
 body[data-theme="evening"] #gav-ac-modal,
 body[data-theme="wallstreet"] #gav-ac-modal,
 body[data-theme="obsidian"] #gav-ac-modal,
-.gav-root[data-gav-theme="dark"] {
-  --gav-bg: #0A111B;
-  --gav-card: #121D2E;
-  --gav-surface: #162235;
-  --gav-subtle: #1E2E47;
-  --gav-border: rgba(148, 163, 184, 0.28);
-  --gav-ink: #F1F5F9;
-  --gav-sub: #94A3B8;
-  --gav-accent: #E6B85C;
-  --gav-accent-2: #38BDF8;
-  --gav-accent-soft: rgba(230, 184, 92, 0.15);
-  --gav-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+body[data-theme="evening"] .gav-root[data-gav-theme="dark"],
+body[data-theme="wallstreet"] .gav-root[data-gav-theme="dark"],
+body[data-theme="obsidian"] .gav-root[data-gav-theme="dark"] {
+  --gav-bg: var(--bg-canvas);
+  --gav-card: var(--bg-card);
+  --gav-surface: var(--bg-subtle);
+  --gav-subtle: var(--bg-subtle);
+  --gav-border: var(--border-hairline);
+  --gav-ink: var(--ink-primary);
+  --gav-sub: var(--ink-secondary);
+  --gav-accent: var(--accent-gold);
+  --gav-accent-2: var(--accent-us);
+  --gav-accent-soft: var(--accent-gold-soft);
+  --gav-shadow: var(--shadow-card);
 }
 
 .gav-root {

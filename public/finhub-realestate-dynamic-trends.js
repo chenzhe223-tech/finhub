@@ -907,12 +907,22 @@
   function startRafLoop(widgetId) {
     const st = players.get(widgetId);
     if (!st) return;
+    if (st.visObs) { st.visObs.disconnect(); st.visObs = null; }
     st.lastTs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const baseDurMs = 10500; // 10.5s at 1x -> silky smooth continuous progression
 
     const tick = (now) => {
       const cur = players.get(widgetId);
       if (!cur || !cur.playing) return;
+      if (cur.visObs && !cur.visObs.isVisible()) {
+        cur.rafId = null;
+        return;
+      }
+      if (typeof window !== 'undefined' && window.FinHubPerf && window.FinHubPerf.isScrolling()) {
+        cur.lastTs = now;
+        cur.rafId = requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min(80, Math.max(0, now - (cur.lastTs || now)));
       cur.lastTs = now;
       cur.progress = Math.min(1, cur.progress + (dt * (cur.speed || 1)) / baseDurMs);
@@ -928,7 +938,22 @@
       }
     };
 
-    if (typeof requestAnimationFrame === 'function') {
+    const canvasEl = typeof document !== 'undefined' ? document.getElementById(`${widgetId}-canvas`) : null;
+    if (canvasEl && typeof window !== 'undefined' && window.FinHubPerf && typeof window.FinHubPerf.observeVisibility === 'function') {
+      st.visObs = window.FinHubPerf.observeVisibility(canvasEl, (vis) => {
+        const cur = players.get(widgetId);
+        if (!cur || !cur.playing) return;
+        if (vis && !cur.rafId && typeof requestAnimationFrame === 'function') {
+          cur.lastTs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+          cur.rafId = requestAnimationFrame(tick);
+        } else if (!vis && cur.rafId && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(cur.rafId);
+          cur.rafId = null;
+        }
+      });
+    }
+
+    if (typeof requestAnimationFrame === 'function' && (!st.visObs || st.visObs.isVisible())) {
       st.rafId = requestAnimationFrame(tick);
     }
   }

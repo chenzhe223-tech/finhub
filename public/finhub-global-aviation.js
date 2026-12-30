@@ -68,10 +68,19 @@
     { id: 'westpac-taiwan', name: '西太 · 台海与东海走廊', level: 'L1 关注', impact: '全球最密集半导体空运与亚太主干，常规监控高度层流控' }
   ];
 
+  function detectSiteTheme() {
+    if (root.FinHubPerf && typeof root.FinHubPerf.isDarkTheme === 'function') {
+      return root.FinHubPerf.isDarkTheme() ? 'dark' : 'light';
+    }
+    const b = typeof document !== 'undefined' ? document.body : null;
+    const t = b && b.getAttribute('data-theme');
+    return (t === 'evening' || t === 'wallstreet' || t === 'obsidian') ? 'dark' : 'light';
+  }
+
   const state = {
     loaded: false, loading: false, error: '', meta: null,
     airports: [], airlines: [], alliances: [], routes: [], aircraft: [],
-    theme: 'dark', // dark (深空战术蓝图) | light (浅色情报年鉴)
+    theme: detectSiteTheme(), // Syncs automatically with FinHub global 6 palettes
     activeTab: 'atlas',
     // Atlas view
     mapMode: 'relief', // relief (6层40°立体地貌) | flat_cn (平面中国中心) | polar (北极极地)
@@ -96,6 +105,9 @@
   let initBound = false;
   let reliefRafId = null;
   let reliefStartMs = 0;
+  let reliefVisObs = null;
+  let reliefResizeObs = null;
+  let cachedReliefCssW = 720;
   let lastReliefHits = [];
 
   function esc(str) { return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -169,6 +181,8 @@
   // ===== Live 6-Layer Relief Canvas Animator =====
   function stopReliefLoop() {
     if (reliefRafId) { cancelAnimationFrame(reliefRafId); reliefRafId = null; }
+    if (reliefVisObs) { reliefVisObs.disconnect(); reliefVisObs = null; }
+    if (reliefResizeObs) { reliefResizeObs.disconnect(); reliefResizeObs = null; }
   }
 
   function paintLiveReliefCanvas(canvas, tNorm) {
@@ -176,7 +190,7 @@
     if (!canvas || !rel) return;
     const isMy = canvas.id === 'gav-my-relief-canvas';
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const cssW = canvas.clientWidth || 720;
+    const cssW = cachedReliefCssW || canvas.clientWidth || 720;
     const cssH = Math.round(cssW * 0.52);
     const targetW = Math.round(cssW * dpr), targetH = Math.round(cssH * dpr);
     if (canvas.width !== targetW || canvas.height !== targetH) { canvas.width = targetW; canvas.height = targetH; }
@@ -221,15 +235,45 @@
     stopReliefLoop();
     const canvas = document.getElementById('gav-live-relief-canvas') || document.getElementById('gav-my-relief-canvas');
     if (!canvas) return;
+    cachedReliefCssW = canvas.clientWidth || 720;
+    if (typeof ResizeObserver === 'function') {
+      reliefResizeObs = new ResizeObserver((entries) => {
+        if (entries && entries[0] && entries[0].contentRect && entries[0].contentRect.width > 0) {
+          cachedReliefCssW = Math.round(entries[0].contentRect.width);
+        }
+      });
+      reliefResizeObs.observe(canvas);
+    }
     reliefStartMs = performance.now();
-    const tick = () => {
+    let lastDraw = 0;
+    const tick = (now) => {
       const c = document.getElementById('gav-live-relief-canvas') || document.getElementById('gav-my-relief-canvas');
       if (!c) { reliefRafId = null; return; }
-      const tNorm = (((performance.now() - reliefStartMs) / 1000) % 9) / 9;
+      if (reliefVisObs && !reliefVisObs.isVisible()) { reliefRafId = null; return; }
+      if ((root.FinHubPerf && root.FinHubPerf.isScrolling()) || (now - lastDraw < 33)) {
+        reliefRafId = requestAnimationFrame(tick);
+        return;
+      }
+      lastDraw = now;
+      const tNorm = (((now - reliefStartMs) / 1000) % 9) / 9;
       paintLiveReliefCanvas(c, tNorm);
       reliefRafId = requestAnimationFrame(tick);
     };
-    reliefRafId = requestAnimationFrame(tick);
+    if (root.FinHubPerf && typeof root.FinHubPerf.observeVisibility === 'function') {
+      reliefVisObs = root.FinHubPerf.observeVisibility(canvas, (vis) => {
+        if (vis && !reliefRafId) {
+          lastDraw = 0;
+          reliefRafId = requestAnimationFrame(tick);
+        } else if (!vis && reliefRafId) {
+          cancelAnimationFrame(reliefRafId);
+          reliefRafId = null;
+        }
+      });
+    }
+    paintLiveReliefCanvas(canvas, 0);
+    if (!reliefVisObs || reliefVisObs.isVisible()) {
+      reliefRafId = requestAnimationFrame(tick);
+    }
   }
 
   // SVG fallback for Polar projection & Lab straight-vs-GC comparison
@@ -469,7 +513,7 @@
                   <span class="gav-tag" style="color:var(--gav-accent);font-weight:700;">${esc(ac.roleTag)}</span>
                 </div>
                 <div class="gav-ac-blueprint">
-                  ${ph ? `<img src="${esc(ph.url)}" alt="${esc(ac.zh)} ${esc(ph.label)}" loading="lazy" />` : ''}
+                  ${ph ? `<img src="${esc(ph.url)}" alt="${esc(ac.zh)} ${esc(ph.label)}" loading="lazy" decoding="async" />` : ''}
                   ${ph ? `<span class="gav-ac-view-pill">${esc(ph.label)}</span>` : ''}
                   ${ph ? `<span class="gav-ac-photo-badge">${esc(ph.livery)} · 长 ${ac.lengthM}m / 翼展 ${ac.wingspanM}m</span>` : ''}
                 </div>
@@ -938,6 +982,16 @@
   function bindEvents() {
     if (initBound) return;
     initBound = true;
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('finhub:themechange', (e) => {
+        const nextTheme = e && e.detail && e.detail.isDark ? 'dark' : 'light';
+        if (state.theme !== nextTheme) {
+          state.theme = nextTheme;
+          if (state.loaded) render();
+        }
+      });
+    }
 
     document.addEventListener('click', (e) => {
       const rootEl = document.getElementById(ROOT_ID);

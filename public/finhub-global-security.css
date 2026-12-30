@@ -3,20 +3,20 @@
  */
 
 .fh-sec-root {
-  --sec-bg: #F6F7F9;
-  --sec-surface: #FFFFFF;
-  --sec-surface-2: #F1F5F9;
-  --sec-border: #E2E8F0;
-  --sec-border-strong: #CBD5E1;
-  --sec-text: #0D1321;
-  --sec-text-muted: #64748B;
-  --sec-accent: #1D4ED8;
-  --sec-accent-soft: rgba(29, 78, 216, 0.08);
-  --sec-map-ocean: #EBF3FA;
-  --sec-map-land: #FAF8F3;
-  --sec-map-land-stroke: #94A3B8;
+  --sec-bg: var(--bg-canvas, #F6F7F9);
+  --sec-surface: var(--bg-card, #FFFFFF);
+  --sec-surface-2: var(--bg-subtle, #F1F5F9);
+  --sec-border: var(--border-hairline, #E2E8F0);
+  --sec-border-strong: var(--border-strong, #CBD5E1);
+  --sec-text: var(--ink-primary, #0D1321);
+  --sec-text-muted: var(--ink-muted, #64748B);
+  --sec-accent: var(--accent-us, #1D4ED8);
+  --sec-accent-soft: var(--accent-gold-soft, rgba(29, 78, 216, 0.08));
+  --sec-map-ocean: var(--bg-subtle, #EBF3FA);
+  --sec-map-land: var(--bg-card, #FFFFFF);
+  --sec-map-land-stroke: var(--border-hairline, #94A3B8);
   --sec-map-grid: rgba(100, 116, 139, 0.14);
-  --sec-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --sec-shadow: var(--shadow-card, 0 1px 3px rgba(15, 23, 42, 0.05));
 
   background: var(--sec-bg);
   color: var(--sec-text);
@@ -27,21 +27,41 @@
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
+/* Manual dark override inside light global themes */
 .fh-sec-root[data-theme="dark"] {
-  --sec-bg: #0A0F1A;
-  --sec-surface: #111827;
-  --sec-surface-2: #172033;
-  --sec-border: rgba(148, 163, 184, 0.16);
-  --sec-border-strong: #2D3F5F;
-  --sec-text: #F8FAFC;
-  --sec-text-muted: #94A3B8;
-  --sec-accent: #38BDF8;
-  --sec-accent-soft: rgba(56, 189, 248, 0.14);
-  --sec-map-ocean: #0C1322;
-  --sec-map-land: #162033;
-  --sec-map-land-stroke: #2D3F5F;
-  --sec-map-grid: rgba(56, 189, 248, 0.08);
-  --sec-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+  --sec-bg: #121417;
+  --sec-surface: #1B1F26;
+  --sec-surface-2: #242933;
+  --sec-border: #2D323D;
+  --sec-border-strong: #4B5568;
+  --sec-text: #ECEAE4;
+  --sec-text-muted: #9CA3AF;
+  --sec-accent: #6899CC;
+  --sec-accent-soft: rgba(104, 153, 204, 0.16);
+  --sec-map-ocean: #0F141D;
+  --sec-map-land: #1B2230;
+  --sec-map-land-stroke: #2D3748;
+  --sec-map-grid: rgba(104, 153, 204, 0.09);
+  --sec-shadow: none;
+}
+
+/* When site itself is on a dark palette, inherit exact site tokens */
+body[data-theme="evening"] .fh-sec-root[data-theme="dark"],
+body[data-theme="wallstreet"] .fh-sec-root[data-theme="dark"],
+body[data-theme="obsidian"] .fh-sec-root[data-theme="dark"] {
+  --sec-bg: var(--bg-canvas);
+  --sec-surface: var(--bg-card);
+  --sec-surface-2: var(--bg-subtle);
+  --sec-border: var(--border-hairline);
+  --sec-border-strong: var(--border-strong);
+  --sec-text: var(--ink-primary);
+  --sec-text-muted: var(--ink-muted);
+  --sec-accent: var(--accent-us);
+  --sec-accent-soft: var(--accent-gold-soft);
+  --sec-map-ocean: var(--bg-canvas);
+  --sec-map-land: var(--bg-card);
+  --sec-map-land-stroke: var(--border-hairline);
+  --sec-shadow: var(--shadow-card);
 }
 
 .fh-sec-root * {
@@ -122,8 +142,8 @@
 
 .fh-sec-root[data-theme="dark"] .fh-sec-btn.active,
 .fh-sec-root[data-theme="dark"] .fh-sec-btn.primary {
-  background: #2563EB;
-  border-color: #3B82F6;
+  background: var(--sec-accent);
+  border-color: var(--sec-accent);
   color: #FFFFFF;
 }
 

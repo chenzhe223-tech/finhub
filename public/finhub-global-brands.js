@@ -71,10 +71,12 @@
   ];
 
   function loadInitialTheme() {
-    try {
-      const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(THEME_KEY) : null;
-      if (saved === 'dark' || saved === 'light') return saved;
-    } catch (_) {}
+    if (typeof window !== 'undefined' && window.FinHubPerf && typeof window.FinHubPerf.isDarkTheme === 'function') {
+      return window.FinHubPerf.isDarkTheme() ? 'dark' : 'light';
+    }
+    const b = typeof document !== 'undefined' ? document.body : null;
+    const host = b && b.getAttribute('data-theme');
+    if (host === 'evening' || host === 'wallstreet' || host === 'obsidian') return 'dark';
     return 'light';
   }
 
@@ -247,14 +249,14 @@
     style.id = STYLE_ID;
     style.textContent = `
       .fhgb-shell {
-        --gb-canvas: #F8F9FA;
-        --gb-card: #FFFFFF;
-        --gb-soft: #F3F4F6;
-        --gb-border: #E5E7EB;
-        --gb-ink: #111827;
-        --gb-sub: #6B7280;
-        --gb-muted: #9CA3AF;
-        --gb-accent: #111827;
+        --gb-canvas: var(--bg-canvas, #F8F9FA);
+        --gb-card: var(--bg-card, #FFFFFF);
+        --gb-soft: var(--bg-subtle, #F3F4F6);
+        --gb-border: var(--border-hairline, #E5E7EB);
+        --gb-ink: var(--ink-primary, #111827);
+        --gb-sub: var(--ink-secondary, #6B7280);
+        --gb-muted: var(--ink-muted, #9CA3AF);
+        --gb-accent: var(--accent-macro, #111827);
         background: var(--gb-canvas);
         color: var(--gb-ink);
         border: 1px solid var(--gb-border);
@@ -263,17 +265,31 @@
         display: flex;
         flex-direction: column;
         gap: 16px;
-        font-family: "Inter", "SF Pro Display", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+        font-family: var(--font-sans, "Inter", "SF Pro Display", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif);
       }
+      /* Manual dark override inside light global themes */
       .fhgb-shell[data-theme="dark"] {
-        --gb-canvas: #0B0D12;
-        --gb-card: #141821;
-        --gb-soft: #1C2230;
-        --gb-border: #262C3A;
-        --gb-ink: #F9FAFB;
-        --gb-sub: #9CA3AF;
-        --gb-muted: #6B7280;
-        --gb-accent: #F9FAFB;
+        --gb-canvas: #121417;
+        --gb-card: #1B1F26;
+        --gb-soft: #242933;
+        --gb-border: #2D323D;
+        --gb-ink: #ECEAE4;
+        --gb-sub: #A9A49B;
+        --gb-muted: #767169;
+        --gb-accent: #C98A5B;
+      }
+      /* When site itself is on a dark palette, inherit exact site tokens */
+      body[data-theme="evening"] .fhgb-shell[data-theme="dark"],
+      body[data-theme="wallstreet"] .fhgb-shell[data-theme="dark"],
+      body[data-theme="obsidian"] .fhgb-shell[data-theme="dark"] {
+        --gb-canvas: var(--bg-canvas);
+        --gb-card: var(--bg-card);
+        --gb-soft: var(--bg-subtle);
+        --gb-border: var(--border-hairline);
+        --gb-ink: var(--ink-primary);
+        --gb-sub: var(--ink-secondary);
+        --gb-muted: var(--ink-muted);
+        --gb-accent: var(--accent-macro);
       }
       .fhgb-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
       .fhgb-logo-badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; user-select: none; }
@@ -296,8 +312,8 @@
       .fhgb-tab.active { background: var(--gb-ink); color: var(--gb-canvas); border-color: var(--gb-ink); }
       .fhgb-btn { border: 1px solid var(--gb-border); background: var(--gb-card); color: var(--gb-ink); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
       .fhgb-btn:hover { border-color: var(--gb-ink); }
-      .fhgb-btn.primary { background: #111827; color: #FFFFFF; border-color: #111827; }
-      .fhgb-shell[data-theme="dark"] .fhgb-btn.primary { background: #F9FAFB; color: #0B0D12; border-color: #F9FAFB; }
+      .fhgb-btn.primary { background: var(--gb-accent); color: #FFFFFF; border-color: var(--gb-accent); }
+      .fhgb-shell[data-theme="dark"] .fhgb-btn.primary { background: var(--gb-accent); color: #111315; border-color: var(--gb-accent); }
       .fhgb-toolbar { background: var(--gb-card); border: 1px solid var(--gb-border); border-radius: 12px; padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; }
       .fhgb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
       .fhgb-search { flex: 1; min-width: 240px; max-width: 440px; padding: 7px 12px; font-size: 12.5px; border: 1px solid var(--gb-border); border-radius: 8px; background: var(--gb-canvas); color: var(--gb-ink); outline: none; }
@@ -2054,6 +2070,19 @@
     renderBrandLogoHtml,
     init(dataOverride) {
       gbState.initialized = true;
+      gbState.theme = loadInitialTheme();
+      gbState.poster.theme = gbState.theme;
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !window.__fhgbThemeBound) {
+        window.__fhgbThemeBound = true;
+        window.addEventListener('finhub:themechange', (e) => {
+          const next = e && e.detail && e.detail.isDark ? 'dark' : 'light';
+          if (gbState.theme !== next) {
+            gbState.theme = next;
+            gbState.poster.theme = next;
+            render();
+          }
+        });
+      }
       if (dataOverride) {
         gbState.data = dataOverride;
         gbState.loaded = true;

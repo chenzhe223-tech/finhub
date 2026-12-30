@@ -6,25 +6,25 @@
    ========================================================================== */
 
 .fa-root {
-  --fa-bg: #F8F9FA;
-  --fa-surface: #FFFFFF;
-  --fa-surface-2: #F1F3F5;
-  --fa-border: rgba(15, 23, 42, 0.10);
-  --fa-border-strong: rgba(15, 23, 42, 0.22);
-  --fa-ink: #0F172A;
-  --fa-sub: #475569;
-  --fa-muted: #64748B;
-  --fa-accent: #1D4ED8;
-  --fa-accent-soft: rgba(29, 78, 216, 0.10);
-  --fa-gold: #B87A18;
-  --fa-gold-soft: rgba(184, 122, 24, 0.12);
-  --fa-green: #15803D;
+  --fa-bg: var(--bg-canvas, #F8F9FA);
+  --fa-surface: var(--bg-card, #FFFFFF);
+  --fa-surface-2: var(--bg-subtle, #F1F3F5);
+  --fa-border: var(--border-hairline, rgba(15, 23, 42, 0.12));
+  --fa-border-strong: var(--border-strong, rgba(15, 23, 42, 0.26));
+  --fa-ink: var(--ink-primary, #0F172A);
+  --fa-sub: var(--ink-secondary, #475569);
+  --fa-muted: var(--ink-muted, #64748B);
+  --fa-accent: var(--accent-us, #1D4ED8);
+  --fa-accent-soft: var(--accent-gold-soft, rgba(29, 78, 216, 0.10));
+  --fa-gold: var(--accent-gold, #B87A18);
+  --fa-gold-soft: var(--accent-gold-soft, rgba(184, 122, 24, 0.12));
+  --fa-green: var(--down, #15803D);
   --fa-green-soft: rgba(21, 128, 61, 0.11);
-  --fa-amber: #B45309;
-  --fa-amber-soft: rgba(180, 83, 9, 0.12);
-  --fa-red: #DC2626;
+  --fa-amber: var(--accent-gold-text, #B45309);
+  --fa-amber-soft: var(--accent-gold-soft, rgba(180, 83, 9, 0.12));
+  --fa-red: var(--up, #DC2626);
   --fa-red-soft: rgba(220, 38, 38, 0.11);
-  --fa-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+  --fa-shadow: var(--shadow-card, 0 2px 12px rgba(15, 23, 42, 0.05));
 
   display: flex;
   flex-direction: column;
@@ -34,32 +34,52 @@
   border: 1px solid var(--fa-border);
   border-radius: 12px;
   padding: 18px;
-  font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+  font-family: var(--font-sans, "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif);
   box-sizing: border-box;
   width: 100%;
   overflow-x: hidden;
 }
 
+/* Manual dark override inside light global themes */
 .fa-root[data-fa-theme="dark"] {
-  --fa-bg: #0B0D12;
-  --fa-surface: #131722;
-  --fa-surface-2: #1A2030;
-  --fa-border: rgba(148, 163, 184, 0.16);
-  --fa-border-strong: rgba(148, 163, 184, 0.32);
-  --fa-ink: #F8FAFC;
-  --fa-sub: #CBD5E1;
-  --fa-muted: #94A3B8;
-  --fa-accent: #38BDF8;
-  --fa-accent-soft: rgba(56, 189, 248, 0.14);
-  --fa-gold: #F5B942;
-  --fa-gold-soft: rgba(245, 185, 66, 0.15);
+  --fa-bg: #121417;
+  --fa-surface: #1B1F26;
+  --fa-surface-2: #242933;
+  --fa-border: #2D323D;
+  --fa-border-strong: #4B5568;
+  --fa-ink: #ECEAE4;
+  --fa-sub: #A9A49B;
+  --fa-muted: #767169;
+  --fa-accent: #6899CC;
+  --fa-accent-soft: rgba(104, 153, 204, 0.15);
+  --fa-gold: #D4A243;
+  --fa-gold-soft: rgba(212, 162, 67, 0.15);
   --fa-green: #4ADE80;
   --fa-green-soft: rgba(74, 222, 128, 0.14);
-  --fa-amber: #FBBF24;
-  --fa-amber-soft: rgba(251, 191, 36, 0.14);
-  --fa-red: #F87171;
-  --fa-red-soft: rgba(248, 113, 113, 0.16);
-  --fa-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --fa-amber: #E5B95C;
+  --fa-amber-soft: rgba(229, 185, 92, 0.14);
+  --fa-red: #E05246;
+  --fa-red-soft: rgba(224, 82, 70, 0.16);
+  --fa-shadow: none;
+}
+
+/* When site itself is on a dark palette, inherit exact site tokens */
+body[data-theme="evening"] .fa-root[data-fa-theme="dark"],
+body[data-theme="wallstreet"] .fa-root[data-fa-theme="dark"],
+body[data-theme="obsidian"] .fa-root[data-fa-theme="dark"] {
+  --fa-bg: var(--bg-canvas);
+  --fa-surface: var(--bg-card);
+  --fa-surface-2: var(--bg-subtle);
+  --fa-border: var(--border-hairline);
+  --fa-border-strong: var(--border-strong);
+  --fa-ink: var(--ink-primary);
+  --fa-sub: var(--ink-secondary);
+  --fa-muted: var(--ink-muted);
+  --fa-accent: var(--accent-us);
+  --fa-accent-soft: var(--accent-gold-soft);
+  --fa-gold: var(--accent-gold);
+  --fa-gold-soft: var(--accent-gold-soft);
+  --fa-shadow: var(--shadow-card);
 }
 
 .fa-num, .fa-kpi-val, .fa-stat-num {

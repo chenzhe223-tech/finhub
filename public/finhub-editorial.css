@@ -1127,3 +1127,17 @@ body {
     transition: none !important;
   }
 }
+
+/* ============================================================================
+   9. SCROLLING PERFORMANCE & LAYOUT CONTAINMENT
+   ============================================================================ */
+
+/* Isolate layout/style recalculations per major section without altering scroll height */
+.section {
+  contain: layout style;
+}
+
+/* Prevent scroll-behavior: smooth on root from introducing drag/wheel lag on long pages */
+html {
+  scroll-behavior: auto;
+}

@@ -2649,6 +2649,78 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <link rel="stylesheet" href="/finhub-finsec-radar.css" />
   <link rel="stylesheet" href="/finhub-world-travel.css" />
   <link rel="stylesheet" href="/finhub-editorial.css" />
+  <script>
+    (function () {
+      var DARK_THEMES = { evening: 1, wallstreet: 1, obsidian: 1 };
+      var scrolling = false;
+      var scrollTimer = 0;
+      var visListeners = new Set();
+      if (typeof window !== "undefined") {
+        window.addEventListener("scroll", function () {
+          scrolling = true;
+          if (scrollTimer) clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(function () { scrolling = false; }, 110);
+        }, { passive: true });
+      }
+      if (typeof document !== "undefined") {
+        document.addEventListener("visibilitychange", function () {
+          visListeners.forEach(function (fn) { try { fn(); } catch (e) {} });
+        });
+      }
+      function getTheme() {
+        var b = typeof document !== "undefined" ? document.body : null;
+        return (b && b.getAttribute("data-theme")) || (typeof localStorage !== "undefined" && localStorage.getItem("gfi_theme")) || "paper";
+      }
+      function isDarkTheme(t) {
+        return !!DARK_THEMES[t || getTheme()];
+      }
+      function emitThemeChange(themeId) {
+        var th = themeId || getTheme();
+        if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+          window.dispatchEvent(new CustomEvent("finhub:themechange", { detail: { theme: th, isDark: isDarkTheme(th) } }));
+        }
+      }
+      function observeVisibility(el, onChange, rootMargin) {
+        if (!el || typeof window === "undefined") {
+          return { isVisible: function () { return true; }, disconnect: function () {} };
+        }
+        var inViewport = true;
+        var lastEffective = null;
+        function compute() {
+          var eff = inViewport && !(typeof document !== "undefined" && document.hidden);
+          if (eff !== lastEffective) {
+            lastEffective = eff;
+            if (typeof onChange === "function") onChange(eff);
+          }
+          return eff;
+        }
+        var io = null;
+        if (typeof IntersectionObserver === "function") {
+          io = new IntersectionObserver(function (entries) {
+            if (!entries || !entries.length) return;
+            inViewport = !!entries[entries.length - 1].isIntersecting;
+            compute();
+          }, { rootMargin: rootMargin || "160px 0px", threshold: 0.01 });
+          io.observe(el);
+        }
+        visListeners.add(compute);
+        return {
+          isVisible: function () { return inViewport && !(typeof document !== "undefined" && document.hidden); },
+          disconnect: function () {
+            if (io) io.disconnect();
+            visListeners.delete(compute);
+          }
+        };
+      }
+      window.FinHubPerf = {
+        getTheme: getTheme,
+        isDarkTheme: isDarkTheme,
+        emitThemeChange: emitThemeChange,
+        observeVisibility: observeVisibility,
+        isScrolling: function () { return scrolling; }
+      };
+    })();
+  </script>
   <script src="/finhub-export-helper.js"></script>
   <script src="/finhub-billing.js"></script>
   <script src="/finhub-history.js"></script>
@@ -6018,6 +6090,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       document.body.setAttribute("data-theme", state.theme);
       document.body.setAttribute("data-color", state.color);
       document.body.classList.toggle("mobile-compact", state.mobileCompact);
+      if (window.FinHubPerf && typeof window.FinHubPerf.emitThemeChange === "function") {
+        window.FinHubPerf.emitThemeChange(state.theme);
+      }
 
       document.getElementById("side-brand").textContent = t("brand");
       document.getElementById("mob-brand").textContent = t("brand");
@@ -6552,13 +6627,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </section>`,
         "sec-macro-global-brands": `
           <section class="section" id="sec-macro-global-brands">
-            <div class="section-head macro" style="border-bottom-color:#111827;">
+            <div class="section-head macro">
               <div class="sec-title-box">
-                <span class="sec-tag" style="background:#111827;color:#FFFFFF;">GLOBAL 100 ICONIC BRANDS</span>
+                <span class="sec-tag" style="background:var(--accent-macro);color:#FFFFFF;">GLOBAL 100 ICONIC BRANDS</span>
                 <h2 class="sec-title">${isZh ? "全球 100 个知名品牌大赏（12维商业图鉴 · 官方色Logo · 4模式社媒海报）" : "Global 100 Iconic Brands Atlas (12 Dimensions)"}</h2>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <span class="sec-sub mono mobile-hide">10 Sectors · 22 Countries · Gallery White &amp; Obsidian Dark</span>
+                <span class="sec-sub mono mobile-hide">10 Sectors · 22 Countries · Theme-Synced Atlas</span>
                 <button class="btn" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.setTab('matrix')">🌍 ${isZh ? "徽章墙" : "Power Map"}</button>
                 <button class="btn" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.setTab('pk')">⚔️ ${isZh ? "双雄PK" : "PK Tape"}</button>
                 <button class="btn" onclick="if(window.FinHubGlobalBrands) FinHubGlobalBrands.openPoster('treemap','book_3d')">📚 ${isZh ? "3D书雕动态海报" : "3D Book Sculpture"}</button>
@@ -6571,9 +6646,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </section>`,
         "sec-macro-global-aviation": `
           <section class="section" id="sec-macro-global-aviation">
-            <div class="section-head macro" style="border-bottom-color:#0b121b;">
+            <div class="section-head macro">
               <div class="sec-title-box">
-                <span class="sec-tag" style="background:#0b121b;color:#E6B85C;">GLOBAL AVIATION ATLAS</span>
+                <span class="sec-tag" style="background:var(--accent-us);color:#FFFFFF;">GLOBAL AVIATION ATLAS</span>
                 <h2 class="sec-title">${isZh ? "全球航线与航空全景（中国105°E居中 · 中国航司专栏 · 个人飞行足迹 · 层叠浮雕海报）" : "Global Aviation Atlas (China-Centered · CN Carriers · Personal Flight Import)"}</h2>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -6585,9 +6660,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </section>`,
         "sec-flight-archive": `
           <section class="section" id="sec-flight-archive">
-            <div class="section-head macro" style="border-bottom-color:#0B0D12;">
+            <div class="section-head macro">
               <div class="sec-title-box">
-                <span class="sec-tag" style="background:#0B0D12;color:#F5B942;">FLIGHT ARCHIVE</span>
+                <span class="sec-tag" style="background:var(--accent-gold);color:#FFFFFF;">FLIGHT ARCHIVE</span>
                 <h2 class="sec-title">${isZh ? "我的飞行足迹" : "FLIGHT ARCHIVE"}</h2>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -6600,9 +6675,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </section>`,
         "sec-macro-global-security": `
           <section class="section" id="sec-macro-global-security">
-            <div class="section-head macro" style="border-bottom-color:#1D4ED8;">
+            <div class="section-head macro">
               <div class="sec-title-box">
-                <span class="sec-tag" style="background:#1D4ED8;color:#FFFFFF;">GLOBAL SECURITY AI RADAR</span>
+                <span class="sec-tag" style="background:var(--accent-us);color:#FFFFFF;">GLOBAL SECURITY AI RADAR</span>
                 <h2 class="sec-title">${isZh ? "全球安全态势与四流 AI 监测台（贸易流 · 资金流 · 航班流 · 美军舰队 OSINT）" : "Global Security & Four-Flow AI Radar (Trade · Capital · Aviation · US Naval OSINT)"}</h2>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -6757,18 +6832,32 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     function initScrollSpy() {
-      window.addEventListener("scroll", () => {
+      let ticking = false;
+      let lastRun = 0;
+      const updateActive = () => {
+        ticking = false;
+        const now = performance.now();
+        if (now - lastRun < 80) return;
+        lastRun = now;
         const visibleIds = state.layout.filter(s => s.visible).map(s => s.id);
         let current = visibleIds[0];
-        for (const id of visibleIds) {
+        for (let i = 0; i < visibleIds.length; i++) {
+          const id = visibleIds[i];
           const el = document.getElementById(id);
           if (el && el.getBoundingClientRect().top <= 160) current = id;
         }
         if (current && current !== state.activeNav) {
           state.activeNav = current;
-          document.querySelectorAll(".nav-link").forEach(a => {
-            a.classList.toggle("active", a.getAttribute("href") === `#${current}`);
-          });
+          const links = document.querySelectorAll(".nav-link");
+          for (let i = 0; i < links.length; i++) {
+            links[i].classList.toggle("active", links[i].getAttribute("href") === `#${current}`);
+          }
+        }
+      };
+      window.addEventListener("scroll", () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateActive);
         }
       }, { passive: true });
     }
@@ -8100,21 +8189,44 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
     function startFxDioramaLoop() {
       const dState = ensureFxDioramaState();
-      if (dState.rafId) cancelAnimationFrame(dState.rafId);
-      const tick = () => {
+      if (dState.rafId) { cancelAnimationFrame(dState.rafId); dState.rafId = 0; }
+      if (dState.visObs) { dState.visObs.disconnect(); dState.visObs = null; }
+      const canvasEl = document.getElementById("fx-diorama-canvas");
+      if (!canvasEl) return;
+      let lastDraw = 0;
+      const tick = (now) => {
         const canvas = document.getElementById("fx-diorama-canvas");
-        if (!canvas) { dState.rafId = 0; return; }
+        if (!canvas || !dState.playing) { dState.rafId = 0; return; }
+        if (dState.visObs && !dState.visObs.isVisible()) { dState.rafId = 0; return; }
+        if ((window.FinHubPerf && window.FinHubPerf.isScrolling()) || (now - lastDraw < 33)) {
+          dState.rafId = requestAnimationFrame(tick);
+          return;
+        }
+        lastDraw = now;
         const ds = getFx1YDataset();
         const c = (ds.currencies || []).find(x => x.code === dState.code) || ds.currencies?.[0];
-        if (dState.playing) {
-          dState.progress = (dState.progress + 0.0028) % 1;
-          dState.activeStop = Math.min(3, Math.floor(dState.progress * 4));
-        }
+        dState.progress = (dState.progress + 0.0052) % 1;
+        dState.activeStop = Math.min(3, Math.floor(dState.progress * 4));
         drawFxDioramaFrame(canvas, c, dState);
-        if (dState.playing) dState.rafId = requestAnimationFrame(tick);
-        else dState.rafId = 0;
+        dState.rafId = requestAnimationFrame(tick);
       };
-      dState.rafId = requestAnimationFrame(tick);
+      if (window.FinHubPerf && typeof window.FinHubPerf.observeVisibility === "function") {
+        dState.visObs = window.FinHubPerf.observeVisibility(canvasEl, (vis) => {
+          if (vis && dState.playing && !dState.rafId) {
+            lastDraw = 0;
+            dState.rafId = requestAnimationFrame(tick);
+          } else if (!vis && dState.rafId) {
+            cancelAnimationFrame(dState.rafId);
+            dState.rafId = 0;
+          }
+        });
+      }
+      const ds = getFx1YDataset();
+      const c = (ds.currencies || []).find(x => x.code === dState.code) || ds.currencies?.[0];
+      drawFxDioramaFrame(canvasEl, c, dState);
+      if (dState.playing && (!dState.visObs || dState.visObs.isVisible())) {
+        dState.rafId = requestAnimationFrame(tick);
+      }
     }
 
     async function exportFxDioramaPng() {
@@ -24753,23 +24865,55 @@ ${topic.title}！用 90 秒带你看透实时数据背后的宏观暗线：${top
 
     function startWorldTravelStageLoop() {
       const wt = state.worldTravel;
-      if (wt.stageRaf) cancelAnimationFrame(wt.stageRaf);
-      const tick = () => {
+      if (wt.stageRaf) { cancelAnimationFrame(wt.stageRaf); wt.stageRaf = 0; }
+      if (wt.stageVisObs) { wt.stageVisObs.disconnect(); wt.stageVisObs = null; }
+      const canvasEl = document.getElementById("wt-papercut-canvas");
+      if (!canvasEl || wt.stageCollapsed) return;
+      let lastDraw = 0;
+      const paintOnce = () => {
         const canvas = document.getElementById("wt-papercut-canvas");
-        if (!canvas || wt.stageCollapsed) { wt.stageRaf = 0; return; }
+        if (!canvas || wt.stageCollapsed) return false;
         const W = 960, H = 310, dpr = 2;
         if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
           canvas.width = W * dpr; canvas.height = H * dpr;
         }
         const ctx = canvas.getContext("2d");
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (wt.stagePlaying) wt.stageT += 0.018;
-        if (wt.blindBoxBurst > 0) wt.blindBoxBurst = Math.max(0, wt.blindBoxBurst - 0.025);
         drawWorldTravelPaperCutStage(ctx, wt.data, wt.tab, wt.stageSkin, wt.stageT, wt.stageTiltX, wt.stageTiltY, W, H, wt.blindBoxPick, wt.blindBoxBurst);
+        return true;
+      };
+      const tick = (now) => {
+        const canvas = document.getElementById("wt-papercut-canvas");
+        if (!canvas || wt.stageCollapsed || (!wt.stagePlaying && wt.blindBoxBurst <= 0)) { wt.stageRaf = 0; return; }
+        if (wt.stageVisObs && !wt.stageVisObs.isVisible()) { wt.stageRaf = 0; return; }
+        const minInterval = wt.blindBoxBurst > 0 ? 16 : 33;
+        if ((window.FinHubPerf && window.FinHubPerf.isScrolling() && wt.blindBoxBurst <= 0) || (now - lastDraw < minInterval)) {
+          wt.stageRaf = requestAnimationFrame(tick);
+          return;
+        }
+        const dtScale = lastDraw ? Math.min(2.5, (now - lastDraw) / 16.67) : 1;
+        lastDraw = now;
+        if (wt.stagePlaying) wt.stageT += 0.018 * dtScale;
+        if (wt.blindBoxBurst > 0) wt.blindBoxBurst = Math.max(0, wt.blindBoxBurst - 0.025 * dtScale);
+        paintOnce();
         if (wt.stagePlaying || wt.blindBoxBurst > 0) wt.stageRaf = requestAnimationFrame(tick);
         else wt.stageRaf = 0;
       };
-      wt.stageRaf = requestAnimationFrame(tick);
+      if (window.FinHubPerf && typeof window.FinHubPerf.observeVisibility === "function") {
+        wt.stageVisObs = window.FinHubPerf.observeVisibility(canvasEl, (vis) => {
+          if (vis && (wt.stagePlaying || wt.blindBoxBurst > 0) && !wt.stageRaf) {
+            lastDraw = 0;
+            wt.stageRaf = requestAnimationFrame(tick);
+          } else if (!vis && wt.stageRaf) {
+            cancelAnimationFrame(wt.stageRaf);
+            wt.stageRaf = 0;
+          }
+        });
+      }
+      paintOnce();
+      if ((wt.stagePlaying || wt.blindBoxBurst > 0) && (!wt.stageVisObs || wt.stageVisObs.isVisible())) {
+        wt.stageRaf = requestAnimationFrame(tick);
+      }
     }
 
     function spinWorldTravelBlindBox() {

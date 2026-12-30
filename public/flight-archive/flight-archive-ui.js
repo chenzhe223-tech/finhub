@@ -44,6 +44,10 @@
       tNorm: 0,
       rafId: 0,
       lastTs: 0,
+      visObs: null,
+      resizeObs: null,
+      cachedW: 960,
+      cachedH: 540,
       hitPins: [],
       exportingVideo: false
     },
@@ -889,11 +893,34 @@
       cancelAnimationFrame(state.sandbox.rafId);
       state.sandbox.rafId = 0;
     }
+    if (state.sandbox.visObs) {
+      state.sandbox.visObs.disconnect();
+      state.sandbox.visObs = null;
+    }
+    if (state.sandbox.resizeObs) {
+      state.sandbox.resizeObs.disconnect();
+      state.sandbox.resizeObs = null;
+    }
   }
 
   function startSandboxLoop() {
+    stopSandboxLoop();
     const canvas = document.getElementById('fa-sandbox3d-canvas');
     if (!canvas || !root.FinHubFlightSandbox3D) return;
+
+    const initRect = canvas.getBoundingClientRect();
+    state.sandbox.cachedW = Math.max(320, Math.round(initRect.width || 960));
+    state.sandbox.cachedH = Math.max(320, Math.round(initRect.height || 540));
+    if (typeof ResizeObserver === 'function') {
+      state.sandbox.resizeObs = new ResizeObserver((entries) => {
+        if (entries && entries[0] && entries[0].contentRect) {
+          const cr = entries[0].contentRect;
+          if (cr.width > 0) state.sandbox.cachedW = Math.max(320, Math.round(cr.width));
+          if (cr.height > 0) state.sandbox.cachedH = Math.max(320, Math.round(cr.height));
+        }
+      });
+      state.sandbox.resizeObs.observe(canvas);
+    }
 
     const geo = root.FinHubWorldGeo;
     if (geo && typeof geo.ensureLoaded === 'function' && !geo.isLoaded()) {
@@ -903,10 +930,21 @@
     }
 
     state.sandbox.lastTs = performance.now();
+    let lastDraw = 0;
     function tick(now) {
       if (state.activeView !== 'sandbox3d') { stopSandboxLoop(); return; }
+      if (state.sandbox.visObs && !state.sandbox.visObs.isVisible()) {
+        state.sandbox.rafId = 0;
+        return;
+      }
+      const minInterval = state.sandbox.dragging ? 16 : 33;
+      if ((!state.sandbox.dragging && root.FinHubPerf && root.FinHubPerf.isScrolling()) || (now - lastDraw < minInterval)) {
+        state.sandbox.rafId = requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min(0.08, (now - state.sandbox.lastTs) / 1000);
       state.sandbox.lastTs = now;
+      lastDraw = now;
       state.sandbox.tNorm = (state.sandbox.tNorm + dt / 9.0) % 1;
       if (state.sandbox.replayActive) {
         state.sandbox.replayProgress += dt * 0.14;
@@ -915,17 +953,30 @@
       paintSandboxFrame();
       state.sandbox.rafId = requestAnimationFrame(tick);
     }
+    if (root.FinHubPerf && typeof root.FinHubPerf.observeVisibility === 'function') {
+      state.sandbox.visObs = root.FinHubPerf.observeVisibility(canvas, (vis) => {
+        if (vis && state.activeView === 'sandbox3d' && !state.sandbox.rafId) {
+          state.sandbox.lastTs = performance.now();
+          lastDraw = 0;
+          state.sandbox.rafId = requestAnimationFrame(tick);
+        } else if (!vis && state.sandbox.rafId) {
+          cancelAnimationFrame(state.sandbox.rafId);
+          state.sandbox.rafId = 0;
+        }
+      });
+    }
     paintSandboxFrame();
-    state.sandbox.rafId = requestAnimationFrame(tick);
+    if (!state.sandbox.visObs || state.sandbox.visObs.isVisible()) {
+      state.sandbox.rafId = requestAnimationFrame(tick);
+    }
   }
 
   function paintSandboxFrame() {
     const canvas = document.getElementById('fa-sandbox3d-canvas');
     if (!canvas || !root.FinHubFlightSandbox3D) return;
-    const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = Math.max(320, Math.round(rect.width || 960));
-    const H = Math.max(320, Math.round(rect.height || 540));
+    const W = state.sandbox.cachedW || 960;
+    const H = state.sandbox.cachedH || 540;
     if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
@@ -1002,12 +1053,11 @@
     }
     if (!themeObserver && typeof MutationObserver !== 'undefined' && document.body) {
       themeObserver = new MutationObserver(() => {
-        if (!state.themeOverride) {
-          const next = detectHostTheme();
-          if (next !== state.theme) {
-            state.theme = next;
-            render();
-          }
+        const next = detectHostTheme();
+        state.themeOverride = false;
+        if (next !== state.theme) {
+          state.theme = next;
+          render();
         }
       });
       themeObserver.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });

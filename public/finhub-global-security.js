@@ -7,11 +7,20 @@
 
   const STORAGE_THEME_KEY = 'finhub_security_theme_v1';
 
+  function detectSiteTheme() {
+    if (typeof window !== 'undefined' && window.FinHubPerf && typeof window.FinHubPerf.isDarkTheme === 'function') {
+      return window.FinHubPerf.isDarkTheme() ? 'dark' : 'light';
+    }
+    const b = typeof document !== 'undefined' ? document.body : null;
+    const t = b && b.getAttribute('data-theme');
+    return (t === 'evening' || t === 'wallstreet' || t === 'obsidian') ? 'dark' : 'light';
+  }
+
   const state = {
     initialized: false,
     loading: false,
     aiLoading: false,
-    theme: (typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_THEME_KEY)) || 'dark',
+    theme: detectSiteTheme(),
     mapViewMode: '3d', // '3d' (6-layer animated relief sandbox) | '2d' (clickable real-geo SVG)
     stagePlaying: true,
     stageDragPitch: 0,
@@ -43,12 +52,17 @@
 
   let stageRafId = null;
   let stageStartMs = 0;
+  let stageVisObs = null;
 
   function stopStageLoop() {
     if (stageRafId && typeof cancelAnimationFrame === 'function') {
       cancelAnimationFrame(stageRafId);
     }
     stageRafId = null;
+    if (stageVisObs) {
+      stageVisObs.disconnect();
+      stageVisObs = null;
+    }
   }
 
   function mount3DStageCanvas() {
@@ -112,15 +126,39 @@
 
     drawFrame();
     if (state.stagePlaying && typeof requestAnimationFrame === 'function') {
-      const tick = () => {
+      let lastDraw = 0;
+      const tick = (now) => {
         if (state.mapViewMode !== '3d' || !state.stagePlaying || document.getElementById('fh-sec-3d-canvas') !== canvas) {
           stageRafId = null;
           return;
         }
+        if (stageVisObs && !stageVisObs.isVisible()) {
+          stageRafId = null;
+          return;
+        }
+        const minInterval = dragging ? 16 : 33;
+        if ((!dragging && window.FinHubPerf && window.FinHubPerf.isScrolling()) || (now - lastDraw < minInterval)) {
+          stageRafId = requestAnimationFrame(tick);
+          return;
+        }
+        lastDraw = now;
         drawFrame();
         stageRafId = requestAnimationFrame(tick);
       };
-      stageRafId = requestAnimationFrame(tick);
+      if (window.FinHubPerf && typeof window.FinHubPerf.observeVisibility === 'function') {
+        stageVisObs = window.FinHubPerf.observeVisibility(canvas, (vis) => {
+          if (vis && state.mapViewMode === '3d' && state.stagePlaying && !stageRafId && document.getElementById('fh-sec-3d-canvas') === canvas) {
+            lastDraw = 0;
+            stageRafId = requestAnimationFrame(tick);
+          } else if (!vis && stageRafId && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(stageRafId);
+            stageRafId = null;
+          }
+        });
+      }
+      if (!stageVisObs || stageVisObs.isVisible()) {
+        stageRafId = requestAnimationFrame(tick);
+      }
     }
   }
 
@@ -299,6 +337,13 @@
         if (e.key === 'Escape' && state.activeFleetDossier) {
           state.activeFleetDossier = null;
           state.dossierHighlightHull = null;
+          render();
+        }
+      });
+      window.addEventListener('finhub:themechange', (e) => {
+        const nextTheme = e && e.detail && e.detail.isDark ? 'dark' : 'light';
+        if (state.theme !== nextTheme) {
+          state.theme = nextTheme;
           render();
         }
       });
