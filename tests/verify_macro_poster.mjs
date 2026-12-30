@@ -137,9 +137,82 @@ for (const sc of scopeCases) {
   }
 }
 
-if (failures.length) {
-  console.error('LAYOUT AUDIT FAILURES:', JSON.stringify(failures, null, 2));
-  assert.fail(`Found ${failures.length} layout audit failures across ${combos + scopeCombos} combinations`);
+let cnyCombos = 0;
+const capturedTexts = [];
+const origFillText = createMockCanvas().getContext().fillText;
+function createCaptureCanvas() {
+  const ctx = {
+    font: '16px sans-serif', fillStyle: '#000', strokeStyle: '#000', lineWidth: 1,
+    textAlign: 'left', textBaseline: 'alphabetic',
+    setTransform() {}, fillRect() {}, strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
+    arc() {}, arcTo() {}, closePath() {}, stroke() {}, fill() {}, clip() {}, save() {}, restore() {},
+    setLineDash() {}, drawImage() {},
+    fillText(txt) { capturedTexts.push(String(txt)); },
+    measureText(str) {
+      const m = String(this.font || '').match(/(\d+(?:\.\d+)?)px/);
+      const fsPx = m ? parseFloat(m[1]) : 16;
+      let w = 0;
+      for (const ch of Array.from(String(str || ''))) {
+        w += /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(ch) ? fsPx * 1.02 : fsPx * 0.58;
+      }
+      return { width: w };
+    }
+  };
+  return { width: 0, height: 0, getContext() { return ctx; } };
 }
 
-console.log('verify_macro_poster PASS', { combosAudited: combos, scopeCombosAudited: scopeCombos, layouts: MP.LAYOUTS.length, formats: MP.FORMATS.length, zeroDefects: true });
+MP.updateField('currency', 'CNY', true);
+const cnyBundle = Object.assign({}, bundle, { usdCnyRate: 7.2410 });
+
+for (const lay of MP.LAYOUTS) {
+  for (const fmt of MP.FORMATS) {
+    MP.updateField('layout', lay.id, true);
+    MP.updateField('format', fmt.id, true);
+    const canvas = createMockCanvas();
+    const audit = MP.drawPosterCanvas(canvas, null, cnyBundle);
+    cnyCombos += 1;
+    assert.ok(MP.getPosterFilenameSlug().endsWith('-RMB'), `CNY slug missing -RMB: ${MP.getPosterFilenameSlug()}`);
+    if (!audit.ok) {
+      failures.push({
+        combo: `[CNY] ${lay.id}@${fmt.id}`,
+        hOverflows: audit.hOverflows,
+        footerOverlaps: audit.footerOverlaps,
+        textCollisions: audit.textCollisions
+      });
+    }
+  }
+}
+
+for (const sc of scopeCases) {
+  MP.updateField('layout', 'region_country_gdp', true);
+  MP.updateField('scopeType', sc.scopeType, true);
+  if (sc.scopeIso3) MP.updateField('scopeIso3', sc.scopeIso3, true);
+  if (sc.scopeRegion) MP.updateField('scopeRegion', sc.scopeRegion, true);
+  MP.updateField('scopeYearIdx', 10, true);
+  for (const fmt of MP.FORMATS) {
+    MP.updateField('format', fmt.id, true);
+    const canvas = sc.scopeIso3 === 'LUX' && fmt.id === 'xhs_34' ? createCaptureCanvas() : createMockCanvas();
+    const audit = MP.drawPosterCanvas(canvas, null, cnyBundle);
+    cnyCombos += 1;
+    assert.ok(MP.getPosterFilenameSlug().endsWith('-RMB'), `CNY scope slug missing -RMB: ${MP.getPosterFilenameSlug()}`);
+    if (!audit.ok) {
+      failures.push({
+        combo: `[CNY] region_country_gdp(${sc.label})@${fmt.id}`,
+        hOverflows: audit.hOverflows,
+        footerOverlaps: audit.footerOverlaps,
+        textCollisions: audit.textCollisions
+      });
+    }
+  }
+}
+
+// Verify Luxembourg 2026E USD->CNY conversion (147066 * 7.2410 = 1,064,905)
+assert.ok(capturedTexts.some((t) => t.includes('¥1,064,905')), 'Expected LUX 2026E RMB per-capita ¥1,064,905 in rendered output');
+assert.ok(capturedTexts.some((t) => t.includes('人民币计价')), 'Expected RMB currency note in subtitle');
+
+if (failures.length) {
+  console.error('LAYOUT AUDIT FAILURES:', JSON.stringify(failures, null, 2));
+  assert.fail(`Found ${failures.length} layout audit failures across ${combos + scopeCombos + cnyCombos} combinations`);
+}
+
+console.log('verify_macro_poster PASS', { combosAudited: combos, scopeCombosAudited: scopeCombos, cnyCombosAudited: cnyCombos, layouts: MP.LAYOUTS.length, formats: MP.FORMATS.length, zeroDefects: true });

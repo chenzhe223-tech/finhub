@@ -41,9 +41,14 @@
     slate: { bg: '#F3F5F8', card: '#FFFFFF', soft: '#E8ECF2', ink: '#17202B', sub: '#4E5B6B', muted: '#778494', border: '#D5DCE5', accent: '#2B4C7E', accentSoft: 'rgba(43,76,126,0.10)', bmBg: '#FDF6E3', bmLine: '#D4AF37', blue: '#2B4C7E', coral: '#E07A5F', mfg: '#C85A3F', sage: '#6B9E78' }
   };
 
+  const DEFAULT_USD_CNY = 7.2410;
+
   const mpState = {
     layout: 'macro_panorama',
     format: 'xhs_34',
+    currency: 'USD',          // 'USD' | 'CNY'
+    usdCnyRate: DEFAULT_USD_CNY,
+    usdCnyManual: false,
     scopeType: 'region',      // 'region' | 'country'
     scopeRegion: 'apac',      // 'all' | 'apac' | 'europe' | 'americas' | 'mea'
     scopeIso3: 'LUX',         // ISO3 key in macro-dashboard.json
@@ -58,6 +63,23 @@
     cityLimit: 12,
     lastAudit: null
   };
+
+  function isCny() {
+    return mpState.currency === 'CNY';
+  }
+
+  function getFxRate() {
+    const r = Number(mpState.usdCnyRate);
+    return Number.isFinite(r) && r > 0 ? r : DEFAULT_USD_CNY;
+  }
+
+  function syncLiveFxRate(bundle) {
+    if (mpState.usdCnyManual) return;
+    const candidate = Number(bundle && bundle.usdCnyRate);
+    if (Number.isFinite(candidate) && candidate > 0) {
+      mpState.usdCnyRate = candidate;
+    }
+  }
 
   let qrImg = null;
   let qrLoaded = false;
@@ -176,13 +198,15 @@
     if (!dashData && mpState.layout === 'region_country_gdp') {
       ensureMacroDashLoaded();
     }
+    syncLiveFxRate(b);
     return {
       GLOBAL_GDP_TOTAL: Array.isArray(b.GLOBAL_GDP_TOTAL) ? b.GLOBAL_GDP_TOTAL : [76.5, 81.4, 86.5, 87.8, 85.2, 97.1, 100.9, 105.4, 110.1, 115.2, 120.5],
       MACRO_GDP_10Y: Array.isArray(b.MACRO_GDP_10Y) ? b.MACRO_GDP_10Y : [],
       MACRO_PPP_DATA: Array.isArray(b.MACRO_PPP_DATA) ? b.MACRO_PPP_DATA : [],
       GLOBAL_CITIES: Array.isArray(b.GLOBAL_CITIES) ? b.GLOBAL_CITIES : [],
       developedData: devData,
-      macroDashboard: dashData
+      macroDashboard: dashData,
+      usdCnyRate: getFxRate()
     };
   }
 
@@ -428,9 +452,9 @@
     const cnPpp = data.MACRO_PPP_DATA.find((c) => c.code === 'CN')?.totPpp || 38.5;
 
     const kpis = [
-      { label: '全球名义 GDP (2026E)', val: `$${gdpTot.toFixed(1)}T`, sub: 'IMF WEO 现价美元预测' },
-      { label: '美国 / 中国名义体量', val: `$${usNom.toFixed(1)}T / $${cnNom.toFixed(1)}T`, sub: '中美合计占全球逾 43%' },
-      { label: '中国购买力平价 (PPP)', val: `$${cnPpp.toFixed(1)}T`, sub: 'PPP 口径稳居世界首位' },
+      { label: '全球名义 GDP (2026E)', val: fmtGdpT(gdpTot), sub: isCny() ? `按 1 USD≈¥${getFxRate().toFixed(4)} 折算` : 'IMF WEO 现价美元预测' },
+      { label: '美国 / 中国名义体量', val: `${fmtGdpT(usNom)} / ${fmtGdpT(cnNom)}`, sub: '中美合计占全球逾 43%' },
+      { label: '中国购买力平价 (PPP)', val: fmtGdpT(cnPpp), sub: 'PPP 口径稳居世界首位' },
       { label: 'IMF 发达经济体覆盖', val: '41 经济体', sub: '含三产结构与 170 全球品牌' }
     ];
 
@@ -482,7 +506,7 @@
 
     ctx.fillStyle = pal.ink;
     ctx.font = '700 18px "Segoe UI", "PingFang SC", sans-serif';
-    drawTextSafe(ctx, auditor, '前五大经济体名义 GDP 十年走势 (2016–2026E · 万亿美元)', padX + 20, chartTop + 34, lineBoxW - 40, { size: 18, group: 'line', label: 'line_title' });
+    drawTextSafe(ctx, auditor, isCny() ? '前五大经济体名义 GDP 十年走势 (2016–2026E · 万亿人民币)' : '前五大经济体名义 GDP 十年走势 (2016–2026E · 万亿美元)', padX + 20, chartTop + 34, lineBoxW - 40, { size: 18, group: 'line', label: 'line_title' });
 
     const top5 = data.MACRO_GDP_10Y.slice(0, 5);
     const pL = padX + 58;
@@ -504,7 +528,7 @@
       ctx.setLineDash([]);
       ctx.fillStyle = pal.muted;
       ctx.font = '600 12px monospace';
-      drawTextSafe(ctx, auditor, `$${v}T`, pL - 8, yy + 4, 46, { align: 'right', size: 12, group: 'yaxis', label: `y_${v}` });
+      drawTextSafe(ctx, auditor, isCny() ? `¥${Math.round(v * getFxRate())}万` : `$${v}T`, pL - 8, yy + 4, 48, { align: 'right', size: 12, group: 'yaxis', label: `y_${v}` });
     });
 
     ['2016', '2018', '2020', '2022', '2024', '2026E'].forEach((yr, idx) => {
@@ -553,8 +577,8 @@
 
     endLabels.forEach((item, idx) => {
       ctx.fillStyle = item.c.color || pal.blue;
-      ctx.font = '700 13px "Segoe UI", "PingFang SC", monospace';
-      drawTextSafe(ctx, auditor, `${item.c.zh} $${item.lastV.toFixed(1)}T`, pR + 10, item.y + 4, 130, { size: 13, group: 'line_lbl', label: `lbl_${idx}` });
+      ctx.font = '700 12.5px "Segoe UI", "PingFang SC", monospace';
+      drawTextSafe(ctx, auditor, `${item.c.zh} ${fmtGdpT(item.lastV)}`, pR + 10, item.y + 4, 132, { size: 12.5, group: 'line_lbl', label: `lbl_${idx}` });
     });
 
     // Right / Bottom: Core cities Top 5/6
@@ -596,8 +620,8 @@
       ctx.fill();
 
       ctx.fillStyle = pal.ink;
-      ctx.font = '700 14px monospace';
-      drawTextSafe(ctx, auditor, `$${ct.gdpB}B`, cityX + cityW - 18, ry + 4, valW, { align: 'right', size: 14, group: 'city_val', label: `cv_${i}` });
+      ctx.font = '700 13px monospace';
+      drawTextSafe(ctx, auditor, fmtGdpB(ct.gdpB), cityX + cityW - 18, ry + 4, valW + 12, { align: 'right', size: 13, group: 'city_val', label: `cv_${i}` });
     });
   }
 
@@ -660,7 +684,7 @@
     ctx.fillStyle = pal.muted;
     ctx.font = '700 12.5px "Segoe UI", "PingFang SC", sans-serif';
     drawTextSafe(ctx, auditor, '经济体', padX + 20, hdY, nameColW, { size: 12.5, group: 'ppp_th', label: 'th_name' });
-    drawTextSafe(ctx, auditor, isPc ? '双轨对比（美元 / 国际元）' : '双轨对比（万亿美元）', barX, hdY, barMaxW, { size: 12.5, group: 'ppp_th', label: 'th_bar' });
+    drawTextSafe(ctx, auditor, isPc ? (isCny() ? '双轨对比（人民币元/人）' : '双轨对比（美元 / 国际元）') : (isCny() ? '双轨对比（万亿人民币）' : '双轨对比（万亿美元）'), barX, hdY, barMaxW, { size: 12.5, group: 'ppp_th', label: 'th_bar' });
     drawTextSafe(ctx, auditor, '名义 / PPP (倍率)', W - padX - 20, hdY, rightColW, { align: 'right', size: 12.5, group: 'ppp_th', label: 'th_val' });
 
     rows.forEach((r, idx) => {
@@ -694,8 +718,8 @@
 
       const ratio = nom > 0 ? (ppp / nom).toFixed(2) : '1.00';
       const valTxt = isPc
-        ? `$${Math.round(nom / 1000)}k / $${Math.round(ppp / 1000)}k (${ratio}×)`
-        : `$${nom.toFixed(1)}T / $${ppp.toFixed(1)}T (${ratio}×)`;
+        ? `${fmtPcK(nom)} / ${fmtPcK(ppp)} (${ratio}×)`
+        : `${fmtGdpT(nom)} / ${fmtGdpT(ppp)} (${ratio}×)`;
       ctx.fillStyle = isCn ? pal.accent : pal.sub;
       ctx.font = `${isCn ? '800' : '600'} 13px monospace`;
       drawTextSafe(ctx, auditor, valTxt, W - padX - 20, midY + 5, rightColW - 8, { align: 'right', size: 13, group: 'ppp_val', label: `pv_${idx}` });
@@ -716,7 +740,7 @@
 
     ctx.fillStyle = pal.ink;
     ctx.font = '700 16px "Segoe UI", "PingFang SC", sans-serif';
-    drawTextSafe(ctx, auditor, '全球核心城市市域 GDP 同口径排名 (亿美元 · 含人均产值)', padX + 18, bodyTop + 31, innerW - 290, { size: 16, group: 'ct_hd', label: 'ct_h' });
+    drawTextSafe(ctx, auditor, isCny() ? '全球核心城市市域 GDP 同口径排名 (人民币 · 含人均产值)' : '全球核心城市市域 GDP 同口径排名 (亿美元 · 含人均产值)', padX + 18, bodyTop + 31, innerW - 290, { size: 16, group: 'ct_hd', label: 'ct_h' });
 
     const lx = W - padX - 260;
     [['北美', pal.blue, 0], ['中国', pal.coral, 80], ['欧亚太', pal.sage, 160]].forEach(([lbl, col, dx]) => {
@@ -782,7 +806,7 @@
         drawTextSafe(ctx, auditor, ct.zhTag, barX + 10, midY + 4, fillW - 18, { size: 11, group: 'ct_tag', label: `ctag_${idx}` });
       }
 
-      const valStr = `$${ct.gdpB}B · $${(ct.pc / 1000).toFixed(1)}k`;
+      const valStr = `${fmtGdpB(ct.gdpB)} · ${fmtPcK(ct.pc)}`;
       ctx.fillStyle = isCn ? pal.accent : pal.ink;
       ctx.font = '700 13.5px monospace';
       drawTextSafe(ctx, auditor, valStr, W - padX - 20, midY + 5, rightW - 10, { align: 'right', size: 13.5, group: 'ct_v', label: `ctv_${idx}` });
@@ -1033,7 +1057,7 @@
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = `800 ${isWide ? 36 : 32}px "Georgia", "PingFang SC", serif`;
-    drawTextSafe(ctx, auditor, '全球 $120.5T 经济版图：谁在增长，谁握护城河？', padX + 24, bodyTop + (heroH < 160 ? 84 : 94), innerW - 48, { size: 32, group: 'cov_h', label: 'ch_t' });
+    drawTextSafe(ctx, auditor, `全球 ${fmtGdpT(120.5)} 经济版图：谁在增长，谁握护城河？`, padX + 24, bodyTop + (heroH < 160 ? 84 : 94), innerW - 48, { size: 32, group: 'cov_h', label: 'ch_t' });
 
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
     ctx.font = '500 17px "Segoe UI", "PingFang SC", sans-serif';
@@ -1046,9 +1070,9 @@
     const cw = (innerW - gap * (cols - 1)) / cols;
     const ch = isWide ? 185 : Math.min(182, (bodyBottom - gridTop - 160) / 2 - 8);
     const highlights = [
-      { k: '01 · 经济总盘', v: '$120.5T', d: '美 $31.4T · 中 $20.5T，德印日争夺全球第三至第五' },
-      { k: '02 · 购买力平价', v: '1.98×', d: '中国 PPP 总量达 $38.5T，卢森堡/新加坡人均领跑' },
-      { k: '03 · 超级城市群', v: '纽约 $1.35T', d: '纽约/东京/上海/伦敦领衔，中美欧亚多极引擎分化' },
+      { k: '01 · 经济总盘', v: fmtGdpT(120.5), d: `美 ${fmtGdpT(31.4)} · 中 ${fmtGdpT(20.5)}，德印日争夺全球第三至第五` },
+      { k: '02 · 购买力平价', v: '1.98×', d: `中国 PPP 总量达 ${fmtGdpT(38.5)}，卢森堡/新加坡人均领跑` },
+      { k: '03 · 超级城市群', v: `纽约 ${fmtGdpT(1.354)}`, d: '纽约/东京/上海/伦敦领衔，中美欧亚多极引擎分化' },
       { k: '04 · 发达体护城河', v: '75%+ 服务业', d: '美抓AI金融、荷台韩卡位芯片、法瑞握顶奢与原研药' }
     ];
 
@@ -1157,10 +1181,11 @@
 
   function resolveDynamicTitleSub(data) {
     const lay = getLayoutMeta(mpState.layout);
+    const fxNote = isCny() ? ` · 人民币计价 (1 USD≈¥${getFxRate().toFixed(4)})` : '';
     if (mpState.layout !== 'region_country_gdp') {
       return {
         title: (mpState.customTitle || '').trim() || lay.defaultTitle,
-        subtitle: (mpState.customSubtitle || '').trim() || lay.defaultSub
+        subtitle: (mpState.customSubtitle || '').trim() || `${lay.defaultSub}${fxNote}`
       };
     }
     const store = buildScopeDict(data);
@@ -1174,13 +1199,13 @@
         const reg = getRegionMeta(c.region);
         const candidate = `${c.zh}人均GDP与十年走势`;
         autoTitle = unicodeLen(candidate) <= 20 ? candidate : `${c.zh}人均GDP专卡`;
-        autoSub = `${c.en} (${c.iso3}) · ${reg.zh} · ${yLbl} 名义与 PPP 双轨及同区对标`;
+        autoSub = `${c.en} (${c.iso3}) · ${reg.zh} · ${yLbl} 名义与 PPP 双轨${fxNote}`;
       }
     } else {
       const reg = getRegionMeta(mpState.scopeRegion);
       const count = Object.values(store.countries).filter((c) => reg.id === 'all' || c.region === reg.id).length;
       autoTitle = reg.titleZh;
-      autoSub = `${reg.en} · ${yLbl} · 覆盖 ${count} 个主要经济体 GDP 总盘与人均双轨`;
+      autoSub = `${reg.en} · ${yLbl} · 覆盖 ${count} 国 GDP 总盘与人均双轨${fxNote}`;
     }
     return {
       title: (mpState.customTitle || '').trim() || autoTitle,
@@ -1190,21 +1215,40 @@
 
   function fmtGdpT(val) {
     const v = Number(val) || 0;
+    if (isCny()) {
+      const wy = v * getFxRate(); // 万亿人民币
+      if (wy >= 10) return `¥${wy.toFixed(1)}万亿`;
+      if (wy >= 1) return `¥${wy.toFixed(2)}万亿`;
+      const yi = wy * 10000;
+      return yi >= 100 ? `¥${Math.round(yi).toLocaleString('en-US')}亿` : `¥${yi.toFixed(1)}亿`;
+    }
     if (v >= 10) return `$${v.toFixed(1)}T`;
     if (v >= 1) return `$${v.toFixed(2)}T`;
     if (v >= 0.1) return `$${(v * 1000).toFixed(0)}B`;
     return `$${(v * 1000).toFixed(1)}B`;
   }
 
+  function fmtGdpB(valB) {
+    return fmtGdpT((Number(valB) || 0) / 1000);
+  }
+
   function fmtPc(val) {
-    const v = Math.round(Number(val) || 0);
-    return `$${v.toLocaleString('en-US')}`;
+    const raw = Number(val) || 0;
+    if (isCny()) {
+      return `¥${Math.round(raw * getFxRate()).toLocaleString('en-US')}`;
+    }
+    return `$${Math.round(raw).toLocaleString('en-US')}`;
   }
 
   function fmtPcK(val) {
-    const v = Number(val) || 0;
-    if (v >= 10000) return `$${(v / 1000).toFixed(1)}k`;
-    return `$${Math.round(v).toLocaleString('en-US')}`;
+    const raw = Number(val) || 0;
+    if (isCny()) {
+      const cny = raw * getFxRate();
+      if (cny >= 10000) return `¥${(cny / 10000).toFixed(1)}万`;
+      return `¥${Math.round(cny).toLocaleString('en-US')}`;
+    }
+    if (raw >= 10000) return `$${(raw / 1000).toFixed(1)}k`;
+    return `$${Math.round(raw).toLocaleString('en-US')}`;
   }
 
   function drawCountryGdpCard(ctx, pal, W, bodyTop, bodyBottom, padX, store, yIdx, auditor) {
@@ -1285,7 +1329,7 @@
 
     ctx.fillStyle = pal.ink;
     ctx.font = '700 17px "Segoe UI", "PingFang SC", sans-serif';
-    drawTextSafe(ctx, auditor, `${c.zh} 人均 GDP 十年走势 (2016–2026E · 美元/国际元)`, padX + 20, mainTop + 32, trW - 190, { size: 17, group: 'ctr', label: 'ctr_t' });
+    drawTextSafe(ctx, auditor, isCny() ? `${c.zh} 人均 GDP 十年走势 (2016–2026E · 人民币元)` : `${c.zh} 人均 GDP 十年走势 (2016–2026E · 美元/国际元)`, padX + 20, mainTop + 32, trW - 190, { size: 17, group: 'ctr', label: 'ctr_t' });
 
     // Legend top-right of trend card
     const lgX = padX + trW - 166;
@@ -1727,6 +1771,20 @@
     panel.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:6px;">
+            <span>计价货币 (汇率折算)</span>
+            ${isCny() ? `<span class="mono" style="font-size:11px;color:var(--accent-gold);">1 USD ≈ ¥${getFxRate().toFixed(4)}</span>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="btn-mini" style="flex:1;${!isCny() ? 'background:var(--border-strong);color:var(--bg-card);font-weight:700;' : ''}"
+              onclick="FinHubMacroPoster.updateField('currency','USD')">$ 美元 (USD)</button>
+            <button type="button" class="btn-mini" style="flex:1;${isCny() ? 'background:var(--accent-gold);color:#fff;border-color:var(--accent-gold);font-weight:700;' : ''}"
+              onclick="FinHubMacroPoster.updateField('currency','CNY')">¥ 人民币 (RMB)</button>
+            ${isCny() ? `<input type="number" step="0.01" min="1" max="20" class="inp mono" style="width:82px;padding:4px 6px;font-size:11.5px;" value="${esc(getFxRate().toFixed(4))}" title="USD/CNY 折算汇率" oninput="FinHubMacroPoster.setUsdCnyRate(this.value)" />` : ''}
+          </div>
+        </div>
+
+        <div>
           <div style="font-size:12px;font-weight:700;margin-bottom:6px;">1. 选择世界宏观子模块版式 (7 套)</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
             ${LAYOUTS.map((l) => `
@@ -1881,14 +1939,22 @@
         renderPosterControls();
       }
     },
+    setUsdCnyRate(val) {
+      const r = Number(val);
+      if (!Number.isFinite(r) || r <= 0) return;
+      mpState.usdCnyRate = r;
+      mpState.usdCnyManual = true;
+      scheduleRedraw(120);
+    },
     renderPosterControls,
     drawPosterCanvas,
     getPosterFilenameSlug() {
+      const curTag = isCny() ? '-RMB' : '';
       if (mpState.layout === 'region_country_gdp') {
         const tag = mpState.scopeType === 'country' ? mpState.scopeIso3 : `REG-${mpState.scopeRegion.toUpperCase()}`;
-        return `WORLD-MACRO-${tag}-${mpState.format.toUpperCase()}`;
+        return `WORLD-MACRO-${tag}-${mpState.format.toUpperCase()}${curTag}`;
       }
-      return `WORLD-MACRO-${mpState.layout.toUpperCase()}-${mpState.format.toUpperCase()}`;
+      return `WORLD-MACRO-${mpState.layout.toUpperCase()}-${mpState.format.toUpperCase()}${curTag}`;
     },
     getState: () => mpState
   };
