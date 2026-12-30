@@ -30,15 +30,19 @@
     customBgImage: null,
     customBgName: '',
     keepForegroundAircraft: true,
-    // 3D Sandbox state
+    // 3D Sandbox state (V2 Three-Layer Offscreen Baking + Smart Viewport)
     sandbox: {
+      viewMode: 'smart', // 'smart' | 'global'
       centerLon: 105,
-      camera: { yaw: 11, pitch: 48, zoom: 1.24 },
+      camera: { yaw: 0, pitch: 40, zoom: 1.0 },
+      animPlaying: true,
       dragging: false,
       dragStartX: 0,
       dragStartY: 0,
-      startYaw: 11,
-      startPitch: 48,
+      startYaw: 0,
+      startPitch: 40,
+      rebakeTimer: 0,
+      previewScale: 1,
       replayActive: false,
       replayProgress: 1,
       tNorm: 0,
@@ -455,41 +459,47 @@
     `;
   }
 
-  // ---------- Rendering: 3D Layered Relief Flight Track Sandbox ----------
-  function renderSandbox3DView(analytics) {
+  // ---------- Rendering: 3D Layered Relief Flight Track Sandbox (V2) ----------
+  function renderSandbox3DView() {
     const sb = state.sandbox;
+    const isSmart = sb.viewMode !== 'global';
     return `
       <div class="fa-card" style="padding:0;overflow:hidden;">
-        <div class="fa-sandbox-wrap">
+        <div class="fa-sandbox-wrap" data-fa-sb-theme="${esc(state.theme)}">
           <canvas id="fa-sandbox3d-canvas" class="fa-sandbox-canvas"></canvas>
-          <div class="fa-sandbox-hud">
+          <div id="fa-sandbox-tooltip" class="fa-sandbox-tooltip" hidden></div>
+          ${sb.replayActive ? `
+            <div class="fa-sandbox-replay-strip">
+              <span style="font-size:11.5px;font-weight:700;white-space:nowrap;">时间回放</span>
+              <input type="range" min="1" max="100" value="${Math.round(sb.replayProgress * 100)}" style="flex:1;accent-color:var(--fa-gold);" oninput="window.FinHubFlightArchive.seekReplay(this.value)" />
+              <span id="fa-replay-date" class="fa-num" style="font-size:11.5px;font-weight:700;min-width:80px;text-align:right;">—</span>
+            </div>` : ''}
+          <div class="fa-sandbox-hud-float">
             <div class="fa-legend-pills">
-              <span><i class="fa-dot" style="background:var(--fa-gold)"></i>国际及港澳航线</span>
-              <span><i class="fa-dot" style="background:var(--fa-accent)"></i>中国内地航线</span>
-              <span><i class="fa-dot" style="background:#C084FC"></i>待出行航线</span>
-              <span class="fa-card-sub">拖拽旋转 · 滚轮缩放 · 点击机场针脚查看起降记录</span>
+              <span><i class="fa-dot fa-dot-intl"></i>国际及港澳</span>
+              <span><i class="fa-dot fa-dot-dom"></i>中国内地</span>
+              <span><i class="fa-dot fa-dot-hub"></i>枢纽节点</span>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-              <div class="fa-seg">
-                <button class="${sb.centerLon === 105 ? 'active' : ''}" onclick="window.FinHubFlightArchive.setSandboxCenter(105)">中国 105°E</button>
-                <button class="${sb.centerLon === 0 ? 'active' : ''}" onclick="window.FinHubFlightArchive.setSandboxCenter(0)">世界标准 0°</button>
-              </div>
-              <button class="fa-btn sm ${sb.replayActive ? 'active' : ''}" onclick="window.FinHubFlightArchive.toggleReplay()">
-                ${sb.replayActive ? '停止时间回放' : '按时间回放'}
+            <div class="fa-sandbox-actions">
+              <button class="fa-hud-btn ${isSmart ? 'active' : ''}" onclick="window.FinHubFlightArchive.toggleSandboxViewMode()" title="在智能聚焦航区与全球全览之间切换">
+                ${isSmart ? '智能聚焦' : '全球全览'}
               </button>
-              <button class="fa-btn sm" onclick="window.FinHubFlightArchive.resetSandboxCamera()">重置视角</button>
-              <button class="fa-btn sm" onclick="window.FinHubFlightArchive.exportSandboxPng()">导出高清静图 PNG</button>
-              <button class="fa-btn sm primary" ${sb.exportingVideo ? 'disabled' : ''} onclick="window.FinHubFlightArchive.exportSandboxVideo()">
-                ${sb.exportingVideo ? '正在渲染循环视频…' : '导出 9 秒循环视频'}
+              ${!isSmart ? `
+                <button class="fa-hud-btn ${sb.centerLon === 105 ? 'active' : ''}" onclick="window.FinHubFlightArchive.setSandboxCenter(105)">105°E</button>
+                <button class="fa-hud-btn ${sb.centerLon === 0 ? 'active' : ''}" onclick="window.FinHubFlightArchive.setSandboxCenter(0)">0°</button>` : ''}
+              <button class="fa-hud-btn ${sb.replayActive ? 'active' : ''}" onclick="window.FinHubFlightArchive.toggleReplay()">
+                ${sb.replayActive ? '退出回放' : '时间轴回放'}
+              </button>
+              <button class="fa-hud-btn ${sb.animPlaying ? 'active' : ''}" onclick="window.FinHubFlightArchive.toggleSandboxPlay()">
+                ${sb.animPlaying ? '暂停' : '播放'}
+              </button>
+              <button class="fa-hud-btn" onclick="window.FinHubFlightArchive.resetSandboxCamera()" title="重置水平端正视角">重置</button>
+              <button class="fa-hud-btn" onclick="window.FinHubFlightArchive.exportSandboxPng()">导出静图 PNG</button>
+              <button class="fa-hud-btn primary" ${sb.exportingVideo ? 'disabled' : ''} onclick="window.FinHubFlightArchive.exportSandboxVideo()">
+                ${sb.exportingVideo ? '渲染中…' : '导出 8s 循环视频'}
               </button>
             </div>
           </div>
-          ${sb.replayActive ? `
-            <div style="padding:8px 14px;background:var(--fa-surface-2);border-top:1px solid var(--fa-border);display:flex;align-items:center;gap:12px;">
-              <span style="font-size:12px;font-weight:700;white-space:nowrap;">时间回放进度</span>
-              <input type="range" min="0" max="100" value="${Math.round(sb.replayProgress * 100)}" style="flex:1;accent-color:var(--fa-accent);" oninput="window.FinHubFlightArchive.seekReplay(this.value)" />
-              <span id="fa-replay-date" class="fa-num" style="font-size:12px;font-weight:700;min-width:86px;text-align:right;">—</span>
-            </div>` : ''}
         </div>
       </div>
     `;
@@ -893,6 +903,10 @@
       cancelAnimationFrame(state.sandbox.rafId);
       state.sandbox.rafId = 0;
     }
+    if (state.sandbox.rebakeTimer) {
+      clearTimeout(state.sandbox.rebakeTimer);
+      state.sandbox.rebakeTimer = 0;
+    }
     if (state.sandbox.visObs) {
       state.sandbox.visObs.disconnect();
       state.sandbox.visObs = null;
@@ -901,6 +915,17 @@
       state.sandbox.resizeObs.disconnect();
       state.sandbox.resizeObs = null;
     }
+  }
+
+  function scheduleSandboxRebake() {
+    if (state.sandbox.rebakeTimer) clearTimeout(state.sandbox.rebakeTimer);
+    state.sandbox.rebakeTimer = setTimeout(() => {
+      state.sandbox.rebakeTimer = 0;
+      const canvas = document.getElementById('fa-sandbox3d-canvas');
+      if (canvas) canvas.style.transform = '';
+      state.sandbox.previewScale = 1;
+      if (state.activeView === 'sandbox3d') paintSandboxFrame();
+    }, 120);
   }
 
   function startSandboxLoop() {
@@ -917,6 +942,7 @@
           const cr = entries[0].contentRect;
           if (cr.width > 0) state.sandbox.cachedW = Math.max(320, Math.round(cr.width));
           if (cr.height > 0) state.sandbox.cachedH = Math.max(320, Math.round(cr.height));
+          scheduleSandboxRebake();
         }
       });
       state.sandbox.resizeObs.observe(canvas);
@@ -930,22 +956,28 @@
     }
 
     state.sandbox.lastTs = performance.now();
-    let lastDraw = 0;
+    // 60fps dynamic layer loop (Layer 1 & 2 are offscreen-baked; per-frame cost < 1.5ms)
     function tick(now) {
       if (state.activeView !== 'sandbox3d') { stopSandboxLoop(); return; }
+      if (!state.sandbox.animPlaying && !state.sandbox.replayActive) {
+        state.sandbox.rafId = 0;
+        return;
+      }
       if (state.sandbox.visObs && !state.sandbox.visObs.isVisible()) {
         state.sandbox.rafId = 0;
         return;
       }
-      const minInterval = state.sandbox.dragging ? 16 : 33;
-      if ((!state.sandbox.dragging && root.FinHubPerf && root.FinHubPerf.isScrolling()) || (now - lastDraw < minInterval)) {
+      if (state.sandbox.dragging) {
+        // Pause canvas re-baking during drag for silky CSS transform feedback
+        state.sandbox.lastTs = now;
         state.sandbox.rafId = requestAnimationFrame(tick);
         return;
       }
-      const dt = Math.min(0.08, (now - state.sandbox.lastTs) / 1000);
+      const dt = Math.min(0.05, Math.max(0.001, (now - state.sandbox.lastTs) / 1000));
       state.sandbox.lastTs = now;
-      lastDraw = now;
-      state.sandbox.tNorm = (state.sandbox.tNorm + dt / 9.0) % 1;
+      if (state.sandbox.animPlaying) {
+        state.sandbox.tNorm = (state.sandbox.tNorm + dt / 8.0) % 1;
+      }
       if (state.sandbox.replayActive) {
         state.sandbox.replayProgress += dt * 0.14;
         if (state.sandbox.replayProgress > 1) state.sandbox.replayProgress = 0.02;
@@ -955,9 +987,8 @@
     }
     if (root.FinHubPerf && typeof root.FinHubPerf.observeVisibility === 'function') {
       state.sandbox.visObs = root.FinHubPerf.observeVisibility(canvas, (vis) => {
-        if (vis && state.activeView === 'sandbox3d' && !state.sandbox.rafId) {
+        if (vis && state.activeView === 'sandbox3d' && (state.sandbox.animPlaying || state.sandbox.replayActive) && !state.sandbox.rafId) {
           state.sandbox.lastTs = performance.now();
-          lastDraw = 0;
           state.sandbox.rafId = requestAnimationFrame(tick);
         } else if (!vis && state.sandbox.rafId) {
           cancelAnimationFrame(state.sandbox.rafId);
@@ -966,7 +997,7 @@
       });
     }
     paintSandboxFrame();
-    if (!state.sandbox.visObs || state.sandbox.visObs.isVisible()) {
+    if ((state.sandbox.animPlaying || state.sandbox.replayActive) && (!state.sandbox.visObs || state.sandbox.visObs.isVisible())) {
       state.sandbox.rafId = requestAnimationFrame(tick);
     }
   }
@@ -982,23 +1013,30 @@
       canvas.height = Math.round(H * dpr);
     }
     const ctx = canvas.getContext('2d');
-    ctx.save();
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const res = root.FinHubFlightSandbox3D.drawScene(ctx, W, H, getAnalytics(), {
       theme: state.theme,
+      viewMode: state.sandbox.viewMode,
       centerLon: state.sandbox.centerLon,
       camera: state.sandbox.camera,
       tNorm: state.sandbox.tNorm,
       replayActive: state.sandbox.replayActive,
       replayProgress: state.sandbox.replayProgress,
-      exportMode: false
+      exportMode: false,
+      useCache: true,
+      dpr
     });
-    ctx.restore();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     state.sandbox.hitPins = res.hitPins || [];
     if (state.sandbox.replayActive && res.replayDateLabel) {
       const lbl = document.getElementById('fa-replay-date');
       if (lbl) lbl.textContent = res.replayDateLabel;
     }
+  }
+
+  function hideSandboxTooltip() {
+    const tip = document.getElementById('fa-sandbox-tooltip');
+    if (tip) tip.hidden = true;
   }
 
   function bindSandboxEvents() {
@@ -1009,37 +1047,78 @@
     canvas.onpointerdown = (e) => {
       state.sandbox.dragging = true;
       moved = false;
+      hideSandboxTooltip();
       state.sandbox.dragStartX = e.clientX;
       state.sandbox.dragStartY = e.clientY;
       state.sandbox.startYaw = state.sandbox.camera.yaw;
       state.sandbox.startPitch = state.sandbox.camera.pitch;
+      if (state.sandbox.rebakeTimer) {
+        clearTimeout(state.sandbox.rebakeTimer);
+        state.sandbox.rebakeTimer = 0;
+      }
       canvas.setPointerCapture(e.pointerId);
     };
     canvas.onpointermove = (e) => {
-      if (!state.sandbox.dragging) return;
-      const dx = e.clientX - state.sandbox.dragStartX;
-      const dy = e.clientY - state.sandbox.dragStartY;
-      if (Math.hypot(dx, dy) > 4) moved = true;
-      state.sandbox.camera.yaw = Math.max(-32, Math.min(32, state.sandbox.startYaw + dx * 0.14));
-      state.sandbox.camera.pitch = Math.max(26, Math.min(56, state.sandbox.startPitch + dy * 0.12));
+      if (state.sandbox.dragging) {
+        const dx = e.clientX - state.sandbox.dragStartX;
+        const dy = e.clientY - state.sandbox.dragStartY;
+        if (Math.hypot(dx, dy) > 4) moved = true;
+        const nextYaw = Math.max(-28, Math.min(28, state.sandbox.startYaw + dx * 0.12));
+        const nextPitch = Math.max(32, Math.min(56, state.sandbox.startPitch + dy * 0.10));
+        state.sandbox.camera.yaw = nextYaw;
+        state.sandbox.camera.pitch = nextPitch;
+        // Zero-bake instant CSS transform preview while dragging
+        const dYaw = (nextYaw - state.sandbox.startYaw) * 0.45;
+        const dPitch = (state.sandbox.startPitch - nextPitch) * 0.45;
+        canvas.style.transform = `perspective(1200px) rotateY(${dYaw.toFixed(2)}deg) rotateX(${dPitch.toFixed(2)}deg) scale(${state.sandbox.previewScale.toFixed(3)})`;
+        return;
+      }
+      // Hover airport pin tooltip
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const hit = (state.sandbox.hitPins || []).find((p) => Math.hypot(p.x - x, p.y - y) <= p.r + 3);
+      const tip = document.getElementById('fa-sandbox-tooltip');
+      if (hit && hit.airport && tip) {
+        const ap = hit.airport;
+        canvas.style.cursor = 'pointer';
+        tip.innerHTML = `<strong>${esc(ap.city || ap.name || ap.iata)} · ${esc(ap.iata)}</strong><span>${ap.visits || ap.count || 0} 次起降 · 点击查看明细</span>`;
+        tip.style.left = `${Math.min(Math.max(12, x + 12), Math.max(12, rect.width - 190))}px`;
+        tip.style.top = `${Math.max(12, y - 44)}px`;
+        tip.hidden = false;
+      } else {
+        canvas.style.cursor = 'grab';
+        hideSandboxTooltip();
+      }
     };
+    canvas.onpointerleave = () => hideSandboxTooltip();
     canvas.onpointerup = (e) => {
+      if (!state.sandbox.dragging) return;
       state.sandbox.dragging = false;
       if (!moved) {
         const rect = canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        const hit = (state.sandbox.hitPins || []).find((p) => Math.hypot(p.x - x, p.y - y) <= p.r);
+        const hit = (state.sandbox.hitPins || []).find((p) => Math.hypot(p.x - x, p.y - y) <= p.r + 3);
         if (hit && hit.airport) {
           state.airportDrawerKey = hit.airport.key;
           render();
+          return;
         }
       }
+      // Debounce high-DPI re-bake 120ms after release
+      scheduleSandboxRebake();
     };
     canvas.onwheel = (e) => {
       e.preventDefault();
+      hideSandboxTooltip();
+      const prevZoom = state.sandbox.camera.zoom || 1;
       const delta = e.deltaY > 0 ? -0.09 : 0.09;
-      state.sandbox.camera.zoom = Math.max(0.75, Math.min(2.2, state.sandbox.camera.zoom + delta));
+      const nextZoom = Math.max(0.78, Math.min(2.2, prevZoom + delta));
+      state.sandbox.camera.zoom = nextZoom;
+      state.sandbox.previewScale = Math.max(0.85, Math.min(1.22, state.sandbox.previewScale * (nextZoom / prevZoom)));
+      canvas.style.transform = `scale(${state.sandbox.previewScale.toFixed(3)})`;
+      scheduleSandboxRebake();
     };
   }
 
@@ -1174,9 +1253,31 @@
       showToast('已导出 3:4 高清 2D 杂志海报 PNG（1080×1440）');
     },
 
-    // 3D Sandbox actions
-    setSandboxCenter(lon) { state.sandbox.centerLon = Number(lon); render(); },
-    resetSandboxCamera() { state.sandbox.camera = { yaw: 11, pitch: 48, zoom: 1.24 }; paintSandboxFrame(); },
+    // 3D Sandbox actions (V2)
+    toggleSandboxViewMode() {
+      state.sandbox.viewMode = state.sandbox.viewMode === 'global' ? 'smart' : 'global';
+      render();
+    },
+    setSandboxCenter(lon) {
+      state.sandbox.viewMode = 'global';
+      state.sandbox.centerLon = Number(lon);
+      render();
+    },
+    toggleSandboxPlay() {
+      state.sandbox.animPlaying = !state.sandbox.animPlaying;
+      if (state.sandbox.animPlaying) startSandboxLoop();
+      else if (state.sandbox.rafId) {
+        cancelAnimationFrame(state.sandbox.rafId);
+        state.sandbox.rafId = 0;
+      }
+      render();
+    },
+    resetSandboxCamera() {
+      state.sandbox.camera = { yaw: 0, pitch: 40, zoom: 1.0 };
+      const canvas = document.getElementById('fa-sandbox3d-canvas');
+      if (canvas) canvas.style.transform = '';
+      paintSandboxFrame();
+    },
     toggleReplay() {
       state.sandbox.replayActive = !state.sandbox.replayActive;
       state.sandbox.replayProgress = state.sandbox.replayActive ? 0.05 : 1;
@@ -1186,6 +1287,7 @@
     exportSandboxPng() {
       root.FinHubFlightSandbox3D.exportStaticPng(getAnalytics(), {
         theme: state.theme,
+        viewMode: state.sandbox.viewMode,
         centerLon: state.sandbox.centerLon,
         camera: state.sandbox.camera,
         tNorm: state.sandbox.tNorm
@@ -1200,9 +1302,10 @@
       }
       const job = root.FinHubFlightSandbox3D.buildLoopVideoJob(getAnalytics(), {
         theme: state.theme,
+        viewMode: state.sandbox.viewMode,
         centerLon: state.sandbox.centerLon,
         camera: state.sandbox.camera,
-        durationSec: 9
+        durationSec: 8
       });
       if (typeof exporter.openExportModal === 'function') {
         exporter.openExportModal(job);
@@ -1212,7 +1315,7 @@
       render();
       try {
         await exporter.exportMedia(job);
-        showToast('已导出 9 秒无缝循环 3D 立体航迹沙盘视频');
+        showToast('已导出 8 秒无缝循环 3D 立体航迹沙盘视频');
       } catch (e) {
         showToast(`视频导出提示：${e && e.message ? e.message : '请重试'}`);
       } finally {

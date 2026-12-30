@@ -180,24 +180,54 @@ for (const preset of poster2d.PRESETS) {
   assert.ok(!/RETINA|DEBUG|FPS|3D纸雕|editorial-pop-poster/i.test(joined), `Debug/internal text found in 2D poster: ${joined}`);
 }
 
-assert.equal(sandbox3d.DEFAULT_CAMERA.yaw, 11, '3D sandbox default yaw must be +11° gallery angle');
-assert.equal(sandbox3d.DEFAULT_CAMERA.pitch, 48, '3D sandbox default pitch must be 48° oblique view');
+// V2 camera & architectural framing verification (level yaw=0°, pitch=40°, zoom=1.0, 86–90% width)
+assert.equal(sandbox3d.DEFAULT_CAMERA.yaw, 0, '3D sandbox V2 default yaw must be 0° level');
+assert.equal(sandbox3d.DEFAULT_CAMERA.pitch, 40, '3D sandbox V2 default pitch must be 40°');
+assert.equal(sandbox3d.DEFAULT_CAMERA.zoom, 1.0, '3D sandbox V2 default zoom must be 1.0');
+assert.equal(typeof sandbox3d.computeSmartViewport, 'function', 'Must export computeSmartViewport');
+assert.equal(typeof sandbox3d.invalidateCache, 'function', 'Must export invalidateCache');
+assert.equal(typeof sandbox3d.getCacheStats, 'function', 'Must export getCacheStats');
+
+// Check pedestal width occupies 86%-90% of canvas width on 1280x720
+const camCheck = sandbox3d.makeCamera(1280, 720, sandbox3d.DEFAULT_CAMERA);
+const bl = camCheck.project(-camCheck.padX, 470 + camCheck.padY, 0);
+const br = camCheck.project(960 + camCheck.padX, 470 + camCheck.padY, 0);
+const boardWidthFrac = (br[0] - bl[0]) / 1280;
+assert.ok(boardWidthFrac >= 0.85 && boardWidthFrac <= 0.92, `Pedestal front width should be ~86-90% of canvas, got ${(boardWidthFrac * 100).toFixed(1)}%`);
+
+// Smart viewport focusing: Eurasia+Oceania cluster must crop empty Americas!
+const eurasiaOceania = [
+  { lat: 31.14, lon: 121.81 }, // PVG
+  { lat: 52.31, lon: 4.76 },   // AMS
+  { lat: 40.47, lon: -3.57 },  // MAD
+  { lat: -33.95, lon: 151.18 } // SYD
+];
+const smartVp = sandbox3d.computeSmartViewport(eurasiaOceania, 105, 'smart');
+assert.equal(smartVp.isSmartActive, true, 'Eurasia+Oceania must activate smart focusing');
+assert.ok(smartVp.lonMin > -40 && smartVp.lonMax < 190, `Smart viewport must crop Americas: [${smartVp.lonMin}, ${smartVp.lonMax}]`);
+
+// Strict zero shadowBlur inside dynamic render path check
+const sbSrc = fs.readFileSync(path.join(ROOT, 'public/flight-archive/flight-archive-sandbox3d.js'), 'utf8');
+assert.ok(!/\.shadowBlur\s*=/.test(sbSrc), 'V2 sandbox must NOT use shadowBlur anywhere (use solid offset relief & opacity gradients)');
+assert.ok(sbSrc.includes('bakedTerrain') || sbSrc.includes('terrainCanvas'), 'V2 sandbox must implement offscreen terrain cache');
+assert.ok(sbSrc.includes('routesCanvas'), 'V2 sandbox must implement offscreen routes cache');
 
 for (const th of ['dark', 'light']) {
   const c3 = createMockCanvas(1280, 720);
-  const res3 = sandbox3d.drawScene(c3.getContext('2d'), 1280, 720, seedStats, { theme: th, centerLon: 105, tNorm: 0.35, exportMode: true });
+  const res3 = sandbox3d.drawScene(c3.getContext('2d'), 1280, 720, seedStats, { theme: th, centerLon: 105, viewMode: 'smart', tNorm: 0.35, exportMode: true });
   assert.ok(c3._getOps() > 500, `3D sandbox (${th}) must draw terrain + arcs + planes`);
-  assert.ok(res3.planesDrawn > 0, `3D sandbox (${th}) must draw cruising miniature aircraft`);
+  assert.ok(res3.planesDrawn > 0 && res3.planesDrawn <= 10, `3D sandbox (${th}) must draw 1-10 curated aircraft, got ${res3.planesDrawn}`);
   assert.ok(res3.hitPins.length >= 6, `3D sandbox (${th}) must expose clickable airport pins`);
+  assert.ok(res3.labelsDrawn <= 5, `3D sandbox (${th}) must cap persistent hub labels to Top 5`);
   assert.ok(c3._texts.includes('By DAVYLAB'), `3D sandbox export (${th}) must include By DAVYLAB`);
   const joined3 = c3._texts.join(' ');
   assert.ok(!/RETINA|DEBUG|FPS|3D纸雕/i.test(joined3), `Debug/internal text found in 3D sandbox export`);
 }
 
-// Verify synchronous loop video job (zero black screen)
+// Verify synchronous 8s loop video job (zero black screen)
 const vCanvas = createMockCanvas(1280, 720);
-const job = sandbox3d.buildLoopVideoJob(seedStats, { theme: 'dark', centerLon: 105, durationSec: 9 });
-assert.equal(job.durationSec, 9);
+const job = sandbox3d.buildLoopVideoJob(seedStats, { theme: 'dark', centerLon: 105, durationSec: 8 });
+assert.equal(job.durationSec, 8);
 job.renderNative(vCanvas.getContext('2d'), 1280, 720, 0.25);
 assert.ok(vCanvas._getOps() > 500, '3D loop video renderNative must synchronously draw complete frame');
 
